@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
+{% from "macros.html" import patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -42,6 +42,7 @@
   {% endif %}
 </div>
 
+{{ patterns_link(t.ruleset, table.path) }}
 {% if not why_not %}
 {% include "score_form.html" %}
 {% endif %}

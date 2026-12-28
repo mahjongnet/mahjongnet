@@ -13,6 +13,7 @@ from typing import Literal
 
 from ..errors import ScoreError
 from ..lang import tr
+from . import impossible
 
 SEATS = range(4)
 LIMIT = 320
@@ -147,10 +148,10 @@ def _missing(chosen: Mapping[str, int]) -> tuple[str, ...]:
     return tuple(key for key in dict.fromkeys(always) if key not in chosen or key == "value-honor")
 
 
-def evaluate(patterns: Mapping[str, int] | Iterable[str], options: Options = Options()) -> HandValue:
+def evaluate(patterns: Mapping[str, int] | Iterable[str], options: Options = Options(), facts: Iterable[str] = ()) -> HandValue:
     """What a hand with these patterns is worth. Only Value Honor can count more than once.
 
-    Combinations that break the rules or can't exist are refused. That catches slips, but not every impossible hand.
+    Combinations that break the rules or can't exist are refused. `facts`: from impossible.facts.
     """
     chosen: dict[str, int] = {}
     for key, times in patterns.items() if isinstance(patterns, Mapping) else ((key, 1) for key in patterns):
@@ -165,6 +166,7 @@ def evaluate(patterns: Mapping[str, int] | Iterable[str], options: Options = Opt
         for b in found[i + 1:]:
             if _clash(a, b) or _clash(b, a):
                 raise ScoreError(tr("{a} and {b} can't be counted together.", a=tr(a.name), b=tr(b.name)))
+    impossible.check("zung-jung", PATTERNS, chosen, facts)
 
     total = sum(PATTERNS[key].points * times for key, times in chosen.items())
     highest = max((p.points for p in found), default=0)
@@ -247,6 +249,8 @@ def _check(win: Win) -> None:
 
 def _check_patterns(win: Win, keys: Iterable[str]) -> None:
     for key in keys:
+        if key not in PATTERNS:
+            continue                                                 # evaluate() says so
         needs = PATTERNS[key].win
         if needs == "self-draw" and win.discarder is not None:
             raise ScoreError(tr("{name} needs a self-drawn win.", name=tr(PATTERNS[key].name)))
@@ -265,9 +269,8 @@ def value_of(win: Win, options: Options = Options()) -> HandValue:
         points = check_value(win.hand, options)
         return HandValue(points, points)
     hand = win.hand if isinstance(win.hand, Mapping) else tuple(win.hand)
-    value = evaluate(hand, options)
     _check_patterns(win, hand)
-    return value
+    return evaluate(hand, options, impossible.facts(win.discarder is None, None if win.east is None else (win.winner - win.east) % 4))
 
 
 def settle(result: Win | Draw, options: Options = Options()) -> tuple[int, int, int, int]:

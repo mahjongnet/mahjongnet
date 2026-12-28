@@ -5,10 +5,12 @@ const ZungJung = {
   /* `chosen`: {pattern: times} */
   allowed(rules, chosen, key) {
     return !Object.keys(chosen).some(other => rules.patterns[key].clashes.includes(other) && other !== "value-honor")
-      && (chosen["value-honor"] || 0) <= rules.patterns[key].honors;
+      && (chosen["value-honor"] || 0) <= rules.patterns[key].honors && !Impossible.find(rules, {...chosen, [key]: 1}, key);
   },
   mostHonors(rules, chosen) {
-    return Math.min(4, ...Object.keys(chosen).filter(key => key !== "value-honor").map(key => rules.patterns[key].honors));
+    let n = Math.min(4, ...Object.keys(chosen).filter(key => key !== "value-honor").map(key => rules.patterns[key].honors));
+    while (n && Impossible.find(rules, {...chosen, "value-honor": n}, "value-honor")) n--;
+    return n;
   },
   most(rules, chosen, key) { return this.mostHonors(rules, chosen); },
   /* Adds a pattern, and those that such a hand always has. */
@@ -47,4 +49,8 @@ const ZungJung = {
     });
   },
 };
-if (typeof module !== "undefined") module.exports = ZungJung;
+if (typeof module !== "undefined") {
+  module.exports = ZungJung;
+  globalThis.IMPOSSIBLE = require("./impossible_zung_jung.js");
+  globalThis.Impossible = require("./impossible.js");
+}

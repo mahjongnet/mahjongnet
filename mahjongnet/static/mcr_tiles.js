@@ -163,7 +163,7 @@ const McrTiles = (() => {
   /* null if it isn't a winning hand. `flowers`: how many. */
   function patterns(rules, tiles, wind, prevalent, selfDraw, lucky = [], flowers = 0) {
     const hand = tiles.hand.map(Tiles.number), melds = Tiles.readMelds(tiles.melds), win = Tiles.number(tiles.win), counts = Tiles.count(hand);
-    if (lucky.includes("replacement-tile") && !melds.some(m => m.kind === "kong")) return null;
+    if (lucky.includes("replacement-tile") && !melds.some(m => m.kind === "kong") || !lucky.every(key => Tiles.alone(tiles, key))) return null;
     const every = Tiles.count([...hand, ...melds.flatMap(inSet)]), rest = counts.map((n, i) => n - (i === win ? 1 : 0));
     const single = oneWait(rest, melds), general = aboutTiles(every, melds.filter(m => m.kind === "kong").map(m => m.tile));
     for (const key of lucky) general[key] = 1;

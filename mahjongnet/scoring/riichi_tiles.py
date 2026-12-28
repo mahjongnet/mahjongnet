@@ -11,7 +11,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from ..errors import ScoreError
 from ..lang import tr
 from .riichi import ALONE, PATTERNS, YAKUMAN, base, han_of
-from .tiles import DRAGON, ENDS, HONOR, NUMBER, Set, _melds, _sets, read  # noqa: F401  (read is for riichi.py)
+from .tiles import DRAGON, ENDS, HONOR, NUMBER, Set, _melds, _sets, check_alone, read  # noqa: F401  (read is for riichi.py)
 
 GREEN = {NUMBER[t] for t in ("2s", "3s", "4s", "6s", "8s", "6z")}
 
@@ -90,10 +90,12 @@ def patterns(tiles: Mapping, wind: int, table: int, self_draw: bool, declared: b
         raise ScoreError(tr("{name} needs a winner who declared riichi.", name=tr(PATTERNS[key].name)))
     if luck["after-a-quad"] and not any(m.kind == "kong" for m in melds):
         raise ScoreError(tr("{name} needs a kong.", name=tr(PATTERNS["after-a-quad"].name)))
+    if luck["robbing-a-quad"]:
+        check_alone(tiles, PATTERNS["robbing-a-quad"].name)
     for key in luck:
         if PATTERNS[key].win and (PATTERNS[key].win == "self-draw") != self_draw or not PATTERNS[key].opened and not closed:
             raise ScoreError(tr("{name} doesn't go with how this hand was won.", name=tr(PATTERNS[key].name)))
-        if key.startswith("blessing") and melds:
+        if key.startswith("blessing") and (melds or declared):
             raise ScoreError(tr("{name} doesn't go with how this hand was won.", name=tr(PATTERNS[key].name)))
     always = {key: min(n, PATTERNS[key].most) for key, n in luck.items()}
     if declared and "double-riichi" not in luck:

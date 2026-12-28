@@ -92,4 +92,4 @@ def test_pages(browser, monkeypatch):
     assert "Sari 0" in two and "Sari 1" not in two and "Older" not in two and "Newer" in two
     assert guest.get("/log?page=0").status_code in (400, 404, 422)
     guest.submit("/language", code="id")
-    assert "Catatan permainan" in guest.get("/log").text and guest.get("/").status_code == 200
+    assert "Riwayat sesi" in guest.get("/log").text and guest.get("/").status_code == 200

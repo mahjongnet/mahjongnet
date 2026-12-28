@@ -46,7 +46,7 @@
 <ul class="list">
   {% for g in played %}
   <li><a href="{{ g.of.path }}"><strong>{% if g.casual %}{{ tr("With {names}", names=g.others|join(", ")) }}{% else %}{{ g.of.name }}{% endif %}</strong>
-    <span class="meta"><time data-day datetime="{{ g.at.isoformat() }}Z">{{ g.at.date().isoformat()|day }}</time> · {{ RULESETS[g.of.ruleset] }} ·
+    <span class="meta"><time data-day datetime="{{ g.at.isoformat() }}Z">{{ g.at.date().isoformat()|day }}</time> · {{ ruleset_name(g.of.ruleset) }} ·
       {% if g.casual %}{{ tr("Casual play") }} · {{ many("{n} hand", "{n} hands", g.hands) }}{% else %}{{ g.of.club.title }}{% endif %}</span></a>
     <span class="result">{% if g.rank %}<strong>{{ g.points|standing(g.of) if g.casual else g.points|signed }}</strong> <span class="meta">{{ tr("Place {n} of {all}", n=g.rank, all=g.all) }}</span>
       {%- else %}<span class="meta">{{ tr("Substitute") }}</span>{% endif %}</span></li>

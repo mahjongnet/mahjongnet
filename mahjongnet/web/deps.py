@@ -168,6 +168,12 @@ CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors")
               "6": later("Three suits alike"), "7": later("Runs"), "8": later("Terminals"), "9": later("Lucky wins"), "10": later("Special hands")}
 
 
+def ruleset_name(ruleset: str) -> Markup:
+    """With a globe, or the flag of the country that it's from."""
+    return Markup('<svg class="flag{}" aria-hidden="true"><use href="{}#{}"/></svg>{}').format(
+        " round" if ruleset == "zung-jung" else "", static_url("flags.svg"), ruleset, tournaments.RULESETS[ruleset])
+
+
 def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
     if ruleset == "orama-108":
         return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto and not p.old]) for name, numbers in orama.GROUPS.items()]
@@ -272,7 +278,7 @@ templates.env.filters.update(day=day, linked=linked, signed=signed, grouped=grou
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
+    NUMBERS=tournaments.NUMBERS, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,

@@ -19,7 +19,7 @@
 <ul class="list">
   {% for g in open_games %}
   <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
-    <span class="meta">{{ RULESETS[g.ruleset] }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at.date().isoformat()|day }} · {{ tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
+    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at.date().isoformat()|day }} · {{ tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
   {% endfor %}
 </ul></details>
 {% endif %}

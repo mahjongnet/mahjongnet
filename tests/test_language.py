@@ -61,7 +61,7 @@ def test_patterns_have_names_of_their_own(code):
 
 def test_words():
     with lang.using("id"):
-        assert lang.tr("Seven Pairs") == "Tujuh Pasang" and lang.decimal(17.071) == "17,07"
+        assert lang.tr("Seven Pairs") == "Tujuh Pasangan" and lang.decimal(17.071) == "17,07"
     with lang.using("xx"):
         assert lang.tr("Seven Pairs") == "Seven Pairs" and lang.decimal(17.071) == "17.07"
 
@@ -70,6 +70,6 @@ def test_command_line(capsys):
     main(["score", "70", "--winner", "1", "--discarder", "2"])
     assert capsys.readouterr().out.splitlines() == ["Hand value: 70", "Player 1: +210", "Player 2: -160", "Player 3: -25", "Player 4: -25"]
     main(["--language", "id", "patterns"])
-    assert "Tujuh Pasang" in capsys.readouterr().out
+    assert "Tujuh Pasangan" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="tidak bisa dihitung bersama"):
         main(["--language", "id", "score", "seven-pairs", "all-triplets", "--winner", "1"])

@@ -18,6 +18,7 @@
   <a class="button quiet" href="/play">{{ way("yours") }}{{ tr("Your games") }}</a>{% endif %}
   <a class="button quiet" href="/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
   <a class="button quiet" href="/log">{{ way("over") }}{{ tr("Finished games") }}</a>
+  <a class="button quiet" href="/patterns">{{ way("list") }}{{ tr("Patterns") }}</a>
   {% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
 </nav>
 <div data-live="now" data-stamp="{{ stamp(now) }}">
@@ -25,12 +26,12 @@
 <h2>{{ tr("Being played now") }}</h2>
 <ul class="list">
   {% for t in now.tournaments %}
-  <li><a href="{{ t.path }}"><strong>{{ t.name }}</strong> <span class="meta">{{ t.club.title }} · {{ RULESETS[t.ruleset] }}</span></a>{{ status(t) }}</li>
+  <li><a href="{{ t.path }}"><strong>{{ t.name }}</strong> <span class="meta">{{ t.club.title }} · {{ ruleset_name(t.ruleset) }}</span></a>{{ status(t) }}</li>
   {% endfor %}
   {% for g in now.games %}
   {% set has = points(g) %}
   <li><a href="{{ g.path }}"><span class="four">{% for p in g.seated %}<span><span class="who">{{ p.label }}</span> <strong>{{ has[p.id]|standing(g) }}</strong></span>{% endfor %}</span>
-    <span class="meta">{{ RULESETS[g.ruleset] }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a></li>
+    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a></li>
   {% endfor %}
 </ul>
 {% endif %}

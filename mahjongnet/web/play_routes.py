@@ -14,6 +14,7 @@ from ..db import get_db
 from ..errors import NotAllowed, ServiceError
 from ..lang import tr
 from ..models import CasualGame, GameTable, Tournament, User
+from ..scoring import impossible
 from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, static_url, unchanged
 from .routes import a_tournament, go, nothing, our_tournament, signed_by
 
@@ -123,7 +124,7 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
     rules = tournaments.RULES[t.ruleset]
     return {
         "path": path, "ruleset": t.ruleset, "most": most, "players": names, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
-        "names": {key: tr(p.name) for key, p in rules.PATTERNS.items()},
+        "names": {key: tr(p.name) for key, p in rules.PATTERNS.items()} | {key: tr(fact) for key, fact in impossible.FACTS.items()},
         "texts": {
             "hand": tr("Hand {n}"), "correcting": tr("Edit hand {n}"), "value": tr("Hand value: {n}"),
             "limit": tr("Hand value: {n} (the limit)"), "draw": tr("Nobody pays anything.") if t.ruleset == "zung-jung" else tr("Nobody won"),
@@ -144,6 +145,7 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "sums": {"jokers": tr("Jokers {n}"), "flowers": tr("Flowers {n}"), "hand": tr("Patterns {n}"), "sets": tr("Special sets {n}"), "check": tr("Lucky wins {n}")},
             "unfinished": tr("Hand {n} isn't finished yet."), "yaku": tr("A hand needs at least one yaku to win. Dora aren't one."),
             "openRiichi": tr("Whoever declared riichi can't have open sets."), "clash": tr("{a} and {b} can't be counted together."),
+            "never": tr("No hand can have all of these: {names}."),
             "chombo": tr("Chombo: the hand is played again."), "again": tr("Hand {n}: another win on the same tile"),
             "fu": tr("A hand can't have {han} han and {fu} fu."), "openSet": tr("There's an open triplet or kong, but the hand is entered as concealed. Change one of the two."),
             "settled": {"han": tr("With this many han, the fu make no difference."), "pinfu": tr("No need to count: a pinfu has 30 fu, or 20 if it's self-drawn."),

@@ -350,6 +350,7 @@ def test_phone_and_server_agree(chombo):
     phone = node("""console.log(JSON.stringify({games: given.games.map(results => { let state = given.start;
           return results.map(r => { const changes = Riichi.settle(rules, r, state); state = Riichi.after(state, r); return [changes, state]; }); }),
         patterns: given.patterns.map(([chosen, self, declared]) => {
+          rules.facts = [self ? "@self" : "@discard", ...(declared ? ["@declared"] : [])];
           const keys = Object.keys(chosen), all = Riichi.complete(rules, chosen, self, declared);
           const fits = keys.every(key => { const {[key]: n, ...rest} = {...chosen, ...all}; return n <= Riichi.most(rules, rest, key); });
           return fits && Riichi.wins(all) && (declared || !chosen.ippatsu && !chosen["double-riichi"]) ? [all, Riichi.hanOf(rules, all)] : null; })}));""",

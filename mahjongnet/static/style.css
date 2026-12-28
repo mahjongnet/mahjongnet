@@ -327,3 +327,19 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .four { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; color: var(--ink); }
 .four > span { display: flex; justify-content: space-between; gap: .5rem; min-width: 0; }
 .four .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* rulesets and their patterns */
+.flag { width: 1.35em; height: .9em; vertical-align: -.08em; margin-right: .35em; border-radius: 2px; box-shadow: 0 0 0 1px #0003; }
+.flag.round { box-shadow: none; }
+.sheet ul { list-style: none; margin: 0; padding: 0; }
+.sheet li { display: grid; gap: .35rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+.sheet li p { margin: 0; }
+.sheet .heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0; }
+.sheet .heading b { white-space: nowrap; }
+.sheet .like { display: flex; flex-wrap: wrap; gap: 4px 7px; }
+.sheet .like > span { display: flex; gap: 1px; }
+.sheet .like .tile { width: 21px; height: 30px; }
+.sheet .suits .like { gap: 3px; }
+.sheet .suits div { margin: .6rem 0; }
+.sheet dd { margin: .25rem 0 0; }
+.beside summary { font-size: .875rem; }

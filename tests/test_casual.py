@@ -172,7 +172,7 @@ def test_in_indonesian_and_updating(people):
     path = opened(budi)
     budi.submit("/language", code="id")
     page = budi.get(path).text
-    assert "Ganti pemain" in page and "Akhiri permainan" in page and "Main santai" in budi.get("/play/new").text
+    assert "Ganti pemain" in page and "Akhiri sesi" in page and "Main santai" in budi.get("/play/new").text
     stamp = re.search(r'data-stamp="([^"]+)"', visitor.get(path).text)[1]
     assert visitor.get(path, headers={"x-live": stamp}).status_code == 304
     send(budi, path, **WIN)

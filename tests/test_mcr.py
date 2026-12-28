@@ -10,7 +10,7 @@ import pytest
 
 import mahjongnet
 from mahjongnet.errors import ScoreError
-from mahjongnet.scoring import mcr, mcr_tiles
+from mahjongnet.scoring import mcr, mcr_examples, mcr_tiles
 from test_play import Event, send
 
 
@@ -85,6 +85,34 @@ def test_the_table():
 def test_hands(text, melds, more, patterns):
     got = found(text, melds, **more)
     assert got == {k: n for k, n in expected(patterns).items() if n}, got
+
+
+@pytest.mark.parametrize("key", mcr_examples.EXAMPLES)
+def test_examples_have_their_pattern(key):
+    """With closed sets or with open ones, drawn or not."""
+    groups = mcr_examples.EXAMPLES[key].replace("|", " ").split()
+    if key.endswith("-wait"):
+        groups = [*groups[2:], *groups[:2]]                          # the winning tile is the second group there
+    if key == "nine-gates":
+        groups = ["1112345678999s", "5s"]
+    kongs = [g for g in groups if len(g) == 5 and len(set(g[:-1])) == 1]
+    sets = [g for g in groups if len(g) == 4 and "147" not in g and (len(set(g[:-1])) == 1 or int(g[2]) == int(g[0]) + 2)]
+    lucky, seen = [key] if key in ("replacement-tile", "robbing-the-kong") else [], []
+    if key == "robbing-the-kong":
+        groups = [*groups[1:], "46p", "5p"]                          # the middle one was robbed
+        sets = []
+    for hidden, open_ in ((groups, []), ([g for g in groups if g not in kongs], [f"-{g}" for g in kongs]), ([g for g in groups if g not in kongs], kongs),
+                          ([g for g in groups if g not in kongs + sets], sets + kongs), ([g for g in groups if g not in kongs + sets], sets + kongs[:1] + [f"-{g}" for g in kongs[1:]])):
+        for drawn in (True, False):
+            try:
+                seen += found(" ".join(hidden), open_, drawn, lucky, wind=1 if key == "seat-wind" else 0)
+            except (ScoreError, IndexError):
+                pass                                                 # such as five tiles for a kong in the hand
+    assert key in seen
+
+
+def test_every_pattern_is_explained():
+    assert set(mcr_examples.NOTES) == set(mcr.PATTERNS)
 
 
 def score(winner, discarder=None, number=0, **data):

@@ -28,7 +28,7 @@ const Tiles = (() => {
     if (!suits.size) found["all-honors"] = 1;
     else if (suits.size === 1) found[honors ? "mixed-one-suit" : "pure-one-suit"] = 1;
     if (!tiles.some(end)) found["no-terminals"] = 1;
-    else if (tiles.every(end)) found[honors ? "mixed-greater-terminals" : "pure-greater-terminals"] = 1;
+    else if (suits.size && tiles.every(end)) found[honors ? "mixed-greater-terminals" : "pure-greater-terminals"] = 1;
     return found;
   }
 
@@ -69,7 +69,7 @@ const Tiles = (() => {
       longest = Math.max(longest, n);
     }
     if (longest >= 3) add(longest === 4 ? "four-consecutive-triplets" : "three-consecutive-triplets");
-    if (!Object.keys(found).some(key => key.includes("greater")) && end(pair) && four.every(s => inSet(s).some(end)))
+    if (!Object.keys(found).some(key => key.includes("greater") || key === "all-honors") && end(pair) && four.every(s => inSet(s).some(end)))
       add(pair >= HONOR || four.some(s => s.tile >= HONOR) ? "mixed-lesser-terminals" : "pure-lesser-terminals");
     return found;
   }
@@ -90,6 +90,10 @@ const Tiles = (() => {
   function used({hand, melds}) { return count([...hand.map(number), ...readMelds(melds).flatMap(inSet)]); }
 
   /* null if it isn't a winning hand. */
+  /* A robbed tile, or the last of its kind, is the only one that the winner has. `key`: the pattern that says so. */
+  const alone = (tiles, key) => !/^robbing|^last-tile$/.test(key)
+    || tiles.hand.filter(t => t === tiles.win).length < 2 && (key === "last-tile" || !readMelds(tiles.melds).some(m => inSet(m).includes(number(tiles.win))));
+
   function patterns(rules, tiles, wind, selfDraw, lucky = []) {
     const hand = tiles.hand.map(number), melds = readMelds(tiles.melds), win = number(tiles.win), counts = count(hand), ways = [];
     if (!melds.length) {
@@ -112,11 +116,11 @@ const Tiles = (() => {
         ways.push(found);
       }
     });
-    if (!ways.length || lucky.includes("win-on-kong") && !melds.some(m => m.kind === "kong")) return null;
+    if (!ways.length || lucky.includes("win-on-kong") && !melds.some(m => m.kind === "kong") || !lucky.every(key => alone(tiles, key))) return null;
     const best = ways.reduce((a, b) => better(worth(rules, b), worth(rules, a)) ? b : a);
     for (const key of lucky) best[key] = 1;
     return Object.fromEntries(Object.keys(rules.patterns).filter(key => best[key]).map(key => [key, best[key]]));
   }
-  return {all, number, canStart, left, used, patterns, end, inSet, count, readMelds, sets, better};           // the last ones are for the other rulesets
+  return {all, number, canStart, left, used, patterns, alone, end, inSet, count, readMelds, sets, better};           // the last ones are for the other rulesets
 })();
 if (typeof module !== "undefined") module.exports = Tiles;

@@ -14,12 +14,13 @@ Seats are numbers from 0 to 3, as in zung_jung.py. The deal passes after every h
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
 from ..errors import ScoreError
 from ..lang import later, tr
+from . import impossible
 
 SEATS = range(4)
 SELF_DRAW, DISCARD, OTHERS = 8, 6, 1                                 # what the points are multiplied by
@@ -152,11 +153,8 @@ def points_of(patterns: Mapping[str, int]) -> dict[str, int]:
     return {key: PATTERNS[key].worth(jokers) * n for key, n in patterns.items()}
 
 
-def evaluate(patterns: Mapping[str, int], self_draw: bool, options: Options = Options()) -> dict[str, int]:
-    """The hand's patterns, completed. Combinations that break the rules or can't exist are refused.
-
-    That catches slips, but not every impossible hand.
-    """
+def evaluate(patterns: Mapping[str, int], self_draw: bool, options: Options = Options(), facts: Iterable[str] = ()) -> dict[str, int]:
+    """The hand's patterns, completed. Combinations that break the rules or can't exist are refused. `facts`: from impossible.facts."""
     chosen = complete(patterns, self_draw)
     for key, times in chosen.items():
         if key not in PATTERNS:
@@ -175,6 +173,7 @@ def evaluate(patterns: Mapping[str, int], self_draw: bool, options: Options = Op
                 raise ScoreError(tr("{a} and {b} can't be counted together.", a=tr(a.name), b=tr(b.name)))
     if not _fits(chosen):
         raise ScoreError(tr("These patterns need more than four sets."))
+    impossible.check("orama-108", PATTERNS, chosen, {*facts, *impossible.facts(self_draw)})
     check_value(sum(points_of(chosen).values()), options)
     return chosen
 
@@ -263,7 +262,7 @@ def score(result: dict, options: Options = Options(), number: int = 0) -> tuple[
             if any(map(any, kongs)):
                 result["kongs"] = kongs
         if "patterns" in result:
-            result["patterns"] = evaluate(result["patterns"], self_draw, options)
+            result["patterns"] = evaluate(result["patterns"], self_draw, options, impossible.facts(self_draw, (winner - number) % 4, number // 4 % 4))
             points = sum(points_of(result["patterns"]).values())
         else:
             points = check_value(result["points"], options)

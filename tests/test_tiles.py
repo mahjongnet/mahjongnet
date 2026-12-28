@@ -42,7 +42,7 @@ def hand(text, win=None, melds=()):
     ("111z 222z 33z 234m 567m", "7m", [], 3, 0, "concealed-hand mixed-one-suit small-three-winds two-concealed-triplets"),
     ("111z 222z 333z 44z 234m", "4m", [], 0, 0,
      "concealed-hand mixed-one-suit value-honor small-four-winds three-concealed-triplets"),
-    ("11z 22z 33z 44z 55z 66z 77z", None, [], 0, 0, "all-honors mixed-greater-terminals seven-pairs"),
+    ("11z 22z 33z 44z 55z 66z 77z", None, [], 0, 0, "all-honors seven-pairs"),
     ("1111m 99m 11p 99p 11s 99s", None, [], 0, 0, "pure-greater-terminals seven-pairs"),
     ("22m 44m 66p 88p 33s 55s 77s", None, [], 0, 0, "no-terminals seven-pairs"),
     ("223344m 556677p 88s", None, [], 0, 0, "all-sequences concealed-hand no-terminals two-identical-sequences-twice"),   # rather than pairs
@@ -151,7 +151,7 @@ def test_phone_and_server_agree():
 
 def test_every_pattern_is_shown():
     lucky = {key for key, p in zj.PATTERNS.items() if p.number.startswith("9.")}
-    assert set(examples.EXAMPLES) == set(zj.PATTERNS) - lucky - {"value-honor"} and lucky <= set(examples.NOTES) <= set(zj.PATTERNS)
+    assert set(examples.EXAMPLES) == set(zj.PATTERNS) - lucky and lucky <= set(examples.NOTES) <= set(zj.PATTERNS)
     assert set(examples.COMMON) <= set(examples.EXAMPLES)
 
 

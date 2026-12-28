@@ -11,7 +11,8 @@ const Orama = {
     return most("sequences") + Math.max(most("dragons"), dragons) + most("winds") <= 4;
   },
   allowed(rules, chosen, key, times = 1) {
-    return !Object.keys(chosen).some(other => rules.patterns[key].clashes.includes(other)) && this.fits(rules, {...chosen, [key]: times});
+    return !Object.keys(chosen).some(other => rules.patterns[key].clashes.includes(other)) && this.fits(rules, {...chosen, [key]: times})
+      && !Impossible.find(rules, {...chosen, [key]: times}, key);
   },
   /* How often a pattern can count beside the others. */
   most(rules, chosen, key) {
@@ -57,4 +58,8 @@ const Orama = {
     });
   },
 };
-if (typeof module !== "undefined") module.exports = Orama;
+if (typeof module !== "undefined") {
+  module.exports = Orama;
+  globalThis.IMPOSSIBLE = require("./impossible_orama_108.js");
+  globalThis.Impossible = require("./impossible.js");
+}

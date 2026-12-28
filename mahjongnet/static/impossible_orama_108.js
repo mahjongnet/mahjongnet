@@ -1,0 +1,3 @@
+/* Combinations of patterns that no hand has, made by tools/impossible.js. Read by impossible.js and scoring/impossible.py. */
+const IMPOSSIBLE = {"names":["@apart","all-flush","all-honors","all-kongs","all-sequences","all-terminals","big-three-dragons","green-dragon","joker-triplet","mixed-flush","mixed-terminals","nine-gates","pair-of-2-or-8","pure-sequence","red-dragon","seat-wind","small-four-winds","small-three-dragons","table-wind","white-dragon"],"sets":"1 5,3 8,9 2,12 9 4,12 11 13,9 19 16,9 7 16,9 14 16,19 10 16,7 10 16,14 10 16,0 15 18 6,0 15 18 13,0 9 15 18 17,0 15 18 10 17,0 15 18 19 7 14"};
+if (typeof module !== "undefined") module.exports = IMPOSSIBLE;

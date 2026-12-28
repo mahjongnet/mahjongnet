@@ -12,9 +12,9 @@
 {% endif %}
 {% if board.rulesets|length > 1 %}
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">
-  {% for key in board.rulesets %}<a href="{{ address(rules=key) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ RULESETS[key] }}</a>{% endfor %}
+  {% for key in board.rulesets %}<a href="{{ address(rules=key) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
 </nav>
-{% elif board.rulesets %}<p>{{ RULESETS[board.ruleset] }}</p>{% endif %}
+{% elif board.rulesets %}<p>{{ ruleset_name(board.ruleset) }}</p>{% endif %}
 {% if board.lines %}
 <table class="board ranking">
   <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>

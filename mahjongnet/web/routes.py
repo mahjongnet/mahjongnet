@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from urllib.parse import urlencode
 
@@ -19,9 +20,13 @@ from ..db import get_db
 from ..errors import NotAllowed, ServiceError
 from ..lang import catalogs, many, tr
 from ..models import CasualGame, Club, Entry, Invite, Role, Round, Tournament, User
+from . import cheatsheet
 from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_powers, start_session, unchanged
 
 router = APIRouter()
+
+
+A_GAME = re.compile(r"/(tournament/\d+(/round/\d+/table/\d+)?|play/[a-z0-9]{10})")
 
 
 def go(path: str) -> RedirectResponse:
@@ -36,6 +41,16 @@ def admin(user: User = Depends(require_user)) -> User:
 
 def nothing() -> HTTPException:
     return HTTPException(404, "Not Found")
+
+
+@router.get("/patterns")
+@router.get("/patterns/{ruleset}")
+def patterns_page(request: Request, ruleset: str = "", back: str = "", user: User | None = Depends(current_user)):
+    """What counts in a ruleset. `back`: the game that somebody came from."""
+    ruleset = ruleset or next(iter(tournaments.RULESETS))
+    if ruleset not in tournaments.RULESETS:
+        raise nothing()
+    return render(request, "patterns.html", user, ruleset=ruleset, groups=cheatsheet.groups(ruleset), about=cheatsheet.intro(ruleset), back=back if A_GAME.fullmatch(back) else "")
 
 
 def for_software(request: Request) -> bool:

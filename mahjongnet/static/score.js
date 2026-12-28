@@ -382,6 +382,11 @@ document.addEventListener("DOMContentLoaded", () => {
       use.setAttribute("href", use.getAttribute("href").replace(/#.*/, `#t${n + 1}z`));
     }
     $("fu-round").parentElement.hidden = wind === round;
+    const never = Riichi.fuNever(typed ? {} : allOf(), {typed, same: wind === round, count: answered("count"), wait: answered("wait")});
+    for (const input of $("fu-guide").querySelectorAll("input")) {
+      input.disabled = Boolean(never[input.name.split("-")[1]]?.includes(input.value));
+      if (input.disabled) input.checked = false;
+    }
     const now = guided(), count = fuAsked().filter(([name]) => name.startsWith("set-")).length;
     for (const el of $("fu-guide").children) el.hidden = el.dataset.fu === "sum" && !now.fu;
     for (let i = 0; i < count; i++) {
@@ -422,11 +427,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  /* What matters besides the patterns: see scoring/impossible.py. */
+  function facts(state) {
+    const winner = checked("winner"), how = checked("how"), found = [];
+    if (!/^\d$/.test(winner)) return found;
+    const wind = (Number(winner) - state.deals % 4 + 4) % 4;
+    if (how !== undefined) found.push(how === "self" ? "@self" : "@discard");
+    if (riichi && declared().includes(Number(winner))) found.push("@declared");
+    if (!wind) found.push("@east");
+    if (!zungJung) found.push(wind === Math.floor(state.deals / 4) % 4 ? "@same" : "@apart");
+    return found;
+  }
+  /* Why no hand can have these patterns, or "". */
+  function neverWith(patterns) {
+    const found = Impossible.find(rules, patterns);
+    if (!found) return "";
+    return found.length === 2 && !found.some(name => name[0] === "@") ? say(texts.clash, {a: names[found[0]], b: names[found[1]]})
+      : say(texts.never, {names: found.map(name => names[name]).join(", ")});
+  }
+
   /* What a hand of another ruleset is worth, and why it can't win if it can't. */
   function worth(now) {
     const found = now.tiles ? patternsOfTiles() : now.patterns, value = found ? Rules.value(rules, found, now.discarder === null) : {points: now.points};
     const wrong = !found && !Rules.possible(rules, value.points), low = (value.counted ?? value.points) < rules.minimum;
-    return {...value, why: wrong ? say(texts.wrong, {n: value.points}) : low ? say(texts.low, {n: rules.minimum}) : ""};
+    return {...value, why: found && neverWith(found) || (wrong ? say(texts.wrong, {n: value.points}) : low ? say(texts.low, {n: rules.minimum}) : "")};
   }
   /* A Riichi hand with its han and fu, and why it can't win if it can't. */
   function valued(now) {
@@ -436,7 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const each = at ? all : {...now.patterns, ...all}, clash = (a, b) => rules.patterns[a].clashes.includes(b), keys = Object.keys(each);
     const [a, b] = keys.flatMap(x => keys.filter(y => x < y && clash(x, y)).map(y => [x, y]))[0] || [];
     return {...now, han: Riichi.hanOf(rules, all), fu: at ? at.fu : Riichi.fuOf(all, self, now.fu), all,
-            why: a ? say(texts.clash, {a: names[a], b: names[b]}) : Riichi.wins(all) ? "" : texts.yaku};
+            why: a ? say(texts.clash, {a: names[a], b: names[b]}) : neverWith(each) || (Riichi.wins(all) ? "" : texts.yaku)};
   }
   /* What the han are made of, also those that count by themselves, as [key, han]. */
   function hanList(all) {
@@ -877,6 +901,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const el of form.querySelectorAll("[data-wind]")) el.textContent = winds[(Number(el.dataset.wind) - east + 4) % 4];
 
     if (riichi) riichiSteps(state);
+    rules.facts = facts(state);
     const winner = checked("winner"), won = /^\d$/.test(winner);
     step("how").hidden = !won;
     for (const el of step("how").querySelectorAll(":scope > .picks > [data-seat]")) hide(el, el.dataset.seat === winner || Boolean(state.same) && Number(el.dataset.seat) !== state.same.discarder);
@@ -901,6 +926,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const needs = rules.patterns[key].win;
       if (needs && how !== undefined && (needs === "self-draw") !== (how === "self")) return false;
       if (zungJung && key === "win-on-kong" && mode === "tiles" && !tiles.melds.some(m => m.kind === "kong")) return false;
+      if (mode === "tiles" && !Tiles.left(tiles) && !Tiles.alone(tiles, key)) return false;
       if (key === "blessing-of-heaven" && Number(winner) !== east) return false;
       if (riichi && won && NEED_RIICHI.includes(key)) return declared().includes(Number(winner));
       return !(key === "blessing-of-earth" && (riichi ? Number(winner) === east : Number(how) !== east));

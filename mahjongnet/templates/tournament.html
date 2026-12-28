@@ -88,7 +88,7 @@
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 <h2>{{ tr("Rules") }}</h2>
 <dl class="rules">
-  <dt>{{ tr("Ruleset") }}</dt><dd>{{ RULESETS[t.ruleset] }}</dd>
+  <dt>{{ tr("Ruleset") }}</dt><dd>{{ ruleset_name(t.ruleset) }} · <a href="/patterns/{{ t.ruleset }}?back={{ t.path }}">{{ tr("Patterns") }}</a></dd>
   <dt>{{ tr("Rounds") }}</dt><dd>{{ t.rounds_planned }}</dd>
   <dt>{{ tr("Hands in each round") }}</dt><dd>{{ t.hands }}</dd>
   <dt>{{ tr("Minutes for each round") }}</dt><dd>{{ t.minutes or tr("No limit") }}</dd>

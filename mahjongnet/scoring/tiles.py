@@ -104,7 +104,7 @@ def _about_tiles(tiles: set[int]) -> dict[str, int]:
         found["mixed-one-suit" if honors else "pure-one-suit"] = 1
     if not any(tile in ENDS for tile in tiles):
         found["no-terminals"] = 1
-    elif all(tile in ENDS for tile in tiles):
+    elif suits and all(tile in ENDS for tile in tiles):
         found["mixed-greater-terminals" if honors else "pure-greater-terminals"] = 1
     return found
 
@@ -159,7 +159,7 @@ def _regular(pair: int, sets: list[Set], wind: int) -> dict[str, int]:
     if longest >= 3:
         found["four-consecutive-triplets" if longest == 4 else "three-consecutive-triplets"] = 1
 
-    if not any("greater" in key for key in found) and pair in ENDS and all(any(tile in ENDS for tile in s.tiles) for s in sets):
+    if not any("greater" in key or key == "all-honors" for key in found) and pair in ENDS and all(any(tile in ENDS for tile in s.tiles) for s in sets):
         honors = pair >= HONOR or any(s.tile >= HONOR for s in sets)
         found["mixed-lesser-terminals" if honors else "pure-lesser-terminals"] = 1
     return found
@@ -169,6 +169,13 @@ def _worth(found: Mapping[str, int]) -> tuple:
     """To choose between ways to arrange the same tiles."""
     total, highest = sum(PATTERNS[key].points * n for key, n in found.items()), max((PATTERNS[key].points for key in found), default=0)
     return highest if highest >= LIMIT else min(total, LIMIT), total, ",".join(sorted(found))
+
+
+def check_alone(tiles: Mapping, name: str, also_open: bool = True) -> None:
+    """A robbed tile, or the last of its kind, is the only one that the winner has: the others are on the table."""
+    win = NUMBER[tiles["win"]]
+    if tiles["hand"].count(tiles["win"]) > 1 or also_open and any(win in m.tiles for m in _melds(tiles["melds"])):
+        raise ScoreError(tr("{name}: the winner can't have a second tile like the winning one.", name=tr(name)))
 
 
 def patterns(tiles: Mapping, wind: int, self_draw: bool, lucky: Iterable[str] = ()) -> dict[str, int]:
@@ -203,5 +210,7 @@ def patterns(tiles: Mapping, wind: int, self_draw: bool, lucky: Iterable[str] = 
         raise ScoreError(tr("These tiles aren't a winning hand."))
     if "win-on-kong" in lucky and not any(m.kind == "kong" for m in melds):
         raise ScoreError(tr("{name} needs a kong.", name=tr(PATTERNS["win-on-kong"].name)))
+    if "robbing-a-kong" in lucky:
+        check_alone(tiles, PATTERNS["robbing-a-kong"].name)
     best = max(ways, key=_worth) | {key: 1 for key in lucky}
     return {key: best[key] for key in PATTERNS if key in best}

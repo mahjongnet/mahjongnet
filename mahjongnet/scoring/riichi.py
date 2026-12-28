@@ -8,12 +8,13 @@ Seats are numbers from 0 to 3, as in zung_jung.py. Points are gains and losses, 
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
 from ..errors import ScoreError
 from ..lang import later, tr
+from . import impossible
 
 SEATS = range(4)
 BET, COUNTER, NOTEN = 1000, 100, 3000                                # a counter is paid by each of the three, or all by the discarder
@@ -217,8 +218,8 @@ def payments(value: int, winner: int, discarder: int | None, east: int) -> list[
     return paid
 
 
-def evaluate(patterns: Mapping[str, int], self_draw: bool, declared: bool = False) -> dict[str, int]:
-    """The hand's patterns, completed. Combinations that can't be are refused. That catches slips, but not every impossible hand."""
+def evaluate(patterns: Mapping[str, int], self_draw: bool, declared: bool = False, facts: Iterable[str] = ()) -> dict[str, int]:
+    """The hand's patterns, completed. Combinations that can't be are refused. `facts`: from impossible.facts."""
     for key, times in patterns.items():
         if key not in PATTERNS:
             raise ScoreError(tr("There's no pattern called “{name}”.", name=key))
@@ -237,6 +238,7 @@ def evaluate(patterns: Mapping[str, int], self_draw: bool, declared: bool = Fals
             if _clash(a, b) or _clash(b, a):
                 raise ScoreError(tr("{a} and {b} can't be counted together.", a=tr(a.name), b=tr(b.name)))
     chosen = complete(patterns, self_draw, declared)
+    impossible.check("riichi", PATTERNS, {**patterns, **chosen}, {*facts, *impossible.facts(self_draw, declared=declared)})
     if not any(key not in ("dora", "open-hand") for key in chosen):
         raise ScoreError(tr("A hand needs at least one yaku to win. Dora aren't one."))
     return chosen
@@ -375,8 +377,11 @@ def score(result: dict, options: Options = Options(), state: Mapping = START) ->
         result["patterns"], result["fu"] = riichi_tiles.patterns(
             result["tiles"], (winner - east) % 4, state["deals"] // 4 % 4, self_draw, winner in declared, result["lucky"])
     if "patterns" in result:
-        if "tiles" not in result:
-            result["patterns"] = evaluate(result["patterns"], self_draw, winner in declared)
+        facts = impossible.facts(self_draw, (winner - east) % 4, state["deals"] // 4 % 4, winner in declared)
+        if "tiles" in result:
+            impossible.check("riichi", PATTERNS, result["patterns"], facts)
+        else:
+            result["patterns"] = evaluate(result["patterns"], self_draw, winner in declared, facts)
         if "blessing-of-heaven" in result["patterns"] and winner != east:
             raise ScoreError(tr("Only East can win with {name}.", name=tr(PATTERNS["blessing-of-heaven"].name)))
         if "blessing-of-earth" in result["patterns"] and winner == east:

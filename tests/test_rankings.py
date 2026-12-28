@@ -96,4 +96,4 @@ def test_the_ruleset_that_is_played_most(browser):
     assert (found.ruleset, list(found.rulesets)) == ("orama-108", ["mcr", "orama-108"]) and board()[0] == (1, "budi", None, 160, 160)
     assert board(ruleset="mcr")[0][3] == 54
     page = budi.get("/leaderboard?rules=mcr").text
-    assert 'aria-current="page">MCR' in page and "+54" in page
+    assert re.search('aria-current="page">(<svg.*?</svg> ?)?MCR', page) and "+54" in page

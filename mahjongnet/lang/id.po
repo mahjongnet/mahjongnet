@@ -8,7 +8,7 @@ msgstr ""
 
 # ---- Zung Jung patterns
 msgid "All Sequences"
-msgstr "Semua Seri"
+msgstr "Semua Urutan"
 
 msgid "Concealed Hand"
 msgstr "Tangan Tertutup"
@@ -50,16 +50,16 @@ msgid "All Honors"
 msgstr "Semua Kehormatan"
 
 msgid "All Triplets"
-msgstr "Semua Triplet"
+msgstr "Semua Trio"
 
 msgid "Two Concealed Triplets"
-msgstr "Dua Triplet Tertutup"
+msgstr "Dua Trio Tertutup"
 
 msgid "Three Concealed Triplets"
-msgstr "Tiga Triplet Tertutup"
+msgstr "Tiga Trio Tertutup"
 
 msgid "Four Concealed Triplets"
-msgstr "Empat Triplet Tertutup"
+msgstr "Empat Trio Tertutup"
 
 msgid "One Kong"
 msgstr "Satu Kong"
@@ -74,34 +74,34 @@ msgid "Four Kong"
 msgstr "Empat Kong"
 
 msgid "Two Identical Sequences"
-msgstr "Dua Seri Identik"
+msgstr "Dua Urutan Kembar"
 
 msgid "Two Identical Sequences Twice"
-msgstr "Dua Pasang Seri Identik"
+msgstr "Dua Kali Dua Urutan Kembar"
 
 msgid "Three Identical Sequences"
-msgstr "Tiga Seri Identik"
+msgstr "Tiga Urutan Kembar"
 
 msgid "Four Identical Sequences"
-msgstr "Empat Seri Identik"
+msgstr "Empat Urutan Kembar"
 
 msgid "Three Similar Sequences"
-msgstr "Tiga Seri Serupa"
+msgstr "Tiga Urutan Serupa"
 
 msgid "Small Three Similar Triplets"
-msgstr "Tiga Triplet Serupa Kecil"
+msgstr "Tiga Trio Serupa Kecil"
 
 msgid "Three Similar Triplets"
-msgstr "Tiga Triplet Serupa"
+msgstr "Tiga Trio Serupa"
 
 msgid "Nine-Tile Straight"
-msgstr "Seri Lengkap Sembilan Ubin"
+msgstr "Urutan Lengkap Sembilan Ubin"
 
 msgid "Three Consecutive Triplets"
-msgstr "Tiga Triplet Berurutan"
+msgstr "Tiga Trio Berurutan"
 
 msgid "Four Consecutive Triplets"
-msgstr "Empat Triplet Berurutan"
+msgstr "Empat Trio Berurutan"
 
 msgid "Mixed Lesser Terminals"
 msgstr "Terminal Minor Campuran"
@@ -116,7 +116,7 @@ msgid "Pure Greater Terminals"
 msgstr "Terminal Mayor Murni"
 
 msgid "Final Draw"
-msgstr "Ambilan Terakhir"
+msgstr "Ubin Dinding Terakhir"
 
 msgid "Final Discard"
 msgstr "Buangan Terakhir"
@@ -125,7 +125,7 @@ msgid "Win on Kong"
 msgstr "Menang dari Kong"
 
 msgid "Robbing a Kong"
-msgstr "Merampas Kong"
+msgstr "Merampok Kong"
 
 msgid "Blessing of Heaven"
 msgstr "Berkah Langit"
@@ -137,7 +137,7 @@ msgid "Thirteen Terminals"
 msgstr "Tiga Belas Terminal"
 
 msgid "Seven Pairs"
-msgstr "Tujuh Pasang"
+msgstr "Tujuh Pasangan"
 
 # ---- Why a result can't be right
 msgid "There's no pattern called “{name}”."
@@ -307,7 +307,7 @@ msgid "The club needs a name."
 msgstr "Klub harus punya nama."
 
 msgid "That's enough new clubs for one day. Try again tomorrow."
-msgstr "Sudah cukup klub baru untuk hari ini. Coba lagi besok."
+msgstr "Batas klub baru untuk hari ini sudah tercapai. Coba lagi besok."
 
 msgid "Club settings"
 msgstr "Pengaturan klub"
@@ -392,7 +392,7 @@ msgid "Rounds"
 msgstr "Babak"
 
 msgid "Hands in each round"
-msgstr "Tangan per babak"
+msgstr "Permainan per babak"
 
 msgid "Minutes for each round"
 msgstr "Menit per babak"
@@ -401,10 +401,10 @@ msgid "No limit"
 msgstr "Tanpa batas"
 
 msgid "With 4, 8, 12 or 16 hands, everyone is East equally often. Leave the minutes empty for no time limit."
-msgstr "Dengan 4, 8, 12, atau 16 tangan, semua orang sama sering menjadi Timur. Kosongkan menit jika tidak ada batas waktu."
+msgstr "Dengan 4, 8, 12, atau 16 permainan, semua pemain sama seringnya menjadi Timur. Kosongkan menit jika tidak ada batas waktu."
 
 msgid "Ranking"
-msgstr "Peringkat"
+msgstr "Penentuan peringkat"
 
 msgid "Square-root match points"
 msgstr "Poin pertandingan akar kuadrat"
@@ -416,7 +416,7 @@ msgid "Match points"
 msgstr "Poin pertandingan"
 
 msgid "Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."
-msgstr "Poin setiap babak diubah menjadi akar kuadratnya: +400 menjadi +20, dan −100 menjadi −10. Satu tangan besar tidak bisa menentukan segalanya."
+msgstr "Poin setiap babak diubah menjadi akar kuadratnya: +400 menjadi +20, dan −100 menjadi −10. Jadi, satu kemenangan besar tidak langsung menentukan segalanya."
 
 msgid "Everyone's points are simply added up."
 msgstr "Poin setiap orang langsung dijumlahkan."
@@ -440,7 +440,7 @@ msgid "You can choose again for each round."
 msgstr "Anda bisa memilih lagi untuk setiap babak."
 
 msgid "Who enters scores"
-msgstr "Yang memasukkan skor"
+msgstr "Siapa yang mencatat skor"
 
 msgid "One player at each table"
 msgstr "Satu pemain di setiap meja"
@@ -452,7 +452,7 @@ msgid "More scoring rules"
 msgstr "Aturan skor lainnya"
 
 msgid "When people tie, look at"
-msgstr "Jika nilainya sama, lihat"
+msgstr "Jika nilainya sama, bandingkan"
 
 msgid "Total raw points, then a shared rank"
 msgstr "Total poin mentah, lalu berbagi peringkat"
@@ -461,7 +461,7 @@ msgid "A shared rank straight away"
 msgstr "Langsung berbagi peringkat"
 
 msgid "Penalties come off"
-msgstr "Penalti dikurangi dari"
+msgstr "Penalti dipotong dari"
 
 msgid "Before the square root is taken."
 msgstr "Sebelum diambil akar kuadratnya."
@@ -491,7 +491,7 @@ msgid "Such as Nine Gates, for 480."
 msgstr "Seperti Sembilan Gerbang, bernilai 480."
 
 msgid "Start the club's next tournaments with these rules"
-msgstr "Mulai turnamen klub berikutnya dengan aturan ini"
+msgstr "Pakai aturan ini juga untuk turnamen klub berikutnya"
 
 msgid "Create it and add players"
 msgstr "Buat dan tambah pemain"
@@ -503,7 +503,7 @@ msgid "Saved."
 msgstr "Tersimpan."
 
 msgid "A round has started, so the rules for scoring and ranking can't change any more."
-msgstr "Babak sudah dimulai, jadi aturan skor dan peringkat tidak bisa diubah lagi."
+msgstr "Sudah ada babak yang dimulai, jadi aturan skor dan peringkat tidak bisa diubah lagi."
 
 msgid "The tournament needs a name."
 msgstr "Turnamen harus punya nama."
@@ -549,7 +549,7 @@ msgid "Playing"
 msgstr "Bermain"
 
 msgid "Substitute"
-msgstr "Pengganti"
+msgstr "Cadangan"
 
 msgid "Withdrawn"
 msgstr "Mundur"
@@ -564,7 +564,7 @@ msgid "On to the rounds"
 msgstr "Lanjut ke babak"
 
 msgid "Substitutes only play to fill a table, and aren't ranked."
-msgstr "Pengganti hanya bermain untuk melengkapi meja, dan tidak masuk peringkat."
+msgstr "Pemain cadangan hanya bermain untuk melengkapi meja, dan tidak masuk peringkat."
 
 msgid "{n} player added."
 msgstr "{n} pemain ditambahkan."
@@ -573,13 +573,13 @@ msgid "{n} players added."
 msgstr "{n} pemain ditambahkan."
 
 msgid "More than one player has this name: {names}. Their numbers tell them apart, or rename them."
-msgstr "Ada lebih dari satu pemain bernama: {names}. Nomor membedakan mereka, atau ganti namanya."
+msgstr "Ada lebih dari satu pemain bernama: {names}. Mereka dibedakan dengan nomor, atau ganti saja namanya."
 
 msgid "One player will sit out each round, unless substitutes fill the table."
-msgstr "Satu pemain tidak bermain di setiap babak, kecuali ada pengganti yang melengkapi meja."
+msgstr "Satu pemain tidak ikut bermain di setiap babak, kecuali ada pemain cadangan yang melengkapi meja."
 
 msgid "{n} players will sit out each round, unless substitutes fill the table."
-msgstr "{n} pemain tidak bermain di setiap babak, kecuali ada pengganti yang melengkapi meja."
+msgstr "{n} pemain tidak ikut bermain di setiap babak, kecuali ada pemain cadangan yang melengkapi meja."
 
 msgid "Write at least one name."
 msgstr "Tulis minimal satu nama."
@@ -643,7 +643,7 @@ msgid "{n} pairs have played each other before."
 msgstr "{n} pasang pemain sudah pernah bertemu."
 
 msgid "The winds are for the first hand."
-msgstr "Angin ini untuk tangan pertama."
+msgstr "Angin ini untuk permainan pertama."
 
 msgid "Sitting out: {names}"
 msgstr "Tidak bermain: {names}"
@@ -655,7 +655,7 @@ msgid "Swap them"
 msgstr "Tukar"
 
 msgid "They've changed seats."
-msgstr "Tempat duduk mereka sudah ditukar."
+msgstr "Tempat duduk kedua pemain sudah ditukar."
 
 msgid "Pick two different players."
 msgstr "Pilih dua pemain yang berbeda."
@@ -676,10 +676,10 @@ msgid "Somebody else has changed this round. Look at it again first."
 msgstr "Orang lain sudah mengubah babak ini. Periksa lagi dulu."
 
 msgid "{n} hand"
-msgstr "{n} tangan"
+msgstr "{n} permainan"
 
 msgid "{n} hands"
-msgstr "{n} tangan"
+msgstr "{n} permainan"
 
 msgid "{n} minute"
 msgstr "{n} menit"
@@ -744,7 +744,7 @@ msgid "That didn't work"
 msgstr "Tidak berhasil"
 
 msgid "Front page"
-msgstr "Halaman depan"
+msgstr "Beranda"
 
 msgid "Skip to the page"
 msgstr "Langsung ke isi"
@@ -772,13 +772,13 @@ msgid "Print this page and put each code on its table, or show it on your phone.
 msgstr "Cetak halaman ini dan taruh setiap kode di mejanya, atau tunjukkan di ponsel Anda. Kodenya tetap sama di setiap babak."
 
 msgid "Whoever scans a code first in a round and picks their name enters that table's scores."
-msgstr "Orang pertama yang memindai kode dalam satu babak dan memilih namanya akan memasukkan skor meja itu."
+msgstr "Di setiap babak, orang pertama yang memindai kode dan memilih namanya bertugas mencatat skor meja itu."
 
 msgid "Only referees and organizers enter scores in this tournament. Players can follow their table and point out mistakes."
-msgstr "Dalam turnamen ini hanya wasit dan penyelenggara yang memasukkan skor. Pemain bisa mengikuti mejanya dan melaporkan kesalahan."
+msgstr "Dalam turnamen ini hanya wasit dan penyelenggara yang mencatat skor. Pemain bisa mengikuti mejanya dan melaporkan kesalahan."
 
 msgid "Only referees and organizers enter scores in this tournament."
-msgstr "Dalam turnamen ini hanya wasit dan penyelenggara yang memasukkan skor."
+msgstr "Dalam turnamen ini hanya wasit dan penyelenggara yang mencatat skor."
 
 msgid "Add at least four players first."
 msgstr "Tambahkan minimal empat pemain dulu."
@@ -787,7 +787,7 @@ msgid "Show this table's code"
 msgstr "Tampilkan kode meja ini"
 
 msgid "No round is being played at this table now. This page opens the table by itself once one starts."
-msgstr "Saat ini tidak ada babak yang dimainkan di meja ini. Halaman ini akan membuka mejanya sendiri begitu babak dimulai."
+msgstr "Saat ini tidak ada babak yang dimainkan di meja ini. Begitu babak dimulai, mejanya terbuka otomatis di halaman ini."
 
 msgid "This tournament is finished."
 msgstr "Turnamen ini sudah selesai."
@@ -799,31 +799,31 @@ msgid "Who are you?"
 msgstr "Siapa Anda?"
 
 msgid "One player enters the scores for this table. If that's you, pick your name."
-msgstr "Satu pemain memasukkan skor untuk meja ini. Jika itu Anda, pilih nama Anda."
+msgstr "Satu pemain mencatat skor untuk meja ini. Jika itu Anda, pilih nama Anda."
 
 msgid "Pick your name."
 msgstr "Pilih nama Anda."
 
 msgid "{name} enters the scores here. A referee can hand the role to somebody else."
-msgstr "{name} memasukkan skor di sini. Wasit bisa mengalihkan tugas ini ke orang lain."
+msgstr "{name} mencatat skor di sini. Wasit bisa mengalihkan tugas ini ke orang lain."
 
 msgid "Scores entered by {name}"
-msgstr "Skor dimasukkan oleh {name}"
+msgstr "Skor dicatat oleh {name}"
 
 msgid "Somebody else enters the scores at this table."
-msgstr "Orang lain yang memasukkan skor di meja ini."
+msgstr "Orang lain yang mencatat skor di meja ini."
 
 msgid "Scan the code on the table to enter its scores."
-msgstr "Pindai kode di meja untuk memasukkan skornya."
+msgstr "Pindai kode di meja untuk mencatat skornya."
 
 msgid "Scan the code on the table to point out a mistake."
 msgstr "Pindai kode di meja untuk melaporkan kesalahan."
 
 msgid "Let somebody else enter the scores"
-msgstr "Biarkan orang lain memasukkan skor"
+msgstr "Biarkan orang lain mencatat skor"
 
 msgid "The next person who scans the table's code can enter the scores."
-msgstr "Orang berikutnya yang memindai kode meja bisa memasukkan skor."
+msgstr "Orang berikutnya yang memindai kode meja bisa mencatat skor."
 
 msgid "Only referees and organizers can do that."
 msgstr "Hanya wasit dan penyelenggara yang bisa melakukan itu."
@@ -832,7 +832,7 @@ msgid "{n} of {all}"
 msgstr "{n} dari {all}"
 
 msgid "Hands played: {n} of {all}"
-msgstr "Tangan dimainkan: {n} dari {all}"
+msgstr "Permainan selesai: {n} dari {all}"
 
 msgid "Finished"
 msgstr "Selesai"
@@ -844,25 +844,25 @@ msgid "Being played"
 msgstr "Sedang dimainkan"
 
 msgid "Hand {n}"
-msgstr "Tangan {n}"
+msgstr "Permainan {n}"
 
 msgid "Hands"
-msgstr "Daftar tangan"
+msgstr "Daftar permainan"
 
 msgid "Edit hand {n}"
-msgstr "Ubah tangan {n}"
+msgstr "Ubah permainan {n}"
 
 msgid "Who won?"
 msgstr "Siapa yang menang?"
 
 msgid "Nobody: the wall ran out"
-msgstr "Tidak ada: ubin di tembok habis"
+msgstr "Tidak ada: seri, dinding habis"
 
 msgid "Where did the winning tile come from?"
 msgstr "Dari mana ubin kemenangannya?"
 
 msgid "The winner drew it"
-msgstr "Pemenang mengambilnya sendiri"
+msgstr "Pemenang mengambilnya sendiri dari dinding"
 
 msgid "Did somebody discard the same tile just before?"
 msgstr "Apakah baru saja ada yang membuang ubin yang sama?"
@@ -898,22 +898,22 @@ msgid "Honors"
 msgstr "Kehormatan"
 
 msgid "Triplets and kong"
-msgstr "Triplet dan kong"
+msgstr "Trio dan kong"
 
 msgid "Identical sequences"
-msgstr "Seri kembar"
+msgstr "Urutan kembar"
 
 msgid "Three suits alike"
 msgstr "Serupa di tiga jenis"
 
 msgid "Runs"
-msgstr "Seri bersambung"
+msgstr "Urutan bersambung"
 
 msgid "Terminals"
 msgstr "Terminal"
 
 msgid "Lucky wins"
-msgstr "Kemenangan mujur"
+msgstr "Keberuntungan"
 
 msgid "Special hands"
 msgstr "Tangan khusus"
@@ -925,7 +925,7 @@ msgid "Nobody pays anything."
 msgstr "Tidak ada yang membayar."
 
 msgid "Save the hand"
-msgstr "Simpan tangan"
+msgstr "Simpan permainan"
 
 msgid "Cancel"
 msgstr "Batal"
@@ -937,22 +937,22 @@ msgid "Throw away"
 msgstr "Buang"
 
 msgid "Throw this hand away? It was never sent."
-msgstr "Buang tangan ini? Tangan ini belum pernah terkirim."
+msgstr "Buang permainan ini? Hasilnya belum pernah terkirim."
 
 msgid "Hand {n}: waiting to be sent"
-msgstr "Tangan {n}: menunggu dikirim"
+msgstr "Permainan {n}: menunggu dikirim"
 
 msgid "Hand {n} wasn't taken: {why}"
-msgstr "Tangan {n} tidak diterima: {why}"
+msgstr "Permainan {n} tidak diterima: {why}"
 
 msgid "No connection. New hands are kept on this phone and sent once it's back."
-msgstr "Tidak ada koneksi. Tangan baru disimpan di ponsel ini dan dikirim begitu koneksi kembali."
+msgstr "Tidak ada koneksi. Hasil permainan baru disimpan di ponsel ini dan dikirim begitu koneksi kembali."
 
 msgid "Correcting a hand needs a connection. Try again in a moment."
-msgstr "Memperbaiki tangan butuh koneksi. Coba lagi sebentar lagi."
+msgstr "Memperbaiki hasil permainan butuh koneksi. Coba lagi sebentar lagi."
 
 msgid "Entering scores needs JavaScript."
-msgstr "Memasukkan skor memerlukan JavaScript."
+msgstr "Mencatat skor memerlukan JavaScript."
 
 msgid "Nobody won"
 msgstr "Tidak ada yang menang"
@@ -982,37 +982,37 @@ msgid "Corrected by {name}"
 msgstr "Diperbaiki oleh {name}"
 
 msgid "Entered by {name}"
-msgstr "Dimasukkan oleh {name}"
+msgstr "Dicatat oleh {name}"
 
 msgid "Before: {what}"
 msgstr "Sebelumnya: {what}"
 
 msgid "Remove this hand? It stays in the history."
-msgstr "Hapus tangan ini? Tangan ini tetap ada di riwayat."
+msgstr "Hapus permainan ini? Catatannya tetap ada di riwayat."
 
 msgid "Removed by {name}"
 msgstr "Dihapus oleh {name}"
 
 msgid "Removed hands"
-msgstr "Tangan yang dihapus"
+msgstr "Permainan yang dihapus"
 
 msgid "This hand has been removed."
-msgstr "Tangan ini sudah dihapus."
+msgstr "Permainan ini sudah dihapus."
 
 msgid "Somebody else has corrected this hand. Look at it again first."
-msgstr "Orang lain sudah memperbaiki tangan ini. Periksa lagi dulu."
+msgstr "Orang lain sudah memperbaiki permainan ini. Periksa lagi dulu."
 
 msgid "All {n} hands have been played at this table."
-msgstr "Semua {n} tangan sudah dimainkan di meja ini."
+msgstr "Semua {n} permainan di meja ini sudah selesai."
 
 msgid "We've finished, though not all hands were played"
-msgstr "Kami sudah selesai, meski belum semua tangan dimainkan"
+msgstr "Kami sudah selesai, meski belum semua permainan dimainkan"
 
 msgid "Open the table again"
 msgstr "Buka lagi meja ini"
 
 msgid "This table has finished. Open it again to add a hand."
-msgstr "Meja ini sudah selesai. Buka lagi untuk menambahkan tangan."
+msgstr "Meja ini sudah selesai. Buka lagi untuk menambahkan permainan."
 
 msgid "Is something wrong?"
 msgstr "Ada yang salah?"
@@ -1021,7 +1021,7 @@ msgid "What should it be?"
 msgstr "Seharusnya bagaimana?"
 
 msgid "Is a hand missing, or something else wrong?"
-msgstr "Ada tangan yang terlewat, atau kesalahan lain?"
+msgstr "Ada permainan yang terlewat, atau kesalahan lain?"
 
 msgid "Say what's wrong."
 msgstr "Jelaskan apa yang salah."
@@ -1089,13 +1089,13 @@ msgid "Open the tournament again"
 msgstr "Buka lagi turnamen ini"
 
 msgid "Leaderboard"
-msgstr "Papan peringkat"
+msgstr "Klasemen"
 
 msgid "Final results"
 msgstr "Hasil akhir"
 
 msgid "Live"
-msgstr "Langsung"
+msgstr "Live"
 
 msgid "Rank"
 msgstr "Peringkat"
@@ -1104,7 +1104,7 @@ msgid "Round"
 msgstr "Babak"
 
 msgid "Round {n} is being played, so these places can still change. This page updates by itself."
-msgstr "Babak {n} sedang dimainkan, jadi peringkat ini masih bisa berubah. Halaman ini memperbarui diri sendiri."
+msgstr "Babak {n} sedang dimainkan, jadi peringkat ini masih bisa berubah. Halaman ini diperbarui otomatis."
 
 msgid "Penalties"
 msgstr "Penalti"
@@ -1138,10 +1138,10 @@ msgid "Tiles in the hand"
 msgstr "Ubin di tangan"
 
 msgid "Open sequence"
-msgstr "Seri terbuka"
+msgstr "Urutan terbuka"
 
 msgid "Open triplet"
-msgstr "Triplet terbuka"
+msgstr "Trio terbuka"
 
 msgid "Open kong"
 msgstr "Kong terbuka"
@@ -1150,16 +1150,16 @@ msgid "Concealed kong"
 msgstr "Kong tertutup"
 
 msgid "Tap the sequence's lowest tile."
-msgstr "Ketuk ubin terkecil dari seri itu."
+msgstr "Ketuk ubin terkecil dari urutan itu."
 
 msgid "Which tile won?"
-msgstr "Ubin mana yang memenangkan?"
+msgstr "Yang mana ubin kemenangannya?"
 
 msgid "Tiles still to add: {n}"
 msgstr "Ubin yang masih kurang: {n}"
 
 msgid "These tiles aren't a winning hand."
-msgstr "Ubin-ubin ini bukan tangan yang menang."
+msgstr "Ubin-ubin ini belum membentuk tangan yang menang."
 
 msgid "No patterns: a chicken hand."
 msgstr "Tanpa pola: tangan ayam."
@@ -1168,10 +1168,10 @@ msgid "{name} needs a kong."
 msgstr "{name} hanya berlaku jika ada kong."
 
 msgid "A winning hand has 14 tiles, and one more for each kong."
-msgstr "Tangan yang menang punya 14 ubin, ditambah satu untuk setiap kong."
+msgstr "Tangan yang menang terdiri dari 14 ubin, ditambah satu untuk setiap kong."
 
 msgid "There are only four of each tile."
-msgstr "Setiap ubin hanya ada empat."
+msgstr "Setiap ubin hanya ada empat buah."
 
 msgid "East wind"
 msgstr "Angin timur"
@@ -1208,7 +1208,7 @@ msgid "Read the tiles from a photo"
 msgstr "Baca ubin dari foto"
 
 msgid "Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone."
-msgstr "Jajarkan ubin menghadap ke atas dan tidak terbalik, lalu foto hanya tangan itu. Beri sedikit jarak pada set terbuka dan ubin kemenangan. Fotonya tetap di ponsel ini."
+msgstr "Jajarkan ubin menghadap ke atas dan tidak terbalik, lalu foto ubin di tangan itu saja. Beri sedikit jarak untuk set terbuka dan ubin kemenangan. Fotonya tetap di ponsel ini."
 
 msgid "Looking for the tiles…"
 msgstr "Mencari ubin…"
@@ -1245,7 +1245,7 @@ msgid "Write the time like this: 19:00."
 msgstr "Tulis jamnya seperti ini: 19:00."
 
 msgid "Places"
-msgstr "Tempat yang tersedia"
+msgstr "Kuota"
 
 msgid "Sign-up for this tournament is closed. Ask the organizers."
 msgstr "Pendaftaran turnamen ini sudah ditutup. Hubungi penyelenggara."
@@ -1281,7 +1281,7 @@ msgid "That's many sign-ups in a short time. Try again in {time}."
 msgstr "Terlalu banyak pendaftaran dalam waktu singkat. Coba lagi dalam {time}."
 
 msgid "All places are taken, so {name} is on the waiting list."
-msgstr "Semua tempat sudah terisi, jadi {name} masuk daftar tunggu."
+msgstr "Kuota sudah penuh, jadi {name} masuk daftar tunggu."
 
 msgid "{name} is on the list."
 msgstr "{name} sudah masuk daftar."
@@ -1308,10 +1308,10 @@ msgid "Sign up to play"
 msgstr "Daftar untuk bermain"
 
 msgid "Places left: {n} of {all}."
-msgstr "Sisa tempat: {n} dari {all}."
+msgstr "Sisa kuota: {n} dari {all}."
 
 msgid "All places are taken, but you can join the waiting list."
-msgstr "Semua tempat sudah terisi, tetapi Anda bisa masuk daftar tunggu."
+msgstr "Kuota sudah penuh, tetapi Anda bisa masuk daftar tunggu."
 
 msgid "Your name"
 msgstr "Nama Anda"
@@ -1335,7 +1335,7 @@ msgid "People can also sign up themselves on the tournament's page, until you dr
 msgstr "Orang juga bisa mendaftar sendiri di halaman turnamen, sampai Anda mengundi babak pertama. Kirimkan alamatnya: {address}"
 
 msgid "Until the first round is drawn, places that become free go to the waiting list."
-msgstr "Sampai babak pertama diundi, tempat yang kosong diberikan kepada daftar tunggu."
+msgstr "Sampai babak pertama diundi, kuota yang kosong diberikan kepada daftar tunggu."
 
 msgid "Start time (optional)"
 msgstr "Jam mulai (opsional)"
@@ -1353,16 +1353,16 @@ msgid "You paste in the names."
 msgstr "Anda menempelkan nama-namanya."
 
 msgid "They can also cancel by themselves."
-msgstr "Mereka juga bisa membatalkan sendiri."
+msgstr "Pemain juga bisa membatalkan sendiri."
 
 msgid "The easiest for players, but anyone can write any name."
 msgstr "Paling mudah bagi pemain, tetapi siapa saja bisa menulis nama apa saja."
 
 msgid "Places (optional)"
-msgstr "Jumlah tempat (opsional)"
+msgstr "Kuota (opsional)"
 
 msgid "Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out."
-msgstr "Pendaftar setelah itu masuk daftar tunggu. Pilih kelipatan empat agar tidak ada yang absen bermain."
+msgstr "Pendaftar berikutnya masuk daftar tunggu. Pilih kelipatan empat agar semua pemain kebagian meja."
 
 msgid "With the same players as {name}"
 msgstr "Dengan pemain yang sama seperti {name}"
@@ -1420,10 +1420,10 @@ msgid "Invitations"
 msgstr "Undangan"
 
 msgid "Send somebody a link, or let them scan its code. With it they can make an account on this server."
-msgstr "Kirimkan tautannya kepada seseorang, atau biarkan mereka memindai kodenya. Dengan itu mereka bisa membuat akun di server ini."
+msgstr "Kirim tautan ini, atau tunjukkan kodenya untuk dipindai. Penerimanya bisa membuat akun di server ini."
 
 msgid "Send somebody a link, or let them scan its code. With it they can make an account and start clubs. Clubs then invite their own people."
-msgstr "Kirimkan tautannya kepada seseorang, atau biarkan mereka memindai kodenya. Dengan itu mereka bisa membuat akun dan klub. Setelah itu klub mengundang orangnya sendiri."
+msgstr "Kirim tautan ini, atau tunjukkan kodenya untuk dipindai. Penerimanya bisa membuat akun dan klub. Setelah itu klub mengundang anggotanya sendiri."
 
 msgid "Invite them as"
 msgstr "Undang sebagai"
@@ -1486,7 +1486,7 @@ msgid "Invite people"
 msgstr "Undang orang"
 
 msgid "If they don't have an account yet, send them an invitation instead."
-msgstr "Jika mereka belum punya akun, kirimkan undangan."
+msgstr "Jika orangnya belum punya akun, kirimkan undangan."
 
 msgid "Invited by {name}."
 msgstr "Diundang oleh {name}."
@@ -1662,7 +1662,7 @@ msgid "A hand without any pattern can't win."
 msgstr "Tangan tanpa pola tidak bisa menang."
 
 msgid "In ORAMA 108 a round is always 8 hands, and has no time limit."
-msgstr "Di ORAMA 108, satu babak selalu 8 tangan, tanpa batas waktu."
+msgstr "Di ORAMA 108, satu babak selalu 8 permainan, tanpa batas waktu."
 
 msgid "Red flower {n}"
 msgstr "Bunga merah {n}"
@@ -1671,7 +1671,7 @@ msgid "Black flower {n}"
 msgstr "Bunga hitam {n}"
 
 msgid "Not those that are jokers in this hand."
-msgstr "Kecuali bunga yang menjadi joker di tangan ini."
+msgstr "Kecuali bunga yang menjadi joker di permainan ini."
 
 msgid "The winner's KANG are counted from the tiles."
 msgstr "KANG pemenang dihitung dari ubinnya."
@@ -1681,13 +1681,13 @@ msgid "Casual play"
 msgstr "Main santai"
 
 msgid "New casual game"
-msgstr "Permainan santai baru"
+msgstr "Sesi santai baru"
 
 msgid "Your casual games"
-msgstr "Permainan santai Anda"
+msgstr "Sesi santai Anda"
 
 msgid "One table, for as many hands as you like. You enter the scores, and can change who plays between hands."
-msgstr "Satu meja, untuk berapa pun tangan yang Anda mau. Anda yang mencatat skor, dan pemain bisa diganti di antara tangan."
+msgstr "Satu meja, sebanyak apa pun permainan yang Anda mau. Anda yang mencatat skor, dan pemain bisa berganti di antara permainan."
 
 msgid "Who sits where?"
 msgstr "Siapa duduk di mana?"
@@ -1720,7 +1720,7 @@ msgid "Change players"
 msgstr "Ganti pemain"
 
 msgid "From the next hand on. Everyone keeps their points, also those who come back later. The change is shown among the hands."
-msgstr "Mulai tangan berikutnya. Semua tetap memiliki poinnya, juga yang nanti kembali bermain. Pergantian terlihat di daftar tangan."
+msgstr "Mulai permainan berikutnya. Poin semua pemain tetap tersimpan, juga milik yang nanti kembali bermain. Pergantian terlihat di daftar permainan."
 
 msgid "Correct a name"
 msgstr "Perbaiki nama"
@@ -1729,13 +1729,13 @@ msgid "New name"
 msgstr "Nama baru"
 
 msgid "For the same person, who keeps their points. With @ and a username, the game is also in their list."
-msgstr "Untuk orang yang sama, dan poinnya tetap. Dengan @ dan nama pengguna, permainan ini juga muncul di daftarnya."
+msgstr "Untuk orang yang sama, dan poinnya tetap. Dengan @ dan nama pengguna, sesi ini juga muncul di daftarnya."
 
 msgid "End the game"
-msgstr "Akhiri permainan"
+msgstr "Akhiri sesi"
 
 msgid "Take your account out of this game"
-msgstr "Keluarkan akun Anda dari permainan ini"
+msgstr "Keluarkan akun Anda dari sesi ini"
 
 msgid "Your name stays in the scores, like a guest's, but it no longer leads to your account."
 msgstr "Nama Anda tetap ada di skor seperti nama tamu, tetapi tidak lagi terhubung ke akun Anda."
@@ -1747,34 +1747,34 @@ msgid "Let others follow the scores"
 msgstr "Biarkan orang lain mengikuti skornya"
 
 msgid "They scan this code or open the page's address, without an account. Only you can change anything."
-msgstr "Mereka memindai kode ini atau membuka alamat halaman ini, tanpa akun. Hanya Anda yang bisa mengubah sesuatu."
+msgstr "Cukup pindai kode ini atau buka alamat halaman ini, tanpa akun. Hanya Anda yang bisa mengubah sesuatu."
 
 msgid "They scan this code or open the page's address, without an account."
-msgstr "Mereka memindai kode ini atau membuka alamat halaman ini, tanpa akun."
+msgstr "Cukup pindai kode ini atau buka alamat halaman ini, tanpa akun."
 
 msgid "Delete the game"
-msgstr "Hapus permainan"
+msgstr "Hapus sesi"
 
 msgid "Delete it with all its scores, for everyone. This can't be undone."
 msgstr "Hapus beserta semua skornya, untuk semua orang. Ini tidak bisa dibatalkan."
 
 msgid "The game is deleted."
-msgstr "Permainan sudah dihapus."
+msgstr "Sesi sudah dihapus."
 
 msgid "Tick the box to delete it."
 msgstr "Centang kotaknya untuk menghapus."
 
 msgid "The players are changed, from the next hand on."
-msgstr "Pemain sudah diganti, mulai tangan berikutnya."
+msgstr "Pemain sudah diganti, mulai permainan berikutnya."
 
 msgid "You've been logged out. Log in again to send this hand."
-msgstr "Anda sudah keluar. Masuk lagi untuk mengirim tangan ini."
+msgstr "Anda sudah keluar. Masuk lagi untuk mengirim hasil permainan ini."
 
 msgid "Only {name}, who opened this table, can do that."
 msgstr "Hanya {name}, yang membuka meja ini, yang bisa melakukannya."
 
 msgid "This game has ended."
-msgstr "Permainan ini sudah berakhir."
+msgstr "Sesi ini sudah berakhir."
 
 msgid "There's no account called {name} on this server. For a guest, leave out the @."
 msgstr "Tidak ada akun bernama {name} di server ini. Untuk tamu, jangan pakai @."
@@ -1786,7 +1786,7 @@ msgid "Each player can only have one seat. Add an initial if two guests have the
 msgstr "Setiap pemain hanya bisa menempati satu kursi. Tambahkan inisial jika dua tamu bernama sama."
 
 msgid "A game can have {n} players at most."
-msgstr "Satu permainan paling banyak {n} pemain."
+msgstr "Satu sesi paling banyak {n} pemain."
 
 msgid "That's many new tables in a short time. Try again in {time}."
 msgstr "Terlalu banyak meja baru dalam waktu singkat. Coba lagi dalam {time}."
@@ -1795,16 +1795,16 @@ msgid "Pick a player and write their name."
 msgstr "Pilih pemain dan tulis namanya."
 
 msgid "{name} is in this game already."
-msgstr "{name} sudah ada di permainan ini."
+msgstr "{name} sudah ada di sesi ini."
 
 msgid "A game can have {n} hands at most. Open another table to play on."
-msgstr "Satu permainan paling banyak {n} tangan. Buka meja lain untuk melanjutkan."
+msgstr "Satu sesi paling banyak {n} permainan. Buka meja lain untuk melanjutkan."
 
 msgid "The players have changed. Reload the page and enter the hand again."
-msgstr "Pemainnya sudah berganti. Muat ulang halaman dan masukkan lagi tangannya."
+msgstr "Pemainnya sudah berganti. Muat ulang halaman, lalu catat lagi permainannya."
 
 msgid "Hands played"
-msgstr "Tangan"
+msgstr "Permainan"
 
 msgid "Nobody like that has an account here."
 msgstr "Tidak ada yang seperti itu punya akun di sini."
@@ -1852,7 +1852,7 @@ msgid "{name} invites you to be a member of {club}."
 msgstr "{name} mengundang Anda menjadi anggota {club}."
 
 msgid "They belong to the club, but can't change anything in it."
-msgstr "Mereka menjadi anggota klub, tetapi tidak bisa mengubah apa pun di dalamnya."
+msgstr "Menjadi anggota klub, tetapi tidak bisa mengubah apa pun di dalamnya."
 
 msgid "Only the club's members can do that."
 msgstr "Hanya anggota klub yang bisa melakukan itu."
@@ -1864,25 +1864,25 @@ msgid "People in the club"
 msgstr "Orang-orang di klub"
 
 msgid "To make them a member of your club as well, invite them there:"
-msgstr "Agar mereka juga menjadi anggota klub Anda, undang mereka di sana:"
+msgstr "Agar orang ini juga menjadi anggota klub Anda, undang dari sana:"
 
 msgid "Send somebody a link, or let them scan its code. With it they become a member of {club}, and make an account if they have none."
-msgstr "Kirimkan tautan kepada seseorang, atau biarkan mereka memindai kodenya. Dengan itu mereka menjadi anggota {club}, dan membuat akun jika belum punya."
+msgstr "Kirim tautan ini, atau tunjukkan kodenya untuk dipindai. Penerimanya menjadi anggota {club}, dan membuat akun jika belum punya."
 
 msgid "Organizers can change everything. Referees see each round before it starts, correct scores and give penalties. Members can't change anything."
-msgstr "Panitia bisa mengubah semuanya. Wasit melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti. Anggota tidak bisa mengubah apa pun."
+msgstr "Penyelenggara bisa mengubah semuanya. Wasit bisa melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti. Anggota tidak bisa mengubah apa pun."
 
 msgid "Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named."
-msgstr "Siapa pun bisa menonton permainan dan menemukannya di catatan setelahnya, tanpa akun. Pakailah nama panggilan untuk tamu yang tidak ingin disebut namanya."
+msgstr "Siapa pun bisa menonton sesi ini dan nanti menemukannya di riwayat, tanpa akun. Pakailah nama panggilan untuk tamu yang tidak ingin disebut namanya."
 
 msgid "Being played now"
 msgstr "Sedang dimainkan"
 
 msgid "Log of finished games"
-msgstr "Catatan permainan yang selesai"
+msgstr "Riwayat sesi yang sudah selesai"
 
 msgid "Every tournament and casual game that's over, with all its hands."
-msgstr "Semua turnamen dan main santai yang sudah selesai, lengkap dengan setiap tangan."
+msgstr "Semua turnamen dan sesi santai yang sudah selesai, lengkap dengan setiap permainannya."
 
 msgid "Tournament"
 msgstr "Turnamen"
@@ -1937,13 +1937,13 @@ msgid "A hand needs at least {n} points to win here, without its flowers."
 msgstr "Tangan perlu setidaknya {n} poin untuk menang di sini, tanpa menghitung bunga."
 
 msgid "A later hand doesn't fit any more: {why}"
-msgstr "Tangan sesudahnya tidak cocok lagi: {why}"
+msgstr "Permainan sesudahnya tidak cocok lagi: {why}"
 
 msgid "A penalty is from 1 to {n} points."
 msgstr "Penalti antara 1 dan {n} poin."
 
 msgid "A self-drawn win is counted by itself. Patterns that are part of another one can't be chosen beside it."
-msgstr "Menang dengan mengambil sendiri dihitung otomatis. Pola yang sudah termasuk dalam pola lain tidak bisa dipilih bersamanya."
+msgstr "Menang sendiri dihitung otomatis. Pola yang sudah termasuk dalam pola lain tidak bisa dipilih bersamanya."
 
 msgid "All Chows"
 msgstr "Semua Chow"
@@ -1973,7 +1973,7 @@ msgid "All Types"
 msgstr "Semua Golongan"
 
 msgid "An MCR round is usually 16 hands: four with each prevalent wind."
-msgstr "Satu babak MCR biasanya 16 tangan: empat untuk setiap angin babak."
+msgstr "Satu babak MCR biasanya 16 permainan: empat untuk setiap angin putaran."
 
 msgid "Before the places at the table are decided."
 msgstr "Sebelum peringkat di meja ditentukan."
@@ -1985,7 +1985,7 @@ msgid "Chombo by {name}"
 msgstr "Chombo oleh {name}"
 
 msgid "Chombo: the hand is played again."
-msgstr "Chombo: tangan ini dimainkan ulang."
+msgstr "Chombo: permainan ini diulang."
 
 msgid "Closed Wait"
 msgstr "Menunggu Tengah"
@@ -1994,10 +1994,10 @@ msgid "Concealed Kong"
 msgstr "Kong Tertutup"
 
 msgid "Declared riichi: {names}"
-msgstr "Menyatakan riichi: {names}"
+msgstr "Deklarasi riichi: {names}"
 
 msgid "Did somebody feed the last set of a yakuman?"
-msgstr "Apakah ada yang memberi set terakhir untuk yakuman?"
+msgstr "Apakah ada yang membuang ubin untuk set terakhir sebuah yakuman?"
 
 msgid "Double Pung"
 msgstr "Pung Ganda"
@@ -2060,10 +2060,10 @@ msgid "Han"
 msgstr "Han"
 
 msgid "Hand {n}: another win on the same tile"
-msgstr "Tangan {n}: menang juga dengan ubin yang sama"
+msgstr "Permainan {n}: menang juga dengan ubin yang sama"
 
 msgid "In Riichi, 8 is an east round and a south round, and 4 is only an east round. Hands that are repeated because East won or was tenpai come on top."
-msgstr "Dalam Riichi, 8 berarti babak timur dan babak selatan, dan 4 berarti babak timur saja. Tangan yang diulang karena Timur menang atau tenpai tidak ikut dihitung."
+msgstr "Dalam Riichi, 8 berarti putaran Timur dan Selatan, dan 4 berarti putaran Timur saja. Permainan yang diulang karena Timur menang atau tenpai tidak ikut dihitung."
 
 msgid "It costs 20,000 points of the tournament score, after the uma."
 msgstr "Dikurangi 20.000 poin dari skor turnamen, setelah uma."
@@ -2081,7 +2081,7 @@ msgid "Last Tile Claim"
 msgstr "Menang dari Buangan Terakhir"
 
 msgid "Last Tile Draw"
-msgstr "Menang dari Ubin Terakhir"
+msgstr "Menang dari Ubin Dinding Terakhir"
 
 msgid "Leave the flowers out of it."
 msgstr "Jangan ikutkan bunga."
@@ -2144,7 +2144,7 @@ msgid "Nobody: a chombo"
 msgstr "Tidak ada: chombo"
 
 msgid "Not if somebody won on the very tile that was discarded with it."
-msgstr "Tidak dihitung jika ada yang menang tepat dari ubin yang dibuang saat menyatakannya."
+msgstr "Tidak dihitung jika ada yang menang tepat dari ubin yang dibuang saat deklarasi."
 
 msgid "Oka"
 msgstr "Oka"
@@ -2174,7 +2174,7 @@ msgid "Points with a bonus for places at the table"
 msgstr "Poin dengan bonus untuk peringkat di meja"
 
 msgid "Prevalent Wind"
-msgstr "Angin Babak"
+msgstr "Angin Putaran"
 
 msgid "Pung of Terminals or Honors"
 msgstr "Pung Terminal atau Kehormatan"
@@ -2204,16 +2204,16 @@ msgid "Reversible Tiles"
 msgstr "Ubin Simetris"
 
 msgid "Robbing the Kong"
-msgstr "Merebut Kong"
+msgstr "Merampok Kong"
 
 msgid "Seat Wind"
-msgstr "Angin Kursi"
+msgstr "Angin Duduk"
 
 msgid "Self-Drawn"
-msgstr "Mengambil Sendiri"
+msgstr "Menang Sendiri"
 
 msgid "Seven Shifted Pairs"
-msgstr "Tujuh Pasang Berurutan"
+msgstr "Tujuh Pasangan Berurutan"
 
 msgid "Short Straight"
 msgstr "Deret Pendek"
@@ -2231,7 +2231,7 @@ msgid "Tenpai: {names}"
 msgstr "Tenpai: {names}"
 
 msgid "The first at a table gets 4, the second 2, the third 1. Those who tie share theirs. Total points decide between equals."
-msgstr "Yang pertama di meja mendapat 4, kedua 2, ketiga 1. Yang seri berbagi. Jika sama, total poin menentukan."
+msgstr "Yang pertama di meja mendapat 4, kedua 2, ketiga 1. Jika nilainya sama, poin itu dibagi. Peringkat yang sama ditentukan oleh total poin."
 
 msgid "The first gets 10,000 more and the second 5,000. The third loses 5,000 and the fourth 10,000."
 msgstr "Yang pertama mendapat tambahan 10.000 dan kedua 5.000. Yang ketiga kehilangan 5.000 dan keempat 10.000."
@@ -2246,16 +2246,16 @@ msgid "The first gets 30,000 more and the second 10,000. The third loses 10,000 
 msgstr "Yang pertama mendapat tambahan 30.000 dan kedua 10.000. Yang ketiga kehilangan 10.000 dan keempat 30.000."
 
 msgid "The hand before says that somebody else won on the same tile. Enter their hand, or correct that one."
-msgstr "Menurut tangan sebelumnya, ada lagi yang menang dengan ubin yang sama. Masukkan tangannya, atau perbaiki tangan sebelumnya."
+msgstr "Menurut permainan sebelumnya, ada lagi yang menang dengan ubin yang sama. Catat kemenangannya, atau perbaiki permainan sebelumnya."
 
 msgid "The hand is played again, and riichi bets are given back."
-msgstr "Tangan ini dimainkan ulang, dan taruhan riichi dikembalikan."
+msgstr "Permainan ini diulang, dan taruhan riichi dikembalikan."
 
 msgid "The next hand was won on the same tile."
-msgstr "Tangan berikutnya menang dengan ubin yang sama."
+msgstr "Permainan berikutnya dimenangkan dengan ubin yang sama."
 
 msgid "The others get what a self-drawn mangan would have cost them."
-msgstr "Pemain lain mendapat sebesar yang harus mereka bayar untuk mangan yang diambil sendiri."
+msgstr "Setiap pemain lain mendapat poin sebesar yang akan ia bayar untuk mangan menang sendiri."
 
 msgid "Thirteen Orphans"
 msgstr "Tiga Belas Yatim"
@@ -2297,7 +2297,7 @@ msgid "Uma"
 msgstr "Uma"
 
 msgid "Uma and oka are added when you end the game, if the same four have played all of it."
-msgstr "Uma dan oka ditambahkan saat Anda mengakhiri permainan, jika empat pemain yang sama bermain dari awal sampai akhir."
+msgstr "Uma dan oka ditambahkan saat Anda mengakhiri sesi, jika empat pemain yang sama bermain dari awal sampai akhir."
 
 msgid "Upper Four"
 msgstr "Empat Atas"
@@ -2312,13 +2312,13 @@ msgid "Where there are two numbers, the second is for an open hand. Riichi, and 
 msgstr "Jika ada dua angka, yang kedua untuk tangan terbuka. Riichi, dan mengambil sendiri dengan tangan tertutup, dihitung otomatis."
 
 msgid "Who had declared riichi?"
-msgstr "Siapa yang menyatakan riichi?"
+msgstr "Siapa yang deklarasi riichi?"
 
 msgid "Who was tenpai?"
 msgstr "Siapa yang tenpai?"
 
 msgid "Whoever declared riichi can't have open sets."
-msgstr "Yang menyatakan riichi tidak boleh punya set terbuka."
+msgstr "Pemain yang deklarasi riichi tidak boleh punya set terbuka."
 
 msgid "Whoever discarded the third set of dragons or the fourth set of winds, when the others were already open, is liable. They pay for a self-drawn win alone, and share the payment with anyone else who discards the winning tile."
 msgstr "Yang membuang ubin untuk set naga ketiga atau set angin keempat, saat set lainnya sudah terbuka, ikut menanggung. Ia membayar sendirian jika pemenang mengambil sendiri, dan berbagi pembayaran dengan pemain lain yang membuang ubin kemenangan."
@@ -2333,10 +2333,10 @@ msgid "Yakuhai: dragons"
 msgstr "Yakuhai: naga"
 
 msgid "Yakuhai: round wind"
-msgstr "Yakuhai: angin babak"
+msgstr "Yakuhai: angin putaran"
 
 msgid "Yakuhai: seat wind"
-msgstr "Yakuhai: angin kursi"
+msgstr "Yakuhai: angin duduk"
 
 msgid "Yakuman"
 msgstr "Yakuman"
@@ -2354,7 +2354,7 @@ msgid "{name} is liable"
 msgstr "{name} ikut menanggung"
 
 msgid "{name} needs a winner who declared riichi."
-msgstr "{name} perlu pemenang yang menyatakan riichi."
+msgstr "{name} hanya berlaku jika pemenang deklarasi riichi."
 
 msgid "{n} counter"
 msgstr "{n} honba"
@@ -2369,7 +2369,7 @@ msgid "{n} riichi bets on the table"
 msgstr "{n} taruhan riichi di meja"
 
 msgid "{wind} round, hand {n}"
-msgstr "Babak {wind}, tangan {n}"
+msgstr "Putaran {wind}, permainan {n}"
 
 msgid "Would you rather read this in English?"
 msgstr "Mau membaca ini dalam Bahasa Indonesia?"
@@ -2420,22 +2420,22 @@ msgid "Jokers and flowers: {n} points"
 msgstr "Joker dan bunga: {n} poin"
 
 msgid "Is this game over, and {name} forgot to end it? You can do that for them. The scores stay, and they can still play on."
-msgstr "Apakah permainan ini sudah selesai, tetapi {name} lupa mengakhirinya? Anda bisa mengakhirinya. Skor tetap tersimpan, dan {name} masih bisa melanjutkannya."
+msgstr "Apakah sesi ini sudah selesai, tetapi {name} lupa mengakhirinya? Anda bisa mengakhirinya. Skor tetap tersimpan, dan {name} masih bisa melanjutkannya."
 
 msgid "The game is ended. {name} can still play on."
-msgstr "Permainan diakhiri. {name} masih bisa melanjutkannya."
+msgstr "Sesi diakhiri. {name} masih bisa melanjutkannya."
 
 msgid "Casual tables still open"
 msgstr "Meja santai yang masih terbuka"
 
 msgid "If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list."
-msgstr "Jika permainan sudah selesai tetapi belum diakhiri, Anda bisa mengakhirinya di halamannya. Hanya penyelenggara dan wasit yang melihat daftar ini."
+msgstr "Jika sesi sudah selesai tetapi belum diakhiri, Anda bisa mengakhirinya di halamannya. Hanya penyelenggara dan wasit yang melihat daftar ini."
 
 msgid "You can only choose a club that you belong to."
 msgstr "Anda hanya bisa memilih klub yang Anda ikuti."
 
 msgid "Choose which club this game belongs to, if any."
-msgstr "Pilih klub untuk permainan ini, atau tanpa klub."
+msgstr "Pilih klub untuk sesi ini, atau tanpa klub."
 
 msgid "Which club is it for?"
 msgstr "Untuk klub mana?"
@@ -2444,7 +2444,7 @@ msgid "No club"
 msgstr "Tanpa klub"
 
 msgid "The club's organizers and referees can end the game if you forget to."
-msgstr "Penyelenggara dan wasit klub bisa mengakhiri permainan jika Anda lupa."
+msgstr "Penyelenggara dan wasit klub bisa mengakhiri sesi jika Anda lupa."
 
 msgid "Change the club"
 msgstr "Ganti klub"
@@ -2477,7 +2477,7 @@ msgid "They drew the winning tile as the extra one for a kong."
 msgstr "Ubin kemenangan diambil sebagai ubin tambahan setelah kong."
 
 msgid "They won on the tile that somebody was adding to an open triplet."
-msgstr "Menang dari ubin yang sedang ditambahkan pemain lain ke triplet terbuka."
+msgstr "Menang dari ubin yang sedang ditambahkan pemain lain ke trio terbuka."
 
 msgid "East won with the first 14 tiles."
 msgstr "Timur menang dengan 14 ubin pertama."
@@ -2510,7 +2510,7 @@ msgid "Own wind: {wind}"
 msgstr "Angin sendiri: {wind}"
 
 msgid "After hand {n}"
-msgstr "Setelah tangan {n}"
+msgstr "Setelah permainan {n}"
 
 msgid "{new} replaced {old}"
 msgstr "{new} menggantikan {old}"
@@ -2528,7 +2528,7 @@ msgid "Tables on this phone"
 msgstr "Meja di ponsel ini"
 
 msgid "You can go on scoring at these. New hands are sent once the connection is back."
-msgstr "Anda bisa terus mengisi skor di sini. Tangan baru dikirim setelah koneksi kembali."
+msgstr "Anda bisa terus mencatat skor di sini. Hasil permainan baru dikirim setelah koneksi kembali."
 
 msgid "Install the app"
 msgstr "Pasang aplikasi"
@@ -2561,7 +2561,7 @@ msgid "Android"
 msgstr "Android"
 
 msgid "Open the browser's menu, the three dots."
-msgstr "Buka menu peramban, yaitu tiga titik."
+msgstr "Buka menu browser, yaitu tiga titik."
 
 msgid "Choose “Install app” or “Add to Home screen”."
 msgstr "Pilih “Instal aplikasi” atau “Tambahkan ke layar utama”."
@@ -2609,13 +2609,13 @@ msgid "KANG bonuses, penalties and dead hands"
 msgstr "Bonus KANG, penalti, dan tangan mati"
 
 msgid "Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand."
-msgstr "Catat saat terjadi, atau di akhir permainan. Ponsel ini menyimpannya sampai tangan disimpan."
+msgstr "Catat saat terjadi, atau di akhir permainan. Ponsel ini menyimpannya sampai permainan disimpan."
 
 msgid "Dead hand"
 msgstr "Tangan mati"
 
 msgid "A concealed KANG gives its player 6 at once and any other KANG 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win."
-msgstr "KANG tertutup langsung memberi pemainnya 6 poin dan KANG lain 3 poin, siapa pun yang menang. Poin ini tidak dihitung dalam nilai tangan yang menang. Penalti, misalnya karena menang palsu, memberi 5 poin kepada setiap pemain lain dan membuat tangannya mati. Pemain dengan tangan mati tetap bermain, tetapi tidak bisa menang."
+msgstr "KANG tertutup langsung memberi pemainnya 6 poin dan KANG lain 3 poin, siapa pun yang menang. Poin ini tidak dihitung dalam nilai tangan yang menang. Penalti, misalnya karena HU palsu, memberi 5 poin kepada setiap pemain lain dan membuat tangannya mati. Pemain dengan tangan mati tetap bermain, tetapi tidak bisa menang."
 
 msgid "Noted: {what}"
 msgstr "Tercatat: {what}"
@@ -2669,7 +2669,7 @@ msgid "{n} points each for {names}"
 msgstr "Masing-masing {n} poin untuk {names}"
 
 msgid "Don't give it here if it was already entered with a hand at the table: it would count twice."
-msgstr "Jangan berikan di sini jika sudah dicatat bersama suatu tangan di meja, karena akan dihitung dua kali."
+msgstr "Jangan berikan di sini jika sudah dicatat bersama suatu permainan di meja, karena akan dihitung dua kali."
 
 msgid "All known players"
 msgstr "Semua pemain yang dikenal"
@@ -2681,7 +2681,7 @@ msgid "Each ruleset has its own list, because their points can't be compared."
 msgstr "Setiap aturan punya daftar sendiri karena poinnya tidak bisa dibandingkan."
 
 msgid "Leaderboards of clubs"
-msgstr "Papan peringkat klub"
+msgstr "Klasemen klub"
 
 msgid "Next"
 msgstr "Berikutnya"
@@ -2699,7 +2699,7 @@ msgid "Players of this server"
 msgstr "Pemain server ini"
 
 msgid "Points from finished tournaments and casual games."
-msgstr "Poin dari turnamen dan permainan santai yang sudah selesai."
+msgstr "Poin dari turnamen dan sesi santai yang sudah selesai."
 
 msgid "Previous"
 msgstr "Sebelumnya"
@@ -2732,10 +2732,10 @@ msgid "Everyone can see your profile, also people without an account."
 msgstr "Semua orang bisa melihat profil Anda, juga orang tanpa akun."
 
 msgid "Everyone in the club gets it as a private message from you. They don't see who else got it, and only you see their answers."
-msgstr "Semua orang di klub menerimanya sebagai pesan pribadi dari Anda. Mereka tidak melihat siapa lagi yang menerimanya, dan hanya Anda yang melihat balasan mereka."
+msgstr "Semua orang di klub menerimanya sebagai pesan pribadi dari Anda. Penerima tidak melihat siapa lagi yang menerimanya, dan hanya Anda yang melihat balasannya."
 
 msgid "Games played"
-msgstr "Permainan yang dimainkan"
+msgstr "Riwayat bermain"
 
 msgid "Message to everyone"
 msgstr "Pesan untuk semua"
@@ -2789,7 +2789,7 @@ msgid "Social media link (optional)"
 msgstr "Tautan media sosial (opsional)"
 
 msgid "That isn't the address of a web page. Copy it from your browser or app, such as instagram.com/yourname."
-msgstr "Itu bukan alamat halaman web. Salin dari peramban atau aplikasi Anda, misalnya instagram.com/namaanda."
+msgstr "Itu bukan alamat halaman web. Salin dari browser atau aplikasi Anda, misalnya instagram.com/namaanda."
 
 msgid "That's many messages in a short time. Try again in {time}."
 msgstr "Terlalu banyak pesan dalam waktu singkat. Coba lagi dalam {time}."
@@ -2900,7 +2900,7 @@ msgid "{name} won with HU on a tile from {other}"
 msgstr "{name} menang dengan HU dari ubin {other}"
 
 msgid "This hand only says that it had white or green dragons, not which. Change it if they were green."
-msgstr "Tangan ini hanya mencatat surat putih atau hijau, bukan yang mana. Ubah jika yang hijau."
+msgstr "Permainan ini hanya mencatat surat putih atau hijau, bukan yang mana. Ubah jika yang hijau."
 
 msgid "Description (optional)"
 msgstr "Deskripsi (opsional)"
@@ -2930,25 +2930,25 @@ msgid "Use admin powers?"
 msgstr "Pakai wewenang admin?"
 
 msgid "With them you can change every game, tournament, club and profile here, also those that aren't yours. Other people's scores and pages change right away."
-msgstr "Dengan wewenang ini Anda bisa mengubah setiap permainan, turnamen, klub, dan profil di sini, juga yang bukan milik Anda. Skor dan halaman orang lain langsung berubah."
+msgstr "Dengan wewenang ini Anda bisa mengubah setiap sesi, turnamen, klub, dan profil di sini, juga yang bukan milik Anda. Skor dan halaman orang lain langsung berubah."
 
 msgid "Yes, use my admin powers"
 msgstr "Ya, pakai wewenang admin saya"
 
 msgid "Your admin powers are off. Turn them on to change this game."
-msgstr "Wewenang admin Anda tidak aktif. Aktifkan untuk mengubah permainan ini."
+msgstr "Wewenang admin Anda tidak aktif. Aktifkan untuk mengubah sesi ini."
 
 msgid "Your admin powers are on."
 msgstr "Wewenang admin Anda aktif."
 
 msgid "A hand that was removed later was corrected"
-msgstr "Satu tangan yang kemudian dihapus sempat diperbaiki"
+msgstr "Satu permainan yang kemudian dihapus sempat diperbaiki"
 
 msgid "A hand that was removed later was entered"
-msgstr "Satu tangan yang kemudian dihapus sempat dicatat"
+msgstr "Satu permainan yang kemudian dihapus sempat dicatat"
 
 msgid "A hand was removed"
-msgstr "Satu tangan dihapus"
+msgstr "Satu permainan dihapus"
 
 msgid "After: {what}"
 msgstr "Sesudahnya: {what}"
@@ -2960,10 +2960,10 @@ msgid "Everyone can see what was changed after it was entered, by whom and when.
 msgstr "Semua orang bisa melihat apa yang diubah setelah dicatat, oleh siapa, dan kapan."
 
 msgid "Hand {n} was corrected"
-msgstr "Tangan {n} diperbaiki"
+msgstr "Permainan {n} diperbaiki"
 
 msgid "Hand {n} was entered by somebody else than who opened the table"
-msgstr "Tangan {n} dicatat oleh orang selain pembuka meja"
+msgstr "Permainan {n} dicatat oleh orang selain pembuka meja"
 
 msgid "New players: {names}"
 msgstr "Pemain baru: {names}"
@@ -2990,10 +2990,10 @@ msgid "The club was changed: {old} → {new}"
 msgstr "Klub diubah: {old} → {new}"
 
 msgid "The game was ended"
-msgstr "Permainan diakhiri"
+msgstr "Sesi diakhiri"
 
 msgid "The game was opened again"
-msgstr "Permainan dibuka lagi"
+msgstr "Sesi dibuka lagi"
 
 msgid "The penalty for {name} was removed"
 msgstr "Penalti untuk {name} dihapus"
@@ -3005,7 +3005,7 @@ msgid "The settings were changed"
 msgstr "Pengaturan diubah"
 
 msgid "The table was finished before all hands were played"
-msgstr "Meja diselesaikan sebelum semua tangan dimainkan"
+msgstr "Meja diselesaikan sebelum semua permainan dimainkan"
 
 msgid "The table was opened again"
 msgstr "Meja dibuka lagi"
@@ -3050,19 +3050,19 @@ msgid "5 and 6 han"
 msgstr "5 dan 6 han"
 
 msgid "A sequence, waiting on both ends"
-msgstr "Seri yang menunggu di kedua ujung"
+msgstr "Urutan yang menunggu di kedua ujung"
 
 msgid "A triplet"
-msgstr "Triplet"
+msgstr "Trio"
 
 msgid "A triplet or kong of the round's wind. Here it's the east round. It counts together with the winner's own wind."
-msgstr "Triplet atau kong dari angin babak. Di sini babak Timur. Bisa dihitung bersama angin pemenang sendiri."
+msgstr "Trio atau kong dari angin putaran. Di sini putaran Timur. Bisa dihitung bersama angin pemenang sendiri."
 
 msgid "A triplet or kong of the wind that the winner had in this hand. Here it's South."
-msgstr "Triplet atau kong dari angin pemenang di tangan ini. Di sini Selatan."
+msgstr "Trio atau kong dari angin pemenang di permainan ini. Di sini Selatan."
 
 msgid "A triplet or kong of white, green or red dragons. Each one counts."
-msgstr "Triplet atau kong naga putih, hijau, atau merah. Masing-masing dihitung."
+msgstr "Trio atau kong naga putih, hijau, atau merah. Masing-masing dihitung."
 
 msgid "All the numbers are of one suit, and there are winds or dragons too."
 msgstr "Semua angka dari satu jenis, dan ada juga angin atau naga."
@@ -3092,7 +3092,7 @@ msgid "Did the winner have open sets?"
 msgstr "Apakah pemenang punya set terbuka?"
 
 msgid "Dragons, the winner's own wind or the round's wind"
-msgstr "Naga, angin pemenang sendiri, atau angin babak"
+msgstr "Naga, angin pemenang sendiri, atau angin putaran"
 
 msgid "Each tile that comes after an indicator counts 1 han: here the indicator is 3 of dots, so every 4 of dots is a dora. After 9 comes 1. Winds go East, South, West, North, and dragons white, green, red. They aren't a yaku."
 msgstr "Setiap ubin yang berada tepat setelah indikator bernilai 1 han: di sini indikatornya 3 lingkaran, jadi setiap 4 lingkaran adalah dora. Setelah 9 kembali ke 1. Urutan angin: Timur, Selatan, Barat, Utara, dan naga: putih, hijau, merah. Dora bukan yaku."
@@ -3116,16 +3116,16 @@ msgid "Every hand"
 msgstr "Setiap tangan"
 
 msgid "Every set and the pair has a 1 or a 9 in it, without winds and dragons. At least one set is a sequence."
-msgstr "Setiap set dan pasangannya berisi 1 atau 9, tanpa angin dan naga. Setidaknya satu set berupa seri."
+msgstr "Setiap set dan pasangannya berisi 1 atau 9, tanpa angin dan naga. Setidaknya satu set berupa urutan."
 
 msgid "Every set and the pair has a 1, a 9, a wind or a dragon in it, and at least one set is a sequence."
-msgstr "Setiap set dan pasangannya berisi 1, 9, angin, atau naga, dan setidaknya satu set berupa seri."
+msgstr "Setiap set dan pasangannya berisi 1, 9, angin, atau naga, dan setidaknya satu set berupa urutan."
 
 msgid "Every tile is a 1 or a 9."
 msgstr "Setiap ubin adalah 1 atau 9."
 
 msgid "Every tile is a 1, a 9, a wind or a dragon. Only triplets or only pairs do that, so Toitoi or Chiitoitsu counts as well."
-msgstr "Setiap ubin adalah 1, 9, angin, atau naga. Itu hanya mungkin dengan triplet saja atau pasangan saja, jadi Toitoi atau Chiitoitsu ikut dihitung."
+msgstr "Setiap ubin adalah 1, 9, angin, atau naga. Itu hanya mungkin dengan trio saja atau pasangan saja, jadi Toitoi atau Chiitoitsu ikut dihitung."
 
 msgid "Every tile is a wind or a dragon."
 msgstr "Setiap ubin adalah angin atau naga."
@@ -3134,16 +3134,16 @@ msgid "Every tile is of the same suit, without winds and dragons."
 msgstr "Setiap ubin dari jenis yang sama, tanpa angin dan naga."
 
 msgid "Four hidden triplets"
-msgstr "Empat triplet tertutup"
+msgstr "Empat trio tertutup"
 
 msgid "Four kongs"
 msgstr "Empat kong"
 
 msgid "Four sequences, and a pair that isn't dragons, the winner's own wind or the round's. The winning tile finished a sequence that waited on both ends."
-msgstr "Empat seri, dan pasangan yang bukan naga, angin pemenang sendiri, atau angin babak. Ubin kemenangan melengkapi seri yang menunggu di kedua ujung."
+msgstr "Empat urutan, dan pasangan yang bukan naga, angin pemenang sendiri, atau angin putaran. Ubin kemenangan melengkapi urutan yang menunggu di kedua ujung."
 
 msgid "Four triplets or kongs, and a pair."
-msgstr "Empat triplet atau kong, dan satu pasangan."
+msgstr "Empat trio atau kong, dan satu pasangan."
 
 msgid "From 2 to 8"
 msgstr "Dari 2 sampai 8"
@@ -3152,7 +3152,7 @@ msgid "Hand without extra fu"
 msgstr "Tangan tanpa fu tambahan"
 
 msgid "How many triplets and kongs were there?"
-msgstr "Ada berapa triplet dan kong?"
+msgstr "Ada berapa trio dan kong?"
 
 msgid "How many?"
 msgstr "Berapa?"
@@ -3227,7 +3227,7 @@ msgid "Only one suit"
 msgstr "Hanya satu jenis"
 
 msgid "Only triplets and kongs"
-msgstr "Hanya triplet dan kong"
+msgstr "Hanya trio dan kong"
 
 msgid "Only winds and dragons"
 msgstr "Hanya angin dan naga"
@@ -3245,25 +3245,25 @@ msgid "Open: with a tile that somebody discarded, also if that was the winning t
 msgstr "Terbuka: memakai ubin buangan orang lain, juga jika itu ubin kemenangan."
 
 msgid "Pinfu: four sequences, a pair without extra fu, and a wait on both ends"
-msgstr "Pinfu: empat seri, pasangan tanpa fu tambahan, dan menunggu di kedua ujung"
+msgstr "Pinfu: empat urutan, pasangan tanpa fu tambahan, dan menunggu di kedua ujung"
 
 msgid "Riichi on the first turn"
 msgstr "Riichi di giliran pertama"
 
 msgid "Robbing a kong"
-msgstr "Merampas kong"
+msgstr "Merampok kong"
 
 msgid "Self-drawn"
 msgstr "Ubin diambil sendiri"
 
 msgid "Self-drawn with a concealed hand"
-msgstr "Menang ambil sendiri dengan tangan tertutup"
+msgstr "Menang sendiri dengan tangan tertutup"
 
 msgid "Sequences"
-msgstr "Seri"
+msgstr "Urutan"
 
 msgid "Sequences give no fu."
-msgstr "Seri tidak memberi fu."
+msgstr "Urutan tidak memberi fu."
 
 msgid "Seven different pairs"
 msgstr "Tujuh pasang berbeda"
@@ -3281,109 +3281,109 @@ msgid "Such as 2-3-4 in characters, dots and bamboo."
 msgstr "Misalnya 2-3-4 di karakter, lingkaran, dan bambu."
 
 msgid "Such as triplets of 3 in characters, dots and bamboo. Kongs count too."
-msgstr "Misalnya triplet 3 di karakter, lingkaran, dan bambu. Kong juga dihitung."
+msgstr "Misalnya trio 3 di karakter, lingkaran, dan bambu. Kong juga dihitung."
 
 msgid "The middle of a sequence"
-msgstr "Bagian tengah seri"
+msgstr "Bagian tengah urutan"
 
 msgid "The pair"
 msgstr "Pasangan"
 
 msgid "The same sequence in three suits"
-msgstr "Seri yang sama di tiga jenis"
+msgstr "Urutan yang sama di tiga jenis"
 
 msgid "The same sequence twice in one suit."
-msgstr "Seri yang sama dua kali dalam satu jenis."
+msgstr "Urutan yang sama dua kali dalam satu jenis."
 
 msgid "The same triplet in three suits"
-msgstr "Triplet yang sama di tiga jenis"
+msgstr "Trio yang sama di tiga jenis"
 
 msgid "The two dragon triplets count as well, 1 han each."
-msgstr "Kedua triplet naga juga dihitung, masing-masing 1 han."
+msgstr "Kedua trio naga juga dihitung, masing-masing 1 han."
 
 msgid "The wait"
 msgstr "Cara menunggu"
 
 msgid "The winner took somebody's discard for a sequence, triplet or kong before winning. A concealed kong doesn't open a hand."
-msgstr "Sebelum menang, pemenang mengambil buangan orang lain untuk seri, triplet, atau kong. Kong tertutup tidak membuka tangan."
+msgstr "Sebelum menang, pemenang mengambil buangan orang lain untuk urutan, trio, atau kong. Kong tertutup tidak membuka tangan."
 
 msgid "They declared riichi with their very first discard, before anybody called a tile. It counts instead of Riichi."
-msgstr "Riichi dinyatakan dengan buangan pertama, sebelum ada yang mengambil buangan. Dihitung sebagai pengganti Riichi."
+msgstr "Deklarasi riichi dengan buangan pertama, sebelum ada yang mengambil buangan. Dihitung sebagai pengganti Riichi."
 
 msgid "They drew the last tile of the wall and won with it."
 msgstr "Pemenang mengambil ubin terakhir dari dinding dan menang dengannya."
 
 msgid "They drew the winning tile themselves and had no open sets."
-msgstr "Pemenang mengambil sendiri ubin kemenangan dan tidak punya set terbuka."
+msgstr "Pemenang mengambil sendiri ubin kemenangan dari dinding dan tidak punya set terbuka."
 
 msgid "They made a kong, and won with the extra tile that they drew for it."
 msgstr "Pemenang membuat kong, lalu menang dengan ubin tambahan yang diambil untuk kong itu."
 
 msgid "They won after declaring riichi, by their next draw at the latest, and nobody called a tile in between."
-msgstr "Menang setelah menyatakan riichi, paling lambat pada pengambilan ubin berikutnya, dan tidak ada yang mengambil buangan di antaranya."
+msgstr "Menang setelah deklarasi riichi, paling lambat pada pengambilan ubin berikutnya, dan belum ada yang mengambil buangan di antaranya."
 
 msgid "They won on the discard that followed the last tile of the wall."
 msgstr "Menang dari buangan setelah ubin terakhir dinding diambil."
 
 msgid "They won on the tile that somebody was adding to an open triplet to make a kong."
-msgstr "Menang dengan ubin yang sedang ditambahkan orang lain ke triplet terbuka untuk membuat kong."
+msgstr "Menang dengan ubin yang sedang ditambahkan orang lain ke trio terbuka untuk membuat kong."
 
 msgid "Three hidden triplets"
-msgstr "Tiga triplet tertutup"
+msgstr "Tiga trio tertutup"
 
 msgid "Three kongs"
 msgstr "Tiga kong"
 
 msgid "Three wind triplets and a wind pair"
-msgstr "Tiga triplet angin dan sepasang angin"
+msgstr "Tiga trio angin dan sepasang angin"
 
 msgid "Triplet"
-msgstr "Triplet"
+msgstr "Trio"
 
 msgid "Triplet of dragons"
-msgstr "Triplet naga"
+msgstr "Trio naga"
 
 msgid "Triplet of the round's wind"
-msgstr "Triplet angin babak"
+msgstr "Trio angin putaran"
 
 msgid "Triplet of the winner's own wind"
-msgstr "Triplet angin pemenang sendiri"
+msgstr "Trio angin pemenang sendiri"
 
 msgid "Triplet or kong"
-msgstr "Triplet atau kong"
+msgstr "Trio atau kong"
 
 msgid "Triplet or kong {n}"
-msgstr "Triplet atau kong {n}"
+msgstr "Trio atau kong {n}"
 
 msgid "Triplets of all four winds"
-msgstr "Triplet keempat angin"
+msgstr "Trio keempat angin"
 
 msgid "Triplets of all three dragons"
-msgstr "Triplet ketiga naga"
+msgstr "Trio ketiga naga"
 
 msgid "Triplets or kongs of East, South, West and North."
-msgstr "Triplet atau kong Timur, Selatan, Barat, dan Utara."
+msgstr "Trio atau kong Timur, Selatan, Barat, dan Utara."
 
 msgid "Triplets or kongs of three winds, and a pair of the fourth."
-msgstr "Triplet atau kong dari tiga angin, dan sepasang angin keempat."
+msgstr "Trio atau kong dari tiga angin, dan sepasang angin keempat."
 
 msgid "Triplets or kongs of white, green and red dragons."
-msgstr "Triplet atau kong naga putih, hijau, dan merah."
+msgstr "Trio atau kong naga putih, hijau, dan merah."
 
 msgid "Twice two identical sequences"
-msgstr "Dua kali dua seri yang sama"
+msgstr "Dua kali dua urutan yang sama"
 
 msgid "Two dragon triplets and a dragon pair"
-msgstr "Dua triplet naga dan sepasang naga"
+msgstr "Dua trio naga dan sepasang naga"
 
 msgid "Two identical sequences"
-msgstr "Dua seri yang sama"
+msgstr "Dua urutan yang sama"
 
 msgid "Two times two identical sequences. Iipeikou doesn't count beside it."
-msgstr "Dua kali dua seri yang sama. Iipeikou tidak dihitung bersamanya."
+msgstr "Dua kali dua urutan yang sama. Iipeikou tidak dihitung bersamanya."
 
 msgid "What did the winning tile finish?"
-msgstr "Apa yang dilengkapi ubin kemenangan?"
+msgstr "Ubin kemenangan melengkapi apa?"
 
 msgid "What was the pair?"
 msgstr "Apa pasangannya?"
@@ -3431,7 +3431,7 @@ msgid "Was it concealed?"
 msgstr "Apakah tertutup?"
 
 msgid "There's an open triplet or kong, but the hand is entered as concealed. Change one of the two."
-msgstr "Ada triplet atau kong terbuka, tetapi tangannya dicatat sebagai tertutup. Ubah salah satunya."
+msgstr "Ada trio atau kong terbuka, tetapi tangannya dicatat sebagai tertutup. Ubah salah satunya."
 
 msgid "Back"
 msgstr "Kembali"
@@ -3440,7 +3440,7 @@ msgid "Common yaku"
 msgstr "Yaku yang sering"
 
 msgid "Hand {n} isn't finished yet."
-msgstr "Tangan {n} belum selesai diisi."
+msgstr "Permainan {n} belum selesai diisi."
 
 msgid "How many dora were there?"
 msgstr "Ada berapa dora?"
@@ -3482,10 +3482,10 @@ msgid "1-2-3, 4-5-6 and 7-8-9 of the same suit."
 msgstr "1-2-3, 4-5-6, dan 7-8-9 dari jenis yang sama."
 
 msgid "A triplet or KANG of the table's wind, which changes every four hands. Here it's East."
-msgstr "Trio atau KANG dari angin meja, yang berganti setiap empat tangan. Di sini Timur."
+msgstr "Trio atau KANG dari angin meja, yang berganti setiap empat permainan. Di sini Timur."
 
 msgid "A triplet or KANG of the wind that the winner had in this hand. Here it's South."
-msgstr "Trio atau KANG dari angin pemenang di tangan ini. Di sini Selatan."
+msgstr "Trio atau KANG dari angin pemenang di permainan ini. Di sini Selatan."
 
 msgid "Flowers {n}"
 msgstr "Bunga {n}"
@@ -3533,34 +3533,34 @@ msgid "Triplets of two dragons, and a pair of the third."
 msgstr "Trio dari dua surat, dan sepasang surat ketiga."
 
 msgid "Length of the game"
-msgstr "Panjang permainan"
+msgstr "Lama sesi"
 
 msgid "East game"
-msgstr "Permainan Timur"
+msgstr "Putaran Timur saja"
 
 msgid "South game"
-msgstr "Permainan Selatan"
+msgstr "Putaran Timur dan Selatan"
 
 msgid "4 hands: the east round."
-msgstr "4 tangan: babak timur."
+msgstr "4 permainan: hanya putaran Timur."
 
 msgid "8 hands: the east round and the south round."
-msgstr "8 tangan: babak timur dan babak selatan."
+msgstr "8 permainan: putaran Timur, lalu putaran Selatan."
 
 msgid "Free (∞)"
 msgstr "Bebas (∞)"
 
 msgid "As many hands as you like, until you end the game."
-msgstr "Sebanyak yang Anda mau, sampai Anda mengakhiri permainan."
+msgstr "Sebanyak yang Anda mau, sampai Anda mengakhiri sesi."
 
 msgid "Hands that are repeated because East won or was tenpai come on top."
-msgstr "Tangan yang diulang karena Timur menang atau tenpai tidak ikut dihitung."
+msgstr "Permainan yang diulang karena Timur menang atau tenpai tidak ikut dihitung."
 
 msgid "All the hands of this game have been played."
-msgstr "Semua tangan dalam permainan ini sudah dimainkan."
+msgstr "Semua permainan dalam sesi ini sudah selesai."
 
 msgid "Check the scores, then end the game below."
-msgstr "Periksa skornya, lalu akhiri permainan di bawah."
+msgstr "Periksa skornya, lalu akhiri sesi di bawah."
 
 msgid "Result"
 msgstr "Hasil"
@@ -3581,7 +3581,7 @@ msgid "Special sets {n}"
 msgstr "Kelompok khusus {n}"
 
 msgid "Lucky wins {n}"
-msgstr "Kemenangan mujur {n}"
+msgstr "Keberuntungan {n}"
 
 msgid "The lots are drawn: {seats}"
 msgstr "Hasil undian: {seats}"
@@ -3605,13 +3605,13 @@ msgid "Chance decides where everyone sits."
 msgstr "Undian menentukan tempat duduk semua pemain."
 
 msgid "You'll see the result when the table opens, before the first hand."
-msgstr "Hasilnya terlihat saat meja dibuka, sebelum tangan pertama."
+msgstr "Hasilnya terlihat saat meja dibuka, sebelum permainan pertama."
 
 msgid "Night mode"
-msgstr "Mode malam"
+msgstr "Mode gelap"
 
 msgid "Day mode"
-msgstr "Mode siang"
+msgstr "Mode terang"
 
 msgid "Colors"
 msgstr "Warna"
@@ -3620,16 +3620,16 @@ msgid "Color"
 msgstr "Warna"
 
 msgid "Day or night"
-msgstr "Siang atau malam"
+msgstr "Terang atau gelap"
 
 msgid "As on this device"
 msgstr "Seperti di perangkat ini"
 
 msgid "Day"
-msgstr "Siang"
+msgstr "Terang"
 
 msgid "Night"
-msgstr "Malam"
+msgstr "Gelap"
 
 msgid "This couldn't be saved. Try again when you're online."
 msgstr "Ini tidak bisa disimpan. Coba lagi saat Anda online."
@@ -3665,7 +3665,7 @@ msgid "Address of the source code"
 msgstr "Alamat kode sumber"
 
 msgid "Admin log"
-msgstr "Log admin"
+msgstr "Catatan admin"
 
 msgid "Admin page"
 msgstr "Halaman admin"
@@ -3680,7 +3680,7 @@ msgid "Anyone can make an account"
 msgstr "Siapa pun bisa membuat akun"
 
 msgid "Casual games"
-msgstr "Permainan santai"
+msgstr "Sesi santai"
 
 msgid "Clubs per day is a number from 0 to 999."
 msgstr "Klub per hari adalah angka dari 0 sampai 999."
@@ -3743,7 +3743,7 @@ msgid "Nobody was found."
 msgstr "Tidak ada yang ditemukan."
 
 msgid "Only admins can see this. Changes to scores are in each game's own change log, which everyone can see."
-msgstr "Hanya admin yang bisa melihat ini. Perubahan skor ada di log perubahan setiap permainan, yang bisa dilihat semua orang."
+msgstr "Hanya admin yang bisa melihat ini. Perubahan skor ada di catatan perubahan setiap sesi dan turnamen, yang bisa dilihat semua orang."
 
 msgid "Organizers"
 msgstr "Penyelenggara"
@@ -3752,7 +3752,7 @@ msgid "Otherwise only admins and clubs' organizers can."
 msgstr "Jika tidak, hanya admin dan penyelenggara klub yang bisa."
 
 msgid "Otherwise only admins can, and the people they allow."
-msgstr "Jika tidak, hanya admin dan orang yang mereka izinkan yang bisa."
+msgstr "Jika tidak, hanya admin dan orang yang diizinkan admin yang bisa."
 
 msgid "Otherwise people need an invitation."
 msgstr "Jika tidak, orang memerlukan undangan."
@@ -3782,7 +3782,7 @@ msgid "Site settings"
 msgstr "Pengaturan situs"
 
 msgid "Somebody who's suspended can't log in, and their invitations stop working. Their games and scores stay."
-msgstr "Orang yang ditangguhkan tidak bisa masuk, dan undangannya tidak berlaku lagi. Permainan dan skornya tetap ada."
+msgstr "Orang yang ditangguhkan tidak bisa masuk, dan undangannya tidak berlaku lagi. Riwayat bermain dan skornya tetap ada."
 
 msgid "Started {day}"
 msgstr "Dibuat {day}"
@@ -3809,7 +3809,7 @@ msgid "These count right away, and more than the file config.toml. The server's 
 msgstr "Pengaturan ini langsung berlaku, dan mengalahkan berkas config.toml. Alamat, port, dan basis data server hanya bisa diubah di berkas itu."
 
 msgid "They can start clubs, as admins always can."
-msgstr "Mereka bisa membuat klub, seperti semua admin."
+msgstr "Bisa membuat klub, seperti semua admin."
 
 msgid "This account is suspended."
 msgstr "Akun ini ditangguhkan."
@@ -3839,7 +3839,7 @@ msgid "changed the site's settings"
 msgstr "mengubah pengaturan situs"
 
 msgid "deleted the casual game of {name}"
-msgstr "menghapus permainan santai {name}"
+msgstr "menghapus sesi santai {name}"
 
 msgid "deleted the club {name}"
 msgstr "menghapus klub {name}"
@@ -3872,7 +3872,7 @@ msgid "took {name}'s admin role away"
 msgstr "mencabut peran admin {name}"
 
 msgid "turned on their admin powers"
-msgstr "mengaktifkan kuasa adminnya"
+msgstr "mengaktifkan wewenang adminnya"
 
 msgid "{n} new in 30 days"
 msgstr "{n} baru dalam 30 hari"
@@ -3902,16 +3902,16 @@ msgid "A link for {name}"
 msgstr "Tautan untuk {name}"
 
 msgid "Send them this link, or let them scan the code. With it they choose a new password. It works once, for {n} days."
-msgstr "Kirim tautan ini, atau minta mereka memindai kodenya. Dengan itu mereka memilih kata sandi baru. Berlaku satu kali, selama {n} hari."
+msgstr "Kirim tautan ini kepadanya, atau tunjukkan kodenya untuk dipindai. Lewat tautan ini ia memilih kata sandi baru. Berlaku satu kali, selama {n} hari."
 
 msgid "Whoever has the link can use the account, so only give it to them. It's only shown now: if it gets lost, reset the password again."
-msgstr "Siapa pun yang punya tautan ini bisa memakai akunnya, jadi berikan hanya kepada mereka. Tautan ini hanya ditampilkan sekarang: jika hilang, atur ulang kata sandinya sekali lagi."
+msgstr "Siapa pun yang memegang tautan ini bisa memakai akunnya, jadi berikan hanya kepada pemilik akun. Tautan ini hanya ditampilkan sekarang: jika hilang, atur ulang kata sandinya sekali lagi."
 
 msgid "Their password was reset, and they haven't chosen a new one yet."
-msgstr "Kata sandinya sudah diatur ulang, dan mereka belum memilih yang baru."
+msgstr "Kata sandinya sudah diatur ulang, tetapi yang baru belum dipilih."
 
 msgid "For somebody who forgot theirs. The old one stops working right away, they're logged out everywhere, and you get a link with which they choose a new one."
-msgstr "Untuk orang yang lupa kata sandinya. Yang lama langsung tidak berlaku, mereka dikeluarkan dari semua perangkat, dan Anda mendapat tautan untuk memilih yang baru."
+msgstr "Untuk orang yang lupa kata sandinya. Kata sandi lama langsung tidak berlaku, akunnya dikeluarkan dari semua perangkat, dan Anda mendapat tautan untuk memilih kata sandi baru."
 
 msgid "Reset their password"
 msgstr "Atur ulang kata sandinya"
@@ -3944,7 +3944,7 @@ msgid "Where to go"
 msgstr "Mau ke mana"
 
 msgid "Your games"
-msgstr "Permainan Anda"
+msgstr "Sesi Anda"
 
 msgid "{name}, no warranty"
 msgstr "{name}, tanpa jaminan"
@@ -3963,3 +3963,331 @@ msgstr "Penyelenggara dan wasit selalu bisa dilihat semua orang."
 
 msgid "Only the club's members see this list."
 msgstr "Hanya anggota klub yang melihat daftar ini."
+
+# ---- lists of patterns, and what can't be counted together
+msgid "1-2-3 and 7-8-9 in the same suit."
+msgstr "1-2-3 dan 7-8-9 dari jenis yang sama."
+
+msgid "1-2-3 and 7-8-9 in two suits, and a pair of 5s in the third."
+msgstr "1-2-3 dan 7-8-9 di dua jenis, dan sepasang angka 5 dari jenis ketiga."
+
+msgid "1-2-3 twice and 7-8-9 twice in one suit, and a pair of its 5s."
+msgstr "Dua kali 1-2-3 dan dua kali 7-8-9 dari satu jenis, dan sepasang angka 5 dari jenis itu."
+
+msgid "1-2-3, 4-5-6 and 7-8-9, each in another suit."
+msgstr "1-2-3, 4-5-6, dan 7-8-9, masing-masing dari jenis yang berbeda."
+
+msgid "1-4-7, 2-5-8 and 3-6-9, each in another suit. A set and a pair complete the hand."
+msgstr "1-4-7, 2-5-8, dan 3-6-9, masing-masing dari jenis yang berbeda. Satu set dan satu pasangan melengkapi tangan."
+
+msgid "A 5 in every set and in the pair."
+msgstr "Ada angka 5 di setiap set dan di pasangan."
+
+msgid "A hand that wins has four sets and a pair. Only a few special hands are made differently. A set is open if one of its tiles was somebody's discard, and concealed if not."
+msgstr "Tangan yang menang terdiri dari empat set dan satu pasangan. Hanya beberapa tangan khusus yang bentuknya lain. Set disebut terbuka jika salah satu ubinnya berasal dari buangan pemain lain, dan tertutup jika tidak."
+
+msgid "A pattern that another one always has with it doesn't count again."
+msgstr "Pola yang selalu terkandung dalam pola lain tidak dihitung lagi."
+
+msgid "A triplet or KANG of green dragons."
+msgstr "Trio atau KANG surat hijau."
+
+msgid "A triplet or KANG of red dragons."
+msgstr "Trio atau KANG surat merah."
+
+msgid "A triplet or KANG of white dragons."
+msgstr "Trio atau KANG surat putih."
+
+msgid "A triplet or kong of 1s or 9s, or of a wind that doesn't count as a seat or prevalent wind."
+msgstr "Trio atau kong angka 1 atau 9, atau angin yang bukan angin duduk maupun angin putaran."
+
+msgid "A triplet or kong of dragons, or of the winner's own wind. Each one counts."
+msgstr "Trio atau kong naga, atau angin pemenang sendiri. Masing-masing dihitung."
+
+msgid "A triplet or kong of dragons."
+msgstr "Trio atau kong naga."
+
+msgid "A triplet or kong of the table's wind, which changes every four hands. Here it's East."
+msgstr "Trio atau kong dari angin putaran, yang berganti setiap empat permainan. Di sini Timur."
+
+msgid "All four of the black flowers."
+msgstr "Keempat bunga hitam."
+
+msgid "All four of the red flowers. They don't count one by one then."
+msgstr "Keempat bunga merah. Jadi tidak dihitung satu per satu lagi."
+
+msgid "All four of the same tile, but not as a kong."
+msgstr "Keempat ubin yang sama, tetapi tidak dijadikan kong."
+
+msgid "All four sets were called, and the winning tile was a discard that finished the pair."
+msgstr "Keempat set diambil dari buangan, dan ubin kemenangannya buangan yang melengkapi pasangan."
+
+msgid "All seven winds and dragons once, and seven tiles of a knitted straight. No tile twice."
+msgstr "Ketujuh angin dan naga satu buah, ditambah tujuh ubin dari deret rajut. Tidak ada ubin yang sama."
+
+msgid "All three suits, winds and dragons."
+msgstr "Ketiga jenis angka, angin, dan naga."
+
+msgid "Back to the game"
+msgstr "Kembali ke meja"
+
+msgid "Bamboo"
+msgstr "Bambu"
+
+msgid "Characters"
+msgstr "Karakter"
+
+msgid "Doesn't count beside it"
+msgstr "Tidak dihitung bersamanya"
+
+msgid "Dots"
+msgstr "Lingkaran"
+
+msgid "Dragons: white, green, red"
+msgstr "Naga atau surat: putih, hijau, merah"
+
+msgid "Each flower with the number of the winner's seat: East is 1, South 2, West 3 and North 4."
+msgstr "Setiap bunga dengan nomor tempat duduk pemenang: Timur 1, Selatan 2, Barat 3, dan Utara 4."
+
+msgid "Each flower. They don't help to reach the 8 points that a hand needs."
+msgstr "Setiap bunga. Bunga tidak dihitung untuk mencapai syarat 8 poin."
+
+msgid "Each joker, unless one of the next three counts."
+msgstr "Setiap joker, kecuali jika salah satu dari tiga pola berikutnya dihitung."
+
+msgid "Each red flower."
+msgstr "Setiap bunga merah."
+
+msgid "Every KANG gives its owner {closed} points if it's concealed and {open} if it's open, also if they don't win."
+msgstr "Setiap KANG memberi pemiliknya {closed} poin jika tertutup dan {open} poin jika terbuka, juga jika ia tidak menang."
+
+msgid "Every tile is a 1, a 9, a wind or a dragon."
+msgstr "Setiap ubin adalah 1, 9, angin, atau naga."
+
+msgid "Everyone could already see the other three of the winning tile on the table."
+msgstr "Tiga ubin lain yang sama dengan ubin kemenangan sudah terlihat semua orang di meja."
+
+msgid "Four sequences and a pair."
+msgstr "Empat urutan dan satu pasangan."
+
+msgid "Four sequences of one suit, each 1 higher than the one before, or each 2 higher."
+msgstr "Empat urutan dari satu jenis, masing-masing 1 angka lebih tinggi dari sebelumnya, atau masing-masing 2 angka."
+
+msgid "Four sequences, and a pair that isn't winds or dragons."
+msgstr "Empat urutan, dan pasangan yang bukan angin atau naga."
+
+msgid "Fourteen different tiles: five or six winds and dragons, and tiles of a knitted straight."
+msgstr "Empat belas ubin berbeda: lima atau enam angin dan naga, ditambah ubin dari deret rajut."
+
+msgid "Jokers and flowers"
+msgstr "Joker dan bunga"
+
+msgid "KANG: four of the same tile, which counts as one set"
+msgstr "KANG: empat ubin yang sama, dihitung sebagai satu set"
+
+msgid "Kong: four of the same tile, which counts as one set"
+msgstr "Kong: empat ubin yang sama, dihitung sebagai satu set"
+
+msgid "More than {n} points only count if a single pattern gives them. Some clubs never count more than {n}."
+msgstr "Nilai di atas {n} poin hanya berlaku jika berasal dari satu pola saja. Beberapa klub tidak pernah menghitung lebih dari {n}."
+
+msgid "No hand can have all of these: {names}."
+msgstr "Tidak ada tangan yang bisa memiliki semua ini sekaligus: {names}."
+
+msgid "No winds and no dragons."
+msgstr "Tanpa angin dan tanpa naga."
+
+msgid "Nothing else counts for the flowers then."
+msgstr "Pola bunga lainnya tidak dihitung lagi."
+
+msgid "Nothing else counts for the jokers then."
+msgstr "Pola joker lainnya tidak dihitung lagi."
+
+msgid "Nothing else counts, apart from flowers."
+msgstr "Tidak ada pola lain yang dihitung, kecuali bunga."
+
+msgid "One concealed kong."
+msgstr "Satu kong tertutup."
+
+msgid "One of the three suits isn't in the hand."
+msgstr "Salah satu dari ketiga jenis tidak ada di tangan."
+
+msgid "One open kong."
+msgstr "Satu kong terbuka."
+
+msgid "Only 1s, 2s and 3s."
+msgstr "Hanya angka 1, 2, dan 3."
+
+msgid "Only 4s, 5s and 6s."
+msgstr "Hanya angka 4, 5, dan 6."
+
+msgid "Only 7s, 8s and 9s."
+msgstr "Hanya angka 7, 8, dan 9."
+
+msgid "Only numbers from 1 to 4."
+msgstr "Hanya angka 1 sampai 4."
+
+msgid "Only numbers from 6 to 9."
+msgstr "Hanya angka 6 sampai 9."
+
+msgid "Only the 3 could finish 1-2-3, or only the 7 could finish 7-8-9, and the hand waited for nothing else."
+msgstr "Hanya angka 3 yang bisa melengkapi 1-2-3, atau hanya angka 7 yang bisa melengkapi 7-8-9, dan tangan tidak menunggu ubin lain."
+
+msgid "Only the middle tile of a sequence was missing, and the hand waited for nothing else."
+msgstr "Hanya kurang ubin tengah sebuah urutan, dan tangan tidak menunggu ubin lain."
+
+msgid "Only the second tile of the pair was missing, and the hand waited for nothing else."
+msgstr "Hanya kurang ubin kedua untuk pasangan, dan tangan tidak menunggu ubin lain."
+
+msgid "Only tiles that look the same upside down: 1, 2, 3, 4, 5, 8 and 9 of dots, 2, 4, 5, 6, 8 and 9 of bamboo, and white dragons."
+msgstr "Hanya ubin yang tampak sama jika dibalik: 1, 2, 3, 4, 5, 8, dan 9 lingkaran, 2, 4, 5, 6, 8, dan 9 bambu, serta naga putih."
+
+msgid "Open or concealed."
+msgstr "Terbuka atau tertutup."
+
+msgid "Pair: two of the same tile"
+msgstr "Pasangan: dua ubin yang sama"
+
+msgid "Pale tiles are only there to complete the hand: they could be others."
+msgstr "Ubin yang pucat hanya melengkapi tangan: bisa diganti ubin lain."
+
+msgid "Patterns"
+msgstr "Daftar pola"
+
+msgid "Patterns and their points"
+msgstr "Daftar pola dan poinnya"
+
+msgid "Sequence: three numbers in a row, in one suit"
+msgstr "Urutan atau deret urut: tiga angka berurutan dari satu jenis"
+
+msgid "Seven pairs of one suit, with seven numbers in a row."
+msgstr "Tujuh pasang dari satu jenis, dengan tujuh angka berurutan."
+
+msgid "The numbers are han. A hand needs at least one yaku to win, and dora aren't one."
+msgstr "Angkanya adalah han. Tangan harus punya minimal satu yaku untuk menang, dan dora bukan yaku."
+
+msgid "The points of all the patterns in the winner's hand are added up. A hand needs at least {n} to win, without its flowers."
+msgstr "Poin semua pola di tangan pemenang dijumlahkan. Tangan harus bernilai minimal {n} poin untuk menang, tanpa menghitung bunga."
+
+msgid "The points of all the patterns in the winner's hand are added up. A hand without any is worth 1 point."
+msgstr "Poin semua pola di tangan pemenang dijumlahkan. Tangan tanpa pola bernilai 1 poin."
+
+msgid "The points of all the patterns in the winner's hand are added up. Whoever wins gets {self} times that with ZI-MO and {discard} times with HU. After a HU, those who didn't discard the tile get it once."
+msgstr "Poin semua pola di tangan pemenang dijumlahkan. Pemenang mendapat {self} kali jumlah itu dengan ZI-MO dan {discard} kali dengan HU. Setelah HU, pemain yang tidak membuang ubin itu mendapat satu kali."
+
+msgid "The same sequence four times in one suit."
+msgstr "Urutan yang sama empat kali dalam satu jenis."
+
+msgid "The same sequence in two suits."
+msgstr "Urutan yang sama di dua jenis."
+
+msgid "The same sequence three times in one suit."
+msgstr "Urutan yang sama tiga kali dalam satu jenis."
+
+msgid "The same triplet in two suits, and a pair of that number in the third."
+msgstr "Trio yang sama di dua jenis, dan sepasang angka itu dari jenis ketiga."
+
+msgid "The same triplet in two suits."
+msgstr "Trio yang sama di dua jenis."
+
+msgid "The tiles, and what a hand is made of"
+msgstr "Mengenal ubin dan susunan tangan"
+
+msgid "The winner has no flower, and no wind or dragon in the hand."
+msgstr "Pemenang tidak punya bunga, dan tidak ada angin atau surat di tangan."
+
+msgid "The winning hand has no joker. It doesn't count with seven pairs."
+msgstr "Tidak ada joker di tangan pemenang. Tidak dihitung bersama Tujuh Pasangan."
+
+msgid "Their hand was concealed and needed one more tile. They said so, and bet 1000 points."
+msgstr "Tangan pemenang tertutup dan tinggal menunggu satu ubin. Ia mengumumkannya dengan memasang 1.000 poin."
+
+msgid "They drew the winning tile themselves."
+msgstr "Pemenang mengambil sendiri ubin kemenangan dari dinding."
+
+msgid "Three jokers together are one of the triplets."
+msgstr "Tiga joker bersama menjadi salah satu trio."
+
+msgid "Three sequences of one suit, each 1 higher than the one before, or each 2 higher."
+msgstr "Tiga urutan dari satu jenis, masing-masing 1 angka lebih tinggi dari sebelumnya, atau masing-masing 2 angka."
+
+msgid "Three sequences, each in another suit and each 1 higher than the one before."
+msgstr "Tiga urutan, masing-masing dari jenis yang berbeda dan 1 angka lebih tinggi dari sebelumnya."
+
+msgid "Triplet: three of the same tile"
+msgstr "Trio: tiga ubin yang sama"
+
+msgid "Triplets and a pair of 2s, 4s, 6s and 8s only."
+msgstr "Semua trio dan pasangannya hanya dari angka 2, 4, 6, dan 8."
+
+msgid "Triplets of four numbers in a row, in the same suit."
+msgstr "Trio dari empat angka berurutan, dari jenis yang sama."
+
+msgid "Triplets of three numbers in a row, each in another suit."
+msgstr "Trio dari tiga angka berurutan, masing-masing dari jenis yang berbeda."
+
+msgid "Triplets of three numbers in a row, in the same suit."
+msgstr "Trio dari tiga angka berurutan, dari jenis yang sama."
+
+msgid "Triplets of three winds."
+msgstr "Trio dari tiga angin."
+
+msgid "Triplets of two winds, and a pair of another."
+msgstr "Trio dari dua angin, dan sepasang angin lain."
+
+msgid "Triplets or kongs of two dragons."
+msgstr "Trio atau kong dari dua naga."
+
+msgid "Two jokers together are the hand's pair."
+msgstr "Dua joker bersama menjadi pasangan."
+
+msgid "Two kongs, both concealed."
+msgstr "Dua kong, keduanya tertutup."
+
+msgid "Two kongs, both open."
+msgstr "Dua kong, keduanya terbuka."
+
+msgid "Two kongs, one open and one concealed."
+msgstr "Dua kong, satu terbuka dan satu tertutup."
+
+msgid "Two sequences that follow each other in one suit, such as 2-3-4 and 5-6-7."
+msgstr "Dua urutan yang bersambung dalam satu jenis, misalnya 2-3-4 dan 5-6-7."
+
+msgid "Two times two identical sequences."
+msgstr "Dua kali dua urutan yang sama."
+
+msgid "Where there are two numbers, the second is for a hand with open sets. A yakuman counts alone."
+msgstr "Jika ada dua angka, yang kedua untuk tangan dengan set terbuka. Yakuman dihitung sendirian."
+
+msgid "Where there are two numbers, the second is for a hand without jokers."
+msgstr "Jika ada dua angka, yang kedua untuk tangan tanpa joker."
+
+msgid "Winds: East, South, West, North"
+msgstr "Angin: Timur, Selatan, Barat, Utara"
+
+msgid "declared riichi"
+msgstr "deklarasi riichi"
+
+msgid "only concealed"
+msgstr "hanya tertutup"
+
+msgid "only self-drawn"
+msgstr "hanya menang sendiri"
+
+msgid "only with a discard"
+msgstr "hanya dari buangan"
+
+msgid "own wind is also the table's"
+msgstr "angin sendiri sama dengan angin meja"
+
+msgid "own wind isn't the table's"
+msgstr "angin sendiri berbeda dari angin meja"
+
+msgid "the winner is East"
+msgstr "pemenangnya Timur"
+
+msgid "won on another player's tile"
+msgstr "menang dari ubin pemain lain"
+
+msgid "{name}: the winner can't have a second tile like the winning one."
+msgstr "{name}: pemenang tidak mungkin punya ubin lain yang sama dengan ubin kemenangannya."

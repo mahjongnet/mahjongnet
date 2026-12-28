@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import example_tiles %}
+{% macro tile(t) %}<svg class="tile" role="img" aria-label="{{ tile_name(t) }}"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg>{% endmacro %}
+{% block title %}{{ tr("Patterns") }}: {{ RULESETS[ruleset] }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back">{% if back %}<a href="{{ back }}">{{ tr("Back to the game") }}</a>{% else %}<a href="/">{{ tr("Front page") }}</a>{% endif %}</p>
+<h1>{{ tr("Patterns") }}</h1>
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in RULESETS %}<a href="/patterns/{{ key }}{% if back %}?back={{ back }}{% endif %}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav>
+{% for text in about %}<p>{{ text }}</p>{% endfor %}
+<div class="sheet">
+<details class="section"><summary>{{ tr("The tiles, and what a hand is made of") }}</summary>
+  <dl class="suits">
+    {% for name, suit, n in ((tr("Characters"), "m", 9), (tr("Dots"), "p", 9), (tr("Bamboo"), "s", 9)) %}
+    <div><dt>{{ name }}</dt><dd class="like">{% for i in range(1, n + 1) %}{{ tile(i ~ suit) }}{% endfor %}</dd></div>
+    {% endfor %}
+    <div><dt>{{ tr("Winds: East, South, West, North") }}</dt><dd class="like">{% for i in range(1, 5) %}{{ tile(i ~ "z") }}{% endfor %}</dd></div>
+    <div><dt>{{ tr("Dragons: white, green, red") }}</dt><dd class="like">{% for i in range(5, 8) %}{{ tile(i ~ "z") }}{% endfor %}</dd></div>
+    <div><dt>{{ tr("Sequence: three numbers in a row, in one suit") }}</dt><dd>{{ example_tiles([(["3s", "4s", "5s"], true)]) }}</dd></div>
+    <div><dt>{{ tr("Triplet: three of the same tile") }}</dt><dd>{{ example_tiles([(["6p", "6p", "6p"], true)]) }}</dd></div>
+    <div><dt>{{ tr("KANG: four of the same tile, which counts as one set") if ruleset == "orama-108" else tr("Kong: four of the same tile, which counts as one set") }}</dt><dd>{{ example_tiles([(["6z", "6z", "6z", "6z"], true)]) }}</dd></div>
+    <div><dt>{{ tr("Pair: two of the same tile") }}</dt><dd>{{ example_tiles([(["9m", "9m"], true)]) }}</dd></div>
+  </dl>
+  <p>{{ tr("A hand that wins has four sets and a pair. Only a few special hands are made differently. A set is open if one of its tiles was somebody's discard, and concealed if not.") }}</p>
+</details>
+{% for name, rows in groups %}
+<details class="section"{% if loop.first %} open{% endif %}><summary>{{ name }} <small>{{ rows|length }}</small></summary>
+  <ul>
+    {% for row in rows %}
+    <li id="{{ row.key }}"><div class="heading"><strong>{{ row.name }}</strong><b>{{ row.points }}</b></div>
+      {% if row.local or row.marks %}<p class="meta">{{ [row.local]|select|list|join }}{% if row.local and row.marks %} · {% endif %}{{ row.marks|join(" · ") }}</p>{% endif %}
+      {% if row.note %}<p>{{ row.note }}</p>{% endif %}
+      {% if row.tiles %}{{ example_tiles(row.tiles) }}{% endif %}
+      {% if row.beside %}<details class="beside"><summary>{{ tr("Doesn't count beside it") }}</summary><p class="meta">{{ row.beside|join(", ") }}</p></details>{% endif %}</li>
+    {% endfor %}
+  </ul></details>
+{% endfor %}
+</div>
+<p class="hint">{{ tr("Pale tiles are only there to complete the hand: they could be others.") }}</p>
+{% endblock %}

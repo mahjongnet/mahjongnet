@@ -65,10 +65,10 @@ const RiichiTiles = (() => {
     const closed = melds.every(m => m.concealed);
     wind += HONOR; table += HONOR;
     if (declared && !closed || !declared && (lucky.includes("double-riichi") || lucky.includes("ippatsu"))) return null;
-    if (lucky.includes("after-a-quad") && !melds.some(m => m.kind === "kong")) return null;
+    if (lucky.includes("after-a-quad") && !melds.some(m => m.kind === "kong") || !lucky.every(key => Tiles.alone(tiles, key))) return null;
     for (const key of lucky) {
       const {win: needs, opened} = rules.patterns[key];
-      if (needs && (needs === "self-draw") !== selfDraw || !opened && !closed || key.startsWith("blessing") && melds.length) return null;
+      if (needs && (needs === "self-draw") !== selfDraw || !opened && !closed || key.startsWith("blessing") && (melds.length || declared)) return null;
     }
     const always = Object.fromEntries(lucky.map(key => [key, 1]));
     if (dora) always.dora = dora;

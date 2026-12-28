@@ -54,5 +54,27 @@ NOTES = {
     "all-from-wall": later("No open sets, and the winning tile with ZI-MO too."),
     "table-wind": later("A triplet or KANG of the table's wind, which changes every four hands. Here it's East."),
     "seat-wind": later("A triplet or KANG of the wind that the winner had in this hand. Here it's South."),
+    "red-dragon": later("A triplet or KANG of red dragons."),
+    "white-dragon": later("A triplet or KANG of white dragons."),
+    "green-dragon": later("A triplet or KANG of green dragons."),
     "pair-of-2-or-8": later("The pair is of 2s or 8s, in any suit."),
+}
+
+# Jokers and flowers, which the form asks for by themselves.
+BONUS_NOTES = {
+    "self-drawn": later("They drew the winning tile themselves."),
+    "joker": later("Each joker, unless one of the next three counts."),
+    "no-joker": later("The winning hand has no joker. It doesn't count with seven pairs."),
+    "joker-pair": later("Two jokers together are the hand's pair."),
+    "joker-triplet": later("Three jokers together are one of the triplets."),
+    "four-jokers": later("Nothing else counts for the jokers then."),
+    "red-flower": later("Each red flower."),
+    "seat-flower": later("Each flower with the number of the winner's seat: East is 1, South 2, West 3 and North 4."),
+    "four-black-flowers": later("All four of the black flowers."),
+    "four-red-flowers": later("All four of the red flowers. They don't count one by one then."),
+    "eight-flowers": later("Nothing else counts for the flowers then."),
+    "no-flowers-or-honors": later("The winner has no flower, and no wind or dragon in the hand."),
+}
+BONUS_EXAMPLES = {
+    "red-flower": "1r", "seat-flower": "2r 2b", "four-black-flowers": "1b 2b 3b 4b", "four-red-flowers": "1r 2r 3r 4r", "eight-flowers": "1r 2r 3r 4r 1b 2b 3b 4b",
 }

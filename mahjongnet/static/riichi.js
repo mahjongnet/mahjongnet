@@ -3,10 +3,14 @@
    functions that zung_jung.js has. `rules` is from riichi.for_page, and tests/test_riichi.py checks that this and the server agree.
    A hand's yaku are {pattern: times}. */
 const Riichi = {
-  allowed(rules, chosen, key) { return !Object.keys(chosen).some(other => rules.patterns[key].clashes.includes(other)); },
+  allowed(rules, chosen, key, times = 1) {
+    return !Object.keys(chosen).some(other => rules.patterns[key].clashes.includes(other)) && !Impossible.find(rules, {...chosen, [key]: times}, key);
+  },
   most(rules, chosen, key) {
     const {[key]: _, ...others} = chosen;
-    return this.allowed(rules, others, key) ? rules.patterns[key].most : 0;
+    let n = rules.patterns[key].most;
+    while (n && !this.allowed(rules, others, key, n)) n--;
+    return n;
   },
   add(rules, chosen, key) { return {...chosen, [key]: 1}; },
   complete(rules, chosen, selfDraw, declared) {
@@ -46,6 +50,22 @@ const Riichi = {
     for (const {end, kong, concealed} of sets) parts.push(["set", (kong ? 8 : 2) * (end ? 2 : 1) * (concealed ? 2 : 1)]);
     const sum = this.sum(parts.map(([, n]) => n));
     return {parts, sum, fu: Math.min(140, Math.max(30, Math.ceil(sum / 10) * 10))};
+  },
+  /* Which of the guide's answers don't go with the yaku, as {question: [values]}. `count` and `wait`: what was answered, if it was.
+     `typed`: only the han are known. */
+  fuNever(all, {typed, same, count, wait}) {
+    const has = (...keys) => keys.some(key => all[key]), fromTo = (a, b) => [0, 1, 2, 3, 4].filter(n => n < a || n > b).map(String);
+    const winds = has("seat-wind", "round-wind") ? (has("seat-wind") && has("round-wind") && !same ? 2 : 1) : 0;
+    const least = Math.max((all["dragon-triplet"] || 0) + winds, has("three-concealed", "three-quads", "triple-triplet") ? 3 : 0, has("after-a-quad") || wait === "triplet" ? 1 : 0);
+    const most = has("twice-double-sequence") ? 0 : has("straight", "triple-sequence") ? 1 : has("double-sequence") ? 2 : typed && !["sides", "middle", "edge"].includes(wait) ? 4 : 3;
+    const run = has("all-triplets") || count === "4" || least > 3, solid = has("robbing-a-quad");
+    return {
+      count: fromTo(least, most),                                    // four would be a Toitoi
+      wait: [...(run ? ["sides", "middle", "edge"] : has("all-simples") ? ["edge"] : []), ...(solid ? ["pair", "triplet"] : most === 0 || count === "0" ? ["triplet"] : [])],
+      pair: has("all-simples", "full-outside", "full-flush") ? ["honor"] : has("little-dragons") ? ["other"] : [],
+      tiles: has("all-simples") ? ["end"] : has("half-outside", "full-outside", "terminals-and-honors") ? ["middle"] : [],
+      held: has("three-concealed") && count === "3" ? ["open"] : [],
+    };
   },
   fuOf(all, selfDraw, fu) { return all["seven-pairs"] ? 25 : all.pinfu ? (selfDraw ? 20 : 30) : fu; },
   possible(han, fu, selfDraw) {
@@ -101,4 +121,8 @@ const Riichi = {
     return {deals: state.deals + (stays ? 0 : 1), counters: stays ? state.counters + 1 : 0, bets: 0, same: null};
   },
 };
-if (typeof module !== "undefined") module.exports = Riichi;
+if (typeof module !== "undefined") {
+  module.exports = Riichi;
+  globalThis.IMPOSSIBLE = require("./impossible_riichi.js");
+  globalThis.Impossible = require("./impossible.js");
+}
