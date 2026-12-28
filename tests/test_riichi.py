@@ -10,7 +10,7 @@ import pytest
 
 import mahjongnet
 from mahjongnet.errors import ScoreError
-from mahjongnet.scoring import deals, riichi, riichi_tiles
+from mahjongnet.scoring import deals, riichi, riichi_examples, riichi_tiles
 from mahjongnet.scoring.standings import places
 from test_mcr import tiles
 from test_play import Event, points, send
@@ -199,6 +199,43 @@ def test_blessings():
     assert worth(True, blessing_of_heaven=1, state=EAST | {"deals": 1})[0] == 13
 
 
+# ---- what the form says about them
+
+def test_every_yaku_is_explained():
+    shown = set(riichi.PATTERNS) - {"riichi"}                         # that's asked by itself
+    lucky = {key for key, p in riichi.PATTERNS.items() if p.lucky}
+    assert set(riichi_examples.NOTES) == shown and set(riichi_examples.LOCAL) == shown - {"open-hand"}
+    assert shown - lucky - {"open-hand", "fully-concealed"} <= set(riichi_examples.EXAMPLES) <= shown
+    for groups in riichi.SORTS.values():
+        keys = [p.key for patterns in groups.values() for p in patterns]
+        assert len(keys) == len(set(keys)) and set(keys) == shown - {"dora", "open-hand"}
+
+
+def test_the_form_puts_each_yaku_in_its_sections(browser):
+    import re
+    event = Event(browser, **RULES)
+    page = event.scorer().get(event.table()).text
+    rows = {key: (a, b) for a, b, key in re.findall(r'data-in="(category-\d) (han-\d)".*?(?:value|data-times)="([a-z-]+)"', page, re.S)}
+    for n, by in enumerate(("category", "han")):
+        for i, patterns in enumerate(riichi.SORTS[by].values()):
+            assert {key for key, at in rows.items() if at[n] == f"{by}-{i}"} == {p.key for p in patterns}
+
+
+@pytest.mark.parametrize("key", [key for key in riichi_examples.EXAMPLES if not riichi.PATTERNS[key].lucky])
+def test_examples_have_their_yaku(key):
+    """With closed sets or with open ones."""
+    groups = riichi_examples.EXAMPLES[key].replace("|", " ").split()
+    kongs = [g for g in groups if len(g) == 5 and len(set(g[:-1])) == 1]
+    sets = [g for g in groups if len(g) == 4 and len(groups) > 1 and key != "thirteen-orphans"]
+    seen = []
+    for hand, melds in (([g for g in groups if g not in kongs], [f"-{g}" for g in kongs]), ([g for g in groups if g not in kongs + sets], sets + kongs)):
+        try:
+            seen += found(" ".join([*hand[:-1], hand[-1][:-2] + hand[-1][-1], hand[-1][-2:]]) if len(hand[-1]) > 2 else " ".join(hand), melds)[0]
+        except ScoreError:
+            pass                                                     # such as an open hand without a yaku
+    assert key in seen
+
+
 # ---- the phone
 
 def node(script, data):
@@ -244,6 +281,23 @@ def test_phone_finds_the_same_patterns():
             assert again == got[0], g                                # what the tiles say never breaks the rules for combining patterns
             seen |= set(got[0])
     assert len(seen) > 32, set(riichi.PATTERNS) - seen
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_the_fu_guide_counts_like_the_server():
+    from mahjongnet.scoring.tiles import DRAGON, HONOR, Set
+    rng, given, expected = random.Random(5), [], []
+    for _ in range(3000):
+        sets, answers = [Set("sequence", 1, True)] * 4, []
+        for i in range(rng.randrange(5)):
+            end, kong, concealed = (rng.random() < .5 for _ in range(3))
+            sets[i] = Set("kong" if kong else "triplet", rng.choice([0, 8, 9, HONOR + 2, DRAGON]) if end else rng.choice([1, 4, 7, 12]), concealed)
+            answers.append({"end": end, "kong": kong, "concealed": concealed})
+        closed, drawn, wait, pair = rng.random() < .5, rng.random() < .5, rng.choice(["sides", "middle", "edge", "pair", "triplet"]), rng.random() < .5
+        fu = riichi_tiles._fu(rng.choice([DRAGON, HONOR, HONOR + 1]) if pair else rng.choice([3, HONOR + 3]), sets, HONOR, HONOR + 1, wait in ("middle", "edge", "pair"), closed, drawn)
+        given.append({"closed": closed, "selfDraw": drawn, "wait": wait, "pair": "honor" if pair else "other", "sets": answers})
+        expected.append(min(140, fu))                                # more is only possible with four kongs, a yakuman
+    assert node("console.log(JSON.stringify(given.hands.map(hand => Riichi.countFu(hand).fu)));", {"rules": {}, "hands": given}) == expected
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")

@@ -10,7 +10,7 @@ from datetime import datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from . import accounts, clubs, play, ratelimit
+from . import accounts, changelog, clubs, play, ratelimit
 from .accounts import clean_line
 from .errors import NotAllowed, ServiceError
 from .lang import tr
@@ -130,11 +130,18 @@ def _club(ours: Sequence[Club], name: str) -> Club | None:
     return club
 
 
+def _by(game: CasualGame, user: User) -> str:
+    """Who the change log names. "": whoever opened the game."""
+    return "" if user.id == game.owner_id else clubs.signature(user, not user.powers or game.club is not None and clubs.own_role(game.club, user))
+
+
 def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
     """Also once the game has ended."""
     _start(db, game, user, even_if_ended=True)
     if game.club is None or game.club.name != name:
-        game.club = _club(clubs_for(db, game, user), name)
+        before, game.club = game.club, _club(clubs_for(db, game, user), name)
+        if before is not game.club:
+            changelog.note(game, _by(game, user), "club", before=before.title if before else "", after=game.club.title if game.club else "")
     _save(db, game)
 
 
@@ -214,12 +221,13 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
 def change_seats(db: Session, game: CasualGame, user: User, names: Sequence[str]) -> None:
     """Who plays from the next hand on."""
     _start(db, game, user)
-    before = [p.id for p in game.seated]
+    before, who = [p.id for p in game.seated], [p.label for p in game.seated]
     _seat(db, game, names)
     db.flush()                                                       # new players get their ids
     after = [p.id for p in game.seated]
     if after != before and game.all_hands:
         game.swaps = [*game.swaps, {"at": utcnow().isoformat(), "hand": game.all_hands[-1].id, "seats": after}]
+        changelog.note(game, _by(game, user), "seats", before=who, after=[p.label for p in game.seated])
     _save(db, game)
 
 
@@ -257,7 +265,9 @@ def rename(db: Session, game: CasualGame, user: User, player_id: int, text: str)
         raise ServiceError(tr("Pick a player and write their name."))
     if any(_same(p, account, name) for p in game.players if p is not player):
         raise ServiceError(tr("{name} is in this game already.", name=name))
-    player.user, player.name = account, name
+    before, player.user, player.name = player.label, account, name
+    if before != player.label:
+        changelog.note(game, _by(game, user), "renamed", before=before, after=player.label)
     _save(db, game)
 
 
@@ -297,6 +307,9 @@ def add(db: Session, game: CasualGame, user: User, client_id: str, data: Mapping
     value, changes = play.score(game, result, game.states[-1])
     hand = CasualHand(client_id=client_id, seats=seats, result=result, value=value, changes=changes)
     game.all_hands.append(hand)
+    if user.id != game.owner_id:
+        db.flush()                                                   # it gets its id
+        changelog.note(game, _by(game, user), "added", hand=hand.id)
     _save(db, game)
     return hand
 
@@ -312,7 +325,7 @@ def _hand(game: CasualGame, hand_id: int, revision: int) -> tuple[CasualHand, in
 
 def _remember(game: CasualGame, hand: CasualHand, user: User) -> None:
     """`by`: only if it wasn't whoever opened the game."""
-    by = {} if user.id == game.owner_id else {"by": clubs.signature(user, False)}
+    by = {} if user.id == game.owner_id else {"by": _by(game, user)}
     hand.history = [*hand.history, {"at": utcnow().isoformat(), "result": hand.result, "value": hand.value, "changes": hand.changes, **by}]
     hand.revision += 1
 
@@ -353,6 +366,8 @@ def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: in
 def end(db: Session, game: CasualGame, user: User, ended: bool) -> None:
     """See can_end. Only those who run it can go on after all."""
     _start(db, game, game.owner if ended and can_end(game, user) else user, even_if_ended=True)
+    if ended != bool(game.ended_at):
+        changelog.note(game, _by(game, user), "ended" if ended else "reopened")
     game.ended_at = (game.ended_at or utcnow()) if ended else None
     _save(db, game)
 

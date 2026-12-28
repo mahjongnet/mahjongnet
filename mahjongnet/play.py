@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from . import changelog
 from .accounts import clean_line
 from .errors import ScoreError, ServiceError
 from .lang import tr
@@ -84,6 +85,10 @@ def why_not(table: GameTable, who: Who) -> str:
     return ""
 
 
+def _note(table: GameTable, who: Who, what: str, **data) -> None:
+    changelog.note(table.round.tournament, who.label, what, table.round.number, table.number, **data)
+
+
 def _check(table: GameTable, who: Who) -> None:
     if reason := why_not(table, who):
         raise ServiceError(reason, 403)
@@ -110,8 +115,11 @@ def claim(db: Session, table: GameTable, who: Who, entry_id: int) -> str:
 
 def release(db: Session, table: GameTable, who: Who) -> None:
     """The next person who scans the code can become the scorer."""
+    _lock(db, table)
     if not who.official and not is_scorer(table, who):
         raise ServiceError(tr("Somebody else enters the scores at this table."), 403)
+    if table.scorer_id:
+        _note(table, who, "released", name=table.scorer.name)
     table.scorer_id = table.scorer_key = None
     db.commit()
 
@@ -282,7 +290,10 @@ def remove(db: Session, table: GameTable, who: Who, hand_id: int, revision: int)
 
 
 def set_done(db: Session, table: GameTable, who: Who, done: bool) -> None:
+    _lock(db, table)
     _check(table, who)
+    if done != bool(table.done_at):
+        _note(table, who, "table-done" if done else "table-open")
     table.done_at = utcnow() if done else None
     db.commit()
 
@@ -344,4 +355,5 @@ def lift(db: Session, t: Tournament, who: str, penalty_id: int) -> None:
         for p in r.penalties:
             if p.id == penalty_id and not p.removed_by:
                 p.removed_by = who
+                changelog.note(t, who, "lifted", r.number, name=p.entry.name, points=p.points, reason=p.reason)
     db.commit()

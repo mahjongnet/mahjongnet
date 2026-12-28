@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
-from . import seating
+from . import changelog, seating
 from . import accounts
 from .accounts import clean_line, clean_text
 from .errors import ServiceError
@@ -155,12 +155,18 @@ def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep:
     return t
 
 
-def change(db: Session, t: Tournament, values: Mapping[str, str], keep: bool = False) -> None:
+# What the change log says about the settings. The others, such as the description, don't matter for the results.
+LOGGED = ("name", "date", "time", "place", "rounds_planned", "hands", "minutes", "score_entry")
+
+
+def change(db: Session, t: Tournament, who: str, values: Mapping[str, str], keep: bool = False) -> None:
     new = _read({**values_of(t), **values} if t.started else values)
     if t.started:
         new = {key: value for key, value in new.items() if key not in ("ruleset", "ranking", "scoring")}
     if new["rounds_planned"] < len(t.rounds):
         raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(t.rounds)))
+    if t.started and (changed := {key: [getattr(t, key), new[key]] for key in LOGGED if getattr(t, key) != new[key]}):
+        changelog.note(t, who, "settings", **changed)
     for key, value in new.items():
         setattr(t, key, value)
     _fill(t)
@@ -260,7 +266,7 @@ def cancel(db: Session, t: Tournament, user: User) -> None:
         db.commit()
 
 
-def add_players(db: Session, t: Tournament, text: str) -> tuple[int, list[str], bool]:
+def add_players(db: Session, t: Tournament, who: str, text: str) -> tuple[int, list[str], bool]:
     """One on each line, numbered or not. @name is somebody with an account here. How many there were, which names are now there twice, and whether a draft was lost."""
     names = [clean_line(re.sub(r"^\s*(?:\d+\s*[.)]|[-*•])\s*", "", line), 60) for line in text[:100_000].splitlines()]
     names = [name for name in names if name]
@@ -280,6 +286,8 @@ def add_players(db: Session, t: Tournament, text: str) -> tuple[int, list[str], 
         for name, user in zip(names, people):
             number += 1
             t.entries.append(Entry(number=number, name=name, user_id=user.id if user else None))
+        if t.started:
+            changelog.note(t, who, "joined", names=names)
         lost = _players_changed(t)
         db.commit()
     counts = Counter(e.name.casefold() for e in t.entries)
@@ -287,19 +295,23 @@ def add_players(db: Session, t: Tournament, text: str) -> tuple[int, list[str], 
     return len(names), list(twice.values()), lost
 
 
-def rename(db: Session, entry: Entry, name: str) -> None:
+def rename(db: Session, entry: Entry, who: str, name: str) -> None:
     name = clean_line(name, 60)
     if not name:
         raise ServiceError(tr("Write at least one name."))
+    if entry.tournament.started and entry.name != name:
+        changelog.note(entry.tournament, who, "renamed", before=entry.name, after=name)
     entry.name = name
     db.commit()
 
 
-def set_kind(db: Session, entry: Entry, kind: str) -> bool:
+def set_kind(db: Session, entry: Entry, who: str, kind: str) -> bool:
     """Whether a draft was lost."""
     if kind not in KINDS:
         raise ServiceError(tr("That can't be done."))
     lost = kind != entry.kind and _players_changed(entry.tournament)
+    if entry.tournament.started and entry.kind != kind:
+        changelog.note(entry.tournament, who, "kind", name=entry.name, before=entry.kind, after=kind)
     entry.kind = kind
     if kind != "waiting":
         _fill(entry.tournament)
@@ -307,11 +319,13 @@ def set_kind(db: Session, entry: Entry, kind: str) -> bool:
     return lost
 
 
-def remove(db: Session, entry: Entry) -> bool:
+def remove(db: Session, entry: Entry, who: str) -> bool:
     """Whether a draft was lost."""
     t = entry.tournament
     if any(seat.round.started_at for seat in entry.seats) or any(p.entry_id == entry.id for r in t.rounds for p in r.penalties):
         raise ServiceError(tr("{name} has been seated already. Mark them as withdrawn instead.", name=entry.name))
+    if t.started:
+        changelog.note(t, who, "left", name=entry.name)
     lost = _players_changed(t)
     db.flush()
     db.expire(entry, ["seats"])
@@ -458,7 +472,7 @@ def meeting_again(t: Tournament, r: Round) -> int:
     return len(seating.meeting_again(_seating(r), [_seating(x) for x in t.started if x.number < r.number]))
 
 
-def close(db: Session, t: Tournament, number: int, sure: bool = False) -> None:
+def close(db: Session, t: Tournament, who: str, number: int, sure: bool = False) -> None:
     """From now on only officials can change the round's scores."""
     r = t.open_round
     if r is None or r.number != number:
@@ -466,27 +480,33 @@ def close(db: Session, t: Tournament, number: int, sure: bool = False) -> None:
     if not sure and not all(table.done for table in r.game_tables):
         raise ServiceError(tr("Some tables haven't finished. Tick the box to close the round anyway."))
     r.closed_at = utcnow()
+    changelog.note(t, who, "closed", r.number)
     db.commit()
 
 
-def reopen(db: Session, t: Tournament, number: int) -> None:
+def reopen(db: Session, t: Tournament, who: str, number: int) -> None:
     check_not_finished(t)
     r = t.rounds[-1] if t.rounds else None
     if r is None or r.number != number or not r.closed_at:
         raise ServiceError(tr("Only the latest round can be opened again, before the next one is drawn."), 409)
     r.closed_at = None
+    changelog.note(t, who, "reopened-round", r.number)
     db.commit()
 
 
-def finish(db: Session, t: Tournament) -> None:
+def finish(db: Session, t: Tournament, who: str) -> None:
     if not t.started or t.open_round:
         raise ServiceError(tr("Close the round that's being played first."))
     if t.draft:
         t.rounds.remove(t.draft)
+    if not t.finished_at:
+        changelog.note(t, who, "finished")
     t.finished_at = t.finished_at or utcnow()
     db.commit()
 
 
-def unfinish(db: Session, t: Tournament) -> None:
+def unfinish(db: Session, t: Tournament, who: str) -> None:
+    if t.finished_at:
+        changelog.note(t, who, "unfinished")
     t.finished_at = None
     db.commit()

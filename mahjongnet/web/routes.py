@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import accounts, casual, clubs, invites, logos, rankings, ratelimit, tournaments, urls, watching
+from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -526,6 +526,17 @@ def our_tournament(t: Tournament = Depends(a_tournament), user: User = Depends(r
     return t
 
 
+def signed_by(t: Tournament = Depends(a_tournament), user: User = Depends(require_user)) -> str:
+    """What the change log says about who's asking."""
+    return clubs.signature(user, clubs.own_role(t.club, user))
+
+
+@router.get("/tournament/{tid}/changes")
+def changes_page(request: Request, page: int = Query(1, ge=1, le=100_000), t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+    found, start = changelog.of_tournament(t), (page - 1) * changelog.PAGE
+    return render(request, "changes.html", user, t=t, changes=found[start:start + changelog.PAGE], page=page, more=len(found) > start + changelog.PAGE)
+
+
 @router.get("/tournament/{tid}")
 def tournament_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
     if for_software(request):
@@ -541,9 +552,9 @@ def tournament_settings(request: Request, t: Tournament = Depends(our_tournament
 
 @router.post("/tournament/{tid}/settings", dependencies=FORM)
 def change_tournament(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user),
-                      values: dict = Depends(form_values), db: Session = Depends(get_db)):
+                      values: dict = Depends(form_values), who: str = Depends(signed_by), db: Session = Depends(get_db)):
     try:
-        tournaments.change(db, t, values, bool(values.get("keep")))
+        tournaments.change(db, t, who, values, bool(values.get("keep")))
     except ServiceError as e:
         return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=t.club, t=t,
                       values={**tournaments.values_of(t), **values})
@@ -594,9 +605,10 @@ def _lost(request: Request, lost: bool) -> None:
 
 
 @router.post("/tournament/{tid}/players", dependencies=FORM)
-def add_players(request: Request, names: str = Form(""), t: Tournament = Depends(our_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
+def add_players(request: Request, names: str = Form(""), t: Tournament = Depends(our_tournament), user: User = Depends(require_user), who: str = Depends(signed_by),
+                db: Session = Depends(get_db)):
     try:
-        n, twice, lost = tournaments.add_players(db, t, names)
+        n, twice, lost = tournaments.add_players(db, t, who, names)
     except ServiceError as e:
         return render(request, "players.html", user, status=e.status, t=t, names=names[:100_000], error=e.message)
     flash(request, many("{n} player added.", "{n} players added.", n))
@@ -609,15 +621,15 @@ def add_players(request: Request, names: str = Form(""), t: Tournament = Depends
 
 @router.post("/tournament/{tid}/players/{eid}", dependencies=FORM)
 def change_player(request: Request, eid: int, action: str = Form(""), name: str = Form(""), kind: str = Form(""),
-                  t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+                  t: Tournament = Depends(our_tournament), who: str = Depends(signed_by), db: Session = Depends(get_db)):
     entry = next((e for e in t.entries if e.id == eid), None)
     if entry is None:
         raise nothing()
     if action == "remove":
-        _lost(request, tournaments.remove(db, entry))
+        _lost(request, tournaments.remove(db, entry, who))
     else:
-        tournaments.rename(db, entry, name)
-        _lost(request, tournaments.set_kind(db, entry, kind))
+        tournaments.rename(db, entry, who, name)
+        _lost(request, tournaments.set_kind(db, entry, who, kind))
     flash(request, tr("Saved."))
     return go(f"{t.path}/players")
 

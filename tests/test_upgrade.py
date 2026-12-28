@@ -25,7 +25,7 @@ def layout(conn):
 
 def before_games_had_clubs(conn):
     """The layout of version 6."""
-    conn.executescript("""PRAGMA foreign_keys=OFF; DROP TABLE casual_games; DROP TABLE club_logos; ALTER TABLE clubs DROP COLUMN logo;
+    conn.executescript("""PRAGMA foreign_keys=OFF; DROP TABLE casual_games; DROP TABLE edits; DROP TABLE club_logos; ALTER TABLE clubs DROP COLUMN logo;
         DROP TABLE messages; DROP TABLE blocks; DROP TABLE user_avatars;
         ALTER TABLE users DROP COLUMN about; ALTER TABLE users DROP COLUMN link; ALTER TABLE users DROP COLUMN avatar;
         CREATE TABLE casual_games (id INTEGER NOT NULL PRIMARY KEY, code VARCHAR NOT NULL UNIQUE, owner_id INTEGER NOT NULL REFERENCES users (id),

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pencil, token, on_table, scores_row, hand_text, hand_details, seat_fields, club_choice %}
+{% from "macros.html" import pencil, token, on_table, scores_row, change_log, hand_text, hand_details, seat_fields, club_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -114,6 +114,9 @@
     <p class="meta">{{ hand_text(hand.result, names_in(hand), t.ruleset) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history and hand.history[-1].by %}. {{ tr("Removed by {name}", name=hand.history[-1].by) }}{% endif %}</p>
     {% endfor %}</details>
   {% endif %}
+  <h2>{{ tr("Change log") }}</h2>
+  <p class="hint">{{ tr("Everyone can see what was changed after it was entered, by whom and when.") }}</p>
+  {{ change_log(changes, t.ruleset) }}
 </div>
 <details class="more"><summary>{{ tr("Let others follow the scores") }}</summary>
   <p>{{ tr("They scan this code or open the page's address, without an account. Only you can change anything.") if user and user.id == t.owner_id else tr("They scan this code or open the page's address, without an account.") }}</p>

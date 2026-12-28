@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 log = logging.getLogger("uvicorn.error")
 
 
@@ -151,8 +151,19 @@ def _add_profiles(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
+def _add_edits(conn) -> None:
+    for sql in (
+        """CREATE TABLE edits (
+            id INTEGER NOT NULL PRIMARY KEY, tournament_id INTEGER REFERENCES tournaments (id), game_id INTEGER REFERENCES casual_games (id),
+            round INTEGER, "table" INTEGER, at DATETIME NOT NULL, who VARCHAR NOT NULL, what VARCHAR NOT NULL, data JSON NOT NULL)""",
+        "CREATE INDEX ix_edits_tournament_id ON edits (tournament_id)",
+        "CREATE INDEX ix_edits_game_id ON edits (game_id)",
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
-                                    8: _add_swaps, 9: _add_logos, 10: _add_profiles}
+                                    8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits}
 
 
 class Base(DeclarativeBase):

@@ -91,6 +91,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (honors) found["value-honor"] = honors;
     return found;
   }
+  /* A Riichi hand's yaku. One that isn't said to be open is concealed, so drawing the winning tile counts beside another yaku. */
+  function yakuOf() {
+    const found = chosen();
+    if (checked("how") === "self" && !found["open-hand"] && Riichi.wins(found)) found["fully-concealed"] = 1;
+    return found;
+  }
   // ---- what's noted while a hand of ORAMA is played
 
   const NOTES = `${KEY}:notes`, deadBoxes = [...form.querySelectorAll("[data-dead]")];
@@ -299,9 +305,104 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (checked("mode") === "tiles") return patternsOfTiles() && {...found, tiles, lucky: lucky()};
     if (zungJung && checked("mode") === "patterns" && !form.plain.checked && !Object.keys(chosen()).length) return null;
-    if (checked("mode") === "patterns") return {...found, patterns: chosen(), ...(riichi && {fu: Number(form.fu.value)})};
-    if (riichi) return form.han.value ? {...found, han: Number(form.han.value), fu: Number(form.fu.value)} : null;
+    if (riichi) {
+      const fu = fuNow();
+      if (!fu) return null;
+      if (checked("mode") === "patterns") return {...found, patterns: yakuOf(), fu};
+      return {...found, han: Number(form.han.value), fu};
+    }
+    if (checked("mode") === "patterns") return {...found, patterns: chosen()};
     return form.points.value ? {...found, points: Number(form.points.value)} : null;
+  }
+
+  // ---- Riichi: fu, once the han are known
+
+  const answered = name => checked(`fu-${name}`);
+  const allOf = () => Riichi.complete(rules, yakuOf(), checked("how") === "self", declared().includes(Number(checked("winner"))));
+  /* Why the fu needn't be counted: "early" as there are no han yet, "pinfu", "pairs", or "han" if they make no difference. "" if they must. */
+  function settled() {
+    if (checked("mode") === "points") return !form.han.value ? "early" : Number(form.han.value) >= 5 ? "han" : "";
+    const all = allOf();
+    if (!Riichi.wins(all)) return "early";
+    return all.pinfu ? "pinfu" : all["seven-pairs"] ? "pairs" : Riichi.hanOf(rules, all) >= 4 ? "han" : "";    // 4 han and 30 fu are a mangan
+  }
+  /* What the guide's answers come to so far. Without `fu` some are missing. */
+  function guided() {
+    const typed = checked("mode") === "points", self = checked("how") === "self", four = Number(form.han.value) === 4, shape = typed ? answered("shape") : "neither";
+    if (typed && shape !== "neither") return shape === "pinfu" ? {fu: self ? 20 : 30} : shape === "pairs" ? {fu: 25} : {};
+    if (typed && four) return {fu: 30, enough: true};
+    const has = declared().includes(Number(checked("winner"))), all = typed ? {} : allOf();
+    const closed = typed ? (has ? "closed" : answered("closed")) : all["open-hand"] ? "open" : "closed";
+    const count = all["all-triplets"] ? 4 : answered("count"), wait = answered("wait"), pair = answered("pair");
+    const sets = [...Array(Number(count || 0)).keys()].map(i => ["tiles", "kind", "held"].map(what => answered(`${what}-${i}`)));
+    if (![closed, wait, pair, count].every(value => value !== undefined) || !sets.flat().every(Boolean)) return {};
+    return Riichi.countFu({closed: closed === "closed", selfDraw: self, wait, pair, sets: sets.map(([tiles, kind, held]) => ({end: tiles === "end", kong: kind === "kong", concealed: held === "concealed"}))});
+  }
+  /* The hand's fu, or null as long as they aren't known. */
+  function fuNow() {
+    const why = settled();
+    if (why === "early") return null;
+    if (why) return 30;                                              // a pinfu's and seven pairs' follow from the yaku
+    return checked("fu-way") === "known" ? Number(checked("fu")) || null : guided().fu || null;
+  }
+  function knowFu(fu) {
+    form.querySelector('input[name="fu-way"][value="known"]').checked = true;
+    const button = form.querySelector(`input[name="fu"][value="${fu}"]`);
+    if (button) button.checked = true;
+  }
+  function fuStep(mode, winner) {
+    const why = settled(), typed = mode === "points", way = checked("fu-way");
+    $("fu").hidden = mode === "tiles" || why === "early";
+    if ($("fu").hidden) return;
+    $("fu-settled").hidden = !why;
+    $("fu-settled").textContent = texts.settled[why] || "";
+    $("fu-open").hidden = Boolean(why);
+    $("fu-known").hidden = way !== "known";
+    $("fu-guide").hidden = way !== "count";
+    for (const n of [20, 25]) hide(form.querySelector(`input[name="fu"][value="${n}"]`).closest(".pick"), !typed);               // those have a yaku that says so
+    const wind = windOf(winner), round = Math.floor(stateNow().deals / 4) % 4;
+    for (const [id, n] of [["fu-own", wind], ["fu-round", round]]) {
+      const use = $(id).querySelector("use");
+      use.setAttribute("href", use.getAttribute("href").replace(/#.*/, `#t${n + 1}z`));
+    }
+    $("fu-round").parentElement.hidden = wind === round;
+    const now = guided(), all = typed ? {} : allOf(), special = typed && answered("shape") !== "neither", four = Boolean(all["all-triplets"]);
+    const count = four ? 4 : Number(answered("count") || 0), asked = [];
+    if (typed) asked.push(["shape", answered("shape")]);
+    if (!special && !now.enough) {
+      if (typed && !declared().includes(Number(winner))) asked.push(["closed", answered("closed")]);
+      asked.push(["wait", answered("wait")], ["pair", answered("pair")]);
+      if (!four) asked.push(["count", answered("count")]);
+      for (let i = 0; i < count; i++) asked.push([`set-${i}`, ["tiles", "kind", "held"].every(what => answered(`${what}-${i}`))]);
+    }
+    const missing = asked.findIndex(([, answer]) => !answer), shown = (missing < 0 ? asked : asked.slice(0, missing + 1)).map(([name]) => name);
+    for (const el of $("fu-guide").children) el.hidden = el.dataset.fu === "sum" ? !now.fu : !shown.includes(el.dataset.fu);
+    for (let i = 0; i < count; i++) {
+      const [tiles, kind, held] = ["tiles", "kind", "held"].map(what => answered(`${what}-${i}`));
+      const worth = tiles && kind && held ? Riichi.countFu({sets: [{end: tiles === "end", kong: kind === "kong", concealed: held === "concealed"}]}).parts.at(-1)[1] : 0;
+      $("fu-guide").querySelector(`[data-fu="set-${i}"] h4 small`).textContent = worth ? `+${worth}` : "";
+    }
+    $("fu-sum").textContent = now.enough ? texts.settled.han : now.fu ? say(now.sum && now.sum !== now.fu ? texts.rounded : texts.fuIs, now) : "";
+    $("fu-parts").replaceChildren(...(now.parts || []).map(([what, n]) => {
+      const item = document.createElement("li");
+      item.textContent = `${texts.fuParts[what]} · ${n}`;
+      return item;
+    }));
+  }
+
+  // ---- Riichi: the yaku, by category or by han. With tiles, only how it was won is asked
+
+  function sortYaku(mode) {
+    const by = mode === "tiles" ? "category" : checked("sort");
+    if ($("yaku").dataset.by !== by) {
+      const rows = [...form.querySelectorAll("#yaku [data-in]")].sort((a, b) => a.dataset.at - b.dataset.at);
+      for (const row of rows) $("yaku").querySelector(`[data-group="${row.dataset.in.split(" ").find(group => group.startsWith(by))}"] .chips`).append(row);
+      $("yaku").dataset.by = by;
+    }
+    for (const group of $("yaku").children) {
+      group.hidden = group.dataset.sort !== by || mode === "tiles" && !("lucky" in group.dataset);
+      if (group.querySelector("input:checked") || [...group.querySelectorAll("select")].some(select => Number(select.value))) group.open = true;
+    }
   }
 
   /* A Riichi hand with its han and fu, and why it can't win if it can't. */
@@ -504,8 +605,6 @@ document.addEventListener("DOMContentLoaded", () => {
     step("liable").hidden = !may;
     for (const el of step("liable").querySelectorAll("[data-seat]")) hide(el, el.dataset.seat === winner || el.dataset.seat === how);
     if (checked("liable") === undefined) form.querySelector('input[name="liable"][value="none"]').checked = true;
-    const settled = mode === "patterns" && (have["seven-pairs"] || have.pinfu || Riichi.hanOf(rules, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner)))) >= 5);
-    $("fu").hidden = Boolean(settled) || mode === "points" && Number(form.han.value) >= 5;
   }
 
   function update() {
@@ -546,6 +645,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const patternBoxes = [...form.querySelectorAll('input[name="pattern"]')];
     for (const box of patternBoxes) if (box.checked && !fits(box.value)) box.checked = false;
+    if (riichi) sortYaku(mode);
+    if (riichi && won && how !== undefined) fuStep(mode, winner);
     showTiles();
     if (orama) {
       if (checked("use") === "joker-triplet" && tiles.jokers !== 3 || tiles.jokers < 2) form.querySelector('input[name="use"][value="other"]').checked = true;
@@ -595,6 +696,7 @@ document.addEventListener("DOMContentLoaded", () => {
       text = jokerMissing() ? texts.which : left ? say(texts.left, {n: left}) : kong ? texts.kong : opened ? texts.openRiichi : texts.no;
     }
     else if (zungJung && won && how !== undefined && mode === "patterns") text = texts.plain;
+    else if (riichi && won && how !== undefined) text = settled() !== "early" ? texts.count : mode === "patterns" ? texts.yaku : "";
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
@@ -612,6 +714,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const mode = localStorage.getItem("mahjongnet:mode");
       const last = ["tiles", "patterns", "points"].includes(mode) && form.querySelector(`input[name="mode"][value="${mode}"]`);
       if (last) last.checked = true;
+      if (riichi && localStorage.getItem("mahjongnet:sort") === "han") form.querySelector('input[name="sort"][value="han"]').checked = true;
     } catch { /* never mind */ }
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
     if (zungJung) $("which-honors").hidden = true;
@@ -629,12 +732,14 @@ document.addEventListener("DOMContentLoaded", () => {
       if (orama && value === "tiles") while (tiles.jokers && Tiles.left(tiles) < 0) tiles.jokers--;        // the hand was full already
       try { localStorage.setItem("mahjongnet:mode", value); } catch { /* never mind */ }
       const found = value === "patterns" && patternsOfTiles();
+      if (found && riichi) knowFu(ofTiles().fu);
       if (found) choose(found);
       if (found && zungJung) honorsOfTiles();
       if (found && orama) OramaTiles.kongs(tiles).forEach((n, i) => {                                   // no longer counted from the tiles
         form.querySelector(`[data-extra="${i ? "open" : "closed"}"][data-seat="${checked("winner")}"]`).value = n;
       });
     }
+    if (name === "sort") try { localStorage.setItem("mahjongnet:sort", value); } catch { /* never mind */ }
     if (name === "pattern" && on && checked("mode") === "patterns") {
       const before = chosen();
       delete before[value];
@@ -694,7 +799,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (chombo !== undefined) pick("chombo", chombo);
         form.more.checked = Boolean(editing.result.more);
         if (editing.result.liable !== undefined) { pick("liable", editing.result.liable); step("liable").open = true; }
-        if (han) { form.han.value = han; form.fu.value = fu; }
+        if (han) { form.han.value = han; knowFu(fu); }
       }
       if (winner !== null) {
         pick("how", discarder === null ? "self" : discarder);

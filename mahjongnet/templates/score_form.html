@@ -1,5 +1,5 @@
 {# The form for a hand, which static/score.js runs. `t`: a tournament or a casual game, `names`: the four players', `data`: for the script. #}
-{% from "macros.html" import tile, pattern_row %}
+{% from "macros.html" import tile, pattern_row, yaku_row, example_tiles %}
 {% set zung_jung, orama, mcr, riichi = t.ruleset == "zung-jung", t.ruleset == "orama-108", t.ruleset == "mcr", t.ruleset == "riichi" %}
 {# Another name is shown while a hand is corrected that somebody else played. #}
 {% macro player(seat, name) %}<bdi data-name="{{ seat }}">{{ name }}</bdi>{% endmacro %}
@@ -97,10 +97,7 @@
       <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type han and fu") if riichi else tr("Type the total") }}</span></label>
     </div>
     {% if riichi %}
-    <div class="pair" data-mode="points patterns">
-      <label data-mode="points">{{ tr("Han") }} <select name="han"><option value=""></option>{% for n in HAN %}<option value="{{ n }}">{{ n if n < 13 else tr("Yakuman") }}</option>{% endfor %}</select></label>
-      <label id="fu">{{ tr("Fu") }} <select name="fu">{% for n in FU %}<option{% if n == 30 %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
-    </div>
+    <label data-mode="points">{{ tr("Han") }} <select name="han"><option value=""></option>{% for n in HAN %}<option value="{{ n }}">{{ n if n < 13 else tr("Yakuman") }}</option>{% endfor %}</select></label>
     {% else %}
     <label data-mode="points">{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="{{ 480 if zung_jung else MOST_POINTS if mcr else 200 }}"></label>
     {% endif %}
@@ -168,7 +165,23 @@
     {% endfor %}
     {% if mcr %}<p class="hint" data-mode="patterns">{{ tr("A self-drawn win is counted by itself. Patterns that are part of another one can't be chosen beside it.") }}</p>{% endif %}
     {% if riichi %}
+    <div class="chips" data-mode="patterns">{{ yaku_row(riichi_patterns["open-hand"]) }}</div>
+    <div class="sorting" data-mode="patterns" role="group" aria-labelledby="sort-by"><span id="sort-by">{{ tr("Sort the yaku by") }}</span>
+      <label class="pick"><input type="radio" name="sort" value="category" checked><span>{{ tr("Category") }}</span></label>
+      <label class="pick"><input type="radio" name="sort" value="han"><span>{{ tr("Han") }}</span></label></div>
+    <div id="yaku" data-mode="patterns tiles">
+      {% set ns = namespace(at=0) %}
+      {% for by, groups in SORTS.items() %}{% set outer = loop %}{% for name, patterns in groups.items() %}
+      <details class="more patterns section" data-sort="{{ by }}" data-group="{{ by }}-{{ loop.index0 }}"{% if name == LUCKY_GROUP %} data-lucky{% endif %}{% if by != "category" %} hidden{% endif %}>
+        <summary>{{ tr(name) }} <small>{{ patterns|length }}</small></summary><div class="chips">
+        {% if by == "category" %}{% set category = "category-" ~ loop.index0 %}{% for p in patterns %}{% set ns.at = ns.at + 1 %}
+        {% for others in SORTS.han.values() %}{% if p in others %}{{ yaku_row(p, category, "han-" ~ loop.index0, ns.at) }}{% endif %}{% endfor %}
+        {% endfor %}{% endif %}</div></details>
+      {% endfor %}{% endfor %}
+    </div>
     <p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the second is for an open hand. Riichi, and drawing the tile with a concealed hand, are counted by themselves.") }}</p>
+    <div class="chips" data-mode="patterns tiles">{{ yaku_row(riichi_patterns["dora"]) }}</div>
+    {% include "fu_guide.html" %}
     <details class="more" data-step="liable"><summary>{{ tr("Did somebody feed the last set of a yakuman?") }}</summary>
       <p class="hint">{{ tr("Whoever discarded the third set of dragons or the fourth set of winds, when the others were already open, is liable. They pay for a self-drawn win alone, and share the payment with anyone else who discards the winning tile.") }}</p>
       <div class="picks">

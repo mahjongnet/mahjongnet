@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import casual, tournaments, urls
+from .. import casual, changelog, tournaments, urls
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
@@ -70,7 +70,7 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     owner = casual.runs(game, user)
     labels = {p.id: p.label for p in game.players}
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
-    response = render(request, "casual.html", user, t=game, board=board, swaps=casual.swaps(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
+    response = render(request, "casual.html", user, t=game, board=board, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
                       why_not=casual.why_not(game, user), bonus=bool(casual.end_bonus(game)), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})

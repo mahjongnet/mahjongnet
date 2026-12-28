@@ -25,7 +25,7 @@ from ..lang import later, tr
 from ..links import linked
 from ..models import CasualGame, Tournament, User
 from ..watching import Now
-from ..scoring import examples, mcr, orama, orama_tiles, riichi, tiles, zung_jung
+from ..scoring import examples, mcr, orama, orama_tiles, riichi, riichi_examples, tiles, zung_jung
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
@@ -149,8 +149,10 @@ CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors")
 def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
     if ruleset == "orama-108":
         return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto and not p.old]) for name, numbers in orama.GROUPS.items()]
-    if ruleset in ("mcr", "riichi"):
-        return list(tournaments.RULES[ruleset].GROUPS.items())
+    if ruleset == "mcr":
+        return list(mcr.GROUPS.items())
+    if ruleset == "riichi":                                          # see riichi.SORTS
+        return []
     return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]
 
 
@@ -249,7 +251,7 @@ templates.env.globals.update(
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,
-    COMMON=examples.COMMON, NOTES=examples.NOTES, example=examples.example, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    COMMON=examples.COMMON, NOTES=examples.NOTES, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):

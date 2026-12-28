@@ -8,14 +8,14 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import clubs, lang, play, tournaments, urls
+from .. import changelog, clubs, lang, play, tournaments, urls
 from ..config import settings
 from ..db import get_db
 from ..errors import NotAllowed, ServiceError
 from ..lang import tr
 from ..models import CasualGame, GameTable, Tournament, User
 from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, static_url, unchanged
-from .routes import a_tournament, go, nothing, our_tournament
+from .routes import a_tournament, go, nothing, our_tournament, signed_by
 
 router = APIRouter()
 KEEP = 8                                                             # tables that a phone remembers; cookies are small
@@ -142,7 +142,12 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "han": tr("{han} han, {fu} fu: {n}"), "yaku": tr("A hand needs at least one yaku to win. Dora aren't one."),
             "openRiichi": tr("Whoever declared riichi can't have open sets."), "clash": tr("{a} and {b} can't be counted together."),
             "chombo": tr("Chombo: the hand is played again."), "again": tr("Hand {n}: another win on the same tile"),
-            "fu": tr("A hand can't have {han} han and {fu} fu."),
+            "fu": tr("A hand can't have {han} han and {fu} fu."), "count": tr("Answer the questions about the fu, or say how many there were."),
+            "settled": {"han": tr("With this many han, the fu make no difference."), "pinfu": tr("No need to count: a pinfu has 30 fu, or 20 if it's self-drawn."),
+                        "pairs": tr("No need to count: seven pairs always have 25 fu.")},
+            "fuIs": tr("{fu} fu"), "rounded": tr("{sum}, which counts as {fu} fu"),
+            "fuParts": {"base": tr("Every hand"), "drawn": tr("Self-drawn"), "concealed": tr("Concealed hand, won on a discard"), "wait": tr("The wait"), "pair": tr("The pair"),
+                        "set": tr("Triplet or kong")},
             "dead": tr("Whoever has a dead hand can't win."), "noted": tr("Noted: {what}"), "gained": tr("Points from this: {what}"),
             "unnoted": tr("Were there any KANG, penalties or dead hands? None are noted."), "differ": tr("KANG noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."),
             "extras": {"closed": tr("Concealed KANG"), "open": tr("Other KANG"), "fouls": tr("Penalties"), "dead": tr("Dead hand")},
@@ -158,7 +163,7 @@ def table_page(request: Request, table: GameTable = Depends(a_table), who: play.
     if same := unchanged(request, t):
         return same
     code = next((c for c in play.codes(db, t) if c.number == table.number), None) if who.official else None
-    return render(request, "table.html", user, t=t, table=table, who=who, why_not=play.why_not(table, who),
+    return render(request, "table.html", user, t=t, table=table, who=who, why_not=play.why_not(table, who), changes=changelog.of_table(table),
                   can_claim=play.can_claim(table, who), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
                   data=for_script(t, table.path, t.hands, [seat.entry.name for seat in table.seats]))
 
@@ -243,19 +248,19 @@ def lift(pid: int, t: Tournament = Depends(official), user: User = Depends(requi
 
 
 @router.post("/tournament/{tid}/round/{n}/close", dependencies=FORM)
-def close_round(request: Request, n: int, sure: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
-    tournaments.close(db, t, n, bool(sure))
+def close_round(request: Request, n: int, sure: str = Form(""), t: Tournament = Depends(our_tournament), who: str = Depends(signed_by), db: Session = Depends(get_db)):
+    tournaments.close(db, t, who, n, bool(sure))
     flash(request, tr("Round {n} is closed.", n=n))
     return go(t.path)
 
 
 @router.post("/tournament/{tid}/round/{n}/reopen", dependencies=FORM)
-def reopen_round(n: int, t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
-    tournaments.reopen(db, t, n)
+def reopen_round(n: int, t: Tournament = Depends(our_tournament), who: str = Depends(signed_by), db: Session = Depends(get_db)):
+    tournaments.reopen(db, t, who, n)
     return go(f"{t.path}/round/{n}")
 
 
 @router.post("/tournament/{tid}/finish", dependencies=FORM)
-def finish(done: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
-    tournaments.finish(db, t) if done else tournaments.unfinish(db, t)
+def finish(done: str = Form(""), t: Tournament = Depends(our_tournament), who: str = Depends(signed_by), db: Session = Depends(get_db)):
+    tournaments.finish(db, t, who) if done else tournaments.unfinish(db, t, who)
     return go(t.path)

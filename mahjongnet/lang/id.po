@@ -1924,9 +1924,6 @@ msgstr "12 dan 16 poin"
 msgid "15,000 and 5,000"
 msgstr "15.000 dan 5.000"
 
-msgid "2 han and more"
-msgstr "2 han atau lebih"
-
 msgid "20,000 and 10,000"
 msgstr "20.000 dan 10.000"
 
@@ -2961,3 +2958,486 @@ msgstr "Wewenang admin Anda tidak aktif. Aktifkan untuk mengubah permainan ini."
 
 msgid "Your admin powers are on."
 msgstr "Wewenang admin Anda aktif."
+
+msgid "A hand that was removed later was corrected"
+msgstr "Satu tangan yang kemudian dihapus sempat diperbaiki"
+
+msgid "A hand that was removed later was entered"
+msgstr "Satu tangan yang kemudian dihapus sempat dicatat"
+
+msgid "A hand was removed"
+msgstr "Satu tangan dihapus"
+
+msgid "After: {what}"
+msgstr "Sesudahnya: {what}"
+
+msgid "Change log"
+msgstr "Catatan perubahan"
+
+msgid "Everyone can see what was changed after it was entered, by whom and when."
+msgstr "Semua orang bisa melihat apa yang diubah setelah dicatat, oleh siapa, dan kapan."
+
+msgid "Hand {n} was corrected"
+msgstr "Tangan {n} diperbaiki"
+
+msgid "Hand {n} was entered by somebody else than who opened the table"
+msgstr "Tangan {n} dicatat oleh orang selain pembuka meja"
+
+msgid "New players: {names}"
+msgstr "Pemain baru: {names}"
+
+msgid "Nothing has been changed."
+msgstr "Belum ada yang diubah."
+
+msgid "Penalty for {name}: {n} points"
+msgstr "Penalti untuk {name}: {n} poin"
+
+msgid "Penalty for {name}: {n} points to each of the others"
+msgstr "Penalti untuk {name}: {n} poin untuk setiap pemain lain"
+
+msgid "Place"
+msgstr "Tempat"
+
+msgid "Round {n} was closed"
+msgstr "Babak {n} ditutup"
+
+msgid "Round {n} was opened again"
+msgstr "Babak {n} dibuka lagi"
+
+msgid "The club was changed: {old} → {new}"
+msgstr "Klub diubah: {old} → {new}"
+
+msgid "The game was ended"
+msgstr "Permainan diakhiri"
+
+msgid "The game was opened again"
+msgstr "Permainan dibuka lagi"
+
+msgid "The penalty for {name} was removed"
+msgstr "Penalti untuk {name} dihapus"
+
+msgid "The players or their seats were changed"
+msgstr "Pemain atau tempat duduknya diubah"
+
+msgid "The settings were changed"
+msgstr "Pengaturan diubah"
+
+msgid "The table was finished before all hands were played"
+msgstr "Meja diselesaikan sebelum semua tangan dimainkan"
+
+msgid "The table was opened again"
+msgstr "Meja dibuka lagi"
+
+msgid "The tournament was finished"
+msgstr "Turnamen diselesaikan"
+
+msgid "The tournament was opened again"
+msgstr "Turnamen dibuka lagi"
+
+msgid "Time"
+msgstr "Waktu"
+
+msgid "{name} no longer enters the scores"
+msgstr "{name} tidak lagi mencatat skor"
+
+msgid "{name} was taken off the list"
+msgstr "{name} dikeluarkan dari daftar"
+
+msgid "{old} is now called {new}"
+msgstr "{old} sekarang bernama {new}"
+
+msgid "1, 9, wind or dragon"
+msgstr "1, 9, angin, atau naga"
+
+msgid "1-1-1-2-3-4-5-6-7-8-9-9-9 of one suit, and one more tile of it. Without open sets or kongs."
+msgstr "1-1-1-2-3-4-5-6-7-8-9-9-9 dari satu jenis, ditambah satu ubin lagi dari jenis itu. Tanpa set terbuka atau kong."
+
+msgid "1-2-3 with the 3, or 7-8-9 with the 7"
+msgstr "1-2-3 dengan 3, atau 7-8-9 dengan 7"
+
+msgid "1-2-3, 4-5-6 and 7-8-9 in the same suit."
+msgstr "1-2-3, 4-5-6, dan 7-8-9 dari jenis yang sama."
+
+msgid "2 han"
+msgstr "2 han"
+
+msgid "3 han"
+msgstr "3 han"
+
+msgid "5 and 6 han"
+msgstr "5 dan 6 han"
+
+msgid "A sequence, waiting on both ends"
+msgstr "Seri yang menunggu di kedua ujung"
+
+msgid "A triplet"
+msgstr "Triplet"
+
+msgid "A triplet or kong of the round's wind. Here it's the east round. It counts together with the winner's own wind."
+msgstr "Triplet atau kong dari angin babak. Di sini babak Timur. Bisa dihitung bersama angin pemenang sendiri."
+
+msgid "A triplet or kong of the wind that the winner had in this hand. Here it's South."
+msgstr "Triplet atau kong dari angin pemenang di tangan ini. Di sini Selatan."
+
+msgid "A triplet or kong of white, green or red dragons. Each one counts."
+msgstr "Triplet atau kong naga putih, hijau, atau merah. Masing-masing dihitung."
+
+msgid "All the numbers are of one suit, and there are winds or dragons too."
+msgstr "Semua angka dari satu jenis, dan ada juga angin atau naga."
+
+msgid "Answer the questions about the fu, or say how many there were."
+msgstr "Jawab pertanyaan tentang fu, atau isi jumlahnya."
+
+msgid "Anybody but East, if nobody has called a tile before that."
+msgstr "Siapa saja selain Timur, jika belum ada yang mengambil buangan sebelumnya."
+
+msgid "Anything else"
+msgstr "Yang lain"
+
+msgid "Bonus tiles"
+msgstr "Ubin bonus"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Concealed"
+msgstr "Tertutup"
+
+msgid "Concealed hand, won on a discard"
+msgstr "Tangan tertutup, menang dari buangan"
+
+msgid "Count them step by step"
+msgstr "Hitung langkah demi langkah"
+
+msgid "Did the winner have open sets?"
+msgstr "Apakah pemenang punya set terbuka?"
+
+msgid "Dragons, the winner's own wind or the round's wind"
+msgstr "Naga, angin pemenang sendiri, atau angin babak"
+
+msgid "Each tile that comes after an indicator counts 1 han: here the indicator is 3 of dots, so every 4 of dots is a dora. After 9 comes 1. Winds go East, South, West, North, and dragons white, green, red. They aren't a yaku."
+msgstr "Setiap ubin yang berada tepat setelah indikator bernilai 1 han: di sini indikatornya 3 lingkaran, jadi setiap 4 lingkaran adalah dora. Setelah 9 kembali ke 1. Urutan angin: Timur, Selatan, Barat, Utara, dan naga: putih, hijau, merah. Dora bukan yaku."
+
+msgid "East wins with the first 14 tiles"
+msgstr "Timur menang dengan 14 ubin pertama"
+
+msgid "Ends in every set"
+msgstr "Ubin ujung di setiap set"
+
+msgid "Ends of the suits"
+msgstr "Ubin ujung"
+
+msgid "Ends or honors in every set"
+msgstr "Ubin ujung atau kehormatan di setiap set"
+
+msgid "Every 1, 9, wind and dragon once, and one of them twice."
+msgstr "Setiap 1, 9, angin, dan naga satu buah, dan salah satunya dua buah."
+
+msgid "Every hand"
+msgstr "Setiap tangan"
+
+msgid "Every set and the pair has a 1 or a 9 in it, without winds and dragons. At least one set is a sequence."
+msgstr "Setiap set dan pasangannya berisi 1 atau 9, tanpa angin dan naga. Setidaknya satu set berupa seri."
+
+msgid "Every set and the pair has a 1, a 9, a wind or a dragon in it, and at least one set is a sequence."
+msgstr "Setiap set dan pasangannya berisi 1, 9, angin, atau naga, dan setidaknya satu set berupa seri."
+
+msgid "Every tile is a 1 or a 9."
+msgstr "Setiap ubin adalah 1 atau 9."
+
+msgid "Every tile is a 1, a 9, a wind or a dragon. Only triplets or only pairs do that, so Toitoi or Chiitoitsu counts as well."
+msgstr "Setiap ubin adalah 1, 9, angin, atau naga. Itu hanya mungkin dengan triplet saja atau pasangan saja, jadi Toitoi atau Chiitoitsu ikut dihitung."
+
+msgid "Every tile is a wind or a dragon."
+msgstr "Setiap ubin adalah angin atau naga."
+
+msgid "Every tile is of the same suit, without winds and dragons."
+msgstr "Setiap ubin dari jenis yang sama, tanpa angin dan naga."
+
+msgid "Four hidden triplets"
+msgstr "Empat triplet tertutup"
+
+msgid "Four kongs"
+msgstr "Empat kong"
+
+msgid "Four sequences, and a pair that isn't dragons, the winner's own wind or the round's. The winning tile finished a sequence that waited on both ends."
+msgstr "Empat seri, dan pasangan yang bukan naga, angin pemenang sendiri, atau angin babak. Ubin kemenangan melengkapi seri yang menunggu di kedua ujung."
+
+msgid "Four triplets or kongs, and a pair."
+msgstr "Empat triplet atau kong, dan satu pasangan."
+
+msgid "From 2 to 8"
+msgstr "Dari 2 sampai 8"
+
+msgid "Hand without extra fu"
+msgstr "Tangan tanpa fu tambahan"
+
+msgid "How many triplets and kongs were there?"
+msgstr "Ada berapa triplet dan kong?"
+
+msgid "How many?"
+msgstr "Berapa?"
+
+msgid "I know them already"
+msgstr "Saya sudah tahu"
+
+msgid "If it could be more than one of these, take the one that gives more."
+msgstr "Jika bisa lebih dari satu, pilih yang nilainya lebih besar."
+
+msgid "Is it one of these two hands?"
+msgstr "Apakah salah satu dari dua tangan ini?"
+
+msgid "Kong"
+msgstr "Kong"
+
+msgid "Neither"
+msgstr "Bukan keduanya"
+
+msgid "Nine gates in one suit"
+msgstr "Sembilan gerbang dalam satu jenis"
+
+msgid "No ends, winds or dragons"
+msgstr "Tanpa ubin ujung, angin, atau naga"
+
+msgid "No need to count: a pinfu has 30 fu, or 20 if it's self-drawn."
+msgstr "Tidak perlu dihitung: pinfu punya 30 fu, atau 20 jika ubinnya diambil sendiri."
+
+msgid "No need to count: seven pairs always have 25 fu."
+msgstr "Tidak perlu dihitung: tujuh pasang selalu punya 25 fu."
+
+msgid "No, the hand was concealed"
+msgstr "Tidak, tangannya tertutup"
+
+msgid "None of the three was called, and none was finished with somebody's discard. The fourth set can be anything."
+msgstr "Ketiganya tidak diambil dari buangan, dan tidak dilengkapi dengan buangan orang lain. Set keempat bebas."
+
+msgid "None was called, and none was finished with somebody's discard. The winning tile can finish the pair."
+msgstr "Semuanya tidak diambil dari buangan, dan tidak dilengkapi dengan buangan orang lain. Ubin kemenangan boleh melengkapi pasangan."
+
+msgid "Not four sets and a pair"
+msgstr "Bukan empat set dan satu pasangan"
+
+msgid "One of each end and honor"
+msgstr "Satu dari setiap ubin ujung dan kehormatan"
+
+msgid "One suit or color"
+msgstr "Satu jenis atau warna"
+
+msgid "One suit with honors"
+msgstr "Satu jenis dengan angin atau naga"
+
+msgid "Only 1s and 9s"
+msgstr "Hanya 1 dan 9"
+
+msgid "Only 2, 3, 4, 6 and 8 of bamboo, and green dragons."
+msgstr "Hanya 2, 3, 4, 6, dan 8 bambu, serta naga hijau."
+
+msgid "Only East can do it."
+msgstr "Hanya Timur yang bisa."
+
+msgid "Only ends and honors"
+msgstr "Hanya ubin ujung dan kehormatan"
+
+msgid "Only green tiles"
+msgstr "Hanya ubin hijau"
+
+msgid "Only numbers from 2 to 8."
+msgstr "Hanya angka dari 2 sampai 8."
+
+msgid "Only one suit"
+msgstr "Hanya satu jenis"
+
+msgid "Only triplets and kongs"
+msgstr "Hanya triplet dan kong"
+
+msgid "Only winds and dragons"
+msgstr "Hanya angin dan naga"
+
+msgid "Open"
+msgstr "Terbuka"
+
+msgid "Open or concealed, and a pair."
+msgstr "Terbuka atau tertutup, dan satu pasangan."
+
+msgid "Open or concealed. The fourth set can be anything."
+msgstr "Terbuka atau tertutup. Set keempat bebas."
+
+msgid "Open: with a tile that somebody discarded, also if that was the winning tile."
+msgstr "Terbuka: memakai ubin buangan orang lain, juga jika itu ubin kemenangan."
+
+msgid "Pinfu: four sequences, a pair without extra fu, and a wait on both ends"
+msgstr "Pinfu: empat seri, pasangan tanpa fu tambahan, dan menunggu di kedua ujung"
+
+msgid "Riichi on the first turn"
+msgstr "Riichi di giliran pertama"
+
+msgid "Robbing a kong"
+msgstr "Merampas kong"
+
+msgid "Self-drawn"
+msgstr "Ubin diambil sendiri"
+
+msgid "Self-drawn with a concealed hand"
+msgstr "Menang ambil sendiri dengan tangan tertutup"
+
+msgid "Sequences"
+msgstr "Seri"
+
+msgid "Sequences give no fu."
+msgstr "Seri tidak memberi fu."
+
+msgid "Seven different pairs"
+msgstr "Tujuh pasang berbeda"
+
+msgid "Seven pairs instead of four sets and a pair. No two of them can be the same."
+msgstr "Tujuh pasang, bukan empat set dan satu pasangan. Tidak boleh ada dua pasang yang sama."
+
+msgid "Somebody discarded the winning tile before the winner's first draw, and nobody had called a tile. It counts alone."
+msgstr "Ubin kemenangan dibuang sebelum pemenang mengambil ubin pertamanya, dan belum ada yang mengambil buangan. Dihitung sendirian."
+
+msgid "Sort the yaku by"
+msgstr "Urutkan yaku menurut"
+
+msgid "Such as 2-3-4 in characters, dots and bamboo."
+msgstr "Misalnya 2-3-4 di karakter, lingkaran, dan bambu."
+
+msgid "Such as triplets of 3 in characters, dots and bamboo. Kongs count too."
+msgstr "Misalnya triplet 3 di karakter, lingkaran, dan bambu. Kong juga dihitung."
+
+msgid "The middle of a sequence"
+msgstr "Bagian tengah seri"
+
+msgid "The pair"
+msgstr "Pasangan"
+
+msgid "The same sequence in three suits"
+msgstr "Seri yang sama di tiga jenis"
+
+msgid "The same sequence twice in one suit."
+msgstr "Seri yang sama dua kali dalam satu jenis."
+
+msgid "The same triplet in three suits"
+msgstr "Triplet yang sama di tiga jenis"
+
+msgid "The two dragon triplets count as well, 1 han each."
+msgstr "Kedua triplet naga juga dihitung, masing-masing 1 han."
+
+msgid "The wait"
+msgstr "Cara menunggu"
+
+msgid "The winner took somebody's discard for a sequence, triplet or kong before winning. A concealed kong doesn't open a hand."
+msgstr "Sebelum menang, pemenang mengambil buangan orang lain untuk seri, triplet, atau kong. Kong tertutup tidak membuka tangan."
+
+msgid "They declared riichi with their very first discard, before anybody called a tile. It counts instead of Riichi."
+msgstr "Riichi dinyatakan dengan buangan pertama, sebelum ada yang mengambil buangan. Dihitung sebagai pengganti Riichi."
+
+msgid "They drew the last tile of the wall and won with it."
+msgstr "Pemenang mengambil ubin terakhir dari dinding dan menang dengannya."
+
+msgid "They drew the winning tile themselves and had no open sets."
+msgstr "Pemenang mengambil sendiri ubin kemenangan dan tidak punya set terbuka."
+
+msgid "They made a kong, and won with the extra tile that they drew for it."
+msgstr "Pemenang membuat kong, lalu menang dengan ubin tambahan yang diambil untuk kong itu."
+
+msgid "They won after declaring riichi, by their next draw at the latest, and nobody called a tile in between."
+msgstr "Menang setelah menyatakan riichi, paling lambat pada pengambilan ubin berikutnya, dan tidak ada yang mengambil buangan di antaranya."
+
+msgid "They won on the discard that followed the last tile of the wall."
+msgstr "Menang dari buangan setelah ubin terakhir dinding diambil."
+
+msgid "They won on the tile that somebody was adding to an open triplet to make a kong."
+msgstr "Menang dengan ubin yang sedang ditambahkan orang lain ke triplet terbuka untuk membuat kong."
+
+msgid "Three hidden triplets"
+msgstr "Tiga triplet tertutup"
+
+msgid "Three kongs"
+msgstr "Tiga kong"
+
+msgid "Three wind triplets and a wind pair"
+msgstr "Tiga triplet angin dan sepasang angin"
+
+msgid "Triplet"
+msgstr "Triplet"
+
+msgid "Triplet of dragons"
+msgstr "Triplet naga"
+
+msgid "Triplet of the round's wind"
+msgstr "Triplet angin babak"
+
+msgid "Triplet of the winner's own wind"
+msgstr "Triplet angin pemenang sendiri"
+
+msgid "Triplet or kong"
+msgstr "Triplet atau kong"
+
+msgid "Triplet or kong {n}"
+msgstr "Triplet atau kong {n}"
+
+msgid "Triplets of all four winds"
+msgstr "Triplet keempat angin"
+
+msgid "Triplets of all three dragons"
+msgstr "Triplet ketiga naga"
+
+msgid "Triplets or kongs of East, South, West and North."
+msgstr "Triplet atau kong Timur, Selatan, Barat, dan Utara."
+
+msgid "Triplets or kongs of three winds, and a pair of the fourth."
+msgstr "Triplet atau kong dari tiga angin, dan sepasang angin keempat."
+
+msgid "Triplets or kongs of white, green and red dragons."
+msgstr "Triplet atau kong naga putih, hijau, dan merah."
+
+msgid "Twice two identical sequences"
+msgstr "Dua kali dua seri yang sama"
+
+msgid "Two dragon triplets and a dragon pair"
+msgstr "Dua triplet naga dan sepasang naga"
+
+msgid "Two identical sequences"
+msgstr "Dua seri yang sama"
+
+msgid "Two times two identical sequences. Iipeikou doesn't count beside it."
+msgstr "Dua kali dua seri yang sama. Iipeikou tidak dihitung bersamanya."
+
+msgid "What did the winning tile finish?"
+msgstr "Apa yang dilengkapi ubin kemenangan?"
+
+msgid "What was the pair?"
+msgstr "Apa pasangannya?"
+
+msgid "Win after a kong"
+msgstr "Menang setelah kong"
+
+msgid "Win on a discard before the first draw"
+msgstr "Menang dari buangan sebelum giliran pertama"
+
+msgid "Win on the first draw"
+msgstr "Menang pada pengambilan ubin pertama"
+
+msgid "Win on the last discard"
+msgstr "Menang dari buangan terakhir"
+
+msgid "Win on the last tile of the wall"
+msgstr "Menang dengan ubin terakhir dinding"
+
+msgid "Win within one turn"
+msgstr "Menang dalam satu putaran"
+
+msgid "Winds and dragons"
+msgstr "Angin dan naga"
+
+msgid "With this many han, the fu make no difference."
+msgstr "Dengan han sebanyak ini, fu tidak berpengaruh."
+
+msgid "Yes"
+msgstr "Ya"
+
+msgid "{fu} fu"
+msgstr "{fu} fu"
+
+msgid "{sum}, which counts as {fu} fu"
+msgstr "{sum}, dihitung sebagai {fu} fu"

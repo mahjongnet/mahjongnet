@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import change_log %}
+{% block title %}{{ tr("Change log") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Change log") }}</h1>
+<p>{{ tr("Everyone can see what was changed after it was entered, by whom and when.") }}</p>
+{{ change_log(changes, t.ruleset, true) }}
+{% if page > 1 or more %}
+<p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ t.path }}/changes?page={{ page - 1 }}">{{ tr("Newer") }}</a>{% endif %}
+  {% if more %}<a class="button quiet" href="{{ t.path }}/changes?page={{ page + 1 }}">{{ tr("Older") }}</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

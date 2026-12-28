@@ -200,6 +200,7 @@ class Tournament(Base):
     codes: Mapped[list[TableCode]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="TableCode.number")
     entries: Mapped[list[Entry]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Entry.number")
     rounds: Mapped[list[Round]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Round.number")
+    edits: Mapped[list[Edit]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Edit.id")
 
     @property
     def ap_id(self) -> str:
@@ -442,6 +443,7 @@ class CasualGame(Base):
     club: Mapped[Club | None] = relationship(back_populates="casual_games")
     players: Mapped[list[CasualPlayer]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualPlayer.id")
     all_hands: Mapped[list[CasualHand]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualHand.id")
+    edits: Mapped[list[Edit]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="Edit.id")
 
     @property
     def path(self) -> str:
@@ -506,6 +508,24 @@ class CasualHand(Base):
     history: Mapped[list] = mapped_column(JSON, default=list)        # corrections, each with `at` and what it was before
 
     game: Mapped[CasualGame] = relationship(back_populates="all_hands")
+
+
+class Edit(Base):
+    """Something that was changed in a tournament or a casual game, apart from its hands. Everyone can see it: see changelog.py."""
+    __tablename__ = "edits"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tournament_id: Mapped[int | None] = mapped_column(ForeignKey("tournaments.id"), index=True)
+    game_id: Mapped[int | None] = mapped_column(ForeignKey("casual_games.id"), index=True)
+    round: Mapped[int | None]                                        # their numbers, if it's about one
+    table: Mapped[int | None]
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+    who: Mapped[str]                                                 # empty: whoever opened the casual game
+    what: Mapped[str]                                                # see edit_text in macros.html
+    data: Mapped[dict] = mapped_column(JSON)
+
+    tournament: Mapped[Tournament | None] = relationship(back_populates="edits")
+    game: Mapped[CasualGame | None] = relationship(back_populates="edits")
 
 
 def _tournament_of(obj) -> Tournament | None:

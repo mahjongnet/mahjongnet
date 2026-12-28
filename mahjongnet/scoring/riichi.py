@@ -119,10 +119,21 @@ LUCKY = tuple(p.key for p in _ALL if p.lucky and not p.auto)
 YAKUMAN = tuple(p.key for p in _ALL if p.han == Y)
 LIABLE = ("big-dragons", "big-winds")
 ALONE = "blessing-of-man"                                            # it doesn't combine with anything
-GROUPS = {later("How it was won"): [p for p in _ALL if p.lucky and p.han < Y or p.key in ("fully-concealed", "open-hand")],
-          later("1 han"): [p for p in _ALL if p.han == 1 and not p.lucky and p.key != "fully-concealed"],
-          later("2 han and more"): [p for p in _ALL if 2 <= p.han < Y and not p.lucky],
-          later("Yakuman"): [p for p in _ALL if p.han == Y]}
+# The two ways in which the form sorts the yaku. What isn't a yaku, or follows from something else, has a place of its own there.
+_YAKU = [p for p in _ALL if p.key not in ("riichi", "dora", "open-hand")]
+_CATEGORIES = {
+    later("Sequences"): "pinfu double-sequence twice-double-sequence triple-sequence straight",
+    later("Triplets and kong"): "all-triplets triple-triplet three-concealed three-quads four-concealed four-quads",
+    later("Winds and dragons"): "dragon-triplet seat-wind round-wind little-dragons big-dragons little-winds big-winds all-honors",
+    later("Ends of the suits"): "all-simples half-outside full-outside terminals-and-honors all-terminals",
+    later("One suit or color"): "half-flush full-flush nine-gates all-green",
+    later("Not four sets and a pair"): "seven-pairs thirteen-orphans",
+}
+LUCKY_GROUP = later("How it was won")
+SORTS = {
+    "category": {LUCKY_GROUP: [p for p in _YAKU if p.lucky or p.key == "fully-concealed"], **{name: [PATTERNS[key] for key in keys.split()] for name, keys in _CATEGORIES.items()}},
+    "han": {name: [p for p in _YAKU if p.han in worth] for name, worth in ((later("1 han"), (1,)), (later("2 han"), (2,)), (later("3 han"), (3,)), (later("5 and 6 han"), (5, 6)), (later("Yakuman"), (Y,)))},
+}
 
 
 class OrderError(ScoreError):

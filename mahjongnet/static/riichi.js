@@ -28,6 +28,18 @@ const Riichi = {
     if (rules.yakuman.some(key => all[key])) return rules.mostHan;
     return Math.min(11, Object.values(this.pointsOf(rules, all)).reduce((sum, n) => sum + n, 0));
   },
+  /* The fu that a guide's answers come to, with what each gives: [["base", 20], ...]. `sets`: triplets and kongs as {end, kong, concealed}.
+     Only a pinfu has 20 and only seven pairs have 25, and those aren't counted. */
+  countFu({closed, selfDraw, wait, pair, sets}) {
+    const parts = [["base", 20]];
+    if (selfDraw) parts.push(["drawn", 2]);
+    else if (closed) parts.push(["concealed", 10]);
+    if (["middle", "edge", "pair"].includes(wait)) parts.push(["wait", 2]);
+    if (pair === "honor") parts.push(["pair", 2]);
+    for (const {end, kong, concealed} of sets) parts.push(["set", (kong ? 8 : 2) * (end ? 2 : 1) * (concealed ? 2 : 1)]);
+    const sum = this.sum(parts.map(([, n]) => n));
+    return {parts, sum, fu: Math.min(140, Math.max(30, Math.ceil(sum / 10) * 10))};
+  },
   fuOf(all, selfDraw, fu) { return all["seven-pairs"] ? 25 : all.pinfu ? (selfDraw ? 20 : 30) : fu; },
   possible(han, fu, selfDraw) {
     return han >= 5 || !(fu === 20 && (!selfDraw || han < 2) || fu === 25 && han < (selfDraw ? 3 : 2));

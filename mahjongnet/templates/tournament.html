@@ -67,7 +67,7 @@
 <h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
 {{ leaderboard(t, board) }}
 {% if t.open_round %}<p class="hint">{{ tr("Round {n} is being played, so these places can still change. This page updates by itself.", n=t.open_round.number) }}</p>{% endif %}
-<p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a></p>
+<p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a> · <a href="{{ t.path }}/changes">{{ tr("Change log") }}</a></p>
 <h2>{{ tr("Rounds") }}</h2>
 <ul class="list">
   {% for r in t.started|reverse %}

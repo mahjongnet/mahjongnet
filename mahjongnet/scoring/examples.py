@@ -72,7 +72,7 @@ def tiles_of(group: str) -> list[str]:
     return [n + group[-1] for n in group[:-1]]
 
 
-def example(key: str) -> list[tuple[list[str], bool]]:
+def example(key: str, examples: dict[str, str] = EXAMPLES) -> list[tuple[list[str], bool]]:
     """The groups of tiles in a pattern's example, and whether each belongs to the pattern."""
-    found, _, others = EXAMPLES.get(key, "").partition("|")
+    found, _, others = examples.get(key, "").partition("|")
     return [(tiles_of(group), True) for group in found.split()] + [(tiles_of(group), False) for group in others.split()]

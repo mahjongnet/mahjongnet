@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pencil, token, on_table, scores_row, hand_text, hand_details %}
+{% from "macros.html" import pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -96,6 +96,9 @@
       <label>{{ tr("Say what's wrong.") }} <input name="note" required maxlength="200"></label>
       <button class="small">{{ tr("Tell the referees") }}</button></form></details>
   {% endif %}
+  <h2>{{ tr("Change log") }}</h2>
+  <p class="hint">{{ tr("Everyone can see what was changed after it was entered, by whom and when.") }}</p>
+  {{ change_log(changes, t.ruleset) }}
 </div>
 {% if qr %}
 <details class="more"><summary>{{ tr("Show this table's code") }}</summary><div class="code">{{ qr|safe }}</div></details>
