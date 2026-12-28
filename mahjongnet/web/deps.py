@@ -8,7 +8,7 @@ import json
 import logging
 import secrets
 import time
-from datetime import date
+from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 
@@ -23,7 +23,7 @@ from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..links import linked
-from ..models import CasualGame, Tournament, User
+from ..models import CasualGame, Tournament, User, utcnow
 from ..watching import Now
 from ..scoring import examples, mcr, orama, orama_examples, orama_tiles, riichi, riichi_examples, tiles, zung_jung
 
@@ -60,6 +60,9 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User | None
     if user is None or request.session.get("sv") != user.session_version:
         request.session.pop("uid", None)
         return None
+    if user.seen_at is None or utcnow() - user.seen_at > timedelta(hours=1):
+        user.seen_at = utcnow()
+        db.commit()
     user.powers = _powers(request, user)
     if user.powers and request.method != "GET" and not hasattr(request.state, "logged"):
         request.state.logged = True

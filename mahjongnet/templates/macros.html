@@ -285,3 +285,26 @@
   {% endfor %}
 </ol>
 {% endmacro %}
+
+{# For the admin page. #}
+{% macro account_marks(p) %}
+{% if p.suspended %}<span class="mark">{{ tr("Suspended") }}</span>{% elif p.is_admin %}<span class="mark live">{{ tr("Admin") }}</span>{% elif p.can_start_clubs %}<span class="mark">{{ tr("Can start clubs") }}</span>{% endif %}
+{% endmacro %}
+
+{% macro admin_notes(notes, what) %}
+{% if notes %}
+<ul class="list">{% for n in notes %}
+  <li><div><strong>{{ n.who }}</strong> {{ tr(what[n.what], name=n.about) }}
+    {% for key, pair in n.data.items() if n.what == "settings" %}<span class="meta">{{ key }}: {{ pair[0] }} → {{ pair[1] }}</span>{% endfor %}
+    <span class="meta"><time data-day datetime="{{ n.at.isoformat() }}Z">{{ n.at.date().isoformat()|day }}</time>, <time datetime="{{ n.at.isoformat() }}Z">{{ n.at|clock }}</time></span></div></li>{% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% endmacro %}
+
+{# Links to the pages before and after. `path` ends in ? or &. #}
+{% macro older(path, page, more) %}
+{% if page > 1 or more %}
+<p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ path }}page={{ page - 1 }}">{{ tr("Previous") }}</a>{% endif %}
+  {% if more %}<a class="button quiet" href="{{ path }}page={{ page + 1 }}">{{ tr("Next") }}</a>{% endif %}</p>
+{% endif %}
+{% endmacro %}

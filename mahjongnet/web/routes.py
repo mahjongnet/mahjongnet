@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from .. import admin as admins
 from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, theme, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
@@ -155,6 +156,8 @@ def login(request: Request, username: str = Form(""), password: str = Form(""), 
         ratelimit.wrong_passwords_address.count(everyone)
         return again(tr("That username and password don't match."), 403)
     ratelimit.wrong_passwords_account.clear(one)
+    if user.suspended:
+        return again(tr("This account is suspended.") + (" " + tr("Questions: {contact}", contact=settings.contact) if settings.contact else ""), 403)
     start_session(request, user)
     return go(safe_path(next))
 
@@ -167,7 +170,7 @@ def logout(request: Request):
 
 
 @router.get("/admin")
-def powers_page(request: Request, next: str = "/", user: User = Depends(require_user)):
+def powers_page(request: Request, next: str = "/admin/overview", user: User = Depends(require_user)):
     """Where an admin confirms that they want to use their powers."""
     if not user.is_admin:
         raise NotAllowed(tr("Only the server's admins can do that."))
@@ -175,10 +178,12 @@ def powers_page(request: Request, next: str = "/", user: User = Depends(require_
 
 
 @router.post("/admin", dependencies=FORM)
-def use_powers(request: Request, next: str = Form("/"), user: User = Depends(require_user)):
+def use_powers(request: Request, next: str = Form("/admin/overview"), user: User = Depends(require_user), db: Session = Depends(get_db)):
     if not user.is_admin:
         raise NotAllowed(tr("Only the server's admins can do that."))
     start_powers(request, user)
+    admins.note(db, user, "powers")
+    db.commit()
     return go(safe_path(next))
 
 
@@ -296,6 +301,7 @@ def change_their_profile(request: Request, name: str, display_name: str = Form("
     found = accounts.find(db, name)
     if found is None:
         raise nothing()
+    admins.note(db, user, "profile", found.username)
     accounts.change_profile(db, found, display_name, about, link)
     flash(request, tr("Saved."))
     return go(found.path)
@@ -307,6 +313,7 @@ def empty_profile(request: Request, name: str, user: User = Depends(require_user
     found = accounts.find(db, name)
     if found is None:
         raise nothing()
+    admins.note(db, user, "emptied", found.username)
     found.about = found.link = ""
     logos.remove_avatar(db, found)
     flash(request, tr("Saved."))
@@ -319,8 +326,7 @@ def allow_clubs(request: Request, name: str, allow: str = Form(""), user: User =
     found = accounts.find(db, name)
     if found is None:
         raise nothing()
-    found.can_start_clubs = bool(allow)
-    db.commit()
+    admins.set_founder(db, user, found, bool(allow))
     flash(request, tr("Saved."))
     return go(found.path)
 
@@ -411,9 +417,11 @@ def remove_logo(request: Request, club: Club = Depends(our_club), db: Session = 
 
 
 @router.post("/c/{name}/delete", dependencies=FORM)
-def delete_club(request: Request, sure: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+def delete_club(request: Request, sure: str = Form(""), club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
     if not sure:
         raise ServiceError(tr("Tick the box to delete the club."))
+    if user.powers:
+        admins.note(db, user, "deleted-club", club.title)
     clubs.delete(db, club)
     flash(request, tr("The club is deleted."))
     return go("/")
@@ -433,8 +441,7 @@ def club_people(request: Request, username: str = Form(""), role: str = Form("")
 def _invitations(request: Request, db: Session, user: User, club: Club | None):
     runs = clubs.role(club, user) == "organizer" if club else True
     found = [(i, urls.invitation(i.code), qr(urls.invitation(i.code))) for i in invites.working(db, club, None if runs else user)]
-    people = [] if club else db.scalars(select(User).where(User.local).order_by(User.id.desc()).limit(200)).all()
-    return render(request, "invitations.html", user, club=club, runs=runs, found=found, people=people)
+    return render(request, "invitations.html", user, club=club, runs=runs, found=found)
 
 
 @router.get("/invitations")
@@ -464,7 +471,7 @@ def inviting(user: User = Depends(require_user)) -> User:
 def friends_page(request: Request, user: User = Depends(inviting), db: Session = Depends(get_db)):
     found = [(i, urls.invitation(i.code), qr(urls.invitation(i.code))) for i in invites.working(db, None, user)]
     ours = [c for c in db.scalars(select(Club).where(Club.roles.any(user_id=user.id)).order_by(func.lower(Club.title))) if invites.may_invite_to(c, user)]
-    return render(request, "invitations.html", user, club=None, friends=True, ours=ours, found=found, people=[])
+    return render(request, "invitations.html", user, club=None, friends=True, ours=ours, found=found)
 
 
 @router.post("/invite", dependencies=FORM)
@@ -583,11 +590,13 @@ def change_tournament(request: Request, t: Tournament = Depends(our_tournament),
 
 
 @router.post("/tournament/{tid}/delete", dependencies=FORM)
-def delete_tournament(request: Request, sure: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+def delete_tournament(request: Request, sure: str = Form(""), t: Tournament = Depends(our_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
     if not sure:
         raise ServiceError(tr("Tick the box to delete the tournament."))
     club = t.club.path
-    tournaments.delete(db, t)
+    if user.powers:
+        admins.note(db, user, "deleted-tournament", f"{t.name}, {t.club.title}")
+    tournaments.delete(db, t, even_if_started=bool(user.powers))
     flash(request, tr("The tournament is deleted."))
     return go(club)
 

@@ -1458,12 +1458,6 @@ msgstr "Tampilkan kodenya"
 msgid "Withdraw it"
 msgstr "Batalkan undangan"
 
-msgid "People on this server"
-msgstr "Orang di server ini"
-
-msgid "Open somebody's page to let them start clubs, or to stop them."
-msgstr "Buka halaman seseorang untuk mengizinkannya membuat klub, atau mencabut izinnya."
-
 msgid "Admin"
 msgstr "Admin"
 
@@ -1496,9 +1490,6 @@ msgstr "Undang orang"
 
 msgid "If they don't have an account yet, send them an invitation instead."
 msgstr "Jika mereka belum punya akun, kirimkan undangan."
-
-msgid "Invitations and people"
-msgstr "Undangan dan orang"
 
 msgid "Invited by {name}."
 msgstr "Diundang oleh {name}."
@@ -3681,3 +3672,246 @@ msgstr "Oranye"
 
 msgid "Gray"
 msgstr "Abu-abu"
+
+msgid "Account"
+msgstr "Akun"
+
+msgid "Account and permissions"
+msgstr "Akun dan izin"
+
+msgid "Address of the source code"
+msgstr "Alamat kode sumber"
+
+msgid "Admin log"
+msgstr "Log admin"
+
+msgid "Admin page"
+msgstr "Halaman admin"
+
+msgid "Admins"
+msgstr "Admin"
+
+msgid "Admins can change everything on this server, also your account. Most servers only need one."
+msgstr "Admin bisa mengubah segalanya di server ini, juga akun Anda. Kebanyakan server hanya perlu satu."
+
+msgid "Anyone can make an account"
+msgstr "Siapa pun bisa membuat akun"
+
+msgid "Casual games"
+msgstr "Permainan santai"
+
+msgid "Clubs per day is a number from 0 to 999."
+msgstr "Klub per hari adalah angka dari 0 sampai 999."
+
+msgid "Clubs that one person can start in a day"
+msgstr "Klub yang bisa dibuat satu orang dalam sehari"
+
+msgid "Contact (optional)"
+msgstr "Kontak (opsional)"
+
+msgid "End the suspension"
+msgstr "Akhiri penangguhan"
+
+msgid "Everyone"
+msgstr "Semua orang"
+
+msgid "Everyone can start clubs here: see the site settings."
+msgstr "Semua orang bisa membuat klub di sini: lihat pengaturan situs."
+
+msgid "Everyone with an account can invite others"
+msgstr "Semua yang punya akun bisa mengundang orang lain"
+
+msgid "Everyone with an account can start clubs"
+msgstr "Semua yang punya akun bisa membuat klub"
+
+msgid "For questions and complaints. Everyone can see it at the bottom of each page."
+msgstr "Untuk pertanyaan dan keluhan. Semua orang bisa melihatnya di bagian bawah setiap halaman."
+
+msgid "For somebody who forgot theirs. The old one stops working, and they're logged out everywhere."
+msgstr "Untuk orang yang lupa kata sandinya. Yang lama tidak berlaku lagi, dan mereka dikeluarkan dari semua perangkat."
+
+msgid "Give them a new password"
+msgstr "Beri kata sandi baru"
+
+msgid "Here this week"
+msgstr "Hadir minggu ini"
+
+msgid "If you've changed the software, the license asks you to offer your version's source code here."
+msgstr "Jika Anda mengubah perangkat lunaknya, lisensi meminta Anda menawarkan kode sumber versi Anda di sini."
+
+msgid "In clubs"
+msgstr "Di klub"
+
+msgid "Invite people who can start clubs"
+msgstr "Undang orang yang bisa membuat klub"
+
+msgid "It's only shown now. Give it to them safely, and ask them to change it in their settings."
+msgstr "Ini hanya ditampilkan sekarang. Berikan dengan aman, dan minta mereka menggantinya di pengaturan."
+
+msgid "Joined {day}"
+msgstr "Bergabung {day}"
+
+msgid "Last here {day}"
+msgstr "Terakhir hadir {day}"
+
+msgid "Log them out everywhere"
+msgstr "Keluarkan dari semua perangkat"
+
+msgid "Make them an admin"
+msgstr "Jadikan admin"
+
+msgid "Name of the site"
+msgstr "Nama situs"
+
+msgid "Name or username"
+msgstr "Nama atau nama pengguna"
+
+msgid "Nobody was found."
+msgstr "Tidak ada yang ditemukan."
+
+msgid "Only admins can see this. Changes to scores are in each game's own change log, which everyone can see."
+msgstr "Hanya admin yang bisa melihat ini. Perubahan skor ada di log perubahan setiap permainan, yang bisa dilihat semua orang."
+
+msgid "Organizers"
+msgstr "Penyelenggara"
+
+msgid "Otherwise only admins and clubs' organizers can."
+msgstr "Jika tidak, hanya admin dan penyelenggara klub yang bisa."
+
+msgid "Otherwise only admins can, and the people they allow."
+msgstr "Jika tidak, hanya admin dan orang yang mereka izinkan yang bisa."
+
+msgid "Otherwise people need an invitation."
+msgstr "Jika tidak, orang memerlukan undangan."
+
+msgid "Overview"
+msgstr "Ringkasan"
+
+msgid "People"
+msgstr "Orang"
+
+msgid "Permissions"
+msgstr "Izin"
+
+msgid "Questions: {contact}"
+msgstr "Pertanyaan: {contact}"
+
+msgid "Referees"
+msgstr "Wasit"
+
+msgid "Search"
+msgstr "Cari"
+
+msgid "Show"
+msgstr "Tampilkan"
+
+msgid "Site settings"
+msgstr "Pengaturan situs"
+
+msgid "Somebody who's suspended can't log in, and their invitations stop working. Their games and scores stay."
+msgstr "Orang yang ditangguhkan tidak bisa masuk, dan undangannya tidak berlaku lagi. Permainan dan skornya tetap ada."
+
+msgid "Started {day}"
+msgstr "Dibuat {day}"
+
+msgid "Suspend this account"
+msgstr "Tangguhkan akun ini"
+
+msgid "Suspended"
+msgstr "Ditangguhkan"
+
+msgid "Take their admin role away"
+msgstr "Cabut peran adminnya"
+
+msgid "The database takes {n} MB."
+msgstr "Basis data memakai {n} MB."
+
+msgid "The new password of {name}:"
+msgstr "Kata sandi baru {name}:"
+
+msgid "The site needs a name."
+msgstr "Situs memerlukan nama."
+
+msgid "The source code needs an address that starts with https://. The license asks for it."
+msgstr "Kode sumber memerlukan alamat yang dimulai dengan https://. Lisensi memintanya."
+
+msgid "These count right away, and more than the file config.toml. The server's address, port and database can only be changed in that file."
+msgstr "Pengaturan ini langsung berlaku, dan mengalahkan berkas config.toml. Alamat, port, dan basis data server hanya bisa diubah di berkas itu."
+
+msgid "They can start clubs, as admins always can."
+msgstr "Mereka bisa membuat klub, seperti semua admin."
+
+msgid "This account is suspended."
+msgstr "Akun ini ditangguhkan."
+
+msgid "This can't be done to an admin. Take their admin role away first."
+msgstr "Ini tidak bisa dilakukan pada admin. Cabut dulu peran adminnya."
+
+msgid "This is you. Another admin can take your admin role away."
+msgstr "Ini Anda. Admin lain bisa mencabut peran admin Anda."
+
+msgid "Use what config.toml says again"
+msgstr "Pakai lagi isi config.toml"
+
+msgid "What admins did last"
+msgstr "Yang terakhir dilakukan admin"
+
+msgid "Who can do what"
+msgstr "Siapa boleh apa"
+
+msgid "You can't take your own admin role away. Another admin can."
+msgstr "Anda tidak bisa mencabut peran admin Anda sendiri. Admin lain bisa."
+
+msgid "changed the profile of {name}"
+msgstr "mengubah profil {name}"
+
+msgid "changed the site's settings"
+msgstr "mengubah pengaturan situs"
+
+msgid "deleted the casual game of {name}"
+msgstr "menghapus permainan santai {name}"
+
+msgid "deleted the club {name}"
+msgstr "menghapus klub {name}"
+
+msgid "deleted the tournament {name}"
+msgstr "menghapus turnamen {name}"
+
+msgid "emptied the profile of {name}"
+msgstr "mengosongkan profil {name}"
+
+msgid "ended the suspension of {name}"
+msgstr "mengakhiri penangguhan {name}"
+
+msgid "gave {name} a new password"
+msgstr "memberi {name} kata sandi baru"
+
+msgid "let {name} start clubs"
+msgstr "mengizinkan {name} membuat klub"
+
+msgid "logged {name} out everywhere"
+msgstr "mengeluarkan {name} dari semua perangkat"
+
+msgid "made {name} an admin"
+msgstr "menjadikan {name} admin"
+
+msgid "no longer lets {name} start clubs"
+msgstr "tidak lagi mengizinkan {name} membuat klub"
+
+msgid "suspended {name}"
+msgstr "menangguhkan {name}"
+
+msgid "took {name}'s admin role away"
+msgstr "mencabut peran admin {name}"
+
+msgid "turned on their admin powers"
+msgstr "mengaktifkan kuasa adminnya"
+
+msgid "{n} new in 30 days"
+msgstr "{n} baru dalam 30 hari"
+
+msgid "{n} tournament"
+msgstr "{n} turnamen"
+
+msgid "{n} tournaments"
+msgstr "{n} turnamen"

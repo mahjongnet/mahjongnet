@@ -179,8 +179,8 @@ def _keep(t: Tournament) -> None:
     t.club.preset = {key: value for key, value in values_of(t).items() if key in DEFAULTS}
 
 
-def delete(db: Session, t: Tournament) -> None:
-    if t.started:
+def delete(db: Session, t: Tournament, even_if_started: bool = False) -> None:
+    if t.started and not even_if_started:
         raise ServiceError(tr("A tournament can't be deleted once a round has started."))
     t.rounds.clear()
     db.flush()
@@ -394,8 +394,9 @@ def leaderboard(t: Tournament) -> list[standings.Standing]:
                                riichi.Options(**t.scoring).bonus if t.ruleset == "riichi" else (0, 0, 0, 0))
 
 
-def check_not_finished(t: Tournament) -> None:
-    if t.finished_at:
+def check_not_finished(t: Tournament, admin: bool = False) -> None:
+    """`admin`: one who uses their powers can still correct it."""
+    if t.finished_at and not admin:
         raise ServiceError(tr("This tournament is finished. An organizer can open it again."), 403)
 
 

@@ -45,6 +45,8 @@ class User(Base):
     link: Mapped[str] = mapped_column(default="")                    # to them somewhere else, with https:// in front
     avatar: Mapped[str] = mapped_column(default="")                  # changes whenever the picture does; empty without one
     mode: Mapped[str] = mapped_column(default="")                    # "light" or "dark"; empty: as their device is set
+    suspended: Mapped[bool] = mapped_column(default=False)           # by an admin: they can't log in
+    seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
@@ -511,6 +513,18 @@ class CasualHand(Base):
     history: Mapped[list] = mapped_column(JSON, default=list)        # corrections, each with `at` and what it was before
 
     game: Mapped[CasualGame] = relationship(back_populates="all_hands")
+
+
+class AdminNote(Base):
+    """Something that an admin did with their powers, apart from what the change logs of games say. For admins: see admin.py."""
+    __tablename__ = "admin_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+    who: Mapped[str]
+    what: Mapped[str]                                                # one of admin.WHAT
+    about: Mapped[str]                                               # whom or what it was done to
+    data: Mapped[dict] = mapped_column(JSON)
 
 
 class Edit(Base):

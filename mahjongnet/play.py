@@ -31,6 +31,7 @@ class Who:
     official: bool = False
     key: str = ""                                                    # what a scorer's phone was given
     at_table: bool = False                                           # they've scanned its code
+    admin: bool = False                                              # who uses their powers: also once the tournament is finished
 
 
 # ---- codes and scorers ----------------------------------------------------------------------------
@@ -72,7 +73,7 @@ def is_scorer(table: GameTable, who: Who) -> bool:
 
 def why_not(table: GameTable, who: Who) -> str:
     """Why they can't change the table's scores, or "" if they can."""
-    if table.round.tournament.finished_at:
+    if table.round.tournament.finished_at and not who.admin:
         return tr("This tournament is finished. An organizer can open it again.")
     if who.official:
         return ""
@@ -329,8 +330,8 @@ def most_penalty(t: Tournament) -> int:
     return 100_000 if t.ruleset == "riichi" else 1000
 
 
-def penalize(db: Session, t: Tournament, who: str, round_number: int, entry_id: int, points: str, off: str, reason: str) -> None:
-    check_not_finished(t)
+def penalize(db: Session, t: Tournament, who: str, round_number: int, entry_id: int, points: str, off: str, reason: str, admin: bool = False) -> None:
+    check_not_finished(t, admin)
     r = next((r for r in t.started if r.number == round_number), None)
     entry = next((e for e in t.entries if e.id == entry_id), None)
     if t.ruleset == "orama-108":                                     # nobody loses points there: the others get some
@@ -349,8 +350,8 @@ def penalize(db: Session, t: Tournament, who: str, round_number: int, entry_id: 
     db.commit()
 
 
-def lift(db: Session, t: Tournament, who: str, penalty_id: int) -> None:
-    check_not_finished(t)
+def lift(db: Session, t: Tournament, who: str, penalty_id: int, admin: bool = False) -> None:
+    check_not_finished(t, admin)
     for r in t.started:
         for p in r.penalties:
             if p.id == penalty_id and not p.removed_by:

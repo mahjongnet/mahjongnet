@@ -14,13 +14,13 @@
     {% if p.off == "others" %}<span class="meta">{{ tr("{n} points each for {names}", n=p.points, names=others(p.round, p.entry_id)|map(attribute="name")|join(", ")) }}</span>{% endif %}
     <span class="meta">{{ tr("Round {n}", n=p.round.number) }} {% if t.ranking.ranking != "raw" and OFFERED[t.ruleset].penalties|length > 1 %}· {{ tr(CHOICES.penalties[p.off]) }} {% endif %}· {{ p.reason }} · {{ p.who }}</span>
     {% if p.removed_by %}<span class="meta">{{ tr("Removed by {name}", name=p.removed_by) }}</span>{% endif %}</div>
-    {% if role and not p.removed_by and not t.finished_at %}
+    {% if role and not p.removed_by and (not t.finished_at or user.powers) %}
     <form method="post" action="{{ t.path }}/penalties/{{ p.id }}/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove") }}</button></form>
     {% endif %}</li>
   {% endfor %}
 </ul>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
-{% if role and t.started and not t.finished_at %}
+{% if role and t.started and (not t.finished_at or user.powers) %}
 <form class="card" method="post" action="{{ t.path }}/penalties">{{ token(csrf) }}
   <h2>{{ tr("Give a penalty") }}</h2>
   <label>{{ tr("Player") }} <select name="entry" required><option value=""></option>

@@ -5,7 +5,7 @@
 <h1>{{ tr("Settings") }}</h1>
 <p class="address"><a href="{{ user.path }}">@{{ user.username }}@{{ user.domain }}</a></p>
 <p class="actions">{% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ tr("Invite people") }}</a>{% endif %}
-  {% if user.is_admin %}<a class="button quiet" href="/invitations">{{ tr("Invitations and people") }}</a>{% endif %}
+  {% if user.is_admin %}<a class="button quiet" href="/admin/overview">{{ tr("Admin page") }}</a>{% endif %}
   <a class="button quiet" href="/install" data-install>{{ tr("Install the app") }}</a></p>
 {% set w = written or user %}
 <form class="card" method="post" action="/settings/profile">{{ token(csrf) }}

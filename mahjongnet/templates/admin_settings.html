@@ -1,0 +1,23 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import token %}
+{% block tab %}
+<form class="card" method="post" action="/admin/settings">{{ token(csrf) }}
+  <label>{{ tr("Name of the site") }} <input name="name" value="{{ values.name }}" maxlength="40" required></label>
+  <label>{{ tr("Contact (optional)") }} <input name="contact" value="{{ values.contact }}" maxlength="200">
+    <span class="hint">{{ tr("For questions and complaints. Everyone can see it at the bottom of each page.") }}</span></label>
+  <fieldset><legend>{{ tr("Who can do what") }}</legend>
+    {% for key, label, hint in (("open_signups", tr("Anyone can make an account"), tr("Otherwise people need an invitation.")),
+                                ("open_invites", tr("Everyone with an account can invite others"), tr("Otherwise only admins and clubs' organizers can.")),
+                                ("open_clubs", tr("Everyone with an account can start clubs"), tr("Otherwise only admins can, and the people they allow."))) %}
+    <label class="choice"><input type="checkbox" name="{{ key }}" value="1"{% if values[key] %} checked{% endif %}> <span>{{ label }}<span class="hint">{{ hint }}</span></span></label>
+    {% endfor %}</fieldset>
+  <label>{{ tr("Clubs that one person can start in a day") }} <input type="number" inputmode="numeric" name="clubs_per_day" value="{{ values.clubs_per_day }}" min="0" max="999" required></label>
+  <label>{{ tr("Address of the source code") }} <input type="url" name="source_url" value="{{ values.source_url }}" maxlength="300" required>
+    <span class="hint">{{ tr("If you've changed the software, the license asks you to offer your version's source code here.") }}</span></label>
+  <button>{{ tr("Save") }}</button>
+</form>
+<p class="hint">{{ tr("These count right away, and more than the file config.toml. The server's address, port and database can only be changed in that file.") }}</p>
+{% if changed %}
+<form method="post" action="/admin/settings/reset">{{ token(csrf) }}<button class="quiet">{{ tr("Use what config.toml says again") }}</button></form>
+{% endif %}
+{% endblock %}

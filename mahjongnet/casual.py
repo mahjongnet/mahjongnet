@@ -14,7 +14,7 @@ from . import accounts, changelog, clubs, play, ratelimit
 from .accounts import clean_line
 from .errors import NotAllowed, ServiceError
 from .lang import tr
-from .models import CasualGame, CasualHand, CasualPlayer, Club, Role, User, utcnow
+from .models import AdminNote, CasualGame, CasualHand, CasualPlayer, Club, Role, User, utcnow
 from .scoring import riichi, standings
 from .tournaments import read_choices, scoring_of
 
@@ -87,10 +87,10 @@ def runs(game: CasualGame, user: User | None) -> bool:
 
 
 def why_not(game: CasualGame, user: User | None) -> str:
-    """Why they can't change the game, or "" if they can."""
+    """Why they can't change the game, or "" if they can. Admins also can once it has ended, without opening it again."""
     if not runs(game, user):
         return tr("Only {name}, who opened this table, can do that.", name=game.owner.label)
-    return tr("This game has ended.") if game.ended_at else ""
+    return tr("This game has ended.") if game.ended_at and not user.powers else ""
 
 
 def can_end(game: CasualGame, user: User | None) -> bool:
@@ -153,7 +153,7 @@ def _start(db: Session, game: CasualGame, user: User, even_if_ended: bool = Fals
     db.expire_all()
     if not runs(game, user):
         raise NotAllowed(why_not(game, user))
-    if game.ended_at and not even_if_ended:
+    if game.ended_at and not even_if_ended and not user.powers:
         raise ServiceError(why_not(game, user), 403)
 
 
@@ -236,6 +236,8 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
 def change_seats(db: Session, game: CasualGame, user: User, names: Sequence[str]) -> None:
     """Who plays from the next hand on."""
     _start(db, game, user)
+    if game.ended_at:
+        raise ServiceError(tr("This game has ended."), 403)
     before, who = [p.id for p in game.seated], [p.label for p in game.seated]
     _seat(db, game, names)
     db.flush()                                                       # new players get their ids
@@ -313,6 +315,8 @@ def add(db: Session, game: CasualGame, user: User, client_id: str, data: Mapping
     if known := next((hand for hand in game.all_hands if hand.client_id == client_id), None):
         db.rollback()
         return known
+    if game.ended_at:
+        raise ServiceError(tr("This game has ended."), 403)
     if len(game.hands) >= MOST_HANDS:
         raise ServiceError(tr("A game can have {n} hands at most. Open another table to play on.", n=MOST_HANDS))
     if game.length and game.states[-1]["deals"] >= game.length:
@@ -391,5 +395,7 @@ def end(db: Session, game: CasualGame, user: User, ended: bool) -> None:
 
 def delete(db: Session, game: CasualGame, user: User) -> None:
     _start(db, game, user, even_if_ended=True)
+    if user.id != game.owner_id:
+        db.add(AdminNote(who=f"@{user.username}", what="deleted-game", about=", ".join(p.label for p in game.seated), data={"owner": game.owner.username}))
     db.delete(game)
     db.commit()

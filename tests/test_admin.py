@@ -4,6 +4,9 @@ import re
 
 import pytest
 
+from mahjongnet import admin as admins
+from mahjongnet.config import settings
+from mahjongnet.db import SessionLocal
 from mahjongnet.web import deps
 from test_casual import WIN, opened, send, totals
 from test_play import JS, Event
@@ -129,3 +132,138 @@ def test_messages_stay_private(admin, browser):
     turn_on(admin)
     assert all("Between us" not in admin.get(p).text for p in ("/messages", "/messages/sari", "/messages/budi", "/u/sari"))
     assert "Between us" in sari.get("/messages/budi").text
+
+
+def test_games_that_have_ended(admin, browser):
+    budi = browser("budi")
+    path = opened(budi, ["@budi", "Ani", "Pak Joko", "Dewi"])
+    send(budi, path, **WIN)
+    budi.submit(f"{path}/end", ended="1")
+    assert "data-correct" not in budi.get(path).text and "data-correct" not in admin.get(path).text
+    turn_on(admin)
+    page = admin.get(path).text
+    hand, revision = hand_of(page)                                   # they needn't open it again
+    assert f'action="{path}/name"' in page and f'action="{path}/seats"' not in page and 'data-can=""' in page
+    draw = {"revision": revision, "draw": True, "winner": None}
+    assert budi.post(f"{path}/hands/{hand}", json=draw, headers=JS).status_code == 403
+    assert admin.post(f"{path}/hands/{hand}", json=draw, headers=JS).status_code == 200
+    page = budi.get(path).text
+    assert "Corrected by @boss (admin)" in page and "Final scores" in page
+    assert send(admin, path, 2, **WIN).status_code == 403            # a new hand would be odd there
+    admin.submit(f"{path}/delete", sure="1")
+    assert "deleted the casual game of budi, Ani, Pak Joko, Dewi" in admin.get("/admin/log").text
+
+
+def test_finished_tournaments(browser):
+    event = Event(browser)
+    admin = browser()
+    admin.submit("/login", username="admin1", password="red dragon 13")
+    table, hands = event.table(), f"{event.table()}/hands"
+    assert event.boss.post(hands, json={"id": "the-only-hand", **WON}, headers=JS).status_code == 200
+    event.boss.submit(f"{event.path}/round/1/close", sure="1")
+    event.boss.submit(f"{event.path}/finish", done="1")
+    assert "data-correct" not in event.boss.get(table).text
+    turn_on(admin)
+    hand, revision = hand_of(admin.get(table).text)
+    draw = {"revision": revision, "draw": True, "winner": None}
+    assert event.boss.post(f"{hands}/{hand}", json=draw, headers=JS).status_code == 403
+    assert admin.post(f"{hands}/{hand}", json=draw, headers=JS).status_code == 200
+    entry = re.search(r'<option value="(\d+)">', admin.get(f"{event.path}/penalties").text)[1]
+    given = {"round": "1", "entry": entry, "points": "5", "off": "raw", "reason": "Late"}
+    assert event.boss.submit(f"{event.path}/penalties", **given).status_code == 403 and admin.submit(f"{event.path}/penalties", **given).status_code == 303
+    assert event.boss.submit(f"{event.path}/delete", sure="1").status_code == 400
+    assert admin.submit(f"{event.path}/delete", sure="1").status_code == 303 and admin.get(event.path).status_code == 404
+
+
+PAGES = ("overview", "people", "people/budi", "clubs", "settings", "log")
+
+
+def test_the_admin_page_is_only_for_admins(admin, browser):
+    budi = browser("budi")
+    a_club(budi)
+    for page in PAGES:
+        assert budi.get(f"/admin/{page}").status_code == 403 and browser().get(f"/admin/{page}").status_code in (303, 403)
+        asked = admin.get(f"/admin/{page}")
+        assert asked.status_code == 403 and "Yes, use my admin powers" in asked.text
+    for path in ("people/budi/admin", "people/budi/suspend", "people/budi/password", "settings", "settings/reset"):
+        assert budi.submit(f"/admin/{path}", on="1").status_code == admin.submit(f"/admin/{path}", on="1").status_code == 403
+    assert "/admin/overview" in admin.get("/settings").text
+    assert turn_on(admin, "/admin/overview") == "/admin/overview"
+    pages = {page: admin.get(f"/admin/{page}") for page in PAGES}
+    assert all(answer.status_code == 200 for answer in pages.values())
+    assert "@budi" in pages["people"].text and "Klub Jakarta (Organizer)" in pages["people"].text and "Klub Jakarta" in pages["clubs"].text
+    assert "turned on their admin powers" in pages["log"].text
+    assert admin.get("/admin/people/nobody").status_code == admin.submit("/admin/people/budi/nonsense").status_code == 404
+
+
+def test_finding_people(admin, browser):
+    a_club(browser("budi"))
+    browser("sari")
+    turn_on(admin)
+
+    def found(query):
+        return set(re.findall(r'href="/admin/people/(\w+)"', admin.get(f"/admin/people?{query}").text))
+    assert found("") == {"boss", "budi", "sari"} and found("q=@SAR") == {"sari"} and found("q=%25") == set()
+    assert found("show=admins") == {"boss"} and found("show=organizers") == {"budi"} and found("show=referees") == found("show=suspended") == set()
+
+
+def test_permissions(admin, browser):
+    budi = browser("budi")
+    turn_on(admin)
+    admin.submit("/admin/people/budi/clubs", on="1")
+    assert "Can start clubs" in admin.get("/admin/people").text
+    admin.submit("/admin/people/budi/admin", on="1")
+    assert "Use admin powers" in budi.get("/").text
+    assert admin.submit("/admin/people/boss/admin", on="").status_code == 400        # one is always left
+    assert admin.submit("/admin/people/budi/suspend", on="1").status_code == admin.submit("/admin/people/budi/password").status_code == 400
+    admin.submit("/admin/people/budi/admin", on="")
+    assert "Use admin powers" not in budi.get("/").text and budi.submit("/admin").status_code == 403
+    log = admin.get("/admin/log").text
+    assert "let budi start clubs" in log and "made budi an admin" in log and "took budi&#39;s admin role away" in log
+
+
+def test_suspending_and_new_passwords(admin, browser):
+    budi = browser("budi")
+    a_club(budi)
+    budi.submit("/c/jakarta/invitations", kind="player", uses="1", days="7")
+    invitation = re.search(r"http://testserver(/join/[\w-]+)", budi.get("/c/jakarta/invitations").text)[1]
+    turn_on(admin)
+    admin.submit("/admin/people/budi/suspend", on="1")
+    assert "Log in" in budi.get("/").text and browser().get(invitation).status_code == 404
+    refused = budi.submit("/login", username="budi", password="red dragon 13")
+    assert refused.status_code == 403 and "This account is suspended." in refused.text
+    assert "suspended" not in budi.submit("/login", username="budi", password="wrong one 99").text
+    admin.submit("/admin/people/budi/suspend", on="")
+    assert budi.submit("/login", username="budi", password="red dragon 13").status_code == 303
+    page = admin.submit("/admin/people/budi/password")
+    password = re.search(r'<strong class="address">([^<]+)</strong>', page.text)[1]
+    assert page.headers["cache-control"] == "no-store" and password not in admin.get("/admin/people/budi").text + admin.get("/admin/log").text
+    assert "Log in" in budi.get("/").text and budi.submit("/login", username="budi", password="red dragon 13").status_code == 403
+    assert budi.submit("/login", username="budi", password=password).status_code == 303
+    admin.submit("/admin/people/budi/logout")
+    assert "Log in" in budi.get("/").text
+
+
+def test_site_settings(admin, browser):
+    before = {key: getattr(settings, key) for key in admins.SETTINGS}
+    good = {"name": "Berau Mahjong", "contact": "@boss", "source_url": "https://example.org/code", "open_invites": "1", "clubs_per_day": "2"}
+    try:
+        turn_on(admin)
+        for wrong in ({"name": " "}, {"source_url": "javascript:alert(1)"}, {"clubs_per_day": "-1"}):
+            assert admin.submit("/admin/settings", **good | wrong).status_code == 400 and settings.name == before["name"]
+        admin.submit("/admin/settings", **good)
+        page = browser().get("/").text
+        assert "Berau Mahjong" in page and "@boss" in page and "https://example.org/code" in page and "Sign up" not in page
+        assert browser().submit("/register", username="eve", password="red dragon 13").status_code == 403
+        for key, value in before.items():
+            setattr(settings, key, value)
+        with SessionLocal() as db:                                   # as when the server starts again
+            admins.load(db)
+        assert settings.name == "Berau Mahjong" and settings.open_signups is False and settings.clubs_per_day == 2
+        assert "open_signups: True → False" in admin.get("/admin/log").text
+        admin.submit("/admin/settings/reset")
+        assert {key: getattr(settings, key) for key in admins.SETTINGS} == admins.FROM_FILE == before
+        assert "Use what config.toml says again" not in admin.get("/admin/settings").text
+    finally:
+        for key, value in before.items():
+            setattr(settings, key, value)

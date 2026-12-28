@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, theme
+from . import __version__, admin, theme
 from .accounts import instance_keys, use_https
 from .ap import wants_activitypub
 from .ap.routes import router as ap_router
@@ -22,6 +22,7 @@ from .config import settings
 from .db import SessionLocal, init_db
 from .errors import NotAllowed, ServiceError
 from .lang import tr
+from .web.admin_routes import router as admin_router
 from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
 from .web.message_routes import router as message_router
@@ -44,6 +45,7 @@ async def lifespan(app: FastAPI):
     with SessionLocal() as db:
         instance_keys(db)
         use_https(db)
+        admin.load(db)
     yield
 
 
@@ -92,6 +94,7 @@ def create_app() -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(ap_router)
+    app.include_router(admin_router)
     app.include_router(web_router)
     app.include_router(play_router)
     app.include_router(casual_router)

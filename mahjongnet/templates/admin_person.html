@@ -1,0 +1,47 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import account_marks, token %}
+{% block tab %}
+{% set path = "/admin/people/" ~ person.username %}
+<h2>{{ person.label }} {{ account_marks(person) }}</h2>
+<p><a href="{{ person.path }}">@{{ person.username }}@{{ person.domain }}</a></p>
+<p class="meta">{{ tr("Joined {day}", day=person.created_at.date().isoformat()|day) }}{% if person.invited_by %} · {{ tr("Invited by {name}.", name=person.invited_by.label) }}{% endif %}
+  {% if person.seen_at %} · {{ tr("Last here {day}", day=person.seen_at.date().isoformat()|day) }}{% endif %}</p>
+{% if password %}
+<div class="flash warn" role="status"><p>{{ tr("The new password of {name}:", name=person.label) }} <strong class="address">{{ password }}</strong></p>
+  <p>{{ tr("It's only shown now. Give it to them safely, and ask them to change it in their settings.") }}</p></div>
+{% endif %}
+<section class="card">
+  <h2>{{ tr("Permissions") }}</h2>
+  {% if person.id == user.id %}<p>{{ tr("This is you. Another admin can take your admin role away.") }}</p>
+  {% elif person.is_admin %}
+  <form method="post" action="{{ path }}/admin">{{ token(csrf) }}<button class="danger" name="on" value="">{{ tr("Take their admin role away") }}</button></form>
+  {% elif not person.suspended %}
+  <details class="more"><summary>{{ tr("Make them an admin") }}</summary>
+    <form method="post" action="{{ path }}/admin">{{ token(csrf) }}
+      <p>{{ tr("Admins can change everything on this server, also your account. Most servers only need one.") }}</p>
+      <button class="danger" name="on" value="1">{{ tr("Make them an admin") }}</button></form></details>
+  {% endif %}
+  {% if person.is_admin or settings.open_clubs %}<p class="hint">{{ tr("They can start clubs, as admins always can.") if person.is_admin else tr("Everyone can start clubs here: see the site settings.") }}</p>
+  {% else %}
+  <form method="post" action="{{ path }}/clubs">{{ token(csrf) }}
+    {% if person.can_start_clubs %}<button class="danger" name="on" value="">{{ tr("Don't let them start clubs any more") }}</button>
+    {% else %}<button class="quiet" name="on" value="1">{{ tr("Let them start clubs") }}</button>{% endif %}</form>
+  {% endif %}
+</section>
+{% if roles %}
+<h2>{{ tr("In clubs") }}</h2>
+<ul class="list">{% for r in roles %}<li><a href="{{ r.club.path }}"><strong>{{ r.club.title }}</strong></a> <span class="mark">{{ tr(ROLES[r.role]) }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% if not person.is_admin %}
+<section class="card">
+  <h2>{{ tr("Account") }}</h2>
+  <form method="post" action="{{ path }}/password">{{ token(csrf) }}<p class="hint">{{ tr("For somebody who forgot theirs. The old one stops working, and they're logged out everywhere.") }}</p>
+    <button class="quiet">{{ tr("Give them a new password") }}</button></form>
+  <form method="post" action="{{ path }}/logout">{{ token(csrf) }}<button class="quiet">{{ tr("Log them out everywhere") }}</button></form>
+  <form method="post" action="{{ path }}/suspend">{{ token(csrf) }}
+    {% if person.suspended %}<button class="quiet" name="on" value="">{{ tr("End the suspension") }}</button>
+    {% else %}<p class="hint">{{ tr("Somebody who's suspended can't log in, and their invitations stop working. Their games and scores stay.") }}</p>
+    <button class="danger" name="on" value="1">{{ tr("Suspend this account") }}</button>{% endif %}</form>
+</section>
+{% endif %}
+{% endblock %}

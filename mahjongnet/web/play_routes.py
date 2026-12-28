@@ -39,7 +39,7 @@ def who(request: Request, table: GameTable = Depends(a_table), user: User | None
     key = request.session.get("scorer", {}).get(str(table.id), "")
     at_table = f"{t.id}:{table.number}" in request.session.get("codes", [])
     if clubs.role(t.club, user):
-        return play.Who(clubs.signature(user, clubs.own_role(t.club, user)), True, key, at_table)
+        return play.Who(clubs.signature(user, clubs.own_role(t.club, user)), True, key, at_table, bool(user.powers))
     scorer = play.is_scorer(table, play.Who(key=key))
     return play.Who(table.scorer.name if scorer else "", False, key, at_table)
 
@@ -239,14 +239,14 @@ def penalties_page(request: Request, t: Tournament = Depends(a_tournament), user
 @router.post("/tournament/{tid}/penalties", dependencies=FORM)
 def penalize(request: Request, round: int = Form(0), entry: int = Form(0), points: str = Form(""), off: str = Form(""), reason: str = Form(""),
              t: Tournament = Depends(official), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    play.penalize(db, t, clubs.signature(user, clubs.own_role(t.club, user)), round, entry, points, off, reason)
+    play.penalize(db, t, clubs.signature(user, clubs.own_role(t.club, user)), round, entry, points, off, reason, bool(user.powers))
     flash(request, tr("Saved."))
     return go(f"{t.path}/penalties")
 
 
 @router.post("/tournament/{tid}/penalties/{pid}/remove", dependencies=FORM)
 def lift(pid: int, t: Tournament = Depends(official), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    play.lift(db, t, clubs.signature(user, clubs.own_role(t.club, user)), pid)
+    play.lift(db, t, clubs.signature(user, clubs.own_role(t.club, user)), pid, bool(user.powers))
     return go(f"{t.path}/penalties")
 
 

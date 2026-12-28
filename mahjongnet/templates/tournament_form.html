@@ -60,10 +60,10 @@
     <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>
   <button>{{ tr("Save") if t else tr("Create it and add players") }}</button>
 </form>
-{% if t and not locked %}
+{% if t and (not locked or user.powers) %}
 <details class="more"><summary>{{ tr("Delete the tournament") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/delete">{{ token(csrf) }}
-    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with its list of players. This can't be undone.") }}</span></label>
+    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with all its scores, for everyone. This can't be undone.") if locked else tr("Delete it with its list of players. This can't be undone.") }}</span></label>
     <button class="danger">{{ tr("Delete the tournament") }}</button></form></details>
 {% endif %}
 {% endblock %}

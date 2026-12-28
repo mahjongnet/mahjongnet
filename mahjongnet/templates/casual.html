@@ -15,7 +15,7 @@
 <h1>{{ tr("Casual play") }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 <div data-live="top" data-stamp="{{ stamp(t) }}">
-  <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
+  <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ RULESETS[t.ruleset] }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
     <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
@@ -48,6 +48,14 @@
     {{ club_choice(clubs if not t.club or t.club in clubs else [t.club] + clubs|list, t.club.name if t.club else "") }}
     <button>{{ tr("Save") }}</button></form></details>
 {% endif %}
+{% if owner and not why_not %}
+<details class="more"><summary>{{ tr("Correct a name") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/name">{{ token(csrf) }}
+    <label>{{ tr("Player") }} <select name="player">{% for p in t.players %}<option value="{{ p.id }}">{{ p.label }}</option>{% endfor %}</select></label>
+    <label>{{ tr("New name") }} <input name="name" required maxlength="60"{{ suggests() }}>
+      <span class="hint">{{ tr("For the same person, who keeps their points. With @ and a username, the game is also in their list.") }}</span></label>
+    <button data-when-sent>{{ tr("Save") }}</button></form></details>
+{% endif %}
 {% if owner %}
 {% if t.ended_at %}
 <form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide">{{ tr("Play on after all") }}</button></form>
@@ -57,12 +65,6 @@
     <p>{{ tr("From the next hand on. Everyone keeps their points, also those who come back later. The change is shown among the hands.") }}</p>
     {{ seat_fields(seated|map(attribute="written")|list, known, user.username, state.deals) }}
     <button data-when-sent>{{ tr("Change players") }}</button></form></details>
-<details class="more"><summary>{{ tr("Correct a name") }}</summary>
-  <form class="card" method="post" action="{{ t.path }}/name">{{ token(csrf) }}
-    <label>{{ tr("Player") }} <select name="player">{% for p in t.players %}<option value="{{ p.id }}">{{ p.label }}</option>{% endfor %}</select></label>
-    <label>{{ tr("New name") }} <input name="name" required maxlength="60"{{ suggests() }}>
-      <span class="hint">{{ tr("For the same person, who keeps their points. With @ and a username, the game is also in their list.") }}</span></label>
-    <button data-when-sent>{{ tr("Save") }}</button></form></details>
 <form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide" name="ended" value="1" data-when-sent>{{ tr("End the game") }}</button></form>
 {% endif %}
 {% elif can_end and not t.ended_at %}

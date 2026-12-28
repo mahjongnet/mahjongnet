@@ -42,7 +42,7 @@ def may_invite_to(club: Club, user: User | None) -> bool:
 
 def works(invite: Invite) -> bool:
     """It also stops when whoever made it couldn't make it any more. An admin always could."""
-    return invite.used < invite.uses and invite.expires_at > utcnow() and (invite.created_by.is_admin or _may_invite(invite.created_by, invite.club, invite.kind))
+    return invite.used < invite.uses and invite.expires_at > utcnow() and not invite.created_by.suspended and (invite.created_by.is_admin or _may_invite(invite.created_by, invite.club, invite.kind))
 
 
 def _shown(club: Club | None, by: User | None):

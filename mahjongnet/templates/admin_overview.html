@@ -1,0 +1,13 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import admin_notes %}
+{% block tab %}
+<div class="numbers">
+  {% for label, n, more in ((tr("People"), numbers.people, tr("{n} new in 30 days", n=numbers.new)), (tr("Here this week"), numbers.active, ""), (tr("Clubs"), numbers.clubs, ""),
+                            (tr("Tournaments"), numbers.tournaments, ""), (tr("Casual games"), numbers.games, "")) %}
+  <div><span class="who">{{ label }}</span><strong>{{ n|grouped }}</strong>{% if more %}<span class="meta">{{ more }}</span>{% endif %}</div>{% endfor %}
+</div>
+<p class="meta">MahjongNet {{ version }} · {{ tr("The database takes {n} MB.", n="%.1f"|format(numbers.megabytes)|replace(".", tr("."))) }}</p>
+<p class="actions"><a class="button quiet" href="/invitations">{{ tr("Invite people who can start clubs") }}</a></p>
+<h2>{{ tr("What admins did last") }}</h2>
+{{ admin_notes(notes, WHAT) }}
+{% endblock %}

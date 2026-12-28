@@ -299,3 +299,7 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .brief .yaku:not(.explained, .several) .about { height: 100%; }
 .brief .yaku.explained { grid-column: 1 / -1; }
 .brief .yaku:not(.explained) :is(.local, .note, .like), .brief .explains { display: none; }
+
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .5rem; margin: .75rem 0; }
+.numbers > div { display: grid; align-content: start; background: var(--wash); border-radius: .6rem; padding: .6rem .8rem; }
+.numbers strong { font-size: 1.5rem; }

@@ -1,0 +1,7 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import admin_notes, older %}
+{% block tab %}
+<p class="hint">{{ tr("Only admins can see this. Changes to scores are in each game's own change log, which everyone can see.") }}</p>
+{{ admin_notes(notes, WHAT) }}
+{{ older("/admin/log?", page, more) }}
+{% endblock %}

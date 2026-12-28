@@ -1,0 +1,19 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import account_marks, older %}
+{% block tab %}
+<form class="card" method="get" action="/admin/people">
+  <label>{{ tr("Name or username") }} <input type="search" name="q" value="{{ q }}" maxlength="80" autocapitalize="none" autocomplete="off"></label>
+  <label>{{ tr("Show") }} <select name="show">{% for key, label in SHOW.items() %}<option value="{{ key }}"{% if key == show %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>
+  <button>{{ tr("Search") }}</button></form>
+{% if found %}
+<ul class="list">
+  {% for p in found %}
+  <li><a href="/admin/people/{{ p.username }}"><strong>{{ p.label }}</strong> <span class="meta">@{{ p.username }}</span>
+    <span class="meta">{{ tr("Joined {day}", day=p.created_at.date().isoformat()|day) }}{% if p.seen_at %} · {{ tr("Last here {day}", day=p.seen_at.date().isoformat()|day) }}{% endif %}</span>
+    {% if roles[p.id] %}<span class="meta">{% for r in roles[p.id] %}{{ r.club.title }} ({{ tr(ROLES[r.role]) }}){% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</a>
+    {{ account_marks(p) }}</li>
+  {% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("Nobody was found.") }}</p>{% endif %}
+{{ older("/admin/people?q=" ~ q|urlencode ~ "&show=" ~ show ~ "&", page, more) }}
+{% endblock %}

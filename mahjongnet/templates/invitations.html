@@ -3,7 +3,7 @@
 {% block title %}{{ tr("Invitations") }} · {{ club.title if club else settings.name }}{% endblock %}
 {% set here = club.path ~ "/invitations" if club else "/invite" if friends else "/invitations" %}
 {% block content %}
-<p class="back"><a href="{{ club.path if club else "/" if friends else "/settings" }}">{{ club.title if club else tr("Front page") if friends else tr("Settings") }}</a></p>
+<p class="back"><a href="{{ club.path if club else "/" if friends else "/admin/overview" }}">{{ club.title if club else tr("Front page") if friends else tr("Admin page") }}</a></p>
 <h1>{{ tr("Invitations") }}</h1>
 {% if club %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they become a member of {club}, and make an account if they have none.", club=club.title) }}</p>
 {% elif friends %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account on this server.") }}</p>
@@ -42,14 +42,4 @@
   <form method="post" action="{{ here }}/{{ i.id }}/withdraw">{{ token(csrf) }}<button class="small danger">{{ tr("Withdraw it") }}</button></form>
 </section>
 {% endfor %}
-{% if people %}
-<h2>{{ tr("People on this server") }}</h2>
-{% if not settings.open_clubs %}<p class="hint">{{ tr("Open somebody's page to let them start clubs, or to stop them.") }}</p>{% endif %}
-<ul class="list">
-  {% for p in people %}
-  <li><a href="{{ p.path }}"><strong>{{ p.label }}</strong> <span class="meta">@{{ p.username }}</span></a>
-    {% if p.is_admin %}<span class="mark">{{ tr("Admin") }}</span>{% elif p.can_start_clubs %}<span class="mark">{{ tr("Can start clubs") }}</span>{% endif %}</li>
-  {% endfor %}
-</ul>
-{% endif %}
 {% endblock %}
