@@ -2068,8 +2068,8 @@ msgstr "Dalam Riichi, 8 berarti putaran Timur dan Selatan, dan 4 berarti putaran
 msgid "It costs 20,000 points of the tournament score, after the uma."
 msgstr "Dikurangi 20.000 poin dari skor turnamen, setelah uma."
 
-msgid "Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats, without red fives."
-msgstr "Mahjong Jepang dengan aturan European Mahjong Association: riichi, dora, dan pengulangan, tanpa lima merah."
+msgid "Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats. Red fives can be added."
+msgstr "Mahjong Jepang dengan aturan European Mahjong Association: riichi, dora, dan pengulangan. Lima merah bisa ditambahkan."
 
 msgid "Knitted Straight"
 msgstr "Deret Rajut"
@@ -4291,3 +4291,33 @@ msgstr "menang dari ubin pemain lain"
 
 msgid "{name}: the winner can't have a second tile like the winning one."
 msgstr "{name}: pemenang tidak mungkin punya ubin lain yang sama dengan ubin kemenangannya."
+
+msgid "EMA tournaments have this."
+msgstr "Turnamen EMA memakai ini."
+
+msgid "Red fives"
+msgstr "Lima merah"
+
+msgid "with red fives"
+msgstr "dengan lima merah"
+
+msgid "Each one in the winner's hand counts 1 han, like a dora."
+msgstr "Setiap lima merah di tangan pemenang bernilai 1 han, seperti dora."
+
+msgid "Three: one 5 of each suit"
+msgstr "Tiga: satu angka 5 dari setiap jenis"
+
+msgid "How many red fives were there?"
+msgstr "Ada berapa lima merah?"
+
+msgid "They count on top of the dora: a red five that's also a dora is worth 2 han."
+msgstr "Dihitung di samping dora: lima merah yang juga dora bernilai 2 han."
+
+msgid "Only in games with red fives: one 5 of each suit is red, and counts 1 han. It isn't a yaku."
+msgstr "Hanya di permainan dengan lima merah: satu angka 5 dari setiap jenis berwarna merah dan bernilai 1 han. Ini bukan yaku."
+
+msgid "There can't be that many red fives: only one 5 of each suit is red."
+msgstr "Lima merah tidak mungkin sebanyak itu: hanya satu angka 5 dari setiap jenis yang merah."
+
+msgid "This game is played without red fives."
+msgstr "Permainan ini tidak memakai lima merah."

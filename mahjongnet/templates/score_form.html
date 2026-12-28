@@ -86,7 +86,7 @@
     <label class="choice" id="no-honors"><input type="checkbox" name="pattern" value="no-flowers-or-honors"> <span>{{ tr("No winds or dragons in the hand either") }} <small>2</small></span></label>
     <p id="bonus" class="flash" aria-live="polite"></p></div></fieldset>
   {% endif %}
-  <fieldset data-step="value" data-page="hand sets dora fu check">{% if orama %}<legend data-mode="patterns tiles" data-page="hand">{{ tr("What else was in the hand?") }}</legend>{% endif %}
+  <fieldset data-step="value" data-page="hand sets dora reds fu check">{% if orama %}<legend data-mode="patterns tiles" data-page="hand">{{ tr("What else was in the hand?") }}</legend>{% endif %}
 
     {% if riichi %}
     <label data-mode="points" data-page="hand">{{ tr("Han") }} <select name="han"><option value=""></option>{% for n in HAN %}<option value="{{ n }}">{{ n if n < 13 else tr("Yakuman") }}</option>{% endfor %}</select></label>
@@ -205,6 +205,12 @@
       <details class="more"><summary>{{ tr("More than 9") }}</summary>
         <select data-times="dora" aria-label="{{ tr("How many dora were there?") }}">{% for n in range(riichi_patterns["dora"].most + 1) %}<option>{{ n }}</option>{% endfor %}</select></details>
       <div class="explains">{{ example_tiles(example("dora", YAKU.EXAMPLES)) }}<p class="hint">{{ tr(YAKU.NOTES["dora"]) }}</p></div></div>
+    {% if t.scoring.red_fives == "yes" %}
+    <div data-mode="patterns tiles" data-page="reds"><h3>{{ tr("How many red fives were there?") }}</h3>
+      <div class="picks four">{% for n in range(4) %}<label class="pick"><input type="radio" name="reds" value="{{ n }}"><span>{{ n }}</span></label>{% endfor %}</div>
+      <select data-times="red-five" hidden>{% for n in range(4) %}<option>{{ n }}</option>{% endfor %}</select>
+      <p class="hint">{{ tr("They count on top of the dora: a red five that's also a dora is worth 2 han.") }}</p></div>
+    {% endif %}
     {% include "fu_guide.html" %}
     <details class="more" data-step="liable" data-page="check"><summary>{{ tr("Did somebody feed the last set of a yakuman?") }}</summary>
       <p class="hint">{{ tr("Whoever discarded the third set of dragons or the fourth set of winds, when the others were already open, is liable. They pay for a self-drawn win alone, and share the payment with anyone else who discards the winning tile.") }}</p>

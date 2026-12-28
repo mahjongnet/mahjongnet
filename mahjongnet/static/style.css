@@ -172,6 +172,7 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .picks .wide { grid-column: 1 / -1; }
 .picks.five { grid-template-columns: repeat(5, 1fr); }
+.picks.four { grid-template-columns: repeat(4, 1fr); gap: .5rem; }
 #joker-use:not([hidden]) { display: grid; gap: .5rem; }
 .pick, .chip { display: block; position: relative; }
 .pick input, .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }

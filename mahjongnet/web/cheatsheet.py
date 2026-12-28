@@ -49,7 +49,7 @@ def groups(ruleset: str) -> list[tuple[str, list[Row]]]:
     from .deps import pattern_groups
     if ruleset == "riichi":
         found = [(name, [*([riichi.PATTERNS["riichi"]] if name == riichi.LUCKY_GROUP else []), *patterns]) for name, patterns in riichi.SORTS["category"].items()]
-        found.append((later("Bonus tiles"), [riichi.PATTERNS["dora"]]))
+        found.append((later("Bonus tiles"), [riichi.PATTERNS[key] for key in riichi.BONUS]))
     elif ruleset == "orama-108":
         found = [(name, [*([orama.PATTERNS["self-drawn"]] if name == "How it was won" else []), *patterns]) for name, patterns in pattern_groups(ruleset)]
         found.append((later("Jokers and flowers"), [p for p in orama.PATTERNS.values() if p.key in orama_examples.BONUS_NOTES and p.key != "self-drawn"]))

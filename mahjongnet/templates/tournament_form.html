@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, after_game %}
+{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, riichi_rules %}
 {% set heading = tr("Tournament settings") if t else tr("New tournament") %}
 {% set locked = t is not none and t.started|length > 0 %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
@@ -41,7 +41,7 @@
     "table-points": tr("The first at a table gets 4, the second 2, the third 1. Those who tie share theirs. Total points decide between equals."),
     "raw": tr("Everyone's points are simply added up."),
   }, locked, values.ruleset) }}
-  {{ after_game(values, locked) }}
+  {{ riichi_rules(values, locked) }}
   {{ choice("seating", tr("Seating"), values.seating, {
     "random": tr("People meet those they haven't played yet, where that's possible."),
     "score": tr("The best four play each other, then the next four, and so on."),

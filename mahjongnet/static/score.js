@@ -183,9 +183,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const luck = lucky(), has = riichi && declared().includes(winner);
     const asked = JSON.stringify([tiles, wind, table, self, luck, has]);                                // it's asked several times, and some take a while
     if (asked !== before) {
-      const once = luck.filter(key => key !== "dora" && key !== "flower"), more = luck.length - once.length;
+      const once = luck.filter(key => key !== "flower"), more = luck.length - once.length;
       before = asked;
-      if (riichi) answer = RiichiTiles.patterns(rules, tiles, wind, table, self, has, once, more);
+      if (riichi) answer = RiichiTiles.patterns(rules, tiles, wind, table, self, has, luck);
       else {
         const patterns = orama ? OramaTiles.patterns(rules, tiles, wind, table, self) : mcr ? McrTiles.patterns(rules, tiles, wind, table, self, once, more)
           : Tiles.patterns(rules, tiles, wind, self, luck);
@@ -464,9 +464,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   /* What the han are made of, also those that count by themselves, as [key, han]. */
   function hanList(all) {
-    const first = ["riichi", "double-riichi", "ippatsu", "fully-concealed"], place = key => key === "dora" ? 9 : first.includes(key) ? first.indexOf(key) : 5;
+    const first = ["riichi", "double-riichi", "ippatsu", "fully-concealed"], place = key => key === "red-five" ? 10 : key === "dora" ? 9 : first.includes(key) ? first.indexOf(key) : 5;
     return Object.entries(Riichi.pointsOf(rules, all)).filter(([, n]) => n).sort(([a], [b]) => place(a) - place(b));
   }
+  /* The dora and red fives have a button for each number, and a list that keeps it. */
+  const timesOf = name => form.querySelector(`[data-times="${name === "reds" ? "red-five" : "dora"}"]`);
   const limitName = (han, fu) => ({2000: "Mangan", 3000: "Haneman", 4000: "Baiman", 6000: "Sanbaiman", 8000: "Yakuman"})[Riichi.base(han, fu)];
 
   // ---- the tile picker
@@ -661,7 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- page by page. What's entered on the others stays in the form, and on this phone
 
-  const DRAFT = `${KEY}:draft`, ONE_ANSWER = /^(winner|how|chombo|jokers|use|doras|fu|fu-(?!way).+)$/;             // these go on by themselves once they're answered
+  const DRAFT = `${KEY}:draft`, ONE_ANSWER = /^(winner|how|chombo|jokers|use|doras|reds|fu|fu-(?!way).+)$/;             // these go on by themselves once they're answered
   let page = "winner", seen = new Set(), reviewed = false, moving = 0;
 
   function fuPages() {
@@ -677,9 +679,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function pages() {
     const winner = checked("winner"), mode = checked("mode");
     if (!riichi) return Rules.pages({winner, mode, use: tiles.jokers === 2 || tiles.jokers === 3, sets: mode === "patterns" && setsMatter()});
-    return Rules.pages({winner, same: stateNow().same, mode, fu: fuPages(), yakuman: mode === "patterns" && rules.yakuman.some(key => chosen()[key])});
+    return Rules.pages({winner, same: stateNow().same, mode, fu: fuPages(), reds: rules.redFives, yakuman: mode === "patterns" && rules.yakuman.some(key => chosen()[key])});
   }
-  const SEEN = ["riichi", "tenpai", "dora", "jokers", "use", "flowers", "hand", "sets"];                // these have to be seen, as they may need no answer
+  const SEEN = ["riichi", "tenpai", "dora", "reds", "jokers", "use", "flowers", "hand", "sets"];                // these have to be seen, as they may need no answer
   /* What a hand of ORAMA or Zung Jung is worth is only clear after its last page. */
   function counts(name) {
     if (name !== (pages().includes("sets") ? "sets" : "hand") || zungJung && checked("mode") === "patterns") return true;
@@ -743,7 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* An unfinished hand, for when the page is closed or the phone locks. */
-  const inDraft = () => [...form.elements].filter(el => (el.name || el.dataset.times) && !["add", "sort", "explain", "doras"].includes(el.name));
+  const inDraft = () => [...form.elements].filter(el => (el.name || el.dataset.times) && !["add", "sort", "explain", "doras", "reds"].includes(el.name));
   function keepDraft() {
     if (editing || page === "resume" || checked("winner") === undefined) return;
     const answers = inDraft().filter(el => el.matches("select, [type=number]") ? Number(el.value) : el.checked).map(el => [el.name || `times ${el.dataset.times}`, el.value]);
@@ -821,10 +823,10 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (won && how !== undefined) {
       const patterns = mode === "tiles" ? patternsOfTiles() : allOf(), each = patterns ? hanList(patterns) : [];
       big = Boolean(patterns) && rules.yakuman.some(key => patterns[key]);
-      const text = ([key, n]) => big ? names[key] : `${names[key]} ${n}`, yaku = each.filter(([key]) => key !== "riichi" && key !== "dora");
+      const text = ([key, n]) => big ? names[key] : `${names[key]} ${n}`, yaku = each.filter(([key]) => !["riichi", "dora", "red-five"].includes(key));
       for (const one of each) if (one[0] === "riichi") add(text(one), "riichi");
       if (yaku.length) add(yaku.map(text).join(" · "), "hand");
-      for (const one of each) if (one[0] === "dora") add(text(one), "dora");
+      for (const one of each) if (one[0] === "dora" || one[0] === "red-five") add(text(one), one[0] === "dora" ? "dora" : "reds");
       if (patterns) han = Riichi.hanOf(rules, patterns);
     }
     const fu = riichi && won && how !== undefined && !settled() && mode !== "tiles" && fuNow();
@@ -850,8 +852,8 @@ document.addEventListener("DOMContentLoaded", () => {
     form.classList.toggle("brief", !form.explain.checked);
     $("notes")?.classList.toggle("off", end && !$("notes").open);                                       // the question about them is there
     $("fu-ways")?.classList.toggle("off", page !== fuPages()[0]);
-    for (const radio of form.querySelectorAll('input[name="doras"]')) {
-      const select = form.querySelector('[data-times="dora"]');
+    for (const radio of form.querySelectorAll('input[name="doras"], input[name="reds"]')) {
+      const select = timesOf(radio.name);
       radio.checked = radio.value === select.value;
       radio.disabled = select.options[radio.value].disabled;
     }
@@ -936,6 +938,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (orama) for (const box of patternBoxes) if (rules.patterns[box.value].win) box.closest(".chip").hidden = !fits(box.value);
     if (riichi) sortYaku(mode);
     if (riichi && won && how !== undefined) fuStep(mode, winner);
+    if (rules.redFives && mode === "tiles" && !Tiles.left(tiles)) timesOf("reds").value = Math.min(timesOf("reds").value, RiichiTiles.fives(tiles));
     showTiles();
     if (orama) {
       if (checked("use") === "joker-triplet" && tiles.jokers !== 3 || tiles.jokers < 2) form.querySelector('input[name="use"][value="other"]').checked = true;
@@ -945,14 +948,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const have = mode === "tiles" ? {...patternsOfTiles(), ...Object.fromEntries(lucky().map(key => [key, 1]))} : chosen();
     if (riichi && mode === "patterns") Object.assign(have, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner))));
-    const {riichi: _, ...beside} = have;                             // a double riichi replaces the riichi that was declared
+    const {"red-five": _, ...yaku} = have, {riichi: __, ...beside} = yaku;                               // red fives follow the yaku, and a double riichi replaces the riichi
     for (const box of patternBoxes) {
       const may = riichi && NEED_RIICHI.includes(box.value) ? !state.same || fits(box.value) : fits(box.value);                  // ticking one declares riichi too
-      box.disabled = !box.checked && !(may && Rules.allowed(rules, box.value === "double-riichi" ? beside : have, box.value));
+      box.disabled = !box.checked && !(may && Rules.allowed(rules, box.value === "double-riichi" ? beside : yaku, box.value));
     }
     if (zungJung) honorStep(mode === "patterns" ? have : chosen(), winner);
     for (const select of form.querySelectorAll("[data-times]")) {
-      const times = Rules.most(rules, have, select.dataset.times);
+      const red = select.dataset.times === "red-five", times = red && mode === "tiles" ? RiichiTiles.fives(tiles) : Rules.most(rules, have, select.dataset.times);
+      if (red && mode === "patterns" && select.value > times) select.value = times;
       for (const option of select.options) option.disabled = Number(option.value) > times;
     }
 
@@ -1042,7 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (name === "sort") try { localStorage.setItem("mahjongnet:sort", value); } catch { /* never mind */ }
     if (name === "explain") try { localStorage.setItem("mahjongnet:explain", on ? "yes" : "no"); } catch { /* never mind */ }
-    if (name === "doras") form.querySelector('[data-times="dora"]').value = value;
+    if (name === "doras" || name === "reds") timesOf(name).value = value;
     if (name === "fu-way") page = fuPages()[0];
     if (riichi && name === "pattern" && on && NEED_RIICHI.includes(value) && !stateNow().same) {
       const box = form.querySelector(`input[name="riichi"][value="${checked("winner")}"]`);

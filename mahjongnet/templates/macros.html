@@ -62,7 +62,7 @@
 {{ choice("ruleset", tr("Ruleset"), values.ruleset, {
   "zung-jung": tr("Points are won from the other players."),
   "mcr": tr("Mahjong Competition Rules, the Chinese official rules: 81 patterns, and 8 points to win."),
-  "riichi": tr("Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats, without red fives."),
+  "riichi": tr("Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats. Red fives can be added."),
   "orama-108": tr("PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."),
 }, locked) }}
 {% endmacro %}
@@ -77,8 +77,12 @@
 }, locked, values.ruleset) }}
 {% endmacro %}
 
-{# What a Riichi game ends with. #}
-{% macro after_game(values, locked=false, casual=false) %}
+{# What's asked about Riichi only: red fives, and what a game ends with. #}
+{% macro riichi_rules(values, locked=false, casual=false) %}
+{{ choice("red_fives", tr("Red fives"), values.red_fives, {
+  "no": tr("EMA tournaments have this."),
+  "yes": tr("Each one in the winner's hand counts 1 han, like a dora."),
+}, locked, values.ruleset) }}
 {{ choice("uma", tr("Uma"), values.uma, {
   "15-5": tr("The first gets 15,000 more and the second 5,000. The third loses 5,000 and the fourth 15,000. EMA tournaments have this."),
   "10-5": tr("The first gets 10,000 more and the second 5,000. The third loses 5,000 and the fourth 10,000."),

@@ -26,15 +26,15 @@ const Riichi = {
     const what = all["open-hand"] ? "opened" : "points";
     return Object.fromEntries(Object.entries(all).map(([key, n]) => [key, rules.patterns[key][what] * n]));
   },
-  /* The form's pages, in order. `fu`: those about fu, if they matter. The later ones follow from what's entered on the earlier ones. */
-  pages({winner, same, mode, yakuman, fu}) {
+  /* The form's pages, in order. `reds`: whether it has red fives. `fu`: the pages about fu, if they matter. The later ones follow from what's entered on the earlier ones. */
+  pages({winner, same, mode, yakuman, reds, fu}) {
     if (winner === undefined) return ["winner"];
     if (winner === "chombo") return ["winner", "chombo", "check"];
     if (winner === "none") return ["winner", "riichi", "tenpai", "check"];
-    return ["winner", ...(same ? [] : ["how", "riichi"]), "hand", ...(mode === "points" || yakuman ? [] : ["dora"]), ...fu, "check"];
+    return ["winner", ...(same ? [] : ["how", "riichi"]), "hand", ...(mode === "points" || yakuman ? [] : ["dora", ...(reds ? ["reds"] : [])]), ...fu, "check"];
   },
   /* Whether there's a yaku in it. */
-  wins(all) { return Object.keys(all).some(key => key !== "dora" && key !== "open-hand"); },
+  wins(all) { return Object.keys(all).some(key => !["dora", "red-five", "open-hand"].includes(key)); },
   hanOf(rules, all) {
     if (rules.yakuman.some(key => all[key])) return rules.mostHan;
     return Math.min(11, Object.values(this.pointsOf(rules, all)).reduce((sum, n) => sum + n, 0));

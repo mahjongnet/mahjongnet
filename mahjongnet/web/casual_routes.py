@@ -49,10 +49,10 @@ def new_page(request: Request, club: str = "", user: User = Depends(require_user
 
 
 @router.post("/play/new", dependencies=FORM)
-def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"),
+def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"), red_fives: str = Form("no"),
         length: str = Form("free"), draw: str = Form("no"), club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     club = chosen_club(club)
-    values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka}
+    values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka, "red_fives": red_fives}
     values = {key: value for key, value in values.items() if value in tournaments.CHOICES[key]}
     try:
         game = casual.create(db, user, seats, values, club, length, draw)

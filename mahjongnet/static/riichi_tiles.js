@@ -59,19 +59,24 @@ const RiichiTiles = (() => {
     return [Riichi.base(han, fu), han, fu, Object.keys(patterns).sort().join()];
   }
 
-  /* {patterns, fu}, or null if it isn't a winning hand, or if something about it can't be. There may be no yaku in it. `dora`: how many. */
-  function patterns(rules, tiles, wind, table, selfDraw, declared, lucky = [], dora = 0) {
+  /* How many red fives there can be: one for each suit with a 5. */
+  const fives = tiles => new Set([...tiles.hand.map(Tiles.number), ...Tiles.readMelds(tiles.melds).flatMap(inSet)].filter(i => i < HONOR && i % 9 === 4)).size;
+
+  /* {patterns, fu}, or null if it isn't a winning hand, or if something about it can't be. There may be no yaku in it.
+     `lucky`: what tiles don't show, with one "dora" or "red-five" for each. */
+  function patterns(rules, tiles, wind, table, selfDraw, declared, lucky = []) {
     const hand = tiles.hand.map(Tiles.number), melds = Tiles.readMelds(tiles.melds), win = Tiles.number(tiles.win), counts = Tiles.count(hand), ways = [];
     const closed = melds.every(m => m.concealed);
     wind += HONOR; table += HONOR;
     if (declared && !closed || !declared && (lucky.includes("double-riichi") || lucky.includes("ippatsu"))) return null;
     if (lucky.includes("after-a-quad") && !melds.some(m => m.kind === "kong") || !lucky.every(key => Tiles.alone(tiles, key))) return null;
+    if (lucky.filter(key => key === "red-five").length > fives(tiles)) return null;
     for (const key of lucky) {
       const {win: needs, opened} = rules.patterns[key];
       if (needs && (needs === "self-draw") !== selfDraw || !opened && !closed || key.startsWith("blessing") && (melds.length || declared)) return null;
     }
-    const always = Object.fromEntries(lucky.map(key => [key, 1]));
-    if (dora) always.dora = dora;
+    const always = {};
+    for (const key of lucky) always[key] = Math.min((always[key] || 0) + 1, rules.patterns[key].most);
     if (declared && !lucky.includes("double-riichi")) always.riichi = 1;
     if (closed && selfDraw) always["fully-concealed"] = 1;
     if (!closed) always["open-hand"] = 1;
@@ -113,6 +118,6 @@ const RiichiTiles = (() => {
     if (!ways.length) return null;
     return ways.map(([found, fu]) => settled(rules, {...found, ...always}, fu)).reduce((a, b) => Tiles.better(worth(rules, b), worth(rules, a)) ? b : a);
   }
-  return {patterns};
+  return {patterns, fives};
 })();
 if (typeof module !== "undefined") module.exports = RiichiTiles;

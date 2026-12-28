@@ -16,7 +16,7 @@
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 <div data-live="top" data-stamp="{{ stamp(t) }}">
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
-  <p>{{ ruleset_name(t.ruleset) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
+  <p>{{ ruleset_name(t.ruleset) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
     <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
   {% if not t.ended_at %}

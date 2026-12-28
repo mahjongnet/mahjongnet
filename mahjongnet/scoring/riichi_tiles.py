@@ -10,9 +10,10 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from ..errors import ScoreError
 from ..lang import tr
-from .riichi import ALONE, PATTERNS, YAKUMAN, base, han_of
+from .riichi import ALONE, BONUS, PATTERNS, YAKUMAN, base, han_of
 from .tiles import DRAGON, ENDS, HONOR, NUMBER, Set, _melds, _sets, check_alone, read  # noqa: F401  (read is for riichi.py)
 
+FIVES = {NUMBER[t] for t in ("5m", "5p", "5s")}
 GREEN = {NUMBER[t] for t in ("2s", "3s", "4s", "6s", "8s", "6z")}
 
 
@@ -79,7 +80,7 @@ def _fu(pair: int, sets: Sequence[Set], wind: int, table: int, narrow: bool, clo
 def patterns(tiles: Mapping, wind: int, table: int, self_draw: bool, declared: bool, lucky: Iterable[str] = ()) -> tuple[dict[str, int], int]:
     """The yaku of a hand from `read`, arranged for the most points, and its fu. The winds are from 0 for east.
 
-    `declared`: the winner had declared riichi. `lucky` are the patterns that tiles don't show, with one "dora" for each.
+    `declared`: the winner had declared riichi. `lucky` are the patterns that tiles don't show, with one "dora" or "red-five" for each.
     """
     hand, melds, win = [NUMBER[tile] for tile in tiles["hand"]], _melds(tiles["melds"]), NUMBER[tiles["win"]]
     counts, wind, table = [hand.count(i) for i in range(34)], HONOR + wind, HONOR + table
@@ -92,6 +93,8 @@ def patterns(tiles: Mapping, wind: int, table: int, self_draw: bool, declared: b
         raise ScoreError(tr("{name} needs a kong.", name=tr(PATTERNS["after-a-quad"].name)))
     if luck["robbing-a-quad"]:
         check_alone(tiles, PATTERNS["robbing-a-quad"].name)
+    if luck["red-five"] > len({i // 9 for i in (*hand, *(i for m in melds for i in m.tiles)) if i in FIVES}):
+        raise ScoreError(tr("There can't be that many red fives: only one 5 of each suit is red."))
     for key in luck:
         if PATTERNS[key].win and (PATTERNS[key].win == "self-draw") != self_draw or not PATTERNS[key].opened and not closed:
             raise ScoreError(tr("{name} doesn't go with how this hand was won.", name=tr(PATTERNS[key].name)))
@@ -140,7 +143,7 @@ def patterns(tiles: Mapping, wind: int, table: int, self_draw: bool, declared: b
     if not ways:
         raise ScoreError(tr("These tiles aren't a winning hand."))
     best, fu = max((_settled({**found, **always}, fu) for found, fu in ways), key=lambda way: _worth(*way))
-    if not any(key not in ("dora", "open-hand") for key in best):
+    if not any(key != "open-hand" and key not in BONUS for key in best):
         raise ScoreError(tr("A hand needs at least one yaku to win. Dora aren't one."))
     return best, fu
 
@@ -152,7 +155,7 @@ def _settled(found: Mapping[str, int], fu: int) -> tuple[dict[str, int], int]:
         return {key: 1 for key in PATTERNS if key == yakuman or key == "open-hand" and key in kept}, fu
     if ALONE in kept:
         others = {key: n for key, n in kept.items() if key != ALONE}
-        yaku = any(key not in ("dora", "open-hand") for key in others)
+        yaku = any(key != "open-hand" and key not in BONUS for key in others)
         return (others, fu) if yaku and base(han_of(others), fu) > base(han_of({ALONE: 1}), fu) else ({ALONE: 1}, fu)
     return kept, fu
 

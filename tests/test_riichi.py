@@ -74,6 +74,10 @@ def found(text, melds=(), self_draw=False, declared=False, lucky=(), wind=1, tab
     ("234m 567m 345p 67s 99p 8s", [], {"lucky": ["blessing-of-man", "dora"]}, "blessing-of-man", 5, 30),
     ("234m 567m 345p 67s 99p 8s", [], {"self_draw": True, "lucky": ["blessing-of-earth"]}, "blessing-of-earth", 13, 20),
     ("567m 345p 67s 99p 8s", ["234m"], {"lucky": ["dora"]}, None, 0, 0),                                 # dora aren't a yaku
+    ("567m 345p 67s 99p 8s", ["234m"], {"lucky": ["red-five"]}, None, 0, 0),
+    ("234m 567m 345p 67s 99p 8s", [], {"declared": True, "lucky": ["red-five", "red-five", "dora"]}, "riichi pinfu dora red-five:2", 5, 30),
+    ("234m 567m 345p 67s 99p 8s", [], {"declared": True, "lucky": ["red-five"] * 3}, None, 0, 0),         # there's no 5 of bamboo
+    ("567m 567m 555m 67m 99p 8m", [], {"declared": True, "lucky": ["red-five"] * 2}, None, 0, 0),
     ("567m 345p 67s 99p 8s", ["234m"], {"declared": True}, None, 0, 0),
     ("234m 567m 345p 67s 99p 8s", [], {"declared": True, "self_draw": True, "lucky": ["after-a-quad"]}, None, 0, 0),
     ("234m 567m 345p 67s 99p 8s", [], {"lucky": ["ippatsu"]}, None, 0, 0),
@@ -186,6 +190,7 @@ def test_patterns_complete_themselves():
 
 @pytest.mark.parametrize("given", [
     {"dora": 3}, {"open_hand": 1}, {"ippatsu": 1}, {"pinfu": 1, "open_hand": 1}, {"fully_concealed": 1}, {"blessing_of_man": 1, "dora": 1}, {"nothing": 1}, {"dora": 21},
+    {"all_simples": 1, "red_five": 4}, {"red_five": 1}, {"full_flush": 1, "red_five": 2}, {"terminals_and_honors": 1, "red_five": 1}, {"all_honors": 1, "red_five": 1},
     {"all_simples": 1, "dragon_triplet": 1}, {"all_honors": 1, "all_terminals": 1}, {"dragon_triplet": 1, "fu": 20}, {"dragon_triplet": 1, "fu": 35}, {"riichi": 1}])
 def test_patterns_that_cannot_be(given):
     with pytest.raises(ScoreError):
@@ -208,7 +213,7 @@ def test_every_yaku_is_explained():
     assert shown - lucky - {"open-hand", "fully-concealed"} <= set(riichi_examples.EXAMPLES) <= shown
     for groups in riichi.SORTS.values():
         keys = [p.key for patterns in groups.values() for p in patterns]
-        assert len(keys) == len(set(keys)) and set(keys) == shown - {"dora", "open-hand"}
+        assert len(keys) == len(set(keys)) and set(keys) == shown - {"dora", "red-five", "open-hand"}
 
 
 def test_the_form_puts_each_yaku_in_its_sections(browser):
@@ -263,14 +268,14 @@ def hands():
     for _ in range(12_000):
         drawn = rng.random() < .4
         yield (deal(rng), rng.randrange(4), rng.randrange(4), drawn, rng.random() < .3,
-               rng.sample(LUCK[drawn], rng.choice([0, 0, 0, 1])) + ["dora"] * rng.choice([0, 0, 1, 4]))
+               rng.sample(LUCK[drawn], rng.choice([0, 0, 0, 1])) + ["dora"] * rng.choice([0, 0, 1, 4]) + ["red-five"] * rng.choice([0, 0, 1, 2, 3]))
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
 def test_phone_finds_the_same_patterns():
     given = list(hands())
     phone = node("""console.log(JSON.stringify(given.hands.map(([tiles, wind, table, self, declared, lucky]) => {
-        const luck = lucky.filter(key => key !== "dora"), found = T.patterns(rules, tiles, wind, table, self, declared, luck, lucky.length - luck.length);
+        const found = T.patterns(rules, tiles, wind, table, self, declared, lucky);
         return found && Riichi.wins(found.patterns) ? [found.patterns, found.fu] : null; })));""", {"rules": riichi.for_page(riichi.Options()), "hands": given})
     expected = [server(*g) for g in given]
     assert [(g, a, b) for g, a, b in zip(given, phone, expected) if a != b][:3] == []
@@ -290,12 +295,13 @@ def test_only_the_pages_that_a_hand_needs(browser):
         "winner": {"fu": []}, "winner riichi tenpai check": {"winner": "none", "fu": []}, "winner chombo check": {"winner": "chombo", "fu": []},
         "winner how riichi hand dora check": {"winner": "0", "mode": "patterns", "fu": []},
         "winner how riichi hand dora fu-wait fu-pair check": {"winner": "0", "mode": "patterns", "fu": ["fu-wait", "fu-pair"]},
+        "winner how riichi hand dora reds check": {"winner": "0", "mode": "tiles", "reds": True, "fu": []},
         "winner how riichi hand check": {"winner": "0", "mode": "patterns", "yakuman": True, "fu": []},
         "winner how riichi hand fu-known check": {"winner": "0", "mode": "points", "fu": ["fu-known"]},
         "winner hand dora check": {"winner": "0", "mode": "tiles", "same": {}, "fu": []},                # riichi was asked with the first winner
     }
     assert node("console.log(JSON.stringify(given.cases.map(now => Riichi.pages(now).join(' '))));", {"rules": {}, "cases": list(cases.values())}) == list(cases)
-    event = Event(browser, **RULES)
+    event = Event(browser, **RULES, red_fives="yes")
     shown = set(" ".join(re.findall(r'data-page="([^"]+)"', event.scorer().get(event.table()).text)).split())
     assert set(" ".join(cases).split()) | {f"fu-{name}" for name in ("shape", "closed", "count", "set-0", "set-3")} <= shown
 
@@ -449,3 +455,44 @@ def test_points_start_at_25000(browser):
     assert "<strong>27,900</strong>" in b.get(path).text and "27,900" in b.get("/log").text and "27,900" in b.get("/u/budi").text
     b.submit("/language", code="id", back=path)
     assert "<strong>27.900</strong>" in b.get(path).text
+
+
+def test_red_fives(browser):
+    """Only a game that has chosen them asks for them, or takes them."""
+    from test_casual import opened, send as enter
+    b = browser("budi")
+    browser("sari")
+    assert riichi.Options(**{"chombo": "score"}).red_fives == "no"    # games from before there was a choice
+    new = b.get("/play/new").text
+    assert 'name="red_fives" value="no" checked' in new and 'name="red_fives" value="yes" checked' not in new
+    simple, picked = {"all-simples": 1, "red-five": 2}, tiles("234m 567m 345p 67s 88p 8s")
+    for chosen, taken in (({}, False), ({"red_fives": "yes"}, True)):
+        path = opened(b, ruleset="riichi", uma="none", oka="none", **chosen)
+        page = b.get(path).text
+        assert ('name="reds"' in page) == taken and ("with red fives" in page) == taken
+        for n, more in enumerate(({"patterns": simple, "fu": 30}, {"tiles": picked, "lucky": ["red-five"]}), 1):
+            answer = enter(b, path, n, winner=0, discarder=1, riichi=[], **more)
+            assert answer.status_code == (200 if taken else 400), answer.text
+            assert taken or "without red fives" in answer.text
+    assert enter(b, path, 3, winner=0, discarder=1, riichi=[], tiles=picked, lucky=["red-five"] * 3).status_code == 400
+
+
+def test_nothing_hides_a_page(browser):
+    """What's around a part of the form is shown on that part's pages too."""
+    from html.parser import HTMLParser
+    alone, around, wrong = {"input", "br", "hr", "img", "link", "meta"}, [], []
+
+    class Pages(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag not in alone:
+                own = set((dict(attrs).get("data-page") or "").split())
+                wrong.extend(page for page in own for outer in around if outer and not any(page == name or page.startswith(f"{name}-") for name in outer))
+                around.append(own)
+
+        def handle_endtag(self, tag):
+            if tag not in alone:
+                around.pop()
+
+    event = Event(browser, **RULES, red_fives="yes")
+    Pages().feed(event.scorer().get(event.table()).text)
+    assert not wrong

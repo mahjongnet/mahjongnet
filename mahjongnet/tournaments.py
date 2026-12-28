@@ -41,18 +41,19 @@ CHOICES = {
     "uma": {"15-5": later("15,000 and 5,000"), "10-5": later("10,000 and 5,000"), "20-10": later("20,000 and 10,000"),
             "30-10": later("30,000 and 10,000"), "none": later("None")},
     "oka": {"none": later("None"), "20": later("20,000 for the first")},
+    "red_fives": {"no": later("None"), "yes": later("Three: one 5 of each suit")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
 # Which of them each ruleset has, its default first. Where there's only one, it isn't shown.
 OFFERED = {
     "zung-jung": {"ranking": ("square-root", "raw"), "ties": ("raw-total", "shared"), "penalties": ("raw", "match"), "minimum": ("0", "5"),
-                  "listed_limit": ("full", "capped"), "uma": (), "oka": ()},
+                  "listed_limit": ("full", "capped"), "uma": (), "oka": (), "red_fives": ()},
     "mcr": {"ranking": ("table-points", "raw"), "ties": ("raw-total", "shared"), "penalties": ("raw", "match"), "minimum": (), "listed_limit": (),
-            "uma": (), "oka": ()},
+            "uma": (), "oka": (), "red_fives": ()},
     "riichi": {"ranking": ("uma",), "ties": ("shared",), "penalties": ("match",), "minimum": (), "listed_limit": (),
-               "uma": tuple(riichi.UMA), "oka": tuple(riichi.OKA)},
+               "uma": tuple(riichi.UMA), "oka": tuple(riichi.OKA), "red_fives": riichi.RED_FIVES},
     "orama-108": {"ranking": ("raw",), "ties": ("wins", "shared"), "penalties": ("raw",), "minimum": ("0", "5"), "listed_limit": (),
-                  "uma": (), "oka": ()},
+                  "uma": (), "oka": (), "red_fives": ()},
 }
 NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400)}
 USUAL = {"zung-jung": {"hands": "8", "minutes": "60"}, "mcr": {"hands": "16", "minutes": "120"}, "riichi": {"hands": "8", "minutes": "90"},
@@ -74,7 +75,7 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
     return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
-            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "seating": t.seating, "score_entry": t.score_entry,
+            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
 
@@ -102,7 +103,7 @@ def scoring_of(chosen: Mapping[str, str], casual: bool = False) -> dict:
     return asdict({
         "zung-jung": lambda: zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"]),
         "mcr": mcr.Options,
-        "riichi": lambda: riichi.Options("mangan" if casual else "score", chosen["uma"], chosen["oka"]),
+        "riichi": lambda: riichi.Options("mangan" if casual else "score", chosen["uma"], chosen["oka"], chosen["red_fives"]),
         "orama-108": lambda: orama.Options(int(chosen["minimum"])),
     }[chosen["ruleset"]]())
 

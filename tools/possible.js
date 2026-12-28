@@ -173,7 +173,8 @@ function pairs(most, spare = 0) {
     const those = kinds.filter((_, i) => mask >> i & 1), room = those.reduce((sum, k) => sum + k.room, 0) * most / 2;
     if (those.length > 7 || room < 7 - spare) continue;
     const suits = those.reduce((sum, k) => k.suit < 3 ? sum | 1 << k.suit : sum, 0);
-    const it = {suits, many: [0, 1, 1, 2, 1, 2, 2, 3][suits], honors: those.some(k => k.suit === 3), ends: those.every(k => k.end), noEnds: those.every(k => !k.end)};
+    const it = {suits, many: [0, 1, 1, 2, 1, 2, 2, 3][suits], honors: those.some(k => k.suit === 3), ends: those.every(k => k.end), noEnds: those.every(k => !k.end),
+      fives: those.filter(k => k.suit < 3 && !k.end).length};
     found.set(JSON.stringify(it), it);
   }
   return [...found.values()];
@@ -191,6 +192,7 @@ function riichi() {
     let green = true;
     for (let i = 0; i < 34; i++) if (counts[i] && !GREEN.has(i)) { green = false; break; }
     if (green) base.push("all-green");
+    base.push(...times("red-five", [4, 13, 22].filter(i => counts[i]).length));
     if (dragons === 3) base.push("big-dragons");
     else { base.push(...times("dragon-triplet", dragons)); if (dragons === 2 && pair >= DRAGON) base.push("little-dragons"); }
     if (winds === 4) base.push("big-winds"); else if (winds === 3 && pair >= HONOR && pair < DRAGON) base.push("little-winds");
@@ -250,7 +252,7 @@ function riichi() {
         }
   for (const how of ["@same", "@apart"]) {
     lucky(["thirteen-orphans", how], {closed: true, rob: true});
-    for (const it of pairs(2)) lucky(["seven-pairs", how, ...about(it)], {closed: true});
+    for (const it of pairs(2)) lucky(["seven-pairs", how, ...times("red-five", it.fives), ...about(it)], {closed: true});
   }
   return {names, sets: maximal([...all])};
 }

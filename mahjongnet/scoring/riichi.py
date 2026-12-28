@@ -1,6 +1,6 @@
 """Riichi (Japanese mahjong): what a hand is worth, who pays, and what's left on the table for the next one.
 
-The rules are EMA's, edition of 2025: no red fives, 4 han with 30 fu (and 3 with 60) count as a mangan, no counted yakuman, one
+The rules are EMA's, edition of 2025, though a game can have red fives: 4 han with 30 fu (and 3 with 60) count as a mangan, no counted yakuman, one
 yakuman at most, and every winner on a discard is paid. Their text isn't free to reuse here, so none of it is copied.
 
 Seats are numbers from 0 to 3, as in zung_jung.py. Points are gains and losses, so everyone starts at 0 instead of 30,000.
@@ -21,6 +21,7 @@ BET, COUNTER, NOTEN = 1000, 100, 3000                                # a counter
 # At the end of a game, for the four places at the table. Oka: everyone starts with 25,000 and pays back 30,000, and the first gets those 20,000.
 UMA = {"15-5": (15_000, 5_000), "10-5": (10_000, 5_000), "20-10": (20_000, 10_000), "30-10": (30_000, 10_000), "none": (0, 0)}
 OKA = {"none": 0, "20": 20_000}
+RED_FIVES = ("no", "yes")                                           # the default first
 CHOMBO = 20_000                                                      # off the tournament score, after the uma
 MOST_HAN = 13                                                        # means a yakuman
 FU = (20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140)
@@ -35,9 +36,10 @@ class Options:
     chombo: Literal["score", "mangan"] = "score"
     uma: str = "15-5"
     oka: str = "none"
+    red_fives: Literal["no", "yes"] = "no"                          # one 5 of each suit is red, and counts 1 han. EMA has none
 
     def __post_init__(self):
-        if self.chombo not in ("score", "mangan") or self.uma not in UMA or self.oka not in OKA:
+        if self.chombo not in ("score", "mangan") or self.uma not in UMA or self.oka not in OKA or self.red_fives not in RED_FIVES:
             raise ValueError("unknown Riichi option")
 
     @property
@@ -102,6 +104,7 @@ _ALL = (
     Pattern("blessing-of-man", 5, "Renhou", win="discard", lucky=True),
     Pattern("full-flush", 6, "Chinitsu", 5),
     Pattern("dora", 1, "Dora", 1, lucky=True, most=MOST_DORA),
+    Pattern("red-five", 1, "Aka Dora", 1, lucky=True, most=3),
     Pattern("thirteen-orphans", Y, "Kokushi Musou"),
     Pattern("nine-gates", Y, "Chuuren Poutou"),
     Pattern("blessing-of-heaven", Y, "Tenhou", win="self-draw", lucky=True),
@@ -120,9 +123,10 @@ PATTERNS = {p.key: p for p in _ALL}
 LUCKY = tuple(p.key for p in _ALL if p.lucky and not p.auto)
 YAKUMAN = tuple(p.key for p in _ALL if p.han == Y)
 LIABLE = ("big-dragons", "big-winds")
+BONUS = ("dora", "red-five")                                         # han, but not a yaku
 ALONE = "blessing-of-man"                                            # it doesn't combine with anything
 # The two ways in which the form sorts the yaku. What isn't a yaku, or follows from something else, has a place of its own there.
-_YAKU = [p for p in _ALL if p.key not in ("riichi", "dora", "open-hand")]
+_YAKU = [p for p in _ALL if p.key not in ("riichi", "open-hand", *BONUS)]
 _CATEGORIES = {
     later("Sequences"): "pinfu double-sequence twice-double-sequence triple-sequence straight",
     later("Triplets and kong"): "all-triplets triple-triplet three-concealed three-quads four-concealed four-quads",
@@ -145,7 +149,7 @@ class OrderError(ScoreError):
 def _clash(a: Pattern, b: Pattern) -> bool:
     return (b.key in a.without.split()
             or a.key == ALONE and b.key != "riichi"
-            or a.han == Y and (b.han == Y or not b.lucky and b.key not in ("open-hand", "fully-concealed") or b.key == "dora")
+            or a.han == Y and (b.han == Y or not b.lucky and b.key not in ("open-hand", "fully-concealed") or b.key in BONUS)
             or a.key == "open-hand" and not b.opened
             or bool(a.win and b.win) and a.win != b.win)
 
@@ -239,7 +243,7 @@ def evaluate(patterns: Mapping[str, int], self_draw: bool, declared: bool = Fals
                 raise ScoreError(tr("{a} and {b} can't be counted together.", a=tr(a.name), b=tr(b.name)))
     chosen = complete(patterns, self_draw, declared)
     impossible.check("riichi", PATTERNS, {**patterns, **chosen}, {*facts, *impossible.facts(self_draw, declared=declared)})
-    if not any(key not in ("dora", "open-hand") for key in chosen):
+    if not any(key != "open-hand" and key not in BONUS for key in chosen):
         raise ScoreError(tr("A hand needs at least one yaku to win. Dora aren't one."))
     return chosen
 
@@ -290,7 +294,7 @@ def read(data: Mapping) -> dict:
 
     Somebody won: {"winner", "discarder" (None: they drew the tile), "riichi": who had declared it}, perhaps "more" (see `after`) and
     "liable" (who fed the last set of a yakuman), and either the patterns with the fu, the han with the fu, or the tiles. With tiles
-    there's `lucky`, with what they don't show, each dora included, and `score` adds the patterns, the fu and the han.
+    there's `lucky`, with what they don't show, each dora and red five included, and `score` adds the patterns, the fu and the han.
     A draw: {"winner": None, "riichi", "tenpai"}. A chombo: {"winner": None, "chombo": who}.
     """
     from . import riichi_tiles                                       # which needs this file
@@ -327,7 +331,7 @@ def read(data: Mapping) -> dict:
             result["liable"] = liable
     patterns, fu, han, lucky = data.get("patterns"), data.get("fu"), data.get("han"), data.get("lucky", [])
     if data.get("tiles") is not None:
-        if patterns is not None or not isinstance(lucky, list) or len(lucky) > MOST_DORA + 8 or not all(isinstance(key, str) and key in LUCKY for key in lucky):
+        if patterns is not None or not isinstance(lucky, list) or len(lucky) > MOST_DORA + 12 or not all(isinstance(key, str) and key in LUCKY for key in lucky):
             raise wrong
         return result | {"tiles": riichi_tiles.read(data["tiles"]), "lucky": sorted(lucky, key=LUCKY.index)}
     if type(fu) is not int or fu not in FU:
@@ -377,6 +381,8 @@ def score(result: dict, options: Options = Options(), state: Mapping = START) ->
         result["patterns"], result["fu"] = riichi_tiles.patterns(
             result["tiles"], (winner - east) % 4, state["deals"] // 4 % 4, self_draw, winner in declared, result["lucky"])
     if "patterns" in result:
+        if options.red_fives == "no" and "red-five" in result["patterns"]:
+            raise ScoreError(tr("This game is played without red fives."))
         facts = impossible.facts(self_draw, (winner - east) % 4, state["deals"] // 4 % 4, winner in declared)
         if "tiles" in result:
             impossible.check("riichi", PATTERNS, result["patterns"], facts)
@@ -415,6 +421,7 @@ def for_page(options: Options) -> dict:
     """What a phone needs to work out a hand by itself: see static/riichi.js."""
     return {
         "minimum": 0, "chombo": options.chombo, "yakuman": YAKUMAN, "liable": LIABLE, "alone": ALONE, "fu": FU, "mostHan": MOST_HAN,
+        "redFives": options.red_fives == "yes",
         "patterns": {p.key: {
             "points": p.han, "opened": p.opened, "win": p.win, "lucky": p.lucky, "auto": p.auto, "most": p.most,
             "clashes": [q.key for q in _ALL if q is not p and (_clash(p, q) or _clash(q, p))],
