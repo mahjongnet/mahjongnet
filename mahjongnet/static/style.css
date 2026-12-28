@@ -149,4 +149,24 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .code svg { width: 100%; max-width: 18rem; height: auto; }
 .code p { margin: 0; font-size: .85rem; }
 .gone { text-decoration: line-through; }
+.tile { display: block; width: 30px; height: 42px; }
+.tiles { display: flex; flex-wrap: wrap; gap: .3rem; align-items: flex-end; min-height: 44px; }
+.tiles button, .palette button { min-height: 0; padding: 0; background: none; border: 0; border-radius: 4px; display: flex; }
+.photo { position: relative; display: flex; justify-content: center; width: 100%; }
+.photo input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.photo:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+#photo-shown { width: 100%; height: auto; border-radius: .6rem; margin: .4rem 0; }
+.tiles button.unsure { outline: 3px solid #e8590c; outline-offset: 1px; }
+.adding { margin-top: .75rem; }
+.meld { display: inline-flex; gap: 1px; }
+.tiles .meld { margin-right: .35rem; }
+.tiles .closed .tile:is(:first-child, :last-child) { opacity: .45; }
+.tiles .tile.win, .tiles button.win { outline: 3px solid var(--link); outline-offset: 1px; border-radius: 4px; }
+.palette { display: grid; grid-template-columns: repeat(9, 1fr); gap: .45rem 2px; margin: .75rem -.6rem; }
+.palette button { justify-content: center; }
+.palette .tile { width: 100%; max-width: 44px; height: auto; aspect-ratio: 30 / 42; }
+.palette button:disabled { opacity: .3 !important; }
+#found { margin: .6rem 0 0; padding-left: 1.2rem; }
+.hand .tiles { gap: .3rem 2px; }
+.hand .tile { width: 24px; height: 34px; }
 @media print { .no-print, .actions { display: none; } }

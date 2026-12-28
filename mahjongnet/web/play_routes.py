@@ -105,12 +105,18 @@ def _for_script(table: GameTable) -> dict:
     t = table.round.tournament
     return {
         "path": table.path, "most": t.hands, "rules": zung_jung.for_page(zung_jung.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
+        "names": {key: tr(p.name) for key, p in zung_jung.PATTERNS.items()},
         "texts": {
             "hand": tr("Hand {n}"), "correcting": tr("Correct hand {n}"), "value": tr("Hand value: {n}"),
             "limit": tr("Hand value: {n} (the limit)"), "draw": tr("Nobody pays anything."),
             "low": tr("A hand needs at least {n} points to win here."), "wrong": tr("A hand can't be worth {n} points."),
             "waiting": tr("Hand {n}: waiting to be sent"), "refused": tr("Hand {n} wasn't taken: {why}"),
             "remove": tr("Remove this hand? It stays in the history."), "drop": tr("Throw this hand away? It was never sent."),
+            "left": tr("Tiles still to add: {n}"), "no": tr("These tiles aren't a winning hand."),
+            "looking": tr("Looking for the tiles…"), "read": tr("Tiles found: {n}. Check them against the photo before you save."),
+            "unsure": tr("The marked ones are the least certain."), "unread": tr("Couldn't be read or didn't fit: {n}."),
+            "nothing": tr("No tiles were found. Try again from closer, with more light."), "photo": tr("This photo couldn't be opened."),
+            "chicken": tr("No patterns: a chicken hand."), "kong": tr("{name} needs a kong.", name=tr("Win on Kong")),
             "offline": tr("Correcting a hand needs a connection. Try again in a moment."),
         },
     }

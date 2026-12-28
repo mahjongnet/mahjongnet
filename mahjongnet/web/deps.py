@@ -18,7 +18,7 @@ from ..config import settings
 from ..db import get_db
 from ..lang import later, tr
 from ..models import Tournament, User
-from ..scoring import zung_jung
+from ..scoring import tiles, zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
@@ -124,6 +124,16 @@ def pattern_groups() -> list[tuple[str, list]]:
     return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]
 
 
+WIND_TILES = [later("East wind"), later("South wind"), later("West wind"), later("North wind"),
+              later("White dragon"), later("Green dragon"), later("Red dragon")]
+
+
+def tile_name(tile: str) -> str:
+    n, suit = int(tile[0]), tile[1]
+    return {"m": lambda: tr("{n} of characters", n=n), "p": lambda: tr("{n} of dots", n=n), "s": lambda: tr("{n} of bamboo", n=n),
+            "z": lambda: tr(WIND_TILES[n - 1])}[suit]()
+
+
 def stamp(t: Tournament) -> str:
     return f"{t.stamp}.{lang.current()}"
 
@@ -139,7 +149,7 @@ templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftim
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings,
     version=__version__, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, pattern_groups=pattern_groups, stamp=stamp)
+    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):

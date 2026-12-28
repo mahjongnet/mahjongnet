@@ -15,7 +15,7 @@ from .accounts import clean_line
 from .errors import ScoreError, ServiceError
 from .lang import tr
 from .models import Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
-from .scoring import zung_jung
+from .scoring import tiles, zung_jung
 from .tournaments import check_not_finished
 
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
@@ -116,7 +116,9 @@ def release(db: Session, table: GameTable, who: Who) -> None:
 
 def read(data: Mapping) -> dict:
     """A result as it's kept: {"winner": None} if nobody won. Otherwise with the discarder (None: the winner drew the tile),
-    who's responsible (a seat, "discarder" or "nobody"), and either the patterns or the points."""
+    who's responsible (a seat, "discarder" or "nobody"), and either the patterns or the points.
+
+    With tiles, there's also a list of lucky patterns, and `score` adds the patterns."""
     wrong = ScoreError(tr("That can't be done."))
 
     def seat(key: str) -> int | None:
@@ -136,6 +138,11 @@ def read(data: Mapping) -> dict:
             responsible = "discarder"
     result = {"winner": winner, "discarder": discarder, "responsible": responsible}
     patterns, points = data.get("patterns"), data.get("points")
+    if data.get("tiles") is not None:
+        lucky = data.get("lucky", [])
+        if patterns is not None or points is not None or not isinstance(lucky, list) or not all(key in tiles.LUCKY for key in lucky):
+            raise wrong
+        return result | {"tiles": tiles.read(data["tiles"]), "lucky": [key for key in tiles.LUCKY if key in lucky]}
     if isinstance(patterns, dict) and points is None:
         if len(patterns) > 44 or not all(isinstance(k, str) and type(n) is int for k, n in patterns.items()):
             raise wrong
@@ -146,10 +153,15 @@ def read(data: Mapping) -> dict:
 
 
 def score(t: Tournament, result: dict, number: int) -> tuple[int, list[int]]:
-    """What a table's hand is worth, and what each seat gains or loses. The first hand's number is 0."""
+    """What a table's hand is worth, and what each seat gains or loses. The first hand's number is 0.
+
+    If the result has tiles, their patterns are put into it."""
     options = zung_jung.Options(**t.scoring)
     if result["winner"] is None:
         return 0, list(zung_jung.settle(zung_jung.Draw(), options))
+    if "tiles" in result:
+        wind = (result["winner"] - zung_jung.east_in(number)) % 4
+        result["patterns"] = tiles.patterns(result["tiles"], wind, result["discarder"] is None, result["lucky"])
     win = zung_jung.Win(result["winner"], result["patterns"] if "patterns" in result else result["points"], result["discarder"],
                         result["responsible"], zung_jung.east_in(number))
     return zung_jung.value_of(win, options).points, list(zung_jung.settle(win, options))
@@ -196,17 +208,22 @@ def _as_kept(hand: Hand) -> dict:
     return {"result": hand.result, "value": hand.value, "changes": hand.changes}
 
 
+def _change(table: GameTable, hand: Hand, who: Who, result: dict, number: int) -> None:
+    before = _as_kept(hand)
+    value, changes = score(table.round.tournament, result, number)
+    after = {"result": result, "value": value, "changes": changes}
+    if after != before:
+        hand.result, hand.value, hand.changes = result, value, changes
+        hand.revision += 1
+        hand.history.append(HandChange(who=who.label, before=before, after=after))
+
+
 def correct(db: Session, table: GameTable, who: Who, hand_id: int, revision: int, data: Mapping) -> Hand:
     _lock(db, table)
     _check(table, who)
     hand, number = _hand(table, hand_id, revision)
-    before, result = _as_kept(hand), read(data)
-    hand.value, hand.changes = score(table.round.tournament, result, number)
-    hand.result = result
-    if _as_kept(hand) != before:
-        hand.revision += 1
-        hand.history.append(HandChange(who=who.label, before=before, after=_as_kept(hand)))
-        _add_up(table)
+    _change(table, hand, who, read(data), number)
+    _add_up(table)
     db.commit()
     return hand
 
@@ -215,10 +232,16 @@ def remove(db: Session, table: GameTable, who: Who, hand_id: int, revision: int)
     """It stays in the history."""
     _lock(db, table)
     _check(table, who)
-    hand, _ = _hand(table, hand_id, revision)
+    hand, number = _hand(table, hand_id, revision)
     hand.removed = True
     hand.revision += 1
     hand.history.append(HandChange(who=who.label, before=_as_kept(hand), after=None))
+    for n, later in enumerate(table.hands[number:], number):         # their winds were wrong, which matters if they have tiles
+        if "tiles" in later.result:
+            try:
+                _change(table, later, who, dict(later.result), n)
+            except ScoreError:
+                pass                                                 # such as a blessing. Somebody has to look at it
     _add_up(table)
     db.commit()
 

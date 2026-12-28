@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, scores_row, hand_text %}
+{% from "macros.html" import token, scores_row, hand_text, tile, tiles_row %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -7,6 +7,7 @@
 {% block title %}{{ tr("Table {n}", n=table.number) }} · {{ tr("Round {n}", n=r.number) }} · {{ t.name }}{% endblock %}
 {% block scripts %}
 <script src="{{ static_url("zung_jung.js") }}" defer></script>
+<script src="{{ static_url("tiles.js") }}" defer></script>
 <script src="{{ static_url("score.js") }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -68,12 +69,34 @@
       </div></details></fieldset>
   <fieldset data-step="value"><legend>{{ tr("What was the hand worth?") }}</legend>
     <div class="picks">
+      <label class="pick wide"><input type="radio" name="mode" value="tiles"><span>{{ tr("Pick the tiles") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="patterns" checked><span>{{ tr("Pick patterns") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type the total") }}</span></label>
     </div>
     <label data-mode="points">{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="480"></label>
-    <div data-mode="patterns">
-      {% for name, patterns in pattern_groups() %}
+    <div id="picker" data-mode="tiles" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
+      <label class="button quiet photo">{{ tr("Read the tiles from a photo") }}<input type="file" id="photo" accept="image/*"></label>
+      <p class="hint">{{ tr("Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}</p>
+      <p id="photo-says" role="status" hidden></p>
+      <canvas id="photo-shown" hidden></canvas>
+      <p class="hint">{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}</p>
+      <div id="picked" class="tiles" aria-live="polite"></div>
+      <div class="picks adding">
+        <label class="pick wide"><input type="radio" name="add" value="tile" checked><span>{{ tr("Tiles in the hand") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="sequence"><span>{{ tr("Open sequence") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="triplet"><span>{{ tr("Open triplet") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="kong"><span>{{ tr("Open kong") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="closed"><span>{{ tr("Concealed kong") }}</span></label>
+      </div>
+      <p class="hint" id="lowest" hidden>{{ tr("Tap the sequence's lowest tile.") }}</p>
+      <div class="palette">
+        {% for t in TILES %}<button type="button" data-tile="{{ t }}">{{ tile(t) }}</button>{% endfor %}
+      </div>
+      <div id="winning" hidden><p><strong>{{ tr("Which tile won?") }}</strong></p><div class="tiles"></div></div>
+      <ul id="found" hidden></ul>
+    </div>
+    {% for name, patterns in pattern_groups() %}
+    <div data-mode="patterns{% if name == "Lucky wins" %} tiles{% endif %}">
       <h3>{{ tr(name) }}</h3>
       <div class="chips">
         {% for p in patterns if p.key != "value-honor" %}
@@ -84,8 +107,8 @@
           <select name="honors">{% for n in range(5) %}<option>{{ n }}</option>{% endfor %}</select></label>
         {% endif %}
       </div>
-      {% endfor %}
-    </div></fieldset>
+    </div>
+    {% endfor %}</fieldset>
   <div class="preview" aria-live="polite">
     <p id="preview-value"></p>
     <div id="preview" class="scores" hidden>{% for s in seats %}<div><span class="who">{{ s.entry.name }}</span><strong></strong></div>{% endfor %}</div>
@@ -121,6 +144,7 @@
     <p>{{ hand_text(hand.result, names) }}</p>
     {{ scores_row(names, hand.changes) }}
     <details><summary>{{ tr("More") }}</summary>
+      {% if hand.result.tiles %}{{ tiles_row(hand.result.tiles) }}{% endif %}
       {% if hand.result.patterns %}
       <ul>{% for key, n in hand.result.patterns.items() %}<li>{{ tr(PATTERNS[key].name) }} · {{ PATTERNS[key].points * n }}</li>{% endfor %}</ul>
       {% endif %}

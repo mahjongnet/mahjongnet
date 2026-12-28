@@ -1153,3 +1153,104 @@ msgstr "Penalti bernilai 1 sampai 1000 poin."
 
 msgid "Say what the penalty is for. Everyone can see it."
 msgstr "Jelaskan alasan penaltinya. Semua orang bisa melihatnya."
+
+# ---- Tiles
+msgid "Pick the tiles"
+msgstr "Pilih ubinnya"
+
+msgid "Add the winning tile last. Tap a tile in the hand to take it out."
+msgstr "Tambahkan ubin kemenangan paling akhir. Ketuk ubin di tangan untuk mengeluarkannya."
+
+msgid "Tiles in the hand"
+msgstr "Ubin di tangan"
+
+msgid "Open sequence"
+msgstr "Seri terbuka"
+
+msgid "Open triplet"
+msgstr "Triplet terbuka"
+
+msgid "Open kong"
+msgstr "Kong terbuka"
+
+msgid "Concealed kong"
+msgstr "Kong tertutup"
+
+msgid "Tap the sequence's lowest tile."
+msgstr "Ketuk ubin terkecil dari seri itu."
+
+msgid "Which tile won?"
+msgstr "Ubin mana yang memenangkan?"
+
+msgid "Tiles still to add: {n}"
+msgstr "Ubin yang masih kurang: {n}"
+
+msgid "These tiles aren't a winning hand."
+msgstr "Ubin-ubin ini bukan tangan yang menang."
+
+msgid "No patterns: a chicken hand."
+msgstr "Tanpa pola: tangan ayam."
+
+msgid "{name} needs a kong."
+msgstr "{name} hanya berlaku jika ada kong."
+
+msgid "A winning hand has 14 tiles, and one more for each kong."
+msgstr "Tangan yang menang punya 14 ubin, ditambah satu untuk setiap kong."
+
+msgid "There are only four of each tile."
+msgstr "Setiap ubin hanya ada empat."
+
+msgid "East wind"
+msgstr "Angin timur"
+
+msgid "South wind"
+msgstr "Angin selatan"
+
+msgid "West wind"
+msgstr "Angin barat"
+
+msgid "North wind"
+msgstr "Angin utara"
+
+msgid "White dragon"
+msgstr "Naga putih"
+
+msgid "Green dragon"
+msgstr "Naga hijau"
+
+msgid "Red dragon"
+msgstr "Naga merah"
+
+msgid "{n} of characters"
+msgstr "{n} karakter"
+
+msgid "{n} of dots"
+msgstr "{n} lingkaran"
+
+msgid "{n} of bamboo"
+msgstr "{n} bambu"
+
+# ---- Photos
+msgid "Read the tiles from a photo"
+msgstr "Baca ubin dari foto"
+
+msgid "Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone."
+msgstr "Jajarkan ubin menghadap ke atas dan tidak terbalik, lalu foto hanya tangan itu. Beri sedikit jarak pada set terbuka dan ubin kemenangan. Fotonya tetap di ponsel ini."
+
+msgid "Looking for the tiles…"
+msgstr "Mencari ubin…"
+
+msgid "Tiles found: {n}. Check them against the photo before you save."
+msgstr "Ubin yang ditemukan: {n}. Cocokkan dengan fotonya sebelum menyimpan."
+
+msgid "The marked ones are the least certain."
+msgstr "Yang ditandai paling tidak pasti."
+
+msgid "Couldn't be read or didn't fit: {n}."
+msgstr "Tidak terbaca atau tidak muat: {n}."
+
+msgid "No tiles were found. Try again from closer, with more light."
+msgstr "Tidak ada ubin yang ditemukan. Coba lagi dari lebih dekat, dengan cahaya lebih terang."
+
+msgid "This photo couldn't be opened."
+msgstr "Foto ini tidak bisa dibuka."

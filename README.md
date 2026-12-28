@@ -10,7 +10,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - paste in a list of players, who don't need accounts, and name substitutes
 - draw tables at random or by score, change seats, and start each round
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
-- enter hands by their patterns or total, even while the phone has no connection
+- enter hands by their tiles, patterns or total, or read the tiles from a photo, even while the phone has no connection
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
 
@@ -59,6 +59,8 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
 | `mahjongnet/seating.py` | Drawing the tables |
 | `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py` | What people can do, and who may do it |
+| `mahjongnet/scoring/tiles.py`, `static/tiles.js` | Finding the patterns of a hand from its tiles, on the server and the phone |
+| `mahjongnet/static/vision.js`, `vision.bin` | Reading tiles in a photo, on the phone. See `tools/vision` |
 | `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
 | `mahjongnet/static/zung_jung.js` | The same scoring for the phone. A test compares both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |

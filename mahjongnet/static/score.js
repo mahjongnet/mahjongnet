@@ -3,12 +3,15 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("score"), source = document.getElementById("score-data");
   if (!form) return;
-  const {path, most, rules, winds, texts} = JSON.parse(source.textContent);
+  const {path, most, rules, winds, names, texts} = JSON.parse(source.textContent);
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
   const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
   const checked = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
   const step = name => form.querySelector(`[data-step="${name}"]`);
+  const none = () => ({hand: [], melds: []});
+  let unsure = [];                                                   // tiles that were hard to read in a photo
+  let tiles = none();                                                // in the order they were picked, and `win`
   let editing = null;                                                // the hand that's being corrected
 
   // ---- hands that haven't been sent
@@ -73,6 +76,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Number(form.honors.value)) found["value-honor"] = Number(form.honors.value);
     return found;
   }
+  const lucky = () => Object.keys(chosen()).filter(key => rules.patterns[key].lucky);
+  /* The patterns of the tiles, or null. */
+  function patternsOfTiles() {
+    if (Tiles.left(tiles)) return null;
+    const number = editing ? editing.number : done() + queue.length;
+    return Tiles.patterns(rules, tiles, (Number(checked("winner")) - number % 4 + 4) % 4, checked("how") === "self", lucky());
+  }
   function choose(patterns) {
     for (const box of form.querySelectorAll('input[name="pattern"]')) box.checked = box.value in patterns;
     form.honors.value = patterns["value-honor"] || 0;
@@ -86,9 +96,140 @@ document.addEventListener("DOMContentLoaded", () => {
     if (how === undefined) return null;
     const found = {winner: Number(winner), discarder: how === "self" ? null : Number(how),
                    responsible: how === "self" ? "discarder" : /^\d$/.test(responsible) ? Number(responsible) : responsible};
+    if (checked("mode") === "tiles") return patternsOfTiles() && {...found, tiles, lucky: lucky()};
     if (checked("mode") === "patterns") return {...found, patterns: chosen()};
     return form.points.value ? {...found, points: Number(form.points.value)} : null;
   }
+
+  // ---- the tile picker
+
+  function picture(tile) {
+    return document.querySelector(`.palette [data-tile="${tile}"] svg`).cloneNode(true);
+  }
+  function tileButton(tile, label, act) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(...tile.map(picture));
+    button.addEventListener("click", () => { act(); update(); });
+    if (label) button.className = label;
+    return button;
+  }
+  const inMeld = m => m.kind === "sequence" ? [0, 1, 2].map(i => Number(m.tile[0]) + i + m.tile[1]) : Array(m.kind === "kong" ? 4 : 3).fill(m.tile);
+
+  /* Whether there's room for what a tap on this tile would add. */
+  function fitsIn(tile) {
+    const add = checked("add"), i = Tiles.number(tile), used = Tiles.used(tiles), left = Tiles.left(tiles);
+    if (add === "tile") return left >= 1 && used[i] < 4;
+    if (left < 3) return false;
+    if (add === "sequence") return Tiles.canStart(i) && [i, i + 1, i + 2].every(n => used[n] < 4);
+    return used[i] + (add === "triplet" ? 3 : 4) <= 4;
+  }
+  function addTile(tile) {
+    const add = checked("add");
+    if (!fitsIn(tile)) return;
+    if (add === "tile") {
+      tiles.hand.push(tile);
+      tiles.win = tile;
+    } else {
+      tiles.melds.push({kind: add === "closed" ? "kong" : add, tile, open: add !== "closed"});
+      form.querySelector('input[name="add"][value="tile"]').checked = true;
+    }
+    update();
+  }
+
+  function showTiles() {
+    const sorted = [...tiles.hand].sort((a, b) => Tiles.number(a) - Tiles.number(b));
+    const kinds = [...new Set(sorted)], full = !Tiles.left(tiles), found = full && patternsOfTiles();
+    $("picked").replaceChildren(
+      ...tiles.melds.map(m => tileButton(inMeld(m), m.open ? "meld" : "meld closed", () => tiles.melds.splice(tiles.melds.indexOf(m), 1))),
+      ...sorted.map(tile => tileButton([tile], unsure.includes(tile) ? "unsure" : "", () => {
+        tiles.hand.splice(tiles.hand.lastIndexOf(tile), 1);
+        if (!tiles.hand.includes(tiles.win)) tiles.win = tiles.hand.at(-1);
+      })));
+    for (const button of form.querySelectorAll(".palette button")) button.disabled = !fitsIn(button.dataset.tile);
+    $("lowest").hidden = checked("add") !== "sequence";
+    $("winning").hidden = !full;
+    if (full) $("winning").lastElementChild.replaceChildren(...kinds.map(tile => {
+      const button = tileButton([tile], tile === tiles.win ? "win" : "", () => { tiles.win = tile; });
+      button.setAttribute("aria-pressed", tile === tiles.win);
+      return button;
+    }));
+    $("found").hidden = !found;
+    if (found) $("found").replaceChildren(...Object.entries(found).map(([key, n]) => {
+      const item = document.createElement("li");
+      item.textContent = `${names[key]} · ${rules.patterns[key].points * n}`;
+      return item;
+    }));
+    if (found && !Object.keys(found).length) $("found").textContent = texts.chicken;
+  }
+  // ---- photos
+
+  let reader = null;
+  function says(text) { $("photo-says").textContent = text; $("photo-says").hidden = !text; }
+  function forgetPhoto() { unsure = []; says(""); $("photo-shown").hidden = true; $("photo").value = ""; }
+  /* What was read, as far as it fits into a hand. How many tiles didn't. */
+  function take({hand, melds, win, unsure: marked, unread}) {
+    tiles = none();
+    let left = unread;
+    for (const m of melds) {
+      const used = Tiles.used(tiles), adds = inMeld(m);
+      if (Tiles.left(tiles) >= 3 && adds.every(t => used[Tiles.number(t)] + adds.filter(o => o === t).length <= 4)) tiles.melds.push(m); else left += adds.length;
+    }
+    for (const tile of hand) if (Tiles.left(tiles) >= 1 && Tiles.used(tiles)[Tiles.number(tile)] < 4) tiles.hand.push(tile); else left++;
+    tiles.win = tiles.hand.includes(win) ? win : tiles.hand.at(-1);
+    unsure = marked;
+    return left;
+  }
+  /* The part of the photo with tiles in it, with a frame around each. */
+  function showPhoto(picture, found) {
+    const canvas = $("photo-shown"), pad = Math.max(...found.map(t => t.h)) * .8;
+    const left = Math.max(0, Math.min(...found.map(t => t.x)) - pad), top = Math.max(0, Math.min(...found.map(t => t.y)) - pad);
+    const width = Math.min(picture.width, Math.max(...found.map(t => t.x)) + pad) - left, height = Math.min(picture.height, Math.max(...found.map(t => t.y)) + pad) - top;
+    canvas.width = 900; canvas.height = Math.round(900 * height / width);
+    const draw = canvas.getContext("2d"), k = 900 / width;
+    draw.drawImage(picture, left, top, width, height, 0, 0, canvas.width, canvas.height);
+    for (const t of found) {
+      draw.save();
+      draw.translate((t.x - left) * k, (t.y - top) * k);
+      draw.rotate(t.tilt);
+      draw.lineWidth = 5;
+      draw.strokeStyle = t.tile && t.sure >= .6 ? "#1fa37a" : "#e8590c";
+      draw.strokeRect(-t.w * k / 2, -t.h * k / 2, t.w * k, t.h * k);
+      draw.restore();
+    }
+    canvas.hidden = false;
+  }
+  $("photo").addEventListener("change", async () => {
+    const [file] = $("photo").files;
+    if (!file) return;
+    forgetPhoto();
+    says(texts.looking);
+    let picture;
+    try {
+      const image = await createImageBitmap(file), scale = Math.min(1, 2000 / Math.max(image.width, image.height));
+      picture = document.createElement("canvas");
+      picture.width = Math.round(image.width * scale); picture.height = Math.round(image.height * scale);
+      picture.getContext("2d").drawImage(image, 0, 0, picture.width, picture.height);
+    } catch { says(texts.photo); return; }
+    const {vision, model} = $("picker").dataset;
+    reader ||= new Worker(vision);
+    reader.onerror = () => { reader = null; says(texts.photo); };
+    reader.onmessage = ({data}) => {
+      if (data.error) { says(texts.photo); return; }
+      if (!data.tiles.length) { says(texts.nothing); return; }
+      const left = take(data);
+      says([say(texts.read, {n: data.tiles.length - data.unread}), unsure.length && texts.unsure, left && say(texts.unread, {n: left})].filter(Boolean).join(" "));
+      showPhoto(picture, data.tiles);
+      update();
+    };
+    const {width, height, data} = picture.getContext("2d").getImageData(0, 0, picture.width, picture.height);
+    reader.postMessage({photo: {width, height, data}, model}, [data.buffer]);
+  });
+
+  document.querySelector(".palette").addEventListener("click", event => {
+    const button = event.target.closest("[data-tile]");
+    if (button) addTile(button.dataset.tile);
+  });
 
   function hide(option, hidden) {
     option.hidden = hidden;
@@ -112,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!discard || checked("responsible") === undefined) form.querySelector('input[name="responsible"][value="discarder"]').checked = true;
     step("value").hidden = !won || how === undefined;
     const mode = checked("mode");
-    for (const el of form.querySelectorAll("[data-mode]")) el.hidden = el.dataset.mode !== mode;
+    for (const el of form.querySelectorAll("[data-mode]")) el.hidden = !el.dataset.mode.split(" ").includes(mode);
 
     const fits = key => {
       const needs = rules.patterns[key].win;
@@ -122,7 +263,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const boxes = [...form.querySelectorAll('input[name="pattern"]')];
     for (const box of boxes) if (box.checked && !fits(box.value)) box.checked = false;
-    const have = chosen();
+    showTiles();
+    const have = mode === "tiles" ? {...patternsOfTiles(), ...Object.fromEntries(lucky().map(key => [key, 1]))} : chosen();
     for (const box of boxes) box.disabled = !box.checked && !(fits(box.value) && ZungJung.allowed(rules, have, box.value));
     const honors = ZungJung.mostHonors(rules, have);
     for (const option of form.honors.options) option.disabled = Number(option.value) > honors;
@@ -132,10 +274,15 @@ document.addEventListener("DOMContentLoaded", () => {
     let text = "", changes = null;
     if (now && now.winner === null) { text = texts.draw; changes = [0, 0, 0, 0]; }
     else if (now) {
-      const value = now.patterns ? ZungJung.value(rules, now.patterns) : {points: now.points};
-      if (!now.patterns && !ZungJung.possible(rules, value.points)) text = say(texts.wrong, {n: value.points});
+      const found = now.tiles ? patternsOfTiles() : now.patterns;
+      const value = found ? ZungJung.value(rules, found) : {points: now.points};
+      if (!found && !ZungJung.possible(rules, value.points)) text = say(texts.wrong, {n: value.points});
       else if (value.points < rules.minimum) text = say(texts.low, {n: rules.minimum});
       else { text = say(value.limit ? texts.limit : texts.value, {n: value.points}); changes = ZungJung.settle(rules, now, value.points); }
+    }
+    else if (won && how !== undefined && mode === "tiles") {
+      const left = Tiles.left(tiles), kong = lucky().includes("win-on-kong") && !tiles.melds.some(m => m.kind === "kong");
+      text = left ? say(texts.left, {n: left}) : kong ? texts.kong : texts.no;
     }
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null;
@@ -146,7 +293,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function clear() {
     editing = null;
+    tiles = none();
+    forgetPhoto();
     form.reset();
+    try {                                                            // the way this phone was used last
+      const mode = localStorage.getItem("mahjongnet:mode");
+      if (["tiles", "patterns", "points"].includes(mode)) form.querySelector(`input[name="mode"][value="${mode}"]`).checked = true;
+    } catch { /* never mind */ }
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
     $("score-error").hidden = true;
     update();
@@ -154,7 +307,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("change", event => {
     const {name, value, checked: on} = event.target;
-    if (name === "pattern" && on) {
+    if (name === "mode") {
+      try { localStorage.setItem("mahjongnet:mode", value); } catch { /* never mind */ }
+      const found = value === "patterns" && patternsOfTiles();
+      if (found) choose(found);
+    }
+    if (name === "pattern" && on && checked("mode") === "patterns") {
       const before = chosen();
       delete before[value];
       choose(ZungJung.add(rules, before, value));
@@ -200,15 +358,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (correct) {
       clear();
       editing = JSON.parse(correct);
-      const {winner, discarder, responsible, patterns, points} = editing.result;
+      const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck} = editing.result;
       const pick = (name, value) => { form.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
       pick("winner", winner === null ? "none" : winner);
       if (winner !== null) {
         pick("how", discarder === null ? "self" : discarder);
         pick("responsible", responsible);
         step("responsible").open = responsible !== "discarder";
-        pick("mode", patterns ? "patterns" : "points");
-        if (patterns) choose(patterns); else form.points.value = points;
+        pick("mode", kept ? "tiles" : patterns ? "patterns" : "points");
+        if (kept) { tiles = structuredClone(kept); choose(Object.fromEntries(luck.map(key => [key, 1]))); }
+        else if (patterns) choose(patterns); else form.points.value = points;
       }
       update();
       form.scrollIntoView();
@@ -222,7 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("refreshed", update);
   window.addEventListener("online", send);
   setInterval(send, 10000);
-  update();
+  clear();
   send();
 
   // Keep this page for when there's no connection.
@@ -231,7 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const cache = await caches.open("mahjongnet-1");
       const page = await fetch(path, {headers: {"X-Live": "all"}});
       if (page.ok) await cache.put(path, page);
-      await cache.addAll([...document.querySelectorAll("script[src], link[href]")].map(el => el.src || el.href));
+      await cache.addAll([...document.querySelectorAll("script[src], link[href]")].map(el => el.src || el.href).concat(Object.values($("picker").dataset).filter(value => value.startsWith("/"))));
     }).catch(() => {});
   }
 });

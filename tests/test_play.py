@@ -359,3 +359,39 @@ def test_tables_in_indonesian(event):
         for address in (event.path, event.table(), f"{event.path}/round/1", f"{event.path}/penalties", f"/t/{event.codes[1]}"):
             page = re.sub(r"Player \d", "", who.get(address).text)
             assert not re.search(r"\b(the|Round|Players|Save|Table|Hand|hands|won|nobody)\b", re.sub(r"<script.*?</script>|<[^>]*>", " ", page, flags=re.S)), address
+
+
+# ---- tiles
+
+TILES = {"hand": [*"1m 2m 3m 5m 6m 7m 9m 9m".split(), "1z", "1z", "1z"], "melds": [{"kind": "triplet", "tile": "2z", "open": True}], "win": "3m"}
+
+
+def test_tiles_are_scored_here(event):
+    b = event.scorer()
+    lost = send(b, event.table(), 1, winner=0, discarder=1, tiles=TILES, patterns={"four-kong": 1})
+    assert lost.status_code == 400                                   # one or the other
+    assert send(b, event.table(), 2, winner=0, discarder=1, tiles=TILES).json()["value"] == 50           # East's own wind
+    assert send(b, event.table(), 3, winner=2, discarder=1, tiles=TILES).json()["value"] == 50           # South, in the second hand
+    assert send(b, event.table(), 4, winner=0, discarder=1, tiles=TILES, lucky=["final-discard"]).json()["value"] == 50
+    for lucky in (["final-draw"], ["win-on-kong"], ["seven-pairs"], "final-discard", [[]]):
+        assert send(b, event.table(), 5, winner=0, discarder=1, tiles=TILES, lucky=lucky).status_code == 400
+    page = event.browser().get(event.table()).text
+    assert "Mixed One-Suit" in page and 'aria-label="East wind"' in page
+
+
+def test_removing_a_hand_changes_later_winds(event):
+    b = event.scorer()
+    send(b, event.table(), 1, winner=None)
+    assert send(b, event.table(), 2, winner=0, discarder=1, tiles=TILES).json()["value"] == 40           # North by then
+    b.post(f"{event.table()}/hands/{hands()[0][0]}/remove", json={"revision": 1}, headers=JS)
+    assert hands()[1][1:] == (2, 50, False) and points()[0] == 150
+
+
+def test_correcting_tiles(event):
+    b = event.scorer()
+    send(b, event.table(), 1, winner=0, discarder=1, tiles=TILES)
+    at = f"{event.table()}/hands/{hands()[0][0]}"
+    b.post(at, json={"revision": 1, "winner": 0, "discarder": 1, "tiles": TILES}, headers=JS)
+    assert hands()[0][1] == 1                                        # nothing changed
+    b.post(at, json={"revision": 1, "winner": 1, "discarder": 0, "tiles": TILES}, headers=JS)
+    assert hands()[0][1:3] == (2, 50)

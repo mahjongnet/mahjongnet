@@ -187,7 +187,7 @@ def for_page(options: Options) -> dict:
         "limit": LIMIT, "shared": SHARED, "minimum": options.minimum, "listed": LISTED if options.listed_limit == "full" else [],
         "full": options.listed_limit == "full",
         "patterns": {p.key: {
-            "points": p.points, "win": p.win,
+            "points": p.points, "win": p.win, "lucky": p.number.startswith("9."),
             "clashes": [q.key for q in _ALL if q is not p and (_clash(p, q) or _clash(q, p))],
             "honors": MOST_HONORS if p.key == "value-honor" else most_honors(p),
             "always": [key for key in _missing({p.key: 1}) if key != "value-honor"],
