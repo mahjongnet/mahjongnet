@@ -181,8 +181,8 @@ def read(data: Mapping) -> dict:
     """A result as it's kept: {"winner": None} if nobody won. Otherwise with the discarder (None: the winner drew the tile),
     and either the patterns, the points or the tiles. With tiles, `score` adds the patterns and the winner's kongs.
 
-    There can also be `kongs`, with each seat's concealed and open ones, and `fouls`, with how many each seat made, such as
-    calling a win that wasn't one."""
+    There can also be `kongs`, with each seat's concealed and open ones, `fouls`, with how many penalties each seat got, such as
+    for calling a win that wasn't one, and `dead`, with whose hand was dead. After a penalty it always is, also without being in it."""
     wrong = ScoreError(tr("That can't be done."))
 
     def seat(key: str) -> int | None:
@@ -206,8 +206,16 @@ def read(data: Mapping) -> dict:
             extras["kongs"] = kongs
     if data.get("fouls") is not None and any(fouls := numbers(data["fouls"], 4, MOST_FOULS)):
         if winner is not None and fouls[winner]:
-            raise ScoreError(tr("Whoever makes a foul can't win that hand."))
+            raise ScoreError(tr("Whoever has a dead hand can't win."))
         extras["fouls"] = fouls
+    if data.get("dead") is not None:
+        dead = data["dead"]
+        if not isinstance(dead, list) or len(dead) != 4 or not all(type(each) is bool for each in dead):
+            raise wrong
+        if winner is not None and dead[winner]:
+            raise ScoreError(tr("Whoever has a dead hand can't win."))
+        if any(dead):
+            extras["dead"] = list(dead)
     if winner is None:
         return {"winner": None} | extras
     discarder = seat("discarder")

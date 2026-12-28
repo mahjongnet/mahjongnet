@@ -6,6 +6,20 @@
 <form id="score" class="card" hidden autocomplete="off">
   <h2 id="score-title"></h2>
   {% if riichi %}<p id="again" class="flash" hidden>{{ tr("Somebody else won on the same tile. This is their hand.") }}</p>{% endif %}
+  {% if orama %}
+  <div data-step="extras"><details class="more" id="notes"><summary>{{ tr("Kong bonuses, penalties and dead hands") }}</summary>
+    <p class="hint">{{ tr("Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand.") }}</p>
+    <table class="extras"><thead><tr><th scope="col" id="extra-closed">{{ tr("Concealed kongs") }}</th><th scope="col" id="extra-open">{{ tr("Other kongs") }}</th>
+      <th scope="col" id="extra-fouls">{{ tr("Penalties") }}</th><th scope="col" id="extra-dead">{{ tr("Dead hand") }}</th></tr></thead>
+      <tbody>{% for name in names %}{% set seat = loop.index0 %}<tr><th colspan="4" id="extra-{{ seat }}">{{ player(seat, name) }}</th></tr><tr>
+        {% for what, most in (("closed", 4), ("open", 4), ("fouls", 3)) %}
+        <td><select data-extra="{{ what }}" data-seat="{{ seat }}" aria-labelledby="extra-{{ seat }} extra-{{ what }}">{% for n in range(most + 1) %}<option>{{ n }}</option>{% endfor %}</select></td>
+        {% endfor %}
+        <td><label class="tick"><input type="checkbox" data-dead="{{ seat }}" aria-labelledby="extra-{{ seat }} extra-dead"></label></td></tr>{% endfor %}</tbody></table>
+    <p class="hint">{{ tr("A concealed kong gives its player 6 at once and any other kong 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win.") }}</p>
+    <p class="hint" data-mode="tiles">{{ tr("The winner's kongs are counted from the tiles.") }}</p></details>
+    <p id="noted" class="flash" aria-live="polite" hidden></p></div>
+  {% endif %}
   <fieldset data-step="winner"><legend>{{ tr("Who won?") }}</legend>
     <div class="picks">
       {% for name in names %}
@@ -160,14 +174,8 @@
     <div class="pair">{% for name in names %}<label>{{ player(loop.index0, name) }} <select data-extra="fouls" data-seat="{{ loop.index0 }}">{% for n in range(5) %}<option>{{ n }}</option>{% endfor %}</select></label>{% endfor %}</div></details>
   {% endif %}
   {% if orama %}
-  <details class="more" data-step="extras"><summary>{{ tr("Kongs and fouls") }}</summary>
-    <p class="hint">{{ tr("Whoever has a kong gets 6 for a concealed one and 3 for any other, whoever wins. A foul, such as calling a win that isn't one, gives 5 to each of the others.") }}</p>
-    <p class="hint" data-mode="tiles">{{ tr("The winner's kongs are counted from the tiles.") }}</p>
-    <table class="extras"><thead><tr><th></th><th scope="col" id="extra-closed">{{ tr("Concealed kongs") }}</th><th scope="col" id="extra-open">{{ tr("Other kongs") }}</th><th scope="col" id="extra-fouls">{{ tr("Fouls") }}</th></tr></thead>
-      <tbody>{% for name in names %}{% set seat = loop.index0 %}<tr><th scope="row" id="extra-{{ seat }}">{{ player(seat, name) }}</th>
-        {% for what, label, most in (("closed", tr("Concealed kongs"), 4), ("open", tr("Other kongs"), 4), ("fouls", tr("Fouls"), 3)) %}
-        <td><select data-extra="{{ what }}" data-seat="{{ seat }}" aria-labelledby="extra-{{ seat }} extra-{{ what }}">{% for n in range(most + 1) %}<option>{{ n }}</option>{% endfor %}</select></td>
-        {% endfor %}</tr>{% endfor %}</tbody></table></details>
+  <div data-step="asks" class="noted"><p id="asks"></p><p id="kongs-differ" class="flash warn" hidden></p>
+    <button type="button" class="small quiet" id="to-notes">{{ tr("Add or change them") }}</button></div>
   {% endif %}
   <div class="preview" aria-live="polite">
     <p id="preview-value"></p>

@@ -1646,9 +1646,6 @@ msgstr "Pemain yang melanggar tidak bisa memenangkan permainan itu."
 msgid "Hands won, then the fewest winning tiles discarded"
 msgstr "Jumlah kemenangan, lalu yang paling sedikit membuang ubin kemenangan"
 
-msgid "Kongs and fouls"
-msgstr "Kuartet dan pelanggaran"
-
 msgid "Concealed kongs"
 msgstr "Kuartet tertutup"
 
@@ -1660,9 +1657,6 @@ msgstr "Pelanggaran"
 
 msgid "{n} each"
 msgstr "@ {n}"
-
-msgid "Whoever has a kong gets 6 for a concealed one and 3 for any other, whoever wins. A foul, such as calling a win that isn't one, gives 5 to each of the others."
-msgstr "Pemilik kuartet mendapat 6 untuk kuartet tertutup dan 3 untuk kuartet lainnya, siapa pun yang menang. Pelanggaran, seperti HU palsu, memberi 5 kepada setiap pemain lain."
 
 msgid "Where there are two numbers, the first is for a hand with jokers. A self-drawn win, jokers and flowers are already counted. Leave kongs out: they go below."
 msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. Menang sendiri, joker, dan bunga sudah dihitung. Kuartet diisi di bawah."
@@ -2634,3 +2628,33 @@ msgstr "Simpan logo"
 
 msgid "Remove the logo"
 msgstr "Hapus logo"
+
+msgid "Whoever has a dead hand can't win."
+msgstr "Pemain dengan tangan mati tidak bisa menang."
+
+msgid "Add or change them"
+msgstr "Tambah atau ubah"
+
+msgid "Kong bonuses, penalties and dead hands"
+msgstr "Bonus kong, penalti, dan tangan mati"
+
+msgid "Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand."
+msgstr "Catat saat terjadi, atau di akhir permainan. Ponsel ini menyimpannya sampai tangan disimpan."
+
+msgid "Dead hand"
+msgstr "Tangan mati"
+
+msgid "A concealed kong gives its player 6 at once and any other kong 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win."
+msgstr "Kong tertutup langsung memberi pemainnya 6 poin dan kong lain 3 poin, siapa pun yang menang. Poin ini tidak dihitung dalam nilai tangan yang menang. Penalti, misalnya karena menang palsu, memberi 5 poin kepada setiap pemain lain dan membuat tangannya mati. Pemain dengan tangan mati tetap bermain, tetapi tidak bisa menang."
+
+msgid "Noted: {what}"
+msgstr "Tercatat: {what}"
+
+msgid "Points from this: {what}"
+msgstr "Poin dari ini: {what}"
+
+msgid "Were there any kongs, penalties or dead hands? None are noted."
+msgstr "Apakah ada kong, penalti, atau tangan mati? Belum ada yang dicatat."
+
+msgid "Kongs noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."
+msgstr "Kong yang dicatat untuk pemenang: {n}. Di ubinnya: {m}. Hanya yang ada di ubin yang dihitung."

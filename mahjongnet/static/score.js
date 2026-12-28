@@ -91,7 +91,65 @@ document.addEventListener("DOMContentLoaded", () => {
     if (honors) found["value-honor"] = honors;
     return found;
   }
-  /* Kongs and fouls, for each seat. */
+  // ---- what's noted while a hand of ORAMA is played
+
+  const NOTES = `${KEY}:notes`, deadBoxes = [...form.querySelectorAll("[data-dead]")];
+  const extra = (what, seat) => form.querySelector(`[data-extra="${what}"][data-seat="${seat}"]`);
+  const next = () => done() + queue.length;
+  let notedAt = 0;                                                   // the hand that they're for
+  function setNotes({kongs, fouls, dead} = {}) {
+    for (const seat of [0, 1, 2, 3]) {
+      extra("closed", seat).value = kongs?.[seat][0] || 0;
+      extra("open", seat).value = kongs?.[seat][1] || 0;
+      extra("fouls", seat).value = fouls?.[seat] || 0;
+      deadBoxes[seat].checked = Boolean(dead?.[seat]);
+    }
+  }
+  /* As they were noted, also if the winner's kongs are counted from the tiles. */
+  function getNotes() {
+    const count = what => [0, 1, 2, 3].map(seat => Number(extra(what, seat).value)), closed = count("closed"), open = count("open"), fouls = count("fouls");
+    return {kongs: closed.map((n, seat) => [n, open[seat]]), fouls, dead: deadBoxes.map((box, seat) => box.checked && !fouls[seat])};
+  }
+  const anyNotes = ({kongs, fouls, dead}) => kongs.flat().some(Boolean) || fouls.some(Boolean) || dead.some(Boolean);
+  /* If a hand was removed they're still for the next one. If one was added, on whatever phone, that was theirs. */
+  function loadNotes() {
+    let kept = null;
+    try { kept = JSON.parse(localStorage.getItem(NOTES)); } catch { /* only kept while the page is open */ }
+    const right = kept && kept.number >= next() && kept.seats === String(seats || "");
+    setNotes(right ? kept : {});
+    notedAt = next();
+  }
+  function keepNotes() {
+    if (editing) return;
+    if (next() > notedAt) setNotes();
+    notedAt = next();
+    const notes = getNotes();
+    try {
+      if (anyNotes(notes)) localStorage.setItem(NOTES, JSON.stringify({...notes, number: notedAt, seats: String(seats || "")}));
+      else localStorage.removeItem(NOTES);
+    } catch { /* as above */ }
+  }
+  function showNotes(winner) {
+    const notes = getNotes(), any = anyNotes(notes), who = editing?.names || players;
+    const text = say(texts.noted, {what: who.map((name, seat) => {
+      const each = Object.entries({closed: notes.kongs[seat][0], open: notes.kongs[seat][1], fouls: notes.fouls[seat]}).filter(([, n]) => n).map(([what, n]) => `${texts.extras[what]} · ${n}`);
+      if (notes.dead[seat] || notes.fouls[seat]) each.push(texts.extras.dead);
+      return each.length ? `${name}: ${each.join(", ")}` : "";
+    }).filter(Boolean).join("; ")});
+    $("noted").hidden = !any;
+    const gained = Rules.settle(rules, {winner: null, discarder: null, ...notes}, 0).map((n, seat) => n ? `${who[seat]} ${signed(n)}` : "").filter(Boolean);
+    $("noted").textContent = any ? [text, ...(gained.length ? [say(texts.gained, {what: gained.join(" · ")})] : [])].join(". ") : "";
+    step("asks").hidden = winner === undefined;
+    $("asks").textContent = any ? text : texts.unnoted;
+    deadBoxes.forEach((box, seat) => { box.disabled = box.indeterminate = notes.fouls[seat] > 0; box.closest("label").classList.toggle("implied", box.disabled); });
+    for (const radio of form.querySelectorAll('input[name="winner"]')) radio.disabled = !radio.checked && Boolean(notes.dead[radio.value] || notes.fouls[radio.value]);
+    const noted = /^\d$/.test(winner) && checked("mode") === "tiles" ? notes.kongs[winner] : [0, 0], counted = OramaTiles.kongs(tiles);
+    $("kongs-differ").hidden = noted[0] + noted[1] === 0 || Tiles.left(tiles) !== 0 || String(noted) === String(counted);
+    $("kongs-differ").textContent = say(texts.differ, {n: noted[0] + noted[1], m: counted[0] + counted[1]});
+  }
+  $("to-notes")?.addEventListener("click", () => { $("notes").open = true; step("extras").scrollIntoView(); });
+
+  /* Kongs, fouls and dead hands, for each seat. */
   function extras() {
     if (!step("extras")) return {};
     const count = what => [0, 1, 2, 3].map(seat => Number(form.querySelector(`[data-extra="${what}"][data-seat="${seat}"]`)?.value || 0));
@@ -99,6 +157,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (orama && checked("mode") === "tiles" && /^\d$/.test(checked("winner"))) [closed[checked("winner")], open[checked("winner")]] = OramaTiles.kongs(tiles);
     if (closed.some(Boolean) || open.some(Boolean)) found.kongs = closed.map((n, seat) => [n, open[seat]]);
     if (fouls.some(Boolean)) found.fouls = fouls;
+    const dead = deadBoxes.map((box, seat) => box.checked && !fouls[seat]);
+    if (dead.some(Boolean)) found.dead = dead;
     return found;
   }
   /* What tiles don't show. Those that count several times are in it as often. */
@@ -398,6 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function update() {
     showQueue();
+    if (orama) keepNotes();
     const number = editing ? editing.number : done() + queue.length, state = stateNow(), east = state.deals % 4;
     form.hidden = !editing && (!canScore() || state.deals >= most);
     for (const el of form.querySelectorAll("[data-name]")) el.textContent = (editing?.names || players)[el.dataset.name];
@@ -408,9 +469,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const winner = checked("winner"), won = /^\d$/.test(winner);
     step("how").hidden = !won;
     for (const el of step("how").querySelectorAll(":scope > .picks > [data-seat]")) hide(el, el.dataset.seat === winner || Boolean(state.same) && Number(el.dataset.seat) !== state.same.discarder);
+    if (orama) showNotes(winner);
     const how = checked("how"), discard = won && how !== undefined && how !== "self";
     if (step("extras")) {
-      step("extras").hidden = winner === undefined;
+      step("extras").hidden = !orama && winner === undefined;
       for (const el of form.querySelectorAll("[data-extra]")) el.hidden = el.dataset.extra !== "fouls" && el.dataset.seat === winner && checked("mode") === "tiles";
     }
     if (step("responsible")) {
@@ -452,7 +514,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const now = result();
     let text = "", changes = null;
     if (now?.kongs?.some(([closed, open]) => closed + open > 4)) text = texts.kongs;
-    else if (now?.fouls?.[now.winner]) text = texts.foul;
+    else if (now?.fouls?.[now.winner]) text = orama ? texts.dead : texts.foul;
+    else if (now?.dead?.[now.winner]) text = texts.dead;
     else if (now && now.winner === null) {
       text = now.chombo === undefined ? texts.draw : texts.chombo;
       changes = riichi ? Riichi.settle(rules, now, state) : Rules.settle(rules, {...now, discarder: null}, 0);
@@ -500,6 +563,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
     if (zungJung) $("which-honors").hidden = true;
     $("score-error").hidden = true;
+    if (orama) loadNotes();
     update();
   }
 
@@ -567,7 +631,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (correct) {
       clear();
       editing = JSON.parse(correct);
-      const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck, kongs, fouls, han, fu, chombo} = editing.result;
+      const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck, kongs, fouls, dead, han, fu, chombo} = editing.result;
       const pick = (name, value) => { form.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
       pick("winner", chombo !== undefined ? "chombo" : winner === null ? "none" : winner);
       if (riichi) {
@@ -597,7 +661,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const counted = kept && Number(seat) === winner;           // from the tiles
           el.value = extra === "fouls" ? fouls?.[seat] || 0 : !counted && kongs?.[seat][extra === "open" ? 1 : 0] || 0;
         }
-        step("extras").open = Boolean(kongs || fouls);
+        deadBoxes.forEach((box, seat) => { box.checked = Boolean(dead?.[seat]); });
+        (orama ? $("notes") : step("extras")).open = Boolean(kongs || fouls || dead);
       }
       update();
       form.scrollIntoView();

@@ -142,6 +142,9 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "openRiichi": tr("Whoever declared riichi can't have open sets."), "clash": tr("{a} and {b} can't be counted together."),
             "chombo": tr("Chombo: the hand is played again."), "again": tr("Hand {n}: another win on the same tile"),
             "fu": tr("A hand can't have {han} han and {fu} fu."),
+            "dead": tr("Whoever has a dead hand can't win."), "noted": tr("Noted: {what}"), "gained": tr("Points from this: {what}"),
+            "unnoted": tr("Were there any kongs, penalties or dead hands? None are noted."), "differ": tr("Kongs noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."),
+            "extras": {"closed": tr("Concealed kongs"), "open": tr("Other kongs"), "fouls": tr("Penalties"), "dead": tr("Dead hand")},
             "offline": tr("Correcting a hand needs a connection. Try again in a moment."),
         },
     }

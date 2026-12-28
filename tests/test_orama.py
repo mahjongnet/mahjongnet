@@ -114,6 +114,14 @@ def test_kongs_and_fouls():
     assert orama.score(orama.read({"winner": None, "fouls": [1, 0, 0, 0]})) == (0, [0, 5, 5, 5])
     assert score(0, None, points=10, kongs=kongs, fouls=[0, 0, 0, 1]) == (10, [91, 11, 5, 0])
     assert orama.read({"winner": None, "kongs": [[0, 0]] * 4, "fouls": [0] * 4}) == {"winner": None}
+    with pytest.raises(ScoreError):                                  # kongs don't help to reach the minimum
+        orama.score(orama.read({"winner": 0, "discarder": 1, "points": 4, "kongs": kongs}), orama.Options(minimum=5))
+    dead = [False, True, False, False]
+    assert orama.read({"winner": None, "dead": dead}) == {"winner": None, "dead": dead} and "dead" not in orama.read({"winner": None, "dead": [False] * 4})
+    assert score(0, 2, points=10, dead=dead) == (10, [60, 10, 0, 10])          # they still get what the others do
+    for wrong in ({"dead": [True, False, False, False]}, {"dead": [1, 0, 0, 0]}, {"dead": [True]}, {"dead": True}):
+        with pytest.raises(ScoreError):
+            orama.read({"winner": 0, "discarder": 1, "points": 9, **wrong})
     for wrong in ({"kongs": [[3, 2]] + [[0, 0]] * 3}, {"kongs": [[1, 0]]}, {"fouls": [1, 0, 0, 0]}, {"fouls": [0, 0, 0, "1"]}, {"fouls": [0, 0, 0, -1]},
                   {"points": 0}, {"points": 201}, {"points": True}, {"patterns": {"x": 1}}, {"patterns": {"joker": 4}}, {"patterns": {}, "points": 5}):
         with pytest.raises(ScoreError):
@@ -187,7 +195,7 @@ def test_a_tournament(browser):
     assert send(b, table, 3, winner=0, discarder=1, tiles={}).status_code == 400
     assert points() == [16, 35, 0, 10]
     page = b.get(table).text
-    assert "Triplet of white or green dragons · 1" in page and "Concealed kongs · 1" in page and "Fouls · 1" in page
+    assert "Triplet of white or green dragons · 1" in page and "Concealed kongs · 1" in page and "Penalties · 1" in page
     hand = hands()[0]
     fixed = b.post(f"{table}/hands/{hand[0]}", json={"revision": hand[1], "winner": 1, "discarder": None, "points": 7}, headers={"x-mahjongnet": "1"})
     assert fixed.json() == {"value": 7, "changes": [0, 56, 0, 0]}

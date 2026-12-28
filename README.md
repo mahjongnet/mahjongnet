@@ -14,6 +14,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
 - enter hands by their patterns or total, even while the phone has no connection. Or by their tiles, which can be
   read from a photo; flowers, dora and jokers have to be added by hand
+- in ORAMA 108, note kongs, penalties and dead hands while a hand is played, or when it's over
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
 - open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who

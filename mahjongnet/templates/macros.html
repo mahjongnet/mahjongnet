@@ -131,7 +131,7 @@
 {%- endif %}
 {% endmacro %}
 
-{# Its tiles, patterns, kongs and fouls. #}
+{# Its tiles, patterns, kongs, fouls and dead hands. #}
 {% macro hand_details(ruleset, result, names) %}
   {% if result.tiles %}{{ tiles_row(result.tiles) }}{% endif %}
   {% if result.patterns %}
@@ -140,11 +140,12 @@
   {% if result.han %}<p>{{ limit_name(result.han, result.fu) or tr("{han} han, {fu} fu", han=result.han, fu=result.fu) }}</p>{% endif %}
   {% if result.riichi %}<p>{{ tr("Declared riichi: {names}", names=seat_names(result.riichi, names)) }}</p>{% endif %}
   {% if result.more %}<p>{{ tr("The next hand was won on the same tile.") }}</p>{% endif %}
-  {% if result.kongs or result.fouls %}
+  {% if result.kongs or result.fouls or result.dead %}
   <ul>{% for name in names %}{% set closed, opened = result.kongs[loop.index0] if result.kongs else (0, 0) %}
     {% if closed %}<li>{{ name }}: {{ tr("Concealed kongs") }} · {{ closed }}</li>{% endif %}
     {% if opened %}<li>{{ name }}: {{ tr("Other kongs") }} · {{ opened }}</li>{% endif %}
-    {% if result.fouls and result.fouls[loop.index0] %}<li>{{ name }}: {{ tr("Fouls") }} · {{ result.fouls[loop.index0] }}</li>{% endif %}{% endfor %}</ul>
+    {% if result.fouls and result.fouls[loop.index0] %}<li>{{ name }}: {{ tr("Penalties") if ruleset == "orama-108" else tr("Fouls") }} · {{ result.fouls[loop.index0] }}</li>{% endif %}
+    {% if result.dead and result.dead[loop.index0] %}<li>{{ name }}: {{ tr("Dead hand") }}</li>{% endif %}{% endfor %}</ul>
   {% endif %}
 {% endmacro %}
 
