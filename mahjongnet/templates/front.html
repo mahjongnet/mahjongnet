@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import tournament_list, club_list, status %}
+{% from "macros.html" import tournament_list, club_list, status, way %}
 {% set closed = not (settings.open_signups and settings.open_clubs) %}
 {% block content %}
 {% if not user %}
@@ -14,11 +14,11 @@
   <p><a class="button" href="/register">{{ tr("Create the admin's account") }}</a></p></div>
 {% endif %}
 <nav class="ways" aria-label="{{ tr("Where to go") }}">
-  {% if user %}<a class="button first" href="/play/new">{{ tr("Open a table") }}</a>
-  <a class="button quiet" href="/play">{{ tr("Your games") }}</a>{% endif %}
-  <a class="button quiet" href="/leaderboard">{{ tr("Leaderboard") }}</a>
-  <a class="button quiet" href="/log">{{ tr("Finished games") }}</a>
-  {% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ tr("Invite people") }}</a>{% endif %}
+  {% if user %}<a class="button first" href="/play/new">{{ way("open") }}{{ tr("Open a table") }}</a>
+  <a class="button quiet" href="/play">{{ way("yours") }}{{ tr("Your games") }}</a>{% endif %}
+  <a class="button quiet" href="/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
+  <a class="button quiet" href="/log">{{ way("over") }}{{ tr("Finished games") }}</a>
+  {% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
 </nav>
 <div data-live="now" data-stamp="{{ stamp(now) }}">
 {% if now.tournaments or now.games %}

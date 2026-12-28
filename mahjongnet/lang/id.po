@@ -3929,7 +3929,7 @@ msgid "Coming tournaments"
 msgstr "Turnamen mendatang"
 
 msgid "Finished games"
-msgstr "Permainan selesai"
+msgstr "Riwayat"
 
 msgid "Other clubs"
 msgstr "Klub lain"
