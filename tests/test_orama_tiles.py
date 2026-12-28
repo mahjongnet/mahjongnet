@@ -194,3 +194,23 @@ def test_at_a_table(browser):
     assert "#t0j" in page and "#t1r" in page and "Triplet of red dragons · 2" in page
     assert send(b, table, 2, winner=0, discarder=1, tiles=sent | {"jokers": 0}).status_code == 400
     assert points() == [60, 3, 9, 9]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_jokers_and_flowers_by_themselves():
+    """The form asks for these, whichever way the rest of a hand is entered, and finds them again when a hand is corrected."""
+    asked = [(jokers, use, [f for i, f in enumerate(orama_tiles.FLOWERS) if bits >> i & 1], seat)
+             for jokers, use in ((0, "other"), (1, "other"), (2, "joker-pair"), (3, "joker-pair"), (3, "joker-triplet"), (4, "other"))
+             for bits in range(256) for seat in range(4)]
+    run = """const [, ...files] = process.argv; global.Orama = require(files[0]); global.Tiles = require(files[1]); const O = require(files[2]);
+             console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(0)).map(([jokers, use, flowers, seat]) => {
+               const found = O.bonuses(jokers, use, flowers, seat), back = O.fromBonuses(found, seat);
+               return [found, back.jokers, back.use, O.bonuses(back.jokers, back.use, back.flowers, seat)]; })));"""
+    done = subprocess.run([shutil.which("node"), "-e", run, *(str(STATIC / name) for name in ("orama.js", "tiles.js", "orama_tiles.js"))],
+                          input=json.dumps(asked), capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    for (jokers, use, flowers, seat), (found, *back) in zip(asked, json.loads(done.stdout), strict=True):
+        expected = {}
+        orama_tiles._count_jokers(expected, jokers, use == "joker-pair", use == "joker-triplet")
+        orama_tiles._count_flowers(expected, flowers, seat)
+        assert found == expected and back == [jokers, use, expected], (jokers, use, flowers, seat)

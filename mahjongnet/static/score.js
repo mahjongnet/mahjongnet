@@ -80,8 +80,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---- the form
 
+  /* Which wind a seat has in this hand, from 0 for east. */
+  const windOf = seat => (Number(seat) - stateNow().deals % 4 + 4) % 4;
+
   function chosen() {
-    const found = {};
+    const found = orama ? OramaTiles.bonuses(tiles.jokers, checked("use"), tiles.flowers, windOf(checked("winner"))) : {};
     for (const box of form.querySelectorAll('input[name="pattern"]:checked')) found[box.value] = 1;
     for (const select of form.querySelectorAll("[data-times]")) if (Number(select.value)) found[select.dataset.times] = Number(select.value);
     return found;
@@ -105,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const patternsOfTiles = () => ofTiles()?.patterns || null;
   function ofTiles() {
     if (Tiles.left(tiles)) return null;
-    const {deals} = stateNow(), winner = Number(checked("winner")), wind = (winner - deals % 4 + 4) % 4, table = Math.floor(deals / 4) % 4, self = checked("how") === "self";
+    const {deals} = stateNow(), winner = Number(checked("winner")), wind = windOf(winner), table = Math.floor(deals / 4) % 4, self = checked("how") === "self";
     const luck = lucky(), has = riichi && declared().includes(winner);
     const asked = JSON.stringify([tiles, wind, table, self, luck, has]);                                // it's asked several times, and some take a while
     if (asked !== before) {
@@ -124,6 +127,26 @@ document.addEventListener("DOMContentLoaded", () => {
   function choose(patterns) {
     for (const box of form.querySelectorAll('input[name="pattern"]')) box.checked = box.value in patterns;
     for (const select of form.querySelectorAll("[data-times]")) select.value = patterns[select.dataset.times] || 0;
+    if (orama) form.querySelector(`input[name="use"][value="${OramaTiles.fromBonuses(patterns, 0).use}"]`).checked = true;
+  }
+
+  /* ORAMA: jokers and flowers are asked for as they are, and what they count for is shown. */
+  function bonusStep(mode, self) {
+    const ofHand = mode === "tiles" && patternsOfTiles(), room = mode === "tiles" ? Math.max(0, tiles.jokers + Tiles.left(tiles)) : 4;
+    for (const input of form.querySelectorAll('input[name="jokers"]')) {
+      input.checked = Number(input.value) === tiles.jokers;
+      input.disabled = !input.checked && Number(input.value) > room;
+    }
+    const {joker, "joker-pair": pair, "joker-triplet": triplet, ...others} = chosen();
+    $("joker-use").hidden = mode !== "patterns" || tiles.jokers < 2 || tiles.jokers > 3;
+    for (const input of form.querySelectorAll('input[name="use"]')) {
+      hide(input.closest(".pick"), input.value === "joker-triplet" && tiles.jokers < 3);
+      input.disabled = !input.checked && input.value !== "other" && !Rules.allowed(rules, others, input.value);
+    }
+    $("no-honors").hidden = mode !== "patterns" || tiles.flowers.length > 0;
+    const all = ofHand || Rules.complete(rules, mode === "tiles" ? OramaTiles.bonuses(tiles.jokers, "other", tiles.flowers, windOf(checked("winner"))) : chosen(), self);
+    const each = Object.entries(Rules.pointsOf(rules, all)).filter(([key]) => /joker|flower/.test(key));
+    $("bonus").textContent = [say(texts.bonus, {n: each.reduce((sum, [, n]) => sum + n, 0)}), ...each.map(([key, n]) => `${names[key]} · ${n}`)].join("\n");
   }
 
   /* What's been filled in, as the server wants it. null if something is missing. */
@@ -279,8 +302,8 @@ document.addEventListener("DOMContentLoaded", () => {
     reader.onmessage = ({data}) => {
       if (data.error) { says(texts.photo); return; }
       if (!data.tiles.length) { says(texts.nothing); return; }
-      const left = take(data);
-      says([say(texts.read, {n: data.tiles.length - data.unread}), unsure.length && texts.unsure, left && say(texts.unread, {n: left})].filter(Boolean).join(" "));
+      const had = tiles.jokers, left = take(data);
+      says([say(texts.read, {n: data.tiles.length - data.unread}), unsure.length && texts.unsure, left && say(texts.unread, {n: left}), had && texts.jokers].filter(Boolean).join(" "));
       showPhoto(picture, data.tiles);
       update();
     };
@@ -371,6 +394,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const patternBoxes = [...form.querySelectorAll('input[name="pattern"]')];
     for (const box of patternBoxes) if (box.checked && !fits(box.value)) box.checked = false;
     showTiles();
+    if (orama) {
+      if (checked("use") === "joker-triplet" && tiles.jokers !== 3 || tiles.jokers < 2) form.querySelector('input[name="use"][value="other"]').checked = true;
+      if (tiles.flowers.length) form.querySelector("#no-honors input").checked = false;
+      step("bonuses").hidden = !won || how === undefined || mode === "points";
+      bonusStep(mode, how === "self");
+    }
     const have = mode === "tiles" ? {...patternsOfTiles(), ...Object.fromEntries(lucky().map(key => [key, 1]))} : chosen();
     if (riichi && mode === "patterns") Object.assign(have, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner))));
     for (const box of patternBoxes) box.disabled = !box.checked && !(fits(box.value) && Rules.allowed(rules, have, box.value));
@@ -434,7 +463,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("change", event => {
     const {name, value, checked: on} = event.target;
+    if (name === "jokers") tiles.jokers = Number(value);
     if (name === "mode") {
+      if (orama && value === "tiles") while (tiles.jokers && Tiles.left(tiles) < 0) tiles.jokers--;        // the hand was full already
       try { localStorage.setItem("mahjongnet:mode", value); } catch { /* never mind */ }
       const found = value === "patterns" && patternsOfTiles();
       if (found) choose(found);
@@ -506,7 +537,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         pick("mode", kept ? "tiles" : patterns ? "patterns" : "points");
         if (kept) { tiles = structuredClone(kept); choose((luck || []).reduce((all, key) => ({...all, [key]: (all[key] || 0) + 1}), {})); }
-        else if (patterns) choose(patterns); else if (!riichi) form.points.value = points;
+        else if (patterns) {
+          choose(patterns);
+          if (orama) { const {jokers, flowers} = OramaTiles.fromBonuses(patterns, windOf(winner)); Object.assign(tiles, {jokers, flowers}); }
+        } else if (!riichi) form.points.value = points;
       }
       if (step("extras")) {
         for (const el of form.querySelectorAll("[data-extra]")) {

@@ -25,9 +25,10 @@
   <fieldset data-step="tenpai"><legend>{{ tr("Who was tenpai?") }}</legend>
     <div class="picks">{% for name in names %}<label class="pick"><input type="checkbox" name="tenpai" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div></fieldset>
   {% endif %}
-  <fieldset data-step="how"><legend>{{ tr("Where did the winning tile come from?") }}</legend>
+  <fieldset data-step="how"><legend>{{ tr("How did they win?") if orama else tr("Where did the winning tile come from?") }}</legend>
     <div class="picks">
-      <label class="pick wide"><input type="radio" name="how" value="self"><span>{{ tr("The winner drew it") }}</span></label>
+      <label class="pick wide"><input type="radio" name="how" value="self"><span>{{ tr("Tsumo: they drew the tile") if orama else tr("The winner drew it") }}</span></label>
+      {% if orama %}<p class="hint wide">{{ tr("Or ron: who discarded the tile?") }}</p>{% endif %}
       {% for name in names %}
       <label class="pick" data-seat="{{ loop.index0 }}"><input type="radio" name="how" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>
       {% endfor %}
@@ -47,7 +48,26 @@
         <label class="pick wide"><input type="radio" name="responsible" value="nobody"><span>{{ tr("Yes, the winner did") }}</span></label>
       </div></details>
     {% endif %}</fieldset>
-  <fieldset data-step="value"><legend>{{ tr("What was the hand worth?") }}</legend>
+  {% if orama %}
+  <fieldset data-step="bonuses"><legend>{{ tr("Jokers and flowers") }}</legend>
+    <p class="hint">{{ tr("Only say what the winner had. The points are worked out for you.") }}</p>
+    <p id="how-many"><strong>{{ tr("How many jokers?") }}</strong></p>
+    <div class="picks five" role="group" aria-labelledby="how-many">
+      {% for n in range(5) %}<label class="pick"><input type="radio" name="jokers" value="{{ n }}"{% if not n %} checked{% endif %}><span>{{ n }}</span></label>{% endfor %}
+    </div>
+    <div id="joker-use" hidden><p id="what-for"><strong>{{ tr("What were the jokers used for?") }}</strong></p>
+      <div class="picks" role="group" aria-labelledby="what-for">
+        <label class="pick wide"><input type="radio" name="use" value="other" checked><span>{{ tr("In place of other tiles") }}</span></label>
+        <label class="pick wide"><input type="radio" name="use" value="joker-pair"><span>{{ tr("Two of them were the pair") }} <small>10</small></span></label>
+        <label class="pick wide"><input type="radio" name="use" value="joker-triplet"><span>{{ tr("All three were a triplet") }} <small>20</small></span></label>
+      </div></div>
+    <p><strong>{{ tr("Which flowers?") }}</strong> {{ tr("Tap each one.") }}</p>
+    <div class="tiles flowers">{% for i in FLOWERS %}<button type="button" data-flower="{{ i }}" aria-pressed="false">{{ tile(i) }}</button>{% endfor %}</div>
+    <p class="hint">{{ tr("Not those that are jokers in this hand.") }}</p>
+    <label class="choice" id="no-honors"><input type="checkbox" name="pattern" value="no-flowers-or-honors"> <span>{{ tr("No winds or dragons in the hand either") }} <small>2</small></span></label>
+    <p id="bonus" class="flash" aria-live="polite"></p></fieldset>
+  {% endif %}
+  <fieldset data-step="value"><legend>{{ tr("What else was in the hand?") if orama else tr("What was the hand worth?") }}</legend>
     <div class="picks">
       <label class="pick wide"><input type="radio" name="mode" value="tiles"><span>{{ tr("Pick the tiles") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="patterns" checked><span>{{ tr("Pick patterns") }}</span></label>
@@ -82,11 +102,6 @@
         {% for i in TILES %}<button type="button" data-tile="{{ i }}">{{ tile(i) }}</button>{% endfor %}
         {% if orama %}<button type="button" data-tile="0j">{{ tile("0j") }}</button>{% endif %}
       </div>
-      {% if orama %}
-      <p><strong>{{ tr("The winner's flowers") }}</strong></p>
-      <div class="tiles flowers">{% for i in FLOWERS %}<button type="button" data-flower="{{ i }}" aria-pressed="false">{{ tile(i) }}</button>{% endfor %}</div>
-      <p class="hint">{{ tr("Not those that are jokers in this hand.") }}</p>
-      {% endif %}
       <div id="winning" hidden><p><strong>{{ tr("Which tile won?") }}</strong></p><div class="tiles"></div></div>
       <ul id="found" hidden></ul>
     </div>
@@ -118,7 +133,7 @@
         {% for name in names %}<label class="pick" data-seat="{{ loop.index0 }}"><input type="radio" name="liable" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}
       </div></details>
     {% endif %}
-    {% if orama %}<p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the first is for a hand with jokers. A self-drawn win and having no jokers are counted by themselves. Leave kongs out: they go below.") }}</p>{% endif %}</fieldset>
+    {% if orama %}<p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the first is for a hand with jokers. A self-drawn win, jokers and flowers are already counted. Leave kongs out: they go below.") }}</p>{% endif %}</fieldset>
   {% if mcr %}
   <details class="more" data-step="extras"><summary>{{ tr("Fouls") }}</summary>
     <p class="hint">{{ tr("Each takes 10 points for each of the others. Calling a win with fewer than 8 points is one, and calling one with a hand that isn't complete is two.") }}</p>

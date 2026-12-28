@@ -142,6 +142,28 @@ const OramaTiles = (() => {
 
   /* The hand's concealed and open kongs. */
   const kongs = ({melds}) => [false, true].map(open => melds.filter(m => m.kind === "kong" && m.open === open).length);
-  return {patterns, kongs};
+  /* The patterns for jokers and flowers. `use`: "joker-pair" or "joker-triplet" if the jokers were one by themselves. */
+  function bonuses(jokers, use, flowers, seat) {
+    const found = {};
+    countJokers(found, jokers, use === "joker-pair" && (jokers === 2 || jokers === 3), use === "joker-triplet" && jokers === 3);
+    countFlowers(found, flowers, seat);
+    return found;
+  }
+  /* The other way round, for a hand that's corrected. Flowers that count for nothing aren't known any more. */
+  function fromBonuses(patterns, seat) {
+    const all = ["1r", "2r", "3r", "4r", "1b", "2b", "3b", "4b"], n = key => patterns[key] || 0;
+    const keys = ["red-flower", "seat-flower", "four-red-flowers", "four-black-flowers", "eight-flowers"];
+    let flowers = [], least = Infinity;
+    for (let bits = 0; bits < 256; bits++) {
+      const some = all.filter((_, i) => bits >> i & 1), found = {};
+      countFlowers(found, some, seat);
+      const off = sum(keys.map(key => Math.abs((found[key] || 0) - n(key)))) * 10 + some.length;
+      if (off < least) { least = off; flowers = some; }
+    }
+    return {jokers: n("four-jokers") ? 4 : n("joker-triplet") ? 3 : 2 * n("joker-pair") + n("joker"), flowers,
+            use: n("joker-triplet") ? "joker-triplet" : n("joker-pair") ? "joker-pair" : "other"};
+  }
+
+  return {patterns, kongs, bonuses, fromBonuses};
 })();
 if (typeof module !== "undefined") module.exports = OramaTiles;

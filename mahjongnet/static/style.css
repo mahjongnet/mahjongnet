@@ -122,6 +122,8 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .flagged { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .6rem 0; }
 .picks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .picks .wide { grid-column: 1 / -1; }
+.picks.five { grid-template-columns: repeat(5, 1fr); }
+#joker-use:not([hidden]) { display: grid; gap: .5rem; }
 .pick, .chip { display: block; position: relative; }
 .pick input, .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .pick span, .chip span { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: .4rem .6rem; border: 1px solid var(--faint);
@@ -175,7 +177,8 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .palette button:disabled { opacity: .3 !important; }
 .flowers button { opacity: .45; }
 .flowers [aria-pressed="true"] { opacity: 1; outline: 3px solid var(--link); outline-offset: 1px; }
-.flowers .tile { width: 34px; height: 48px; }
+.flowers { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; justify-items: center; }
+.flowers .tile { width: 44px; height: 62px; }
 #found { margin: .6rem 0 0; padding-left: 1.2rem; }
 .hand .tiles { gap: .3rem 2px; }
 .hand .tile { width: 24px; height: 34px; }
@@ -191,3 +194,5 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .people .nobody { color: var(--faint); cursor: default; }
 .pick.sure span { border-style: dashed; background: var(--rule); }
 .offer:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 44rem; margin: .75rem auto; }
+#bonus { white-space: pre-line; }
+#bonus::first-line { font-weight: 600; }

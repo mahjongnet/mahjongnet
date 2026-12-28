@@ -272,5 +272,5 @@ def for_page(options: Options) -> dict:
     }
 
 
-GROUPS = {later("Structure"): range(1, 17), later("How it was won"): range(17, 20), later("Special sets"): range(20, 25),
-          later("Jokers"): range(25, 30), later("Flowers"): range(30, 36)}
+# What the form for a hand lists. It asks for jokers and flowers by themselves, and counts 25 to 34 from them.
+GROUPS = {later("How it was won"): range(17, 20), later("Structure"): range(1, 17), later("Special sets"): range(20, 25)}

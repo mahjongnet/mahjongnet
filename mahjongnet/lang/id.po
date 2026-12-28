@@ -1637,12 +1637,6 @@ msgstr "Cara menang"
 msgid "Special sets"
 msgstr "Kelompok khusus"
 
-msgid "Jokers"
-msgstr "Joker"
-
-msgid "Flowers"
-msgstr "Bunga"
-
 msgid "These patterns need more than four sets."
 msgstr "Pola-pola ini membutuhkan lebih dari empat kelompok."
 
@@ -1673,8 +1667,8 @@ msgstr "@ {n}"
 msgid "Whoever has a kong gets 6 for a concealed one and 3 for any other, whoever wins. A foul, such as calling a win that isn't one, gives 5 to each of the others."
 msgstr "Pemilik kuartet mendapat 6 untuk kuartet tertutup dan 3 untuk kuartet lainnya, siapa pun yang menang. Pelanggaran, seperti HU palsu, memberi 5 kepada setiap pemain lain."
 
-msgid "Where there are two numbers, the first is for a hand with jokers. A self-drawn win and having no jokers are counted by themselves. Leave kongs out: they go below."
-msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. Menang sendiri dan tanpa joker dihitung otomatis. Kuartet diisi di bawah."
+msgid "Where there are two numbers, the first is for a hand with jokers. A self-drawn win, jokers and flowers are already counted. Leave kongs out: they go below."
+msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. Menang sendiri, joker, dan bunga sudah dihitung. Kuartet diisi di bawah."
 
 msgid "Points are won from the other players."
 msgstr "Poin dimenangkan dari pemain lain."
@@ -1699,9 +1693,6 @@ msgstr "Bunga merah {n}"
 
 msgid "Black flower {n}"
 msgstr "Bunga hitam {n}"
-
-msgid "The winner's flowers"
-msgstr "Bunga milik pemenang"
 
 msgid "Not those that are jokers in this hand."
 msgstr "Kecuali bunga yang menjadi joker di tangan ini."
@@ -2418,3 +2409,51 @@ msgstr "Mau membaca ini dalam Bahasa Indonesia?"
 
 msgid "Yes, in English"
 msgstr "Ya, Bahasa Indonesia"
+
+msgid "How did they win?"
+msgstr "Bagaimana cara menangnya?"
+
+msgid "Tsumo: they drew the tile"
+msgstr "Tsumo: mengambil ubin sendiri"
+
+msgid "Or ron: who discarded the tile?"
+msgstr "Atau ron: siapa yang membuang ubinnya?"
+
+msgid "Jokers and flowers"
+msgstr "Joker dan bunga"
+
+msgid "Only say what the winner had. The points are worked out for you."
+msgstr "Cukup isi apa yang dimiliki pemenang. Poinnya dihitung otomatis."
+
+msgid "How many jokers?"
+msgstr "Berapa joker?"
+
+msgid "What were the jokers used for?"
+msgstr "Joker dipakai untuk apa?"
+
+msgid "In place of other tiles"
+msgstr "Menggantikan ubin lain"
+
+msgid "Two of them were the pair"
+msgstr "Dua joker menjadi pasangan"
+
+msgid "All three were a triplet"
+msgstr "Ketiganya menjadi trio"
+
+msgid "Which flowers?"
+msgstr "Bunga yang mana?"
+
+msgid "Tap each one."
+msgstr "Ketuk satu per satu."
+
+msgid "No winds or dragons in the hand either"
+msgstr "Juga tidak ada surat atau angin di tangan"
+
+msgid "What else was in the hand?"
+msgstr "Apa lagi yang ada di tangan?"
+
+msgid "Jokers and flowers: {n} points"
+msgstr "Joker dan bunga: {n} poin"
+
+msgid "The jokers are back at 0. Take them out of the hand, then add them again."
+msgstr "Jumlah joker kembali ke 0. Keluarkan joker dari tangan, lalu tambahkan lagi."
