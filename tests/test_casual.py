@@ -8,6 +8,7 @@ from sqlalchemy import select
 from mahjongnet.db import SessionLocal
 from mahjongnet.models import CasualGame, CasualHand, CasualPlayer
 from test_play import JS, WIN
+from test_web import a_club
 
 GUESTS = ["@budi", "@sari", "Pak Joko", "Dewi"]
 DRAW = {"winner": None}
@@ -181,3 +182,11 @@ def test_requests_from_other_sites(people):
     path = opened(budi)
     assert budi.post(f"{path}/hands", json={"id": "phone-hand-1", **WIN}).status_code == 403
     assert budi.post(f"{path}/end", data={"ended": "1"}).status_code == 403
+
+
+def test_the_way_there_from_a_club(people):
+    budi, sari, visitor = people
+    a_club(budi)
+    organizer, member, other = (b.get("/c/jakarta").text for b in people)
+    assert 'href="/play/new"' in organizer and "New tournament" in organizer
+    assert 'href="/play/new"' in member and "New tournament" not in member and 'href="/play/new"' not in other

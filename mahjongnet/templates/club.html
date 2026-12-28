@@ -5,10 +5,11 @@
 <h1>{{ club.title }}</h1>
 <p class="address">{{ club.address }}</p>
 {% if club.description %}<p class="lines">{{ club.description }}</p>{% endif %}
-{% if role == "organizer" %}
-<p class="actions"><a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>
-  <a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>
-  <a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a></p>
+{% if user %}
+<p class="actions">{% if role == "organizer" %}<a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>{% endif %}
+  <a class="button{% if role == "organizer" %} quiet{% endif %}" href="/play/new">{{ tr("Casual play") }}</a>
+  {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>
+  <a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a>{% endif %}</p>
 {% endif %}
 <h2>{{ tr("Tournaments") }}</h2>
 {% if club.tournaments %}{{ tournament_list(club.tournaments, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
