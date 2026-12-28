@@ -230,7 +230,20 @@
 {% endmacro %}
 
 {# A bell when the time is up. It's hidden while there's no clock. #}
-{% macro bell() %}<button type="button" class="small quiet" data-bell aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/></svg>{{ tr("Sound when time's up") }}</button>{% endmacro %}
+{% macro bell(calls=false) %}<button type="button" class="small quiet" data-bell{% if calls %} data-always{% endif %} aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/></svg>{{ tr("Sound for calls and when time's up") if calls else tr("Sound when time's up") }}</button>{% endmacro %}
+
+{# For referees and organizers: the tables that are waiting for one. `back`: which page they're on. static/site.js rings when there's another. #}
+{% macro calls(waiting, csrf, back) %}
+<div data-live="calls"{% if waiting|rejectattr("coming")|list %} class="calling"{% endif %} data-urgent data-calls="{{ waiting|map(attribute="id")|join(" ") }}">
+  {% for f in waiting %}
+  <div class="flash error call"><p><a href="{{ f.table.path }}"><strong>{{ tr("Table {n} needs a referee", n=f.table.number) }}</strong></a>
+      <span class="meta">{% if f.coming %}{{ tr("{name} is on the way.", name=f.coming) }}{% else %}{{ tr("Since") }} <time datetime="{{ f.at.isoformat() }}Z">{{ f.at|clock }}</time>{% endif %}</span></p>
+    <form method="post" action="{{ f.table.path }}/answer" class="row">{{ token(csrf) }}<input type="hidden" name="back" value="{{ back }}">
+      {% if not f.coming %}<button class="small">{{ tr("I'm on my way") }}</button>{% endif %}
+      <button class="small quiet" name="done" value="1">{{ tr("Done") }}</button></form></div>
+  {% endfor %}
+</div>
+{% endmacro %}
 
 {# Which club a casual game belongs to. `chosen`: its name, "" for none, or none if they have to say. #}
 {% macro club_choice(clubs, chosen) %}

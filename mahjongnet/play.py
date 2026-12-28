@@ -31,6 +31,7 @@ class Who:
     official: bool = False
     key: str = ""                                                    # what a scorer's phone was given
     at_table: bool = False                                           # they've scanned its code
+    seated: bool = False                                             # they're logged in, and play there
     admin: bool = False                                              # who uses their powers: also once the tournament is finished
 
 
@@ -323,6 +324,38 @@ def resolve(db: Session, table: GameTable, who: Who, flag_id: int) -> None:
     for f in table.open_flags:
         if f.id == flag_id:
             f.resolved_by = who.label
+    db.commit()
+
+
+def may_call(table: GameTable, who: Who) -> bool:
+    return (who.at_table or who.seated or is_scorer(table, who)) and not table.round.closed_at and not table.round.tournament.finished_at
+
+
+def call(db: Session, table: GameTable, who: Who) -> None:
+    """The table needs a referee. Calling twice does nothing."""
+    _lock(db, table)
+    if not may_call(table, who):
+        raise ServiceError(tr("Scan the code on the table to call a referee."), 403)
+    if not table.open_call:
+        table.flags.append(Flag(note="", call=True))
+    db.commit()
+
+
+def calls(t: Tournament) -> list[Flag]:
+    """The tables that are waiting for a referee, the longest first."""
+    return sorted((table.open_call for table in t.open_round.game_tables if table.open_call), key=lambda f: f.id) if t.open_round else []
+
+
+def answer(db: Session, table: GameTable, who: Who, name: str, done: bool) -> None:
+    """A referee is on the way, or has been there. Whoever called can also say that it's no longer needed."""
+    _lock(db, table)
+    if not who.official and not (done and may_call(table, who)):
+        raise ServiceError(tr("Only referees and organizers can do that."), 403)
+    if found := table.open_call:
+        if done:
+            found.resolved_by = who.label or "-"
+        elif not found.coming:
+            found.coming = name
     db.commit()
 
 

@@ -40,9 +40,10 @@ def who(request: Request, table: GameTable = Depends(a_table), user: User | None
     key = request.session.get("scorer", {}).get(str(table.id), "")
     at_table = f"{t.id}:{table.number}" in request.session.get("codes", [])
     if clubs.role(t.club, user):
-        return play.Who(clubs.signature(user, clubs.own_role(t.club, user)), True, key, at_table, bool(user.powers))
+        return play.Who(clubs.signature(user, clubs.own_role(t.club, user)), True, key, at_table, admin=bool(user.powers))
     scorer = play.is_scorer(table, play.Who(key=key))
-    return play.Who(table.scorer.name if scorer else "", False, key, at_table)
+    seated = user is not None and any(seat.entry.user_id == user.id for seat in table.seats)
+    return play.Who(table.scorer.name if scorer else "", False, key, at_table, seated)
 
 
 def from_script(request: Request) -> None:
@@ -106,7 +107,7 @@ def codes_page(request: Request, t: Tournament = Depends(official), user: User =
 @router.get("/tournament/{tid}/screen")
 def screen_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
     """For a TV or a projector: the clock, and in turn who sits where and the leaderboard."""
-    return unchanged(request, t) or render(request, "screen.html", user, t=t, board=tournaments.leaderboard(t) if t.started else [], qr=qr(f"{settings.base_url}{t.path}"))
+    return unchanged(request, t) or render(request, "screen.html", user, t=t, board=tournaments.leaderboard(t) if t.started else [], qr=qr(urls.check_in(t.check_in) if t.checking_in and not t.started else f"{settings.base_url}{t.path}"))
 
 
 @router.get("/t/{code}")
@@ -175,7 +176,7 @@ def table_page(request: Request, table: GameTable = Depends(a_table), who: play.
         return same
     code = next((c for c in play.codes(db, t) if c.number == table.number), None) if who.official else None
     return render(request, "table.html", user, t=t, table=table, who=who, why_not=play.why_not(table, who), changes=changelog.of_table(table),
-                  can_claim=play.can_claim(table, who), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
+                  can_claim=play.can_claim(table, who), may_call=play.may_call(table, who), waiting=play.calls(t), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
                   data=for_script(t, table.path, t.hands, [seat.entry.name for seat in table.seats]))
 
 

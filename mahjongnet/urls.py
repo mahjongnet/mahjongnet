@@ -30,6 +30,10 @@ def table_code(code: str) -> str:        # printed on QR codes
     return f"{base()}/t/{code}"
 
 
+def check_in(code: str) -> str:          # the same, at the door
+    return f"{base()}/here/{code}"
+
+
 def casual(code: str) -> str:
     return f"{base()}/play/{code}"
 

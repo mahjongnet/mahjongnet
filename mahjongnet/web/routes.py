@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, apikeys, casual, changelog, clubs, following, invites, logos, rankings, ratelimit, statistics, theme, tournaments, urls, watching
+from .. import accounts, apikeys, casual, changelog, clubs, following, invites, logos, play, rankings, ratelimit, statistics, theme, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -655,7 +655,7 @@ def tournament_page(request: Request, t: Tournament = Depends(a_tournament), use
         return same
     board = tournaments.leaderboard(t)
     return render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, me=tournaments.entry_of(t, user),
-                  picture=sharing.of_tournament(t, board))
+                  picture=sharing.of_tournament(t, board), waiting=play.calls(t), absent=tournaments.absent(t))
 
 
 @router.get("/tournament/{tid}/settings")
@@ -767,7 +767,7 @@ def round_page(request: Request, n: int, t: Tournament = Depends(a_tournament), 
     if same := unchanged(request, t):
         return same
     everyone: list[Entry] = sorted((seat.entry for seat in r.seats), key=lambda e: e.number)
-    return render(request, "round.html", user, t=t, r=r, role=role, everyone=everyone, again=tournaments.meeting_again(t, r))
+    return render(request, "round.html", user, t=t, r=r, role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r))
 
 
 @router.post("/tournament/{tid}/round/{n}/draw", dependencies=FORM)

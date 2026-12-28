@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import clock, patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
+{% from "macros.html" import bell, calls, clock, patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -14,6 +14,7 @@
 <p class="back"><a href="{{ t.path }}/round/{{ r.number }}">{{ tr("Round {n}", n=r.number) }} · {{ t.name }}</a></p>
 <h1>{{ tr("Table {n}", n=table.number) }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
+{% if who.official and not r.closed_at and not t.finished_at %}{{ calls(waiting, csrf, "") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
 <div data-live="top" data-stamp="{{ stamp(t) }}">
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or table.done_at else 1 }}"></div>
   <p>{{ tr("Hands played: {n} of {all}", n=state.deals, all=t.hands) }}
@@ -30,6 +31,14 @@
   <div class="flash warn flagged"><span>⚑ {% if f.hand and not f.hand.removed %}{{ tr("Hand {n}", n=hands.index(f.hand) + 1) }}: {% endif %}{{ f.note or tr("Somebody says this is wrong.") }}</span>
     {% if who.official %}<form method="post" action="{{ table.path }}/resolve/{{ f.id }}">{{ token(csrf) }}<button class="small quiet">{{ tr("Resolved") }}</button></form>{% endif %}</div>
   {% endfor %}
+  {% if may_call and not who.official %}
+  {% if table.open_call %}
+  <div class="flash warn flagged" role="status"><span>{{ tr("{name} is on the way.", name=table.open_call.coming) if table.open_call.coming else tr("A referee has been called.") }}</span>
+    <form method="post" action="{{ table.path }}/answer">{{ token(csrf) }}<button class="small quiet" name="done" value="1">{{ tr("No longer needed") }}</button></form></div>
+  {% else %}
+  <form class="call-one" method="post" action="{{ table.path }}/call">{{ token(csrf) }}<button class="small quiet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-3 4 3 4H6"/></svg>{{ tr("Call a referee") }}</button></form>
+  {% endif %}
+  {% endif %}
   {% if can_claim %}
   <form class="card" method="post" action="{{ table.path }}/claim">{{ token(csrf) }}
     <h2>{{ tr("Who are you?") }}</h2>

@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 18
+SCHEMA_VERSION = 19
 log = logging.getLogger("uvicorn.error")
 
 
@@ -226,9 +226,23 @@ def _add_following(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
+def _add_arrivals(conn) -> None:
+    for sql in (
+        "ALTER TABLE tournaments ADD COLUMN fee VARCHAR NOT NULL DEFAULT ''",
+        "ALTER TABLE tournaments ADD COLUMN check_in VARCHAR NOT NULL DEFAULT ''",
+        "ALTER TABLE tournaments ADD COLUMN checking_in BOOLEAN NOT NULL DEFAULT 0",
+        "ALTER TABLE entries ADD COLUMN came_at DATETIME",
+        "ALTER TABLE entries ADD COLUMN paid_at DATETIME",
+        "ALTER TABLE entries ADD COLUMN paid_to VARCHAR NOT NULL DEFAULT ''",
+        "ALTER TABLE flags ADD COLUMN call BOOLEAN NOT NULL DEFAULT 0",
+        "ALTER TABLE flags ADD COLUMN coming VARCHAR NOT NULL DEFAULT ''",
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals}
 
 
 class Base(DeclarativeBase):

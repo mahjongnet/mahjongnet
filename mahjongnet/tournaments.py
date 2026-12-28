@@ -60,7 +60,7 @@ NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "pl
 USUAL = {"zung-jung": {"hands": "8", "minutes": "60"}, "mcr": {"hands": "16", "minutes": "120"}, "riichi": {"hands": "8", "minutes": "90"},
          "orama-108": {"hands": "8", "minutes": ""}}                 # what a form starts with when a ruleset is chosen
 OPTIONAL = ("minutes", "places")
-DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
+DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": "", "fee": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
 MOST_PLAYERS = 400
 CLOCK_STEP = 5                                                      # minutes that a button adds to a round's clock, or takes off it
 
@@ -76,7 +76,7 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
-    return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
+    return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
             "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
@@ -138,7 +138,7 @@ def _read(values: Mapping[str, str]) -> dict:
     chosen = read_choices(values)
     return {
         "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
-        "seating": chosen["seating"], "score_entry": chosen["score_entry"],
+        "fee": clean_line(values.get("fee", ""), 40), "seating": chosen["seating"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
         "ruleset": chosen["ruleset"],
         "scoring": scoring_of(chosen),
@@ -218,12 +218,12 @@ def _players_changed(t: Tournament) -> bool:
     return True
 
 
-def _fill(t: Tournament) -> None:
-    """Whoever has waited longest gets a place that's free, until the first round is drawn."""
+def _fill(t: Tournament, here: bool = False) -> None:
+    """Whoever has waited longest gets a place that's free, until the first round is drawn. `here`: only those who have checked in."""
     if t.rounds:
         return
     free = (t.places or MOST_PLAYERS) - sum(e.kind == "player" for e in t.entries)
-    for entry in [e for e in t.entries if e.kind == "waiting"][:max(0, free)]:
+    for entry in [e for e in t.entries if e.kind == "waiting" and (e.came_at or not here)][:max(0, free)]:
         entry.kind = "player"
 
 
@@ -363,6 +363,27 @@ def remove(db: Session, entry: Entry, who: str) -> bool:
     _fill(t)
     db.commit()
     return lost
+
+
+def absent(t: Tournament) -> list[Entry]:
+    """Who would be drawn for the first round, but hasn't checked in. Nobody if check-in wasn't used."""
+    if t.started or not any(e.came_at for e in t.entries):
+        return []
+    return [e for e in t.entries if e.kind in ("player", "substitute") and not e.came_at]
+
+
+def leave_out(db: Session, t: Tournament) -> tuple[int, bool]:
+    """Whoever isn't there for the first round is withdrawn, and people who are there get their places from the waiting list. How many, and whether a draft was lost."""
+    with alone(db):
+        gone = absent(t)
+        if not gone:
+            raise ServiceError(tr("Everyone who's playing has checked in."), 409)
+        lost = _players_changed(t)
+        for entry in gone:
+            entry.kind = "withdrawn"
+        _fill(t, here=True)
+        db.commit()
+    return len(gone), lost
 
 
 # ---- rounds ---------------------------------------------------------------------------------------

@@ -16,8 +16,10 @@
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
     <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
   </div>
+  <label>{{ tr("Entry fee (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000">
+    <span class="hint">{{ tr("Everyone sees what it costs, and you get a list to tick off who has paid. The site itself takes no money.") }}</span></label>
   <label>{{ tr("About the tournament (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
-    <span class="hint">{{ tr("Such as what it costs, what to bring, and whom to ask.") }}</span></label>
+    <span class="hint">{{ tr("Such as what to bring, and whom to ask.") }}</span></label>
   {{ choice("signup", tr("Who puts players on the list"), values.signup, {
     "closed": tr("You paste in the names."),
     "accounts": tr("They can also cancel by themselves."),

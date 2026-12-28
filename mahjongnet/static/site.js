@@ -22,7 +22,17 @@ const Site = {
       Clock.set(response.headers.get("date"));
       if (response.status === 304 || !response.ok) return response.status < 500;
       const page = new DOMParser().parseFromString(await response.text(), "text/html");
-      if (!force && parts.some(Site.busy)) return true;                // the stamp stays old, so it's tried again
+      if (!force && parts.some(Site.busy)) {                           // the stamp stays old, so it's tried again. What's urgent doesn't wait
+        const urgent = document.querySelector("[data-urgent]"), now = page.querySelector("[data-urgent]");
+        if (urgent && now && !Site.busy(urgent) && urgent.dataset.calls !== now.dataset.calls) {
+          const settle = Site.hold(document.elementFromPoint(innerWidth / 2, innerHeight / 2));
+          urgent.replaceWith(document.adoptNode(now));
+          Site.times();
+          settle();
+          Calls.look();
+        }
+        return true;
+      }
       const settle = Site.hold(document.elementFromPoint(innerWidth / 2, innerHeight / 2));
       for (const part of parts) {
         const now = page.querySelector(`[data-live="${part.dataset.live}"]`);
@@ -32,6 +42,7 @@ const Site = {
       settle();
     } catch { return false; }
     Clock.tick();
+    Calls.look();
     document.dispatchEvent(new Event("refreshed"));
     return true;
   },
@@ -77,7 +88,7 @@ Object.assign(Site, {
     const form = event.target, action = form.getAttribute("action");
     if (event.defaultPrevented || form.method !== "post" || form.closest("header")) return;
     const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === action);
-    const place = {path: location.pathname, at: Date.now(), action, n: same.indexOf(form), top: (form.closest("details") || form).getBoundingClientRect().top, scroll: scrollY};
+    const place = {path: location.pathname, at: Date.now(), action, n: same.indexOf(form), top: (form.closest("details") || form).getBoundingClientRect().top, scroll: scrollY, floats: Boolean(form.closest(".calling"))};
     try { sessionStorage.setItem("mahjongnet:place", JSON.stringify(place)); } catch { /* then it opens at its top */ }
   },
   arrived() {
@@ -86,8 +97,8 @@ Object.assign(Site, {
       place = JSON.parse(sessionStorage.getItem("mahjongnet:place"));
       sessionStorage.removeItem("mahjongnet:place");
     } catch { /* as above */ }
-    if (!place?.scroll || place.path !== location.pathname || Date.now() - place.at > 20000 || document.querySelector("main .flash.error:not([hidden])")) return;
-    const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === place.action), form = same[Math.min(place.n, same.length - 1)];
+    if (!place?.scroll || place.path !== location.pathname || Date.now() - place.at > 20000 || document.querySelector("main > .flash.error:not([hidden])")) return;
+    const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === place.action), form = !place.floats && same[Math.min(place.n, same.length - 1)];
     const el = form && (form.closest("details") || form);
     scrollTo({top: el?.getClientRects().length ? scrollY + el.getBoundingClientRect().top - place.top : place.scroll, behavior: "instant"});
     for (const says of document.querySelectorAll("main > .flash")) {  // what it says is at the top, so it's shown here too for a while
@@ -125,7 +136,7 @@ const Clock = {
     Clock.before = {ends: el?.dataset.ends, left};
     const bell = document.querySelector("[data-bell]");
     if (bell) {
-      bell.hidden = !el;
+      bell.hidden = !el && !("always" in bell.dataset);
       bell.setAttribute("aria-pressed", Clock.context?.state === "running");
     }
   },
@@ -165,6 +176,22 @@ const Clock = {
     }
     Clock.tick();
     setInterval(Clock.tick, 250);
+  },
+};
+/* Tables that wait for a referee, on the phones of referees and organizers. */
+const Calls = {
+  known: null,
+  title: "",
+  look() {
+    const el = document.querySelector("[data-calls]");
+    const now = el?.dataset.calls ? el.dataset.calls.split(" ") : [];
+    Calls.title ||= document.title;
+    if (Calls.known && now.some(id => !Calls.known.includes(id))) {
+      Clock.ring(2);
+      navigator.vibrate?.([300, 150, 300]);
+    }
+    if (el || Calls.known?.length) document.title = now.length ? `(${now.length}) ${Calls.title}` : Calls.title;
+    Calls.known = now;
   },
 };
 /* Day and night mode and the colour change at once, and are saved in the background. Without this script the buttons are ordinary ones. */
@@ -376,6 +403,8 @@ document.addEventListener("DOMContentLoaded", () => {
   looks();
   Site.times();
   Site.arrived();
+  Calls.look();
+  for (const button of document.querySelectorAll("[data-print]")) { button.hidden = false; button.addEventListener("click", () => print()); }
   if (document.querySelector("[data-stamp]")) {
     if (!document.body.classList.contains("screen")) setInterval(() => document.hidden || Site.refresh(), 10000);            // a big screen asks more often
     if (document.querySelector(".clock")) Site.refresh();             // for the server's time

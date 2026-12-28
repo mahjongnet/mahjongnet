@@ -209,6 +209,9 @@ class Tournament(Base):
     about: Mapped[str] = mapped_column(Text, default="")             # plain text
     signup: Mapped[str] = mapped_column(default="closed")            # see tournaments.CHOICES
     places: Mapped[int | None]                                       # how many can sign up before there's a waiting list
+    fee: Mapped[str] = mapped_column(default="")                     # what it costs, in the organizers' own words. If it's empty nobody has to pay
+    check_in: Mapped[str] = mapped_column(default="")                # in the address of the page where people check in: see arrivals.py
+    checking_in: Mapped[bool] = mapped_column(default=False)         # whether they can now
     ruleset: Mapped[str] = mapped_column(default="zung-jung")
     rounds_planned: Mapped[int]
     hands: Mapped[int]                                               # in each round
@@ -262,6 +265,9 @@ class Entry(Base):
     number: Mapped[int]                                              # tells people with the same name apart
     name: Mapped[str]
     kind: Mapped[str] = mapped_column(default="player")              # one of tournaments.KINDS
+    came_at: Mapped[datetime | None]                                 # when they checked in
+    paid_at: Mapped[datetime | None]
+    paid_to: Mapped[str] = mapped_column(default="")                 # who ticked that they've paid
 
     tournament: Mapped[Tournament] = relationship(back_populates="entries")
     seats: Mapped[list[Seat]] = relationship(back_populates="entry")
@@ -366,7 +372,12 @@ class GameTable(Base):
 
     @property
     def open_flags(self) -> list[Flag]:
-        return [f for f in self.flags if not f.resolved_by]
+        return [f for f in self.flags if not f.resolved_by and not f.call]
+
+    @property
+    def open_call(self) -> Flag | None:
+        """The table is waiting for a referee."""
+        return next((f for f in self.flags if f.call and not f.resolved_by), None)
 
     @property
     def done(self) -> bool:
@@ -422,7 +433,7 @@ class HandChange(Base):
 
 
 class Flag(Base):
-    """Somebody at a table says that something is wrong."""
+    """Somebody at a table says that something is wrong, or calls a referee."""
     __tablename__ = "flags"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -431,6 +442,8 @@ class Flag(Base):
     note: Mapped[str]
     at: Mapped[datetime] = mapped_column(default=utcnow)
     resolved_by: Mapped[str] = mapped_column(default="")
+    call: Mapped[bool] = mapped_column(default=False)
+    coming: Mapped[str] = mapped_column(default="")                  # the name of the referee who's on the way
 
     table: Mapped[GameTable] = relationship(back_populates="flags")
     hand: Mapped[Hand | None] = relationship()

@@ -1364,9 +1364,6 @@ msgstr "Jam mulai (opsional)"
 msgid "About the tournament (optional)"
 msgstr "Tentang turnamen (opsional)"
 
-msgid "Such as what it costs, what to bring, and whom to ask."
-msgstr "Misalnya biaya, apa yang perlu dibawa, dan siapa yang bisa dihubungi."
-
 msgid "Who puts players on the list"
 msgstr "Siapa yang memasukkan pemain ke daftar"
 
@@ -4861,3 +4858,204 @@ msgstr "{n} pengikut"
 
 msgid "{n} followers"
 msgstr "{n} pengikut"
+
+msgid "A referee has been called."
+msgstr "Wasit sudah dipanggil."
+
+msgid "Blank score sheet"
+msgstr "Lembar skor kosong"
+
+msgid "Call a referee"
+msgstr "Panggil wasit"
+
+msgid "Check in somebody else"
+msgstr "Catat kehadiran orang lain"
+
+msgid "Check-in"
+msgstr "Daftar hadir"
+
+msgid "Check-in and fees"
+msgstr "Daftar hadir dan biaya"
+
+msgid "Check-in isn't open now. Tell the organizers that you're here."
+msgstr "Daftar hadir sedang tidak dibuka. Beri tahu panitia bahwa Anda sudah datang."
+
+msgid "Close check-in"
+msgstr "Tutup daftar hadir"
+
+msgid "Download the spreadsheet"
+msgstr "Unduh spreadsheet"
+
+msgid "Entry fee (optional)"
+msgstr "Biaya pendaftaran (opsional)"
+
+msgid "Entry fee: {fee}"
+msgstr "Biaya pendaftaran: {fee}"
+
+msgid "Everyone sees what it costs, and you get a list to tick off who has paid. The site itself takes no money."
+msgstr "Semua orang melihat biayanya, dan Anda mendapat daftar untuk menandai siapa yang sudah membayar. Situs ini sendiri tidak menerima uang."
+
+msgid "Everyone who's playing has checked in."
+msgstr "Semua yang bermain sudah hadir."
+
+msgid "For any round"
+msgstr "Untuk semua babak"
+
+msgid "Hand"
+msgstr "Permainan"
+
+msgid "Hand value"
+msgstr "Nilai tangan"
+
+msgid "Here"
+msgstr "Hadir"
+
+msgid "I'm here"
+msgstr "Saya hadir"
+
+msgid "I'm here: {name}"
+msgstr "Saya hadir: {name}"
+
+msgid "I'm on my way"
+msgstr "Saya ke sana"
+
+msgid "Is your name missing? Tell the organizers."
+msgstr "Nama Anda tidak ada? Beri tahu panitia."
+
+msgid "Leave out {n} people who aren't here"
+msgstr "Keluarkan {n} orang yang belum hadir"
+
+msgid "Leave out {n} person who isn't here"
+msgstr "Keluarkan {n} orang yang belum hadir"
+
+msgid "Leave them out"
+msgstr "Keluarkan mereka"
+
+msgid "No longer needed"
+msgstr "Tidak perlu lagi"
+
+msgid "Number"
+msgstr "Nomor"
+
+msgid "Once you've drawn a round, its seating and score sheets are here."
+msgstr "Setelah Anda mengundi sebuah babak, susunan meja dan lembar skornya ada di sini."
+
+msgid "Open check-in"
+msgstr "Buka daftar hadir"
+
+msgid "Paid"
+msgstr "Lunas"
+
+msgid "Paid to {name}"
+msgstr "Dibayar kepada {name}"
+
+msgid "Players scan a code when they arrive, and pick their name. So you see who's missing before you draw the tables."
+msgstr "Pemain memindai kode saat datang, lalu memilih namanya. Jadi Anda tahu siapa yang belum ada sebelum mengundi meja."
+
+msgid "Print"
+msgstr "Cetak"
+
+msgid "Print and export"
+msgstr "Cetak dan ekspor"
+
+msgid "Print this page, or show the code on the big screen. Everyone picks their own name, and whoever is logged in can also check in on the tournament's page."
+msgstr "Cetak halaman ini, atau tampilkan kodenya di layar besar. Setiap orang memilih namanya sendiri, dan yang sudah masuk ke akunnya juga bisa mencatat kehadiran di halaman turnamen."
+
+msgid "Reason"
+msgstr "Alasan"
+
+msgid "Referee!"
+msgstr "Wasit!"
+
+msgid "Results"
+msgstr "Hasil"
+
+msgid "Scan the code on the table to call a referee."
+msgstr "Pindai kode di meja untuk memanggil wasit."
+
+msgid "Scan this when you arrive"
+msgstr "Pindai ini saat Anda datang"
+
+msgid "Score sheets"
+msgstr "Lembar skor"
+
+msgid "Seating by name"
+msgstr "Tempat duduk menurut nama"
+
+msgid "Seating by table"
+msgstr "Tempat duduk menurut meja"
+
+msgid "Signature"
+msgstr "Tanda tangan"
+
+msgid "Since"
+msgstr "Sejak"
+
+msgid "Sits out"
+msgstr "Tidak bermain"
+
+msgid "Sound for calls and when time's up"
+msgstr "Bunyi untuk panggilan dan saat waktu habis"
+
+msgid "Spreadsheet"
+msgstr "Spreadsheet"
+
+msgid "Such as what to bring, and whom to ask."
+msgstr "Misalnya apa yang perlu dibawa, dan siapa yang bisa ditanya."
+
+msgid "Table"
+msgstr "Meja"
+
+msgid "Table {n} needs a referee"
+msgstr "Meja {n} memerlukan wasit"
+
+msgid "Tables"
+msgstr "Meja"
+
+msgid "The players and, once there are any, the results, tables, hands and penalties. It opens in Excel, Google Sheets and LibreOffice."
+msgstr "Pemain dan, jika sudah ada, hasil, meja, permainan, dan penalti. Bisa dibuka di Excel, Google Sheets, dan LibreOffice."
+
+msgid "They aren't on the list any more. Tell the organizers."
+msgstr "Nama ini sudah tidak ada di daftar. Beri tahu panitia."
+
+msgid "They're marked as withdrawn, and aren't drawn. Their places go to people on the waiting list who are here."
+msgstr "Mereka ditandai mundur dan tidak ikut diundi. Tempat mereka diberikan kepada orang di daftar tunggu yang sudah hadir."
+
+msgid "To the tournament"
+msgstr "Ke turnamen"
+
+msgid "Wind"
+msgstr "Angin"
+
+msgid "Winner"
+msgstr "Pemenang"
+
+msgid "Winning tile from"
+msgstr "Ubin kemenangan dari"
+
+msgid "You can also tick people yourself below."
+msgstr "Anda juga bisa menandai orang sendiri di bawah."
+
+msgid "You're checked in."
+msgstr "Kehadiran Anda sudah tercatat."
+
+msgid "Your entry fee is paid."
+msgstr "Biaya pendaftaran Anda sudah lunas."
+
+msgid "{name} is on the way."
+msgstr "{name} sedang menuju ke sana."
+
+msgid "{name}, you're checked in."
+msgstr "{name}, kehadiran Anda sudah tercatat."
+
+msgid "{n} people are withdrawn. If they still come, change it on the players page."
+msgstr "{n} orang ditandai mundur. Jika mereka tetap datang, ubah di halaman pemain."
+
+msgid "{n} person is withdrawn. If they still come, change it on the players page."
+msgstr "{n} orang ditandai mundur. Jika tetap datang, ubah di halaman pemain."
+
+msgid "{n} people haven't checked in yet: {names}."
+msgstr "{n} orang belum hadir: {names}."
+
+msgid "{n} person hasn't checked in yet: {names}."
+msgstr "{n} orang belum hadir: {names}."

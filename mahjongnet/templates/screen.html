@@ -15,7 +15,7 @@
         {%- elif t.started %}{{ tr("Round {n} is over", n=t.started[-1].number) }}
         {%- else %}{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %}{% endif %}</p></div>
     {{ clock(r) }}
-    <div class="follow" aria-hidden="true">{{ qr|safe }}<span>{{ tr("Follow it on your phone") }}</span></div>
+    <div class="follow{% if t.checking_in and not t.started %} arriving{% endif %}" aria-hidden="true">{{ qr|safe }}<span>{{ tr("Scan this when you arrive") if t.checking_in and not t.started else tr("Follow it on your phone") }}</span></div>
   </div>
   {% if r %}
   <section data-view="seats"><h2>{{ tr("Seating") }} <small data-pages></small></h2>
@@ -39,7 +39,7 @@
   {% elif not t.started %}
   {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
   <section data-view="players"><h2>{{ tr("Players") }} ({{ playing|length }}) <small data-pages></small></h2>
-    <ol class="fits down" data-width="14">{% for e in playing %}<li><span class="rank">{{ e.number }}</span> <span>{{ e.name }}</span></li>{% endfor %}</ol>
+    <ol class="fits down" data-width="14">{% for e in playing %}<li><span class="rank">{{ e.number }}</span> <span>{% if e.came_at %}✓ {% endif %}{{ e.name }}</span></li>{% endfor %}</ol>
   </section>
   {% endif %}
 </div>

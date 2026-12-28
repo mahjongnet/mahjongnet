@@ -91,7 +91,7 @@ def require_user(user: User | None = Depends(current_user)) -> User:
 
 
 def start_session(request: Request, user: User) -> None:
-    kept = {key: request.session[key] for key in ("language", "codes", "scorer", "mode", "color") if key in request.session}
+    kept = {key: request.session[key] for key in ("language", "codes", "scorer", "here", "mode", "color") if key in request.session}
     request.session.clear()
     request.session.update(uid=user.id, sv=user.session_version, **kept)
 

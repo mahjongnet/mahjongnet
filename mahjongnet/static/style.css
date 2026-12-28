@@ -374,6 +374,8 @@ html { overflow-anchor: none; }                                       /* site.js
 .stage .clock > span { flex-basis: 100%; font-size: 1em; }
 .stage .follow { flex: 1; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: .8em; color: var(--faint); text-align: right; }
 .stage .follow svg { width: 6em; height: 6em; flex: none; border-radius: .3em; }
+.stage .arriving svg { width: 11em; height: 11em; }
+.stage .arriving span { font-size: 1.3em; color: var(--ink); }
 .stage section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stage h2 { font-size: 1.5em; margin: .8em 0 .5em; }
 .stage h2 small { color: var(--faint); font-weight: 400; }
@@ -423,3 +425,40 @@ html { overflow-anchor: none; }                                       /* site.js
 /* A picture of the results. */
 #share img { display: block; width: 100%; max-width: 20rem; height: auto; margin: .6rem 0; border: 1px solid var(--rule); border-radius: .6rem; }
 .follow { margin: .4rem 0 0; }
+
+/* The day of a tournament */
+.door { max-width: 22rem; margin: 1rem auto; }
+.arrivals li { gap: .6rem; }
+.arrivals .ticks { display: flex; flex: none; gap: .4rem; margin-left: auto; }
+.arrivals button { min-width: 5.4rem; }
+.arrivals [aria-pressed=true] { background: var(--link); color: var(--link-ink); }
+.arrivals [aria-pressed=true]::before { content: "✓" / ""; }
+/* Until somebody is on the way it stays in sight. */
+.calling { position: sticky; top: .5rem; z-index: 4; max-height: 60vh; overflow-y: auto; border-radius: .6rem; box-shadow: 0 6px 20px #0005; }
+.call-one { margin-top: .75rem; }
+.calling .call { margin: 0; border-radius: 0; }
+.call { margin: .75rem 0; }
+.call p { margin: 0 0 .5rem; }
+.call .quiet { color: inherit; border-color: currentColor; }
+.find { columns: 17rem; column-gap: 2rem; list-style: none; padding: 0; }
+.find li { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+.find strong { white-space: nowrap; }
+.sheet-of { overflow-x: auto; margin: 1rem 0 2rem; }
+.score-sheet { width: 100%; min-width: 40rem; border-collapse: collapse; table-layout: fixed; }
+.score-sheet :is(th, td) { border: 1px solid var(--faint); height: 2rem; padding: .2rem .4rem; font-size: .85rem; font-weight: 400; overflow-wrap: anywhere; }
+.score-sheet thead th { vertical-align: top; }
+.score-sheet th:first-child { width: 3.5rem; }
+.score-sheet .sum th { text-align: right; font-weight: 600; }
+@media print {
+  :root:root:root { color-scheme: light; background: #fff; --ink: #000; --faint: #444; --page: #fff; --sheet: #fff; --wash: #fff; --rule: #999; --link: #000; }             /* also from night mode */
+  .powers, .hint.no-print { display: none; }
+  .door { max-width: none; border: 0; }
+  .door h2 { font-size: 2.4rem; }
+  .door svg { max-width: 15cm; }
+  .door p { font-size: 1.3rem; }
+  .sheet-of { break-after: page; overflow: visible; margin: 0; }
+  .sheet-of:last-child { break-after: auto; }
+  .score-sheet { min-width: 0; }
+  .score-sheet, .find, .board, .table { color: #000; background: #fff; }
+  .score-sheet :is(th, td) { border-color: #000; }
+}

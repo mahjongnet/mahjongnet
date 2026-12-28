@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% set fees = t.fee and role == "organizer" %}
+{% set heading = tr("Check-in and fees") if fees else tr("Check-in") %}
+{% block title %}{{ heading }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1 class="no-print">{{ heading }}</h1>
+{% if t.checking_in and not t.finished_at %}
+<section class="code door"><h2>{{ tr("Scan this when you arrive") }}</h2><p>{{ t.name }}</p>{{ qr|safe }}<p>{{ address }}</p></section>
+<p class="hint no-print">{{ tr("Print this page, or show the code on the big screen. Everyone picks their own name, and whoever is logged in can also check in on the tournament's page.") }}</p>
+<form method="post" action="{{ t.path }}/check-in" class="actions">{{ token(csrf) }}
+  <button type="button" class="small quiet" data-print hidden>{{ tr("Print") }}</button>
+  <a class="button small quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>
+  <button class="small quiet" name="open" value="no">{{ tr("Close check-in") }}</button></form>
+{% elif not t.finished_at %}
+<form class="card" method="post" action="{{ t.path }}/check-in">{{ token(csrf) }}
+  <p>{{ tr("Players scan a code when they arrive, and pick their name. So you see who's missing before you draw the tables.") }} {{ tr("You can also tick people yourself below.") }}</p>
+  <button name="open" value="yes">{{ tr("Open check-in") }}</button></form>
+{% endif %}
+<div class="no-print" data-live="arrivals" data-stamp="{{ stamp(t) }}">
+  <div class="numbers"><div><strong>{{ people|selectattr("came_at")|list|length }}/{{ people|length }}</strong> <span>{{ tr("Here") }}</span></div>
+    {% if fees %}<div><strong>{{ people|selectattr("paid_at")|list|length }}/{{ people|length }}</strong> <span>{{ tr("Paid") }} ({{ t.fee }})</span></div>{% endif %}</div>
+  {% if not people %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+  <form method="post" action="{{ t.path }}/check-in">{{ token(csrf) }}
+    <ul class="list arrivals">
+      {% for e in people %}
+      <li><span><span class="number">{{ e.number }}</span> <strong>{{ e.name }}</strong>{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}
+          {% if fees and e.paid_at %}<span class="meta">{{ tr("Paid to {name}", name=e.paid_to) }}</span>{% endif %}</span>
+        <span class="ticks">
+          {% if not t.finished_at %}<button class="small quiet" name="{{ "away" if e.came_at else "came" }}" value="{{ e.id }}" aria-pressed="{{ "true" if e.came_at else "false" }}" aria-label="{{ e.name }}: {{ tr("Here") }}">{{ tr("Here") }}</button>{% endif %}
+          {% if fees %}<button class="small quiet" name="{{ "unpaid" if e.paid_at else "paid" }}" value="{{ e.id }}" aria-pressed="{{ "true" if e.paid_at else "false" }}" aria-label="{{ e.name }}: {{ tr("Paid") }}">{{ tr("Paid") }}</button>{% endif %}</span></li>
+      {% endfor %}
+    </ul></form>
+  {% if absent and role == "organizer" %}
+  <details class="more"><summary>{{ many("Leave out {n} person who isn't here", "Leave out {n} people who aren't here", absent|length) }}</summary>
+    <form class="card" method="post" action="{{ t.path }}/leave-out">{{ token(csrf) }}
+      <p>{{ absent|map(attribute="name")|join(", ") }}</p>
+      <p class="hint">{{ tr("They're marked as withdrawn, and aren't drawn. Their places go to people on the waiting list who are here.") }}</p>
+      <button class="small">{{ tr("Leave them out") }}</button></form></details>
+  {% endif %}
+</div>
+{% endblock %}

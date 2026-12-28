@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Check-in") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Check-in") }}</h1>
+{% for e in mine %}
+<div class="flash flagged"><strong>{{ tr("{name}, you're checked in.", name=e.name) }}</strong>
+  {% if is_open %}<form method="post" action="/here/{{ t.check_in }}">{{ token(csrf) }}<button class="small quiet" name="undo" value="{{ e.id }}">{{ tr("Undo") }}</button></form>{% endif %}</div>
+{% endfor %}
+{% if not is_open %}
+<p>{{ tr("Check-in isn't open now. Tell the organizers that you're here.") }}</p>
+{% else %}
+{% if me and not me.came_at %}
+<form method="post" action="/here/{{ t.check_in }}">{{ token(csrf) }}<button class="wide" name="entry" value="{{ me.id }}">{{ tr("I'm here: {name}", name=me.name) }}</button></form>
+{% endif %}
+{% set others = people|rejectattr("id", "equalto", me.id if me else 0)|list %}
+{% if others %}
+{% if mine or me %}<details class="more"><summary>{{ tr("Check in somebody else") }}</summary>{% else %}<h2>{{ tr("Who are you?") }}</h2>{% endif %}
+<form method="post" action="/here/{{ t.check_in }}">{{ token(csrf) }}
+  <div class="picks">{% for e in others %}<button class="quiet" name="entry" value="{{ e.id }}">{{ e.number }} · {{ e.name }}</button>{% endfor %}</div></form>
+{% if mine or me %}</details>{% endif %}
+{% endif %}
+<p class="hint">{{ tr("Is your name missing? Tell the organizers.") }}</p>
+{% endif %}
+<p><a class="button quiet" href="{{ t.path }}">{{ tr("To the tournament") }}</a></p>
+{% endblock %}
