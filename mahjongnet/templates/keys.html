@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Apps and API keys") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/settings">{{ tr("Settings") }}</a></p>
+<h1>{{ tr("Apps and API keys") }}</h1>
+{% if made %}
+<section class="card">
+  <h2>{{ tr("Your new key: {name}", name=made.name) }}</h2>
+  <p><strong>{{ tr("It's only shown now. Scan the code with the app, or copy the key into it.") }}</strong></p>
+  <div class="code">{{ qr|safe }}</div>
+  <button type="button" class="copy" data-copy="{{ made.key }}" data-done="{{ tr("Copied") }}"><span class="address">{{ made.key }}</span>
+    <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
+  <p class="hint">{{ tr("Address of this server, if the app asks for it:") }} {{ settings.base_url }}</p>
+  <p class="hint">{{ tr("Don't show it to anybody. Whoever has it can use it in your name.") }}</p>
+  <p><a class="button quiet" href="/settings/keys">{{ tr("Done") }}</a></p>
+</section>
+{% else %}
+<p>{{ tr("With a key, another app can use this site in your name. Only give one to apps that you trust.") }}</p>
+<form class="card" method="post" action="/settings/keys">{{ token(csrf) }}
+  <h2>{{ tr("New key") }}</h2>
+  <label>{{ tr("What is it for?") }} <input name="name" value="{{ name }}" required maxlength="60" placeholder="{{ tr("Score app on my phone") }}"></label>
+  <fieldset><legend>{{ tr("What it can do") }}</legend>
+    <label class="choice"><input type="radio" name="access" value="write"{% if access != "read" %} checked{% endif %}> <span>{{ tr("Open tables, and enter and correct scores, wherever you can") }}</span></label>
+    <label class="choice"><input type="radio" name="access" value="read"{% if access == "read" %} checked{% endif %}> <span>{{ tr("Only read") }}</span></label>
+    <p class="hint">{{ tr("No key can read your messages, change your password or profile, or use admin powers.") }}</p></fieldset>
+  <button>{{ tr("Make a key") }}</button></form>
+{% endif %}
+{% if keys and not made %}
+<h2>{{ tr("Your keys") }}</h2>
+<ul class="list">{% for k in keys %}
+  <li><div><strong>{{ k.name }}</strong> <span class="meta">{{ tr("Can enter scores") if k.may_write else tr("Only read") }} · {{ tr("Made on {day}", day=k.created_at.date().isoformat()|day) }} · {{ tr("Last used on {day}", day=k.used_at.date().isoformat()|day) if k.used_at else tr("Never used") }}</span></div>
+    <form method="post" action="/settings/keys/{{ k.id }}/delete">{{ token(csrf) }}<button class="small danger">{{ tr("Delete") }}</button></form></li>{% endfor %}
+</ul>
+<p class="hint">{{ tr("An app stops working at once when you delete its key. Changing your password deletes them all.") }}</p>
+{% endif %}
+<p class="hint"><a href="{{ HOME }}/blob/main/docs/api.md" rel="noopener">{{ tr("For developers: how the API works") }}</a></p>
+{% endblock %}

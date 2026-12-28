@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, statistics, theme, tournaments, urls, watching
+from .. import accounts, apikeys, casual, changelog, clubs, invites, logos, rankings, ratelimit, statistics, theme, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -303,6 +303,34 @@ def change_password(request: Request, old: str = Form(""), new: str = Form(""), 
     start_session(request, user)
     flash(request, tr("Your password is changed, and you're logged out everywhere else."))
     return go("/settings")
+
+
+def _keys(request: Request, user: User, db: Session, status: int = 200, **ctx):
+    response = render(request, "keys.html", user, status=status, **{"keys": apikeys.of(db, user), "made": None, "name": "", "access": "write", **ctx})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.get("/settings/keys")
+def keys_page(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return _keys(request, user, db)
+
+
+@router.post("/settings/keys", dependencies=FORM)
+def make_key(request: Request, name: str = Form(""), access: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """The answer is the only page that ever shows the key."""
+    try:
+        key = apikeys.create(db, user, name, access == "write")
+    except ServiceError as e:
+        return _keys(request, user, db, e.status, error=e.message, name=name[:60], access=access)
+    return _keys(request, user, db, made={"name": name.strip()[:60], "key": key}, qr=qr(apikeys.link(key)))
+
+
+@router.post("/settings/keys/{number}/delete", dependencies=FORM)
+def delete_key(request: Request, number: int, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    apikeys.delete(db, user, number)
+    flash(request, tr("The key is deleted."))
+    return go("/settings/keys")
 
 
 @router.get("/people")

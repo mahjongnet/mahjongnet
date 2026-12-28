@@ -1,0 +1,141 @@
+# The MahjongNet API
+
+With it, other programs can do what the website does with games: read everything that's public, open casual tables, and enter scores.
+Every MahjongNet server has it, at `/api/v1` below the server's address, such as `https://app.mahyong.club/api/v1`.
+
+A list of all addresses that code generators understand is at `/api/v1/openapi.json`.
+
+## Keys
+
+What everyone can see on the website needs no key. For the rest, people make one under **Settings → Apps and API keys**, and send it
+with each request:
+
+    Authorization: Bearer mjn_…
+
+The program then acts as that person. A key can be made to only read. No key can use an admin's powers, read messages, or change a
+profile or password. People can delete a key at any time, and a new password ends all of them; the answer is then `401`.
+
+The page also shows the key as a QR code, which says
+
+    mahjongnet://connect#server=https%3A%2F%2Fapp.mahyong.club&key=mjn_…
+
+An app can scan it, or register for `mahjongnet:` addresses, and then knows the server and the key. The part after `#` is encoded like
+a query string. Check with `GET /me` that it works. Keep the key where other apps can't read it, and never put it into an address.
+
+## In general
+
+- Everything is JSON in UTF-8. Times are in UTC, such as `2026-12-29T12:00:00Z`.
+- Mistakes have a status from 400 on, and `{"error": "…"}` with a text to show to people. It's in the language of the
+  `Accept-Language` header, which can be `en` or `id`.
+- `401`: no key, or one that doesn't work. `403`: they aren't allowed to. `409`: something changed in the meantime, so read it again.
+  `429`: too many requests; `Retry-After` says for how many seconds to wait. The limit is 300 a minute.
+- Lists have `page` and `more`. Ask for the next ones with `?page=2`.
+- New fields can appear at any time, so ignore those that you don't know. Existing ones stay as they are in `/api/v1`.
+- Web pages from anywhere can use it (CORS). Cookies are ignored.
+
+## Reading
+
+| Address | |
+|---|---|
+| `GET /` (without the slash) | The server: its name, version, rulesets and languages |
+| `GET /rulesets/{ruleset}` | `zung-jung`, `mcr`, `riichi` or `orama-108`: options, patterns and tiles |
+| `GET /now` | What's being played now |
+| `GET /log` | What's over |
+| `GET /leaderboard?ruleset=&club=&by=&page=` | `by`: `total`, `tournament` or `casual` |
+| `GET /tournaments?finished=true` | Without `finished`: all of them |
+| `GET /tournaments/{id}` | With its players, rounds, clock and leaderboard |
+| `GET /tournaments/{id}/rounds/{n}/tables/{m}` | A table with its hands |
+| `GET /games/{code}` | A casual game with its hands |
+| `GET /people/{username}`, `…/games`, `…/statistics?ruleset=` | |
+| `GET /clubs`, `GET /clubs/{name}` | |
+| `GET /me`, `GET /me/games` | Whose key it is. These need one |
+
+To follow a game, ask again every few seconds, and send the `ETag` header of the last answer as `If-None-Match`. The answer is `304`
+without a body until something changes.
+
+## Casual games
+
+| Address | |
+|---|---|
+| `POST /games` | Open a table |
+| `POST /games/{code}/hands` | Enter a hand |
+| `PUT /games/{code}/hands/{id}` | Correct one |
+| `DELETE /games/{code}/hands/{id}?revision=1` | Remove one. It stays in the history |
+| `POST /games/{code}/seats` | `{"players": […]}`: who plays from the next hand on |
+| `POST /games/{code}/end`, `…/reopen` | |
+
+Only whoever opened a game can change it. `can_edit` says whether the key can. To open one:
+
+```json
+{"players": ["@budi", "@sari", "Joko", "Dewi"], "ruleset": "riichi", "options": {"uma": "20-10", "red_fives": "yes"},
+ "club": "jakarta", "length": "east", "draw": "no"}
+```
+
+`players` start with East. An `@` means an account, and anything else is a guest's name. Only `players` and `ruleset` are needed.
+
+## Hands
+
+Seats are numbered 0 to 3, and seat 0 is East in the first hand. In an answer, each hand has the `state` before it, and `next` is the
+state for the next hand. Its `deals` says how often the deal has passed: East is seat `deals % 4`, and the wind of the round is
+`deals // 4 % 4`. Riichi also has the counters and the bets on the table there.
+
+To enter a hand, send
+
+- `id`: 8 to 64 letters, digits or hyphens that your program makes up, such as a UUID. **Sending the same `id` again does no harm**, so
+  after a lost connection just send the hand again.
+- `seats`, only in casual games: the `id`s of the four players from the game's `players`, by seat. It says who really played, in case
+  the players have changed since.
+- the result.
+
+The answer has the points of the hand as `value`, and what each seat gained or lost as `changes`. The server always works these out by itself.
+
+Nobody won: `{"winner": null}`. Otherwise there's `winner`, and `discarder`, which is `null` if the winner drew the tile. Then one of
+
+- `"patterns": {"all-triplets": 1}`: the keys come from `/rulesets/{ruleset}`, with how often each counts. The server refuses those that
+  can't be in one hand.
+- `"points": 60` (in Riichi `"han": 3, "fu": 30`)
+- `"tiles"`: the server finds the patterns. `{"hand": ["1m", "2m", …], "melds": [{"kind": "triplet", "tile": "5z", "open": true}], "win": "2m"}`.
+  `hand` has all the tiles that aren't in melds, with the winning one. Kinds are `sequence` (with its first tile), `triplet` and `kong`; only
+  a kong can have `"open": false`. Tiles are `1m`–`9m` characters, `1p`–`9p` dots, `1s`–`9s` bamboo, and `1z`–`7z` East, South, West,
+  North, white, green and red. What tiles don't show, such as a last tile or dora, is listed in `"lucky"`, once for each time.
+
+| Ruleset | More fields |
+|---|---|
+| `zung-jung` | `responsible`: a seat, `"discarder"` or `"nobody"` |
+| `mcr` | `fouls`: how many each seat made, such as `[0, 1, 0, 0]` |
+| `riichi` | `riichi`: the seats that declared it. `fu`: always together with `patterns`. `tenpai`: the seats, if nobody won. `chombo`: a seat, with `"winner": null`. `more`: `true` if somebody else also won on this tile; their hand comes next. `liable`: a seat |
+| `orama-108` | `kongs`: `[concealed, open]` for each seat. `fouls`: penalties for each seat. `dead`: `true` or `false` for each seat. Tiles have `jokers`, `joker` and `flowers` instead of `win` |
+
+A correction is a whole new result, with the hand's `revision`. If somebody else was faster, the answer is `409`.
+
+## Tournaments
+
+Referees and organizers can enter and correct hands at all tables, with the same requests as above below
+`/tournaments/{id}/rounds/{n}/tables/{m}`, and without `seats`. `POST …/done` finishes a table early.
+
+If the players enter their scores themselves, one of them becomes the table's scorer:
+
+1. Scan the QR code on the table. It's an address that ends in `/t/{code}`.
+2. `GET /tables/{code}` says which table that is now, and who sits there.
+3. `POST /tables/{code}/claim` with `{"entry": 12}`, the person's entry from `seats`. The answer has a `scorer_key`.
+4. Send it as `X-Scorer-Key` with everything for this table.
+
+## An example
+
+```python
+import json, urllib.request, uuid
+
+SERVER, KEY = "https://app.mahyong.club", "mjn_…"
+
+def ask(method, path, data=None):
+    request = urllib.request.Request(f"{SERVER}/api/v1{path}", json.dumps(data).encode() if data else None, method=method,
+                                     headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(request) as answer:
+        return json.load(answer)
+
+me = ask("GET", "/me")
+game = ask("POST", "/games", {"players": [f"@{me['username']}", "Joko", "Ani", "Dewi"], "ruleset": "zung-jung"})
+seats = [p["id"] for p in sorted(game["players"], key=lambda p: p["seat"])]
+hand = ask("POST", f"/games/{game['code']}/hands", {"id": str(uuid.uuid4()), "seats": seats, "winner": 0, "discarder": 1, "patterns": {"all-triplets": 1}})
+print(hand["value"], hand["changes"], game["url"])
+```

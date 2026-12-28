@@ -98,6 +98,11 @@ def belongs(club: Club, user: User | None) -> bool:
     return user is not None and any(r.user_id == user.id for r in club.roles)
 
 
+def of_user(db: Session, user: User) -> list[Role]:
+    """What they are in which clubs."""
+    return list(db.scalars(select(Role).join(Club).where(Role.user_id == user.id).order_by(func.lower(Club.title))))
+
+
 def shows(club: Club, whose: Role, user: User | None) -> bool:
     """Whether `user` can see that somebody has this role. Who runs a club is public; its members are if the club wants that."""
     return whose.role in OFFICIALS or club.members_public or belongs(club, user) or user is not None and user.powers

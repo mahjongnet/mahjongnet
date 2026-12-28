@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 log = logging.getLogger("uvicorn.error")
 
 
@@ -189,9 +189,16 @@ def _add_clock(conn) -> None:
     conn.exec_driver_sql("ALTER TABLE rounds ADD COLUMN clock_ends DATETIME")
 
 
+def _add_api_keys(conn) -> None:
+    conn.exec_driver_sql("""CREATE TABLE api_keys (
+        id INTEGER NOT NULL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id), name VARCHAR NOT NULL, may_write BOOLEAN NOT NULL, hash VARCHAR NOT NULL UNIQUE,
+        session_version INTEGER NOT NULL, created_at DATETIME NOT NULL, used_at DATETIME)""")
+    conn.exec_driver_sql("CREATE INDEX ix_api_keys_user_id ON api_keys (user_id)")
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys}
 
 
 class Base(DeclarativeBase):

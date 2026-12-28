@@ -107,6 +107,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/guests.py` | Giving a guest's old results to the account that they have by now |
 | `mahjongnet/web/sharing.py`, `static/share.js` | The picture of a game's results |
 | `mahjongnet/templates/screen.html`, `static/screen.js` | A tournament's big screen: the clock, the seating and the leaderboard on a TV |
+| `mahjongnet/apikeys.py`, `web/api_routes.py` | The API for other programs: see [docs/api.md](docs/api.md) |
 | `mahjongnet/ap/` | What other servers see |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |
 

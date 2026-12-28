@@ -22,6 +22,7 @@ from .config import settings
 from .db import SessionLocal, init_db
 from .errors import NotAllowed, ServiceError
 from .lang import tr
+from .web.api_routes import router as api_router
 from .web.admin_routes import router as admin_router
 from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
@@ -39,6 +40,9 @@ HEADERS = {
                                "frame-ancestors 'none'",
 }
 
+API_HEADERS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE", "Access-Control-Allow-Headers": "Authorization, Content-Type, If-None-Match, X-Scorer-Key",
+               "Access-Control-Expose-Headers": "ETag, Retry-After", "Access-Control-Max-Age": "86400"}
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -50,7 +54,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
-def _error(request: Request, message: str, status: int):
+def _error(request: Request, message: str, status: int, headers: dict | None = None):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"error": message}, status_code=status, headers=headers)
     if wants_activitypub(request.headers.get("accept")) or "x-mahjongnet" in request.headers or request.url.path.startswith(("/.well-known", "/nodeinfo", "/ap/", "/inbox")):
         return JSONResponse({"error": message}, status_code=status)
     with SessionLocal() as db:
@@ -79,7 +85,12 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
-        response = await call_next(request)
+        api = request.url.path.startswith("/api/")
+        response = Response(status_code=204) if api and request.method == "OPTIONS" else await call_next(request)
+        if api:                                                      # it doesn't look at cookies, so any site may use it
+            response.headers.update(API_HEADERS)
+            if "set-cookie" in response.headers:
+                del response.headers["set-cookie"]
         for name, value in HEADERS.items():
             response.headers.setdefault(name, value)
         if "x-live" in request.headers and "set-cookie" in response.headers:
@@ -96,6 +107,7 @@ def create_app() -> FastAPI:
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(ap_router)
     app.include_router(admin_router)
+    app.include_router(api_router)
     app.include_router(web_router)
     app.include_router(play_router)
     app.include_router(guest_router)                                 # before /play/{code}
@@ -109,7 +121,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(ServiceError)
     async def service_error(request: Request, exc: ServiceError):
-        return isinstance(exc, NotAllowed) and _offer_powers(request, exc) or _error(request, exc.message, exc.status)
+        return isinstance(exc, NotAllowed) and not request.url.path.startswith("/api/") and _offer_powers(request, exc) or _error(request, exc.message, exc.status)
 
     @app.exception_handler(IntegrityError)
     async def changed_at_once(request: Request, exc: IntegrityError):
@@ -118,13 +130,15 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(request: Request, exc: RequestValidationError):
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"error": tr("That can't be done."), "details": [{"where": [str(part) for part in e["loc"]], "what": e["msg"]} for e in exc.errors()]}, status_code=400)
         return _error(request, tr("That can't be done."), 400)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):
         message = {404: tr("There's nothing at this address."), 405: tr("This address can't be opened like that.")}
         for_people = exc.detail in ("Not Found", "Method Not Allowed")
-        return _error(request, message[exc.status_code] if for_people else exc.detail, exc.status_code)
+        return _error(request, message[exc.status_code] if for_people else exc.detail, exc.status_code, exc.headers)
 
     return app
 

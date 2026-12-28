@@ -54,6 +54,9 @@ messages = Limiter(60, 3600)                                         # user
 new_conversations = Limiter(20, 86400)                               # user: people they never wrote with
 club_messages = Limiter(5, 86400)                                    # club: messages to everyone in it
 
+api_key = Limiter(300, 60)                                           # key
+api_address = Limiter(300, 60)                                       # address: requests to the API without a key
+
 
 def minutes(seconds: int) -> str:
     return many("{n} minute", "{n} minutes", max(1, math.ceil(seconds / 60)))

@@ -4591,3 +4591,99 @@ msgstr "Saya sudah memasukkan {n} hasil Anda sebagai tamu “{name}” ke akun A
 
 msgid "I've given {n} games that you played as the guest “{name}” to your account. If one isn't yours, you can take your account out on the game's page."
 msgstr "Saya sudah memasukkan {n} hasil Anda sebagai tamu “{name}” ke akun Anda. Jika ada yang bukan milik Anda, lepaskan akun Anda di halaman sesi atau turnamen itu."
+
+msgid "Apps and API keys"
+msgstr "Aplikasi dan kunci API"
+
+msgid "Your new key: {name}"
+msgstr "Kunci baru Anda: {name}"
+
+msgid "It's only shown now. Scan the code with the app, or copy the key into it."
+msgstr "Kunci ini hanya ditampilkan sekarang. Pindai kodenya dengan aplikasi, atau salin kuncinya ke sana."
+
+msgid "Address of this server, if the app asks for it:"
+msgstr "Alamat server ini, jika aplikasi memintanya:"
+
+msgid "Don't show it to anybody. Whoever has it can use it in your name."
+msgstr "Jangan tunjukkan kepada siapa pun. Siapa saja yang memilikinya bisa memakainya atas nama Anda."
+
+msgid "Done"
+msgstr "Selesai"
+
+msgid "With a key, another app can use this site in your name. Only give one to apps that you trust."
+msgstr "Dengan kunci, aplikasi lain bisa memakai situs ini atas nama Anda. Berikan hanya kepada aplikasi yang Anda percayai."
+
+msgid "New key"
+msgstr "Kunci baru"
+
+msgid "What is it for?"
+msgstr "Untuk apa kunci ini?"
+
+msgid "Score app on my phone"
+msgstr "Aplikasi skor di ponsel saya"
+
+msgid "What it can do"
+msgstr "Yang bisa dilakukan"
+
+msgid "Open tables, and enter and correct scores, wherever you can"
+msgstr "Membuka meja serta mencatat dan mengoreksi skor, di mana pun Anda bisa"
+
+msgid "Only read"
+msgstr "Hanya membaca"
+
+msgid "No key can read your messages, change your password or profile, or use admin powers."
+msgstr "Kunci tidak bisa membaca pesan, mengubah kata sandi atau profil, atau memakai wewenang admin."
+
+msgid "Make a key"
+msgstr "Buat kunci"
+
+msgid "Your keys"
+msgstr "Kunci Anda"
+
+msgid "Can enter scores"
+msgstr "Bisa mencatat skor"
+
+msgid "Made on {day}"
+msgstr "Dibuat {day}"
+
+msgid "Last used on {day}"
+msgstr "Terakhir dipakai {day}"
+
+msgid "Never used"
+msgstr "Belum pernah dipakai"
+
+msgid "Delete"
+msgstr "Hapus"
+
+msgid "An app stops working at once when you delete its key. Changing your password deletes them all."
+msgstr "Aplikasi langsung berhenti berfungsi saat kuncinya dihapus. Mengganti kata sandi menghapus semua kunci."
+
+msgid "For developers: how the API works"
+msgstr "Untuk pengembang: cara kerja API"
+
+msgid "The key is deleted."
+msgstr "Kuncinya sudah dihapus."
+
+msgid "Write what the key is for."
+msgstr "Tulis untuk apa kunci ini."
+
+msgid "You can have {n} keys at most. Delete one first."
+msgstr "Anda bisa memiliki paling banyak {n} kunci. Hapus satu dahulu."
+
+msgid "Too many requests. Try again in {n} seconds."
+msgstr "Terlalu banyak permintaan. Coba lagi dalam {n} detik."
+
+msgid "This key doesn't work. It may have been deleted, or the password was changed."
+msgstr "Kunci ini tidak berfungsi. Mungkin sudah dihapus, atau kata sandinya sudah diganti."
+
+msgid "This needs an API key."
+msgstr "Ini memerlukan kunci API."
+
+msgid "This key can only read."
+msgstr "Kunci ini hanya bisa membaca."
+
+msgid "This ruleset or one of its options doesn't exist."
+msgstr "Aturan ini atau salah satu pilihannya tidak ada."
+
+msgid "No round is being played at this table now."
+msgstr "Tidak ada babak yang sedang dimainkan di meja ini."

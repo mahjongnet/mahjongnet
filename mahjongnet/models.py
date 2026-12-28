@@ -76,6 +76,22 @@ class UserAvatar(Base):
     data: Mapped[bytes] = mapped_column(LargeBinary)                 # a PNG made by logos.clean
 
 
+class ApiKey(Base):
+    """With which a program acts as somebody: see apikeys.py."""
+    __tablename__ = "api_keys"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    name: Mapped[str]                                                # what they wrote that it's for
+    may_write: Mapped[bool]                                          # or else it can only read
+    hash: Mapped[str] = mapped_column(unique=True)
+    session_version: Mapped[int]                                     # the user's when it was made. It only works while that's the same
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    used_at: Mapped[datetime | None]                                 # to about an hour
+
+    user: Mapped[User] = relationship()
+
+
 class Message(Base):
     """From one person to another: see messages.py."""
     __tablename__ = "messages"
