@@ -282,9 +282,6 @@ msgstr "Klub"
 msgid "Your clubs"
 msgstr "Klub Anda"
 
-msgid "All clubs"
-msgstr "Semua klub"
-
 msgid "Start a club"
 msgstr "Buat klub"
 
@@ -1506,9 +1503,6 @@ msgstr "oleh para kontributornya"
 
 msgid "Source code"
 msgstr "Kode sumber"
-
-msgid "Free software under the {name}, without warranty"
-msgstr "Perangkat lunak bebas berlisensi {name}, tanpa jaminan"
 
 # ---- ORAMA 108. The patterns have PB ORAMA's own names
 msgid "All sequences"
@@ -3637,18 +3631,6 @@ msgstr "Siang"
 msgid "Night"
 msgstr "Malam"
 
-msgid "Or any color you like"
-msgstr "Atau warna apa pun yang Anda suka"
-
-msgid "It's made a little darker by day or lighter by night if texts would be hard to read."
-msgstr "Warnanya dibuat sedikit lebih gelap di siang hari atau lebih terang di malam hari jika teks menjadi sulit dibaca."
-
-msgid "Your choice is kept in your account."
-msgstr "Pilihan Anda disimpan di akun Anda."
-
-msgid "Your choice is kept in this browser. Log in to keep it in your account."
-msgstr "Pilihan Anda disimpan di browser ini. Masuk untuk menyimpannya di akun Anda."
-
 msgid "This couldn't be saved. Try again when you're online."
 msgstr "Ini tidak bisa disimpan. Coba lagi saat Anda online."
 
@@ -3939,3 +3921,30 @@ msgstr "Kata sandi baru Anda disimpan, dan Anda sudah masuk."
 
 msgid "Forgot your password? Ask the server's admin for a link to choose a new one."
 msgstr "Lupa kata sandi? Minta tautan kepada admin server untuk memilih yang baru."
+
+msgid "Any other color"
+msgstr "Warna lain"
+
+msgid "Coming tournaments"
+msgstr "Turnamen mendatang"
+
+msgid "Finished games"
+msgstr "Permainan selesai"
+
+msgid "Other clubs"
+msgstr "Klub lain"
+
+msgid "Saved in this browser."
+msgstr "Disimpan di browser ini."
+
+msgid "Saved in your account."
+msgstr "Disimpan di akun Anda."
+
+msgid "Where to go"
+msgstr "Mau ke mana"
+
+msgid "Your games"
+msgstr "Permainan Anda"
+
+msgid "{name}, no warranty"
+msgstr "{name}, tanpa jaminan"

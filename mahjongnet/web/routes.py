@@ -50,12 +50,12 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     now = watching.now(db)
     if same := unchanged(request, now):
         return same
-    recent = (date.today() - timedelta(days=2)).isoformat()
-    coming = db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
-    past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
+    recent, playing = (date.today() - timedelta(days=2)).isoformat(), [t.id for t in now.tournaments]
+    coming = db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None), Tournament.id.not_in(playing)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
+    past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
-    return render(request, "front.html", user, now=now, points=_points, coming=coming, past=past, clubs=everyone, mine=mine, games=casual.games_of(db, user, 10, only_open=True) if user else [], new=accounts.nobody_yet(db))
+    return render(request, "front.html", user, now=now, points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
 
 
 def _points(game: CasualGame) -> dict[int, int]:

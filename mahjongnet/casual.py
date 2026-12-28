@@ -36,11 +36,9 @@ def find(db: Session, code: str) -> CasualGame | None:
     return db.scalar(select(CasualGame).where(CasualGame.code == code.strip().lower()))
 
 
-def games_of(db: Session, user: User, most: int = 50, only_open: bool = False) -> Sequence[CasualGame]:
+def games_of(db: Session, user: User, most: int = 50) -> Sequence[CasualGame]:
     """Those they opened or play in, the latest first."""
     query = select(CasualGame).where((CasualGame.owner_id == user.id) | CasualGame.players.any(CasualPlayer.user_id == user.id))
-    if only_open:
-        query = query.where(CasualGame.ended_at.is_(None))
     return db.scalars(query.order_by(CasualGame.id.desc()).limit(most)).all()
 
 

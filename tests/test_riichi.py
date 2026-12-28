@@ -443,7 +443,7 @@ def test_points_start_at_25000(browser):
     enter(b, path, 1, **win(0, 1, 2, 30))
     page = b.get(path).text
     assert "<strong>27,900</strong>" in page and "<strong>22,100</strong>" in page and "<strong>25,000</strong>" in page and "+2900" in page and "Hand 1 · 2900 points" in page
-    assert "budi 27,900" in b.get("/").text
+    assert '<span class="who">budi</span> <strong>27,900</strong>' in b.get("/").text
     b.submit(f"{path}/end", ended="1")
     assert "<strong>27,900</strong>" in b.get(path).text and "27,900" in b.get("/log").text and "27,900" in b.get("/u/budi").text
     b.submit("/language", code="id", back=path)

@@ -24,10 +24,10 @@
 {# A day and a time, which static/site.js puts in the reader's time zone. #}
 {% macro moment(at) %}<time data-day datetime="{{ at.isoformat() }}Z">{{ at.date().isoformat()|day }}</time>, <time datetime="{{ at.isoformat() }}Z">{{ at|clock }}</time>{% endmacro %}
 
-{% macro club_list(clubs, page="") %}
+{% macro club_list(clubs, page="", handle=true) %}
 <ul class="list">
   {% for club in clubs %}
-  <li><a class="with-logo" href="{{ club.path }}{{ page }}">{{ logo(club) }}<span><strong>{{ club.title }}</strong> <span class="meta">!{{ club.name }}</span></span></a></li>
+  <li><a class="with-logo" href="{{ club.path }}{{ page }}">{{ logo(club) }}<span><strong>{{ club.title }}</strong>{% if handle %} <span class="meta">!{{ club.name }}</span>{% endif %}</span></a></li>
   {% endfor %}
 </ul>
 {% endmacro %}

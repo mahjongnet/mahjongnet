@@ -1,5 +1,6 @@
 """Watching games that are being played, and the log of finished ones, without an account."""
 
+import re
 from datetime import timedelta
 
 from sqlalchemy import select
@@ -13,7 +14,12 @@ from test_play import WIN, event  # noqa: F401  (a fixture)
 
 def live(b):
     page = b.get("/").text
-    return page[page.index('data-live="now"'):page.index("Current and coming tournaments")]
+    start = page.index('data-live="now"')
+    return page[start:page.index("</div>", start)]
+
+
+def words(page):
+    return re.sub(r"<[^>]+>", "", page)
 
 
 def stamp(b):
@@ -26,10 +32,10 @@ def test_a_casual_game(browser):
     path = opened(budi, ["@budi", "Sari", "Pak Joko", "Dewi"])
     before = stamp(visitor)
     assert visitor.get("/", headers={"X-Live": before}).status_code == 304
-    assert "budi 0" in live(visitor).replace("+0", "0") and f'href="{path}"' in live(visitor)
+    assert "budi 0" in words(live(visitor)).replace("+0", "0") and f'href="{path}"' in live(visitor)
     send(budi, path, **WIN)
     assert visitor.get("/", headers={"X-Live": before}).status_code == 200 and stamp(visitor) != before
-    assert "budi +210" in live(visitor) and "1 hand" in live(visitor)
+    assert "budi +210" in words(live(visitor)) and "1 hand" in live(visitor)
     assert "Hand 1" in visitor.get(path).text and "There are none yet" in visitor.get("/log").text
     budi.submit(f"{path}/end", ended="1")
     assert path not in live(visitor)
@@ -61,6 +67,7 @@ def test_tables_that_nobody_ended(browser):
 def test_a_tournament(event):  # noqa: F811
     guest = event.browser()
     assert event.path in live(guest) and event.path not in guest.get("/log").text
+    assert guest.get("/").text.count(f'href="{event.path}"') == 1      # and not among the coming ones, too
     before = stamp(guest)
     assert event.boss.post(f"{event.path}/round/1/table/1/hands", json={"id": "phone-hand-1", **WIN}, headers={"X-MahjongNet": "1"}).status_code == 200
     assert stamp(guest) != before and "Hand 1" in guest.get(f"{event.path}/round/1/table/1").text

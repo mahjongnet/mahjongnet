@@ -58,32 +58,29 @@
   {% block content %}{% endblock %}
 </main>
 <footer class="site">
+  <div class="bar">
   <form method="post" action="/language">{{ token(csrf) }}<input type="hidden" name="back" value="{{ here }}">
     {% for c in LANGUAGES().values() %}
     <button class="plain" name="code" value="{{ c.code }}" lang="{{ c.code }}"{% if c.code == language() %} aria-current="true"{% endif %}>{{ c.name }}</button>
     {% endfor %}
   </form>
+  <a href="/install" data-install>{{ tr("Install the app") }}</a>
   <details class="look"><summary>{{ tr("Colors") }}</summary>
     <form method="post" action="/look" data-css="{{ color_css("#000000") }}">{{ token(csrf) }}<input type="hidden" name="back" value="{{ here }}">
-      <fieldset><legend>{{ tr("Day or night") }}</legend>
-        {% for value, name in (("auto", tr("As on this device")), ("light", tr("Day")), ("dark", tr("Night"))) %}
+      <fieldset class="modes-of"><legend class="hidden">{{ tr("Day or night") }}</legend>
+        {% for value, name in (("light", tr("Day")), ("dark", tr("Night")), ("auto", tr("As on this device"))) %}
         <label class="choice"><input type="radio" name="mode" value="{{ value }}"{% if value == (look.mode or "auto") %} checked{% endif %}> <span>{{ name }}</span></label>
         {% endfor %}</fieldset>
-      <fieldset><legend>{{ tr("Color") }}</legend>
-        <div class="colors">{% for value, name in COLORS %}<button class="plain" name="preset" value="{{ value }}" title="{{ tr(name) }}"{% if value == (look.color or USUAL_COLOR) %} aria-current="true"{% endif %}><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="{{ value }}"/></svg><span class="hidden">{{ tr(name) }}</span></button>{% endfor %}</div></fieldset>
-      <label>{{ tr("Or any color you like") }} <input type="color" name="color" value="{{ look.color or USUAL_COLOR }}"></label>
-      <p class="hint">{{ tr("It's made a little darker by day or lighter by night if texts would be hard to read.") }}
-        {{ tr("Your choice is kept in your account.") if user else tr("Your choice is kept in this browser. Log in to keep it in your account.") }}</p>
+      <fieldset><legend class="hidden">{{ tr("Color") }}</legend>
+        <div class="colors">{% for value, name in COLORS %}<button class="plain" name="preset" value="{{ value }}" title="{{ tr(name) }}"{% if value == (look.color or USUAL_COLOR) %} aria-current="true"{% endif %}><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="{{ value }}"/></svg><span class="hidden">{{ tr(name) }}</span></button>{% endfor %}</div></fieldset>
+      <label class="any"><input type="color" name="color" value="{{ look.color or USUAL_COLOR }}"> {{ tr("Any other color") }}</label>
       <button class="small" data-save>{{ tr("Save") }}</button>
-      <p class="hint" role="status" data-done hidden>{{ tr("Saved.") }}</p>
+      <p role="status" data-done hidden>{{ tr("Saved in your account.") if user else tr("Saved in this browser.") }}</p>
       <p class="flash error" role="alert" data-bad hidden>{{ tr("This couldn't be saved. Try again when you're online.") }}</p>
     </form></details>
-  <p data-install><a href="/install">{{ tr("Install the app") }}</a></p>
-  <p>{{ settings.domain }}{% if settings.contact %} · {{ settings.contact }}{% endif %}</p>
-  {# The license requires this credit and the link to the source code: see NOTICE. #}
-  <p><a href="{{ HOME }}">MahjongNet {{ version }}</a> {{ tr("by its contributors") }} ·
-    <a href="{{ settings.source_url }}">{{ tr("Source code") }}</a> ·
-    <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">{{ tr("Free software under the {name}, without warranty", name="GNU AGPL") }}</a></p>
+  </div>
+  {# The license requires this credit, the link to the source code and the word on the warranty: see NOTICE. #}
+  <p>{% if settings.contact %}{{ settings.contact }} · {% endif %}<a href="{{ HOME }}">MahjongNet</a> {{ tr("by its contributors") }} · <a href="{{ settings.source_url }}">{{ tr("Source code") }}</a> · <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">{{ tr("{name}, no warranty", name="GNU AGPL") }}</a></p>
 </footer>
 </body>
 </html>
