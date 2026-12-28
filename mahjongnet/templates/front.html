@@ -41,7 +41,7 @@
 {% endif %}
 <h2>{{ tr("Current and coming tournaments") }}</h2>
 {% if coming %}{{ tournament_list(coming) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
-<p><a class="button quiet" href="/log">{{ tr("Log of finished games") }}</a></p>
+<p class="actions"><a class="button quiet" href="/leaderboard">{{ tr("Leaderboard") }}</a> <a class="button quiet" href="/log">{{ tr("Log of finished games") }}</a></p>
 <p data-install><a class="button quiet" href="/install">{{ tr("Install the app") }}</a></p>
 {% if past %}
 <h2>{{ tr("Past tournaments") }}</h2>

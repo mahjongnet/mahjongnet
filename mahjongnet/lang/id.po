@@ -2691,3 +2691,42 @@ msgstr "Masing-masing {n} poin untuk {names}"
 
 msgid "Don't give it here if it was already entered with a hand at the table: it would count twice."
 msgstr "Jangan berikan di sini jika sudah dicatat bersama suatu tangan di meja, karena akan dihitung dua kali."
+
+msgid "All known players"
+msgstr "Semua pemain yang dikenal"
+
+msgid "Casual"
+msgstr "Santai"
+
+msgid "Each ruleset has its own list, because their points can't be compared."
+msgstr "Setiap aturan punya daftar sendiri karena poinnya tidak bisa dibandingkan."
+
+msgid "Leaderboards of clubs"
+msgstr "Papan peringkat klub"
+
+msgid "Next"
+msgstr "Berikutnya"
+
+msgid "No account"
+msgstr "Tanpa akun"
+
+msgid "Only those of this club count here."
+msgstr "Di sini hanya yang dari klub ini yang dihitung."
+
+msgid "People without an account are told apart by their names."
+msgstr "Orang tanpa akun dibedakan menurut namanya."
+
+msgid "Players of this server"
+msgstr "Pemain server ini"
+
+msgid "Points from finished tournaments and casual games."
+msgstr "Poin dari turnamen dan permainan santai yang sudah selesai."
+
+msgid "Previous"
+msgstr "Sebelumnya"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Whose points"
+msgstr "Poin siapa"

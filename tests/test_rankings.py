@@ -1,0 +1,99 @@
+"""Leaderboards of everyone's points: on the server, and in a club."""
+
+import re
+
+from sqlalchemy import select
+
+from mahjongnet import rankings
+from mahjongnet.db import SessionLocal
+from mahjongnet.models import CasualGame, Club, Entry, Tournament, User
+from test_casual import opened, send
+from test_play import WIN, event  # noqa: F401  (a fixture)
+
+
+def board(**options):
+    club = options.pop("club", None)
+    with SessionLocal() as db:
+        found = rankings.board(db, db.scalar(select(Club).where(Club.name == club)) if club else None, **options)
+        return [(line.rank, line.name, line.tournament, line.casual, line.total) for line in found.lines]
+
+
+def played(b, names, n, end=True, **values):
+    """A casual game with one hand, which the first wins from the second."""
+    path = opened(b, names, **values)
+    with SessionLocal() as db:
+        who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+    assert send(b, path, n, who=who, **WIN).status_code == 200
+    if end:
+        b.submit(f"{path}/end", ended="1")
+    return path
+
+
+def test_boards(event):  # noqa: F811
+    boss, sari = event.boss, event.browser("sari")
+    with SessionLocal() as db:                                       # one of the players has an account
+        t = db.get(Tournament, 1)
+        seats = [s.entry_id for s in sorted((s for s in t.rounds[0].seats if s.table == 1), key=lambda s: s.seat)]
+        entry, name = db.get(Entry, seats[1]), db.get(Entry, seats[0]).name
+        entry.user_id, club = db.scalar(select(User.id).where(User.username == "sari")), t.club.name
+        db.commit()
+    assert boss.post(f"{event.path}/round/1/table/1/hands", json={"id": "phone-hand-1", **WIN}, headers={"X-MahjongNet": "1"}).status_code == 200
+    assert board() == []                                             # it isn't over
+    boss.submit(f"{event.path}/round/1/close", sure="1")
+    boss.submit(f"{event.path}/finish", done="1")
+    assert board()[0] == (1, name, 210, None, 210) and (4, "sari", -160, None, -160) in board()
+    path = played(sari, ["@sari", name, "Joko", "Dewi"], 2, club="-")
+    assert board(local=True) == [(1, "sari", -160, 210, 50)]
+    # Somebody without an account is another person outside the club.
+    assert {(line[2], line[3]) for line in board() if line[1] == name} == {(210, None), (None, -160)}
+    assert board(club=club)[-1] == (4, "sari", -160, None, -160) and "Joko" not in str(board(club=club))
+    boss.submit(f"/c/{club}/people", username="sari", role="member")
+    played(sari, ["@sari", name, "Joko", "Dewi"], 3, club=club)
+    assert (1, "sari", -160, 210, 50) in [(1, *line[1:]) for line in board(club=club)] and [line[2:] for line in board(club=club) if line[1] == name] == [(210, -160, 50)]
+    # By casual points, those who have none are last, whichever way it's sorted.
+    down, up = board(by="casual"), board(by="casual", up=True)
+    assert down[0][:2] == (1, "sari") and up[0][3] == -160 and down[-1][3] is up[-1][3] is None and down[-1][0] is None
+    # A game that's played on after all doesn't count until it's over again.
+    sari.submit(f"{path}/end")
+    assert board(local=True) == [(1, "sari", -160, 210, 50)]
+    sari.submit(f"{path}/end", ended="1")
+    assert board(local=True) == [(1, "sari", -160, 420, 260)]
+    sari.submit(f"{path}/delete", sure="1")
+    assert board(local=True) == [(1, "sari", -160, 210, 50)]
+
+
+def test_pages(browser, monkeypatch):
+    budi, guest = browser("budi"), browser()
+    budi.submit("/new-club", title="Klub Bogor", name="bogor")
+    assert "There are none yet" in guest.get("/leaderboard").text and 'href="/leaderboard"' in guest.get("/").text
+    played(budi, ["@budi", "<b>Ani", "Joko", "Dewi"], 1, club="bogor")
+    played(budi, ["@budi", "Ani", "Joko", "Dewi"], 2, club="bogor")
+    played(budi, ["@budi", "Ani", "Joko", "Dewi"], 3, club="-", ruleset="orama-108", end=False)
+    page = guest.get("/leaderboard").text
+    assert "+420" in page and "&lt;b&gt;Ani" in page and "Klub Bogor" in page and 'href="/c/bogor/leaderboard"' in page and "ORAMA" not in page
+    assert 'aria-sort="descending"' in page and "Joko" not in guest.get("/leaderboard?players=local").text
+    links = [link.replace("&amp;", "&") for link in re.findall(r'<a href="(/leaderboard\?[^"]+)"', page)]
+    assert len(links) == 5 and all(guest.get(link).status_code == 200 for link in links)
+    assert 'aria-sort="ascending"' in guest.get(next(link for link in links if "by=total&order=up" in link)).text
+    assert guest.get('/leaderboard?players="><&rules=bridge&by=__class__&order=x').status_code == 200
+    club = guest.get("/c/bogor/leaderboard").text
+    assert "+420" in club and "Only those of this club" in club and guest.get("/c/nowhere/leaderboard").status_code == 404
+    monkeypatch.setattr(rankings, "PER_PAGE", 2)
+    first, second = guest.get("/leaderboard").text, guest.get("/leaderboard?page=2").text
+    assert "budi" in first and "page=2" in first and "budi</a>" not in second and "Previous" in second
+
+
+def test_the_ruleset_that_is_played_most(browser):
+    budi = browser("budi")
+    for n, rules in enumerate(("mcr", "orama-108", "orama-108"), 1):
+        path = opened(budi, ["@budi", "Ani", "Joko", "Dewi"], ruleset=rules)
+        with SessionLocal() as db:
+            who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+        assert send(budi, path, n, who=who, winner=0, discarder=None, points=10).status_code == 200
+        budi.submit(f"{path}/end", ended="1")
+    with SessionLocal() as db:
+        found = rankings.board(db)
+    assert (found.ruleset, list(found.rulesets)) == ("orama-108", ["mcr", "orama-108"]) and board()[0] == (1, "budi", None, 160, 160)
+    assert board(ruleset="mcr")[0][3] == 54
+    page = budi.get("/leaderboard?rules=mcr").text
+    assert 'aria-current="page">MCR' in page and "+54" in page

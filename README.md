@@ -17,6 +17,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - in ORAMA 108, note kongs, penalties and dead hands while a hand is played, or when it's over
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
+- compare everyone's points from tournaments and casual games, on the whole server or in a club
 - open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who
   plays between hands, until whoever opened it, or somebody who runs the club it is for, ends the game
 - install the site as an app on a phone or computer, without an app store. This needs HTTPS

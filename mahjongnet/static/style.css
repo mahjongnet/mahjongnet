@@ -115,6 +115,13 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .board tbody tr { border-top: 1px solid var(--rule); }
 .board .rank { font-weight: 700; color: var(--link); }
 .board .round { display: inline-block; margin-right: .7rem; font-weight: 400; }
+.ranking th, .ranking td { padding-inline: .35rem; }
+.ranking th:nth-child(2) { width: auto; }
+.ranking thead a { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; min-height: 44px; gap: 0 .2rem; }
+.ranking [aria-sort] a { font-weight: 700; color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--rule); border-radius: .6rem; background: var(--sheet); text-decoration: none; }
+.tabs [aria-current] { background: var(--link); color: var(--link-ink); border-color: var(--link); font-weight: 600; }
 .scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; font-variant-numeric: tabular-nums; }
 .scores > div { background: var(--wash); border-radius: .5rem; padding: .4rem .3rem; text-align: center; min-width: 0; }
 .scores span { display: block; font-size: .8rem; }

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import club_list %}
+{% block title %}{{ tr("Leaderboard") }} · {{ club.title if club else settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ club.path if club else "/" }}">{{ club.title if club else tr("Front page") }}</a></p>
+<h1>{{ tr("Leaderboard") }}</h1>
+{% if not club %}
+<nav class="tabs" aria-label="{{ tr("Whose points") }}">
+  <a href="{{ address(players="all") }}"{% if players == "all" %} aria-current="page"{% endif %}>{{ tr("All known players") }}</a>
+  <a href="{{ address(players="local") }}"{% if players == "local" %} aria-current="page"{% endif %}>{{ tr("Players of this server") }}</a>
+</nav>
+{% endif %}
+{% if board.rulesets|length > 1 %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in board.rulesets %}<a href="{{ address(rules=key) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ RULESETS[key] }}</a>{% endfor %}
+</nav>
+{% elif board.rulesets %}<p>{{ RULESETS[board.ruleset] }}</p>{% endif %}
+{% if board.lines %}
+<table class="board ranking">
+  <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
+    {% for key, label in (("tournament", tr("Tournament")), ("casual", tr("Casual")), ("total", tr("Total"))) %}
+    <th scope="col"{% if key == by %} aria-sort="{{ "ascending" if order == "up" else "descending" }}"{% endif %}>
+      <a href="{{ address(by=key, order="up" if key == by and order == "down" else "down") }}">{{ label }}<span aria-hidden="true">{{ "▲" if key == by and order == "up" else "▼" if key == by else "↕" }}</span></a></th>
+    {% endfor %}</tr></thead>
+  <tbody>
+    {% for line in board.lines %}
+    <tr><td class="rank">{{ line.rank or "–" }}</td>
+      <th scope="row">{% if line.user %}<a href="{{ line.user.path if line.user.local else line.user.ap_id }}">{{ line.name }}</a>{% else %}{{ line.name }}{% endif %}
+        {% if line.user and not line.user.local %}<span class="meta">@{{ line.user.username }}@{{ line.user.domain }}</span>
+        {% elif not line.user %}<span class="meta">{{ tr("No account") }}{% if line.club and not club %} · {{ line.club.title }}{% endif %}</span>{% endif %}</th>
+      {% for key in ("tournament", "casual", "total") %}<td>{% if key == by %}<strong>{{ line[key]|signed }}</strong>{% else %}{{ line[key]|signed }}{% endif %}</td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if page > 1 or board.more %}
+<p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ address(page=page - 1) }}">{{ tr("Previous") }}</a>{% endif %}
+  {% if board.more %}<a class="button quiet" href="{{ address(page=page + 1) }}">{{ tr("Next") }}</a>{% endif %}</p>
+{% endif %}
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+<p class="hint">{{ tr("Points from finished tournaments and casual games.") }}
+  {% if club %}{{ tr("Only those of this club count here.") }}{% endif %}
+  {{ tr("Each ruleset has its own list, because their points can't be compared.") }}
+  {% if club or players == "all" %}{{ tr("People without an account are told apart by their names.") }}{% endif %}</p>
+{% if not club and clubs %}
+<h2>{{ tr("Leaderboards of clubs") }}</h2>
+{{ club_list(clubs, "/leaderboard") }}
+{% endif %}
+{% endblock %}

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import accounts, casual, clubs, invites, logos, ratelimit, tournaments, urls, watching
+from .. import accounts, casual, clubs, invites, logos, rankings, ratelimit, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -64,6 +65,24 @@ def _points(game: CasualGame) -> dict[int, int]:
 def log_page(request: Request, page: int = Query(1, ge=1, le=100_000), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     records, more = watching.log(db, page)
     return render(request, "log.html", user, records=records, page=page, more=more)
+
+
+def _rankings(request: Request, user: User | None, db: Session, club: Club | None, players: str, rules: str, by: str, order: str, page: int, **more):
+    by, up = by if by in rankings.COLUMNS else "total", order == "up"
+    found = rankings.board(db, club, players == "local", rules, by, up, page)
+    now = ({} if club else {"players": players}) | {"rules": found.ruleset, "by": by, "order": "up" if up else "down"}
+
+    def address(**changes) -> str:
+        """The same page with something else chosen, from its first part on."""
+        return f"{request.url.path}?{urlencode(now | changes)}"
+    return render(request, "rankings.html", user, club=club, players=players, board=found, by=by, order=now["order"], page=page, address=address, **more)
+
+
+@router.get("/leaderboard")
+def leaderboard_page(request: Request, players: str = "all", rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000),
+                     user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
+    return _rankings(request, user, db, None, "local" if players == "local" else "all", rules, by, order, page, clubs=everyone)
 
 
 @router.get("/register")
@@ -251,6 +270,12 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
         return ap(serialize.club_actor(club))
     role = clubs.role(club, user)
     return render(request, "club.html", user, club=club, role=role, open_games=casual.open_in(db, club) if role else [])
+
+
+@router.get("/c/{name}/leaderboard")
+def club_leaderboard(request: Request, rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000), club: Club = Depends(a_club),
+                     user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    return _rankings(request, user, db, club, "all", rules, by, order, page)
 
 
 @router.get("/c/{name}/settings")

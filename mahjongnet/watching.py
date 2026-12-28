@@ -49,13 +49,19 @@ def now(db: Session) -> Now:
                db.scalars(select(CasualGame).where(CasualGame.ended_at.is_(None), _recent()).order_by(CasualGame.id.desc()).limit(MOST_NOW)).all())
 
 
-def log(db: Session, page: int = 1) -> tuple[list[Record], bool]:
-    """The latest first, and whether there are more. Casual games count once they've been left alone for a day, too, unless nobody played a hand."""
+def over():
+    """A subquery of everything that's over: whether it's `casual`, its `id`, and `at` what time. Casual games count once they've been left alone
+    for a day, too, unless nobody played a hand."""
     last = select(func.max(CasualHand.created_at)).where(CasualHand.game_id == CasualGame.id, CasualHand.removed.is_(False)).correlate(CasualGame).scalar_subquery()
     games = select(literal(True).label("casual"), CasualGame.id.label("id"), func.coalesce(CasualGame.ended_at, last).label("at")).where(
         last.is_not(None), CasualGame.ended_at.is_not(None) | ~_recent())
     finished = select(literal(False).label("casual"), Tournament.id.label("id"), Tournament.finished_at.label("at")).where(Tournament.finished_at.is_not(None))
-    every = union_all(games, finished).subquery()
+    return union_all(games, finished).subquery()
+
+
+def log(db: Session, page: int = 1) -> tuple[list[Record], bool]:
+    """The latest first, and whether there are more."""
+    every = over()
     found = db.execute(select(every).order_by(every.c.at.desc(), every.c.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
     records = []
     for row in found[:PER_PAGE]:

@@ -11,6 +11,7 @@
   {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>{% endif %}
   {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a>{% endif %}</p>
 {% endif %}
+<p><a class="button quiet" href="{{ club.path }}/leaderboard">{{ tr("Leaderboard") }}</a></p>
 <h2>{{ tr("Tournaments") }}</h2>
 {% if club.tournaments %}{{ tournament_list(club.tournaments, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% if open_games %}
