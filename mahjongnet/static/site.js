@@ -23,12 +23,14 @@ const Site = {
       if (response.status === 304 || !response.ok) return response.status < 500;
       const page = new DOMParser().parseFromString(await response.text(), "text/html");
       if (!force && parts.some(Site.busy)) return true;                // the stamp stays old, so it's tried again
+      const settle = Site.hold(document.elementFromPoint(innerWidth / 2, innerHeight / 2));
       for (const part of parts) {
         const now = page.querySelector(`[data-live="${part.dataset.live}"]`);
         if (now) part.replaceWith(document.adoptNode(now));
       }
+      Site.times();
+      settle();
     } catch { return false; }
-    Site.times();
     Clock.tick();
     document.dispatchEvent(new Event("refreshed"));
     return true;
@@ -45,6 +47,60 @@ const Site = {
     } catch { /* later */ }
   },
 };
+/* Nothing moves away from under a finger. Only some browsers see to that themselves, and not always, so style.css turns theirs off. */
+Object.assign(Site, {
+  held: null,                                                        // what puts the page back after a tap, unless something means to scroll
+  /* Where an element is on the screen. The function that's returned scrolls it back there. If it's gone by then, what was around it counts. */
+  hold(el) {
+    const around = [];
+    for (; el && el !== document.body; el = el.parentElement) around.push([el, el.getBoundingClientRect().top]);
+    return () => {
+      const [found, top] = around.find(([one]) => one.isConnected && one.getClientRects().length) || [];
+      const moved = found ? found.getBoundingClientRect().top - top : 0;
+      if (Math.abs(moved) >= 1) scrollBy({top: moved, behavior: "instant"});
+    };
+  },
+  tapped({target}) {
+    const el = target.closest("label, button, summary, select, input, a") || target;
+    if (el.closest("#so-far, .preview")) return;                     // they stay in sight anyway
+    const held = Site.held ||= Site.hold(el);                        // a label's tap is followed by one of its box
+    const back = () => {
+      if (Site.held !== held) return;
+      Site.held = null;
+      held();
+    };
+    requestAnimationFrame(back);                                     // before anything is drawn, or
+    setTimeout(back);                                                // if that takes long: a later tap has a place of its own
+  },
+  /* A form that leads back to the same page: that opens where the reader was, instead of at its top. */
+  leaving(event) {
+    const form = event.target, action = form.getAttribute("action");
+    if (event.defaultPrevented || form.method !== "post" || form.closest("header")) return;
+    const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === action);
+    const place = {path: location.pathname, at: Date.now(), action, n: same.indexOf(form), top: (form.closest("details") || form).getBoundingClientRect().top, scroll: scrollY};
+    try { sessionStorage.setItem("mahjongnet:place", JSON.stringify(place)); } catch { /* then it opens at its top */ }
+  },
+  arrived() {
+    let place = null;
+    try {
+      place = JSON.parse(sessionStorage.getItem("mahjongnet:place"));
+      sessionStorage.removeItem("mahjongnet:place");
+    } catch { /* as above */ }
+    if (!place?.scroll || place.path !== location.pathname || Date.now() - place.at > 20000 || document.querySelector("main .flash.error:not([hidden])")) return;
+    const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === place.action), form = same[Math.min(place.n, same.length - 1)];
+    const el = form && (form.closest("details") || form);
+    scrollTo({top: el?.getClientRects().length ? scrollY + el.getBoundingClientRect().top - place.top : place.scroll, behavior: "instant"});
+    for (const says of document.querySelectorAll("main > .flash")) {  // what it says is at the top, so it's shown here too for a while
+      if (says.getBoundingClientRect().bottom > 0) continue;
+      const copy = says.cloneNode(true);
+      copy.removeAttribute("role");
+      copy.setAttribute("aria-hidden", "true");
+      copy.classList.add("float");
+      document.body.append(copy);
+      setTimeout(() => copy.remove(), 6000);
+    }
+  },
+});
 /* What's left of a round's time. The server's clock counts, as a phone's or a TV's can be wrong. */
 const Clock = {
   ahead: 0,                                                          // how far this device's clock is ahead of the server's, in ms
@@ -149,6 +205,10 @@ function looks() {
     for (const button of menu.querySelectorAll("[name=preset]")) button.toggleAttribute("aria-current", button.value === value);
   }
   menu.querySelector("[data-save]").hidden = true;
+  menu.parentElement.addEventListener("toggle", () => {              // it opens at the very end of the page, so below the screen
+    const {top, bottom} = menu.parentElement.getBoundingClientRect();
+    if (menu.parentElement.open && bottom > innerHeight) scrollBy({top: Math.min(top, bottom - innerHeight), behavior: "instant"});
+  });
   if (root.dataset.mode) bar();
   menu.addEventListener("submit", event => {
     event.preventDefault();
@@ -298,6 +358,8 @@ function logo(form) {
     button.disabled = false;
   });
 }
+document.addEventListener("click", Site.tapped, true);
+document.addEventListener("submit", Site.leaving);
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-logo]").forEach(logo);
   showInstall();
@@ -313,6 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-suggest]").forEach(suggest);
   looks();
   Site.times();
+  Site.arrived();
   if (document.querySelector("[data-stamp]")) {
     if (!document.body.classList.contains("screen")) setInterval(() => document.hidden || Site.refresh(), 10000);            // a big screen asks more often
     if (document.querySelector(".clock")) Site.refresh();             // for the server's time

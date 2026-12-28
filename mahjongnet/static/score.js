@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("kongs-differ").hidden = noted[0] + noted[1] === 0 || Tiles.left(tiles) !== 0 || String(noted) === String(counted);
     $("kongs-differ").textContent = say(texts.differ, {n: noted[0] + noted[1], m: counted[0] + counted[1]});
   }
-  $("to-notes")?.addEventListener("click", () => { $("notes").open = true; update(); scrollBy({top: step("extras").getBoundingClientRect().top - $("so-far").offsetHeight}); });
+  $("to-notes")?.addEventListener("click", () => { $("notes").open = true; update(); Site.held = null; scrollBy({top: step("extras").getBoundingClientRect().top - $("so-far").offsetHeight}); });
 
   /* Kongs, fouls and dead hands, for each seat. */
   function extras() {
@@ -700,13 +700,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const finished = name => ready(name) && (!SEEN.includes(name) || seen.has(name));
   const missing = () => pages().find(name => name !== "check" && !finished(name));
 
-  /* Shows a page from its start, so that nobody has to scroll to its question. */
+  /* Shows a page from its start, so that nobody has to scroll to its question. Nothing moves if all of it is in sight already. */
   function open(name) {
     clearTimeout(moving);
     page = name;
     update();
-    const top = form.getBoundingClientRect().top;
-    if (page !== "winner" || top < 0) scrollBy({top});
+    const {top, bottom} = form.getBoundingClientRect();
+    if (top < 0 || page !== "winner" && bottom > innerHeight) scrollBy({top, behavior: "instant"});
+    Site.held = null;
     const title = [...form.querySelectorAll("legend, h3, h4, #preview-value")].find(el => el.offsetParent);
     if (title) { title.tabIndex = -1; title.focus({preventScroll: true}); }
   }
@@ -1141,6 +1142,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (paged) { seen = new Set(SEEN); page = "check"; }
       update();
       form.scrollIntoView();
+      Site.held = null;
     } else if (remove && confirm(texts.remove)) {
       const {id, revision} = JSON.parse(remove);
       const problem = await change(`${path}/hands/${id}/remove`, {revision});
