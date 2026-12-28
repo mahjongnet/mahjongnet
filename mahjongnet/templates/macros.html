@@ -284,6 +284,8 @@
 {%- elif e.what == "added" %}{{ tr("Hand {n} was entered by somebody else than who opened the table", n=e.hand) if e.hand else tr("A hand that was removed later was entered") }}
 {%- elif e.what == "seats" %}{{ tr("The players or their seats were changed") }}
 {%- elif e.what == "renamed" %}{{ tr("{old} is now called {new}", old=d.before, new=d.after) }}
+{%- elif e.what == "linked" %}{{ tr("The guest {name} now has the account {account}", name=d.name, account="@" ~ d.account) }}
+{%- elif e.what == "unlinked" %}{{ tr("{name} is a guest again, without the account {account}", name=d.name, account="@" ~ d.account) }}
 {%- elif e.what == "club" %}{{ tr("The club was changed: {old} → {new}", old=d.before or tr("No club"), new=d.after or tr("No club")) }}
 {%- elif e.what == "ended" %}{{ tr("The game was ended") }}
 {%- elif e.what == "reopened" %}{{ tr("The game was opened again") }}

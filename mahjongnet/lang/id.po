@@ -4495,3 +4495,99 @@ msgstr "{n} kemenangan"
 
 msgid "{n}% of these won"
 msgstr "{n}% di antaranya menang"
+
+msgid "Guests' results"
+msgstr "Hasil tamu"
+
+msgid "{n} casual game"
+msgstr "{n} sesi santai"
+
+msgid "{n} casual games"
+msgstr "{n} sesi santai"
+
+msgid "Account of this person"
+msgstr "Akun orang ini"
+
+msgid "Their games"
+msgstr "Sesi dan turnamennya"
+
+msgid "Take out the ticks where it was somebody else with the same name."
+msgstr "Hapus centang jika itu orang lain dengan nama yang sama."
+
+msgid "Number {n}"
+msgstr "Nomor {n}"
+
+msgid "View"
+msgstr "Lihat"
+
+msgid "This name is there more than once. Tick the right one."
+msgstr "Nama ini ada lebih dari sekali. Centang yang benar."
+
+msgid "Send them a message about it, in your name"
+msgstr "Kirim pesan pemberitahuan kepadanya atas nama Anda"
+
+msgid "The games then count in their profile, statistics and leaderboards, and everyone can see in the change log what you did. You can undo it."
+msgstr "Hasilnya lalu masuk ke profil, statistik, dan klasemennya, dan semua orang bisa melihat perubahan ini di catatan perubahan. Anda bisa membatalkannya."
+
+msgid "Give the results to this account"
+msgstr "Berikan hasilnya ke akun ini"
+
+msgid "Has a guest made an account? Pick their name, and give their old results to the account."
+msgstr "Ada tamu yang sudah membuat akun? Pilih namanya, lalu berikan hasil lamanya ke akun itu."
+
+msgid "These are the guests of tables that you opened without a club. For a club's games, its organizers do this in the club settings."
+msgstr "Ini tamu dari meja yang Anda buka tanpa klub. Untuk sesi milik klub, panitia melakukannya di pengaturan klub."
+
+msgid "Given to accounts"
+msgstr "Sudah diberikan ke akun"
+
+msgid "Undo"
+msgstr "Batalkan"
+
+msgid "Has a guest made an account? Give them their old results"
+msgstr "Ada tamu yang sudah membuat akun? Berikan hasil lamanya"
+
+msgid "The guest {name} now has the account {account}"
+msgstr "Tamu {name} sekarang memakai akun {account}"
+
+msgid "{name} is a guest again, without the account {account}"
+msgstr "{name} kembali menjadi tamu, tanpa akun {account}"
+
+msgid "Take your account out of this tournament"
+msgstr "Lepaskan akun Anda dari turnamen ini"
+
+msgid "Your account is no longer in this tournament."
+msgstr "Akun Anda tidak lagi terhubung ke turnamen ini."
+
+msgid "Pick at least one game."
+msgstr "Pilih setidaknya satu sesi atau turnamen."
+
+msgid "These games have changed. Look at them again first."
+msgstr "Data ini sudah berubah. Periksa lagi dahulu."
+
+msgid "{n} game now belongs to {account}."
+msgstr "{n} hasil sekarang milik {account}."
+
+msgid "{n} games now belong to {account}."
+msgstr "{n} hasil sekarang milik {account}."
+
+msgid "{n} game was left out, because {account} is in it already."
+msgstr "{n} hasil dilewati karena {account} sudah ada di dalamnya."
+
+msgid "{n} games were left out, because {account} is in them already."
+msgstr "{n} hasil dilewati karena {account} sudah ada di dalamnya."
+
+msgid "The message couldn't be sent."
+msgstr "Pesannya tidak bisa dikirim."
+
+msgid "{n} game belongs to a guest again."
+msgstr "{n} hasil kembali menjadi milik tamu."
+
+msgid "{n} games belong to a guest again."
+msgstr "{n} hasil kembali menjadi milik tamu."
+
+msgid "I've given {n} game that you played as the guest “{name}” to your account. If one isn't yours, you can take your account out on the game's page."
+msgstr "Saya sudah memasukkan {n} hasil Anda sebagai tamu “{name}” ke akun Anda. Jika ada yang bukan milik Anda, lepaskan akun Anda di halaman sesi atau turnamen itu."
+
+msgid "I've given {n} games that you played as the guest “{name}” to your account. If one isn't yours, you can take your account out on the game's page."
+msgstr "Saya sudah memasukkan {n} hasil Anda sebagai tamu “{name}” ke akun Anda. Jika ada yang bukan milik Anda, lepaskan akun Anda di halaman sesi atau turnamen itu."

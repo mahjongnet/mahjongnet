@@ -155,8 +155,12 @@ def _start(db: Session, game: CasualGame, user: User, even_if_ended: bool = Fals
         raise ServiceError(why_not(game, user), 403)
 
 
+def new_stamp() -> str:
+    return secrets.token_hex(4)
+
+
 def _save(db: Session, game: CasualGame) -> None:
-    game.stamp = secrets.token_hex(4)
+    game.stamp = new_stamp()
     db.commit()
 
 
@@ -290,15 +294,16 @@ def leave(db: Session, game: CasualGame, user: User) -> None:
     """Somebody takes their account out of a game that they were put into. Their name stays, as a guest's."""
     for player in game.players:
         if player.user_id == user.id:
-            player.name, player.user = _free_name(game, player), None
+            player.name, player.user = free_name(game, player, changelog.forget(game, user) or player.label), None
     _save(db, game)
 
 
-def _free_name(game: CasualGame, player: CasualPlayer) -> str:
+def free_name(game: CasualGame, player: CasualPlayer, wanted: str) -> str:
+    """For a guest, such as "Joko (2)" if there's another one called that."""
     taken = {p.name.casefold() for p in game.players if p is not player and p.user_id is None}
-    name, n = player.label[:60], 2
+    name, n = wanted[:60], 2
     while name.casefold() in taken:
-        name, n = f"{player.label[:55]} ({n})", n + 1
+        name, n = f"{wanted[:55]} ({n})", n + 1
     return name
 
 

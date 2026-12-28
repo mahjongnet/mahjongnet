@@ -428,7 +428,7 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
 @router.get("/c/{name}/leaderboard")
 def club_leaderboard(request: Request, rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000), club: Club = Depends(a_club),
                      user: User | None = Depends(current_user), db: Session = Depends(get_db)):
-    return _rankings(request, user, db, club, "all", rules, by, order, page)
+    return _rankings(request, user, db, club, "all", rules, by, order, page, runs_it=clubs.role(club, user) == "organizer")
 
 
 @router.get("/c/{name}/settings")
@@ -676,6 +676,13 @@ def sign_up(request: Request, name: str = Form(""), t: Tournament = Depends(a_to
 def cancel_sign_up(request: Request, t: Tournament = Depends(a_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
     tournaments.cancel(db, t, user)
     flash(request, tr("You aren't on the list any more."))
+    return go(t.path)
+
+
+@router.post("/tournament/{tid}/leave", dependencies=FORM)
+def take_account_out(request: Request, t: Tournament = Depends(a_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    tournaments.leave(db, t, user)
+    flash(request, tr("Your account is no longer in this tournament."))
     return go(t.path)
 
 

@@ -104,6 +104,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/static/zung_jung.js`, `mcr.js`, `riichi.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/rankings.py`, `statistics.py` | Everyone's points from finished games, and how somebody plays |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
+| `mahjongnet/guests.py` | Giving a guest's old results to the account that they have by now |
 | `mahjongnet/web/sharing.py`, `static/share.js` | The picture of a game's results |
 | `mahjongnet/templates/screen.html`, `static/screen.js` | A tournament's big screen: the clock, the seating and the leaderboard on a TV |
 | `mahjongnet/ap/` | What other servers see |

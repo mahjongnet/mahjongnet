@@ -36,6 +36,7 @@
       <button class="small danger" name="role" value="">{{ tr("Remove") }}</button></form></details></li>
   {% endfor %}
 </ul>
+<p><a href="{{ club.path }}/guests">{{ tr("Has a guest made an account? Give them their old results") }}</a></p>
 <form class="card" method="post" action="{{ club.path }}/people">{{ token(csrf) }}
   <h3>{{ tr("Add somebody") }}</h3>
   <p class="hint">{{ tr("If they don't have an account yet, send them an invitation instead.") }} <a href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a></p>

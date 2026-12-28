@@ -214,7 +214,7 @@ _list = threading.Lock()
 
 
 @contextmanager
-def _alone(db: Session) -> Iterator[None]:
+def alone(db: Session) -> Iterator[None]:
     """One change to a list of players at a time, as many people may sign up at once. Everything is read again."""
     with _list:
         db.rollback()
@@ -234,7 +234,7 @@ def entry_of(t: Tournament, user: User | None) -> Entry | None:
 
 def sign_up(db: Session, t: Tournament, user: User | None, name: str) -> Entry:
     """Someone puts themselves on the list."""
-    with _alone(db):
+    with alone(db):
         if not signup_open(t):
             raise ServiceError(tr("Sign-up for this tournament is closed. Ask the organizers."), 403)
         if t.signup == "accounts" and user is None:
@@ -257,7 +257,7 @@ def sign_up(db: Session, t: Tournament, user: User | None, name: str) -> Entry:
 
 def cancel(db: Session, t: Tournament, user: User) -> None:
     """Someone takes themselves off the list again."""
-    with _alone(db):
+    with alone(db):
         entry = entry_of(t, user)
         if entry is None:
             raise ServiceError(tr("You aren't on the list."), 409)
@@ -268,13 +268,24 @@ def cancel(db: Session, t: Tournament, user: User) -> None:
         db.commit()
 
 
+def leave(db: Session, t: Tournament, user: User) -> None:
+    """Somebody takes their account out of a tournament that has started. Their name and results stay, as a guest's."""
+    with alone(db):
+        entry = entry_of(t, user)
+        if entry is None or not t.started:
+            raise ServiceError(tr("That can't be done."), 409)
+        entry.user = None
+        changelog.forget(t, user)
+        db.commit()
+
+
 def add_players(db: Session, t: Tournament, who: str, text: str) -> tuple[int, list[str], bool]:
     """One on each line, numbered or not. @name is somebody with an account here. How many there were, which names are now there twice, and whether a draft was lost."""
     names = [clean_line(re.sub(r"^\s*(?:\d+\s*[.)]|[-*•])\s*", "", line), 60) for line in text[:100_000].splitlines()]
     names = [name for name in names if name]
     if not names:
         raise ServiceError(tr("Write at least one name."))
-    with _alone(db):
+    with alone(db):
         people = [accounts.find(db, name) if name.startswith("@") else None for name in names]
         if unknown := [name for name, user in zip(names, people) if name.startswith("@") and user is None]:
             raise ServiceError(tr("There's no account called {name} on this server. For a guest, leave out the @.", name=", ".join(unknown[:10])))
@@ -410,7 +421,7 @@ def _expect(t: Tournament, number: int, here: Round | None) -> None:
 
 def draw(db: Session, t: Tournament, number: int, how: str) -> Round:
     """Prepare the next round, or prepare it again. Nobody can sign up in the middle of it."""
-    with _alone(db):
+    with alone(db):
         return _draw(db, t, number, how)
 
 

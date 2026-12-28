@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from .models import CasualGame, CasualHand, Edit, GameTable, Hand, Tournament
+from .models import CasualGame, CasualHand, Edit, GameTable, Hand, Tournament, User
 
 PAGE = 100
 
@@ -80,3 +80,11 @@ def of_tournament(t: Tournament) -> list[Entry]:
 def note(game: Tournament | CasualGame, who: str, what: str, round: int | None = None, table: int | None = None, **data) -> None:
     """The caller commits."""
     game.edits.append(Edit(who=who, what=what, round=round, table=table, data=data))
+
+
+def forget(game: Tournament | CasualGame, user: User) -> str:
+    """Somebody took their account out, so the log doesn't say any more that a guest is them. The guest's name, if it did. The caller commits."""
+    theirs = [e for e in game.edits if e.what in ("linked", "unlinked") and e.data["user"] == user.id]
+    for edit in theirs:
+        game.edits.remove(edit)
+    return theirs[-1].data["name"] if theirs and theirs[-1].what == "linked" else ""

@@ -90,6 +90,12 @@
   {% endfor %}
 </ol>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if me and t.started %}
+<details class="more"><summary>{{ tr("Take your account out of this tournament") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/leave">{{ token(csrf) }}
+    <p>{{ tr("Your name stays in the scores, like a guest's, but it no longer leads to your account.") }}</p>
+    <button class="quiet">{{ tr("Take my account out") }}</button></form></details>
+{% endif %}
 <h2>{{ tr("Rules") }}</h2>
 <dl class="rules">
   <dt>{{ tr("Ruleset") }}</dt><dd>{{ ruleset_name(t.ruleset) }} · <a href="/patterns/{{ t.ruleset }}?back={{ t.path }}">{{ tr("Patterns") }}</a></dd>

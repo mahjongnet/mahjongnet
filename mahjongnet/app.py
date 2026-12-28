@@ -25,6 +25,7 @@ from .lang import tr
 from .web.admin_routes import router as admin_router
 from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
+from .web.guest_routes import router as guest_router
 from .web.message_routes import router as message_router
 from .web.play_routes import router as play_router
 from .web.routes import router as web_router
@@ -97,6 +98,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_router)
     app.include_router(web_router)
     app.include_router(play_router)
+    app.include_router(guest_router)                                 # before /play/{code}
     app.include_router(casual_router)
     app.include_router(message_router)
 

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Guests' results") }} · {{ club.title if club else settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
+{% macro count(g) %}{% if g.games %}{{ many("{n} casual game", "{n} casual games", g.games) }}{% endif %}{% if g.games and g.tournaments %} · {% endif %}{% if g.tournaments %}{{ many("{n} tournament", "{n} tournaments", g.tournaments) }}{% endif %}{% endmacro %}
+{% block content %}
+{% if guest %}
+<p class="back"><a href="{{ path }}">{{ tr("Guests' results") }}</a></p>
+<h1>{{ guest.name }}</h1>
+<form class="card" method="post" action="{{ path }}">{{ token(csrf) }}<input type="hidden" name="guest" value="{{ guest.name }}">
+  <label>{{ tr("Account of this person") }} <input name="account" value="{{ account }}" required maxlength="80" placeholder="@sari"{{ suggests() }}></label>
+  <fieldset><legend>{{ tr("Their games") }}</legend>
+    <p class="hint">{{ tr("Take out the ticks where it was somebody else with the same name.") }}</p>
+    {% for p in guest.places %}
+    <label class="choice"><input type="checkbox" name="key" value="{{ p.key }}"{% if (p.key in picked if picked is not none else not p.twice) %} checked{% endif %}>
+      <span>{% if p.casual %}{{ tr("With {names}", names=p.others|join(", ")) }}{% else %}{{ p.of.name }} · {{ tr("Number {n}", n=p.who.number) }}{% endif %}
+        <span class="meta">{{ p.day.isoformat()|day }} · {{ ruleset_name(p.of.ruleset) }} · <a href="{{ p.of.path }}">{{ tr("View") }}</a></span>
+        {% if p.twice %}<span class="meta">{{ tr("This name is there more than once. Tick the right one.") }}</span>{% endif %}</span></label>
+    {% endfor %}</fieldset>
+  <label class="choice"><input type="checkbox" name="tell" value="1"{% if tell %} checked{% endif %}> <span>{{ tr("Send them a message about it, in your name") }}</span></label>
+  <p class="hint">{{ tr("The games then count in their profile, statistics and leaderboards, and everyone can see in the change log what you did. You can undo it.") }}</p>
+  <button>{{ tr("Give the results to this account") }}</button></form>
+{% else %}
+<p class="back"><a href="{{ club.path if club else "/play" }}">{{ club.title if club else tr("Casual play") }}</a></p>
+<h1>{{ tr("Guests' results") }}</h1>
+<p>{{ tr("Has a guest made an account? Pick their name, and give their old results to the account.") }}</p>
+{% if not club %}<p class="hint">{{ tr("These are the guests of tables that you opened without a club. For a club's games, its organizers do this in the club settings.") }}</p>{% endif %}
+{% if guests %}
+<ul class="list">{% for g in guests %}
+  <li><a href="{{ path }}?guest={{ g.name|urlencode }}"><strong>{{ g.name }}</strong> <span class="meta">{{ count(g) }} · {{ g.places[0].day.isoformat()|day }}</span></a></li>{% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if joined %}
+<h2>{{ tr("Given to accounts") }}</h2>
+<ul class="list">{% for one in joined %}
+  <li><a href="{{ one.user.path }}"><strong>{{ one.name }} → {{ one.user.label }}</strong> <span class="meta">@{{ one.user.username }} · {{ many("{n} game", "{n} games", one["keys"]|length) }} · {{ one.at.date().isoformat()|day }}</span></a>
+    <form method="post" action="{{ path }}/separate">{{ token(csrf) }}{% for key in one["keys"] %}<input type="hidden" name="key" value="{{ key }}">{% endfor %}<button class="small quiet">{{ tr("Undo") }}</button></form></li>{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+{% endblock %}

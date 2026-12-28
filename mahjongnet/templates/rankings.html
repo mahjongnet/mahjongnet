@@ -41,6 +41,7 @@
   {% if club %}{{ tr("Only those of this club count here.") }}{% endif %}
   {{ tr("Each ruleset has its own list, because their points can't be compared.") }}
   {% if club or players == "all" %}{{ tr("People without an account are told apart by their names.") }}{% endif %}</p>
+{% if runs_it %}<p><a href="{{ club.path }}/guests">{{ tr("Has a guest made an account? Give them their old results") }}</a></p>{% endif %}
 {% if not club and clubs %}
 <h2>{{ tr("Leaderboards of clubs") }}</h2>
 {{ club_list(clubs, "/leaderboard") }}
