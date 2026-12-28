@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import secrets
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, ForeignKey, Text, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import JSON, ForeignKey, Text, UniqueConstraint, event
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from .config import settings
 from .db import Base
@@ -110,8 +111,11 @@ class Tournament(Base):
     ranking: Mapped[dict] = mapped_column(JSON)                      # the options of scoring.standings
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    finished_at: Mapped[datetime | None]
+    stamp: Mapped[str] = mapped_column(default="")                   # another one after each change: see _stamp
 
     club: Mapped[Club] = relationship(back_populates="tournaments")
+    codes: Mapped[list[TableCode]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="TableCode.number")
     entries: Mapped[list[Entry]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Entry.number")
     rounds: Mapped[list[Round]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Round.number")
 
@@ -131,6 +135,11 @@ class Tournament(Base):
     @property
     def started(self) -> list[Round]:
         return [r for r in self.rounds if r.started_at]
+
+    @property
+    def open_round(self) -> Round | None:
+        """The round that's being played."""
+        return next((r for r in self.rounds if r.started_at and not r.closed_at), None)
 
 
 class Entry(Base):
@@ -157,9 +166,12 @@ class Round(Base):
     number: Mapped[int]
     seating: Mapped[str]                                             # how it was drawn
     started_at: Mapped[datetime | None]                              # until then only officials see it
+    closed_at: Mapped[datetime | None]                               # from then on only officials change its scores
 
     tournament: Mapped[Tournament] = relationship(back_populates="rounds")
     seats: Mapped[list[Seat]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="Seat.table, Seat.seat")
+    game_tables: Mapped[list[GameTable]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="GameTable.number")
+    penalties: Mapped[list[Penalty]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="Penalty.id")
 
     @property
     def tables(self) -> list[list[Seat]]:
@@ -189,3 +201,145 @@ class Seat(Base):
 
     round: Mapped[Round] = relationship(back_populates="seats")
     entry: Mapped[Entry] = relationship(back_populates="seats")
+
+
+class TableCode(Base):
+    """What the QR code on a table leads to. It's the same in every round, so that it's printed once."""
+    __tablename__ = "table_codes"
+    __table_args__ = (UniqueConstraint("tournament_id", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tournament_id: Mapped[int] = mapped_column(ForeignKey("tournaments.id"))
+    number: Mapped[int]
+    code: Mapped[str] = mapped_column(unique=True)
+
+    tournament: Mapped[Tournament] = relationship(back_populates="codes")
+
+
+class GameTable(Base):
+    """A table in a round that has started."""
+    __tablename__ = "game_tables"
+    __table_args__ = (UniqueConstraint("round_id", "number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    round_id: Mapped[int] = mapped_column(ForeignKey("rounds.id"))
+    number: Mapped[int]
+    scorer_id: Mapped[int | None] = mapped_column(ForeignKey("entries.id"))
+    scorer_key: Mapped[str | None]                                   # the scorer's phone has the same one
+    done_at: Mapped[datetime | None]                                 # when they said they were finished
+    version: Mapped[int] = mapped_column(default=0)
+
+    round: Mapped[Round] = relationship(back_populates="game_tables")
+    scorer: Mapped[Entry | None] = relationship()
+    all_hands: Mapped[list[Hand]] = relationship(back_populates="table", cascade="all, delete-orphan", order_by="Hand.id")
+    flags: Mapped[list[Flag]] = relationship(back_populates="table", cascade="all, delete-orphan", order_by="Flag.id")
+
+    @property
+    def hands(self) -> list[Hand]:
+        return [h for h in self.all_hands if not h.removed]
+
+    @property
+    def removed(self) -> list[Hand]:
+        return [h for h in self.all_hands if h.removed]
+
+    @property
+    def seats(self) -> list[Seat]:
+        return [s for s in self.round.seats if s.table == self.number]
+
+    @property
+    def open_flags(self) -> list[Flag]:
+        return [f for f in self.flags if not f.resolved_by]
+
+    @property
+    def done(self) -> bool:
+        return self.done_at is not None or len(self.hands) >= self.round.tournament.hands
+
+    @property
+    def path(self) -> str:
+        return f"{self.round.tournament.path}/round/{self.round.number}/table/{self.number}"
+
+
+class Hand(Base):
+    """A hand that has been played. The first at a table has the lowest id."""
+    __tablename__ = "hands"
+    __table_args__ = (UniqueConstraint("table_id", "client_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    table_id: Mapped[int] = mapped_column(ForeignKey("game_tables.id"))
+    client_id: Mapped[str]                                           # chosen by the phone, so that sending it twice does no harm
+    result: Mapped[dict] = mapped_column(JSON)                       # see play.read
+    value: Mapped[int]                                               # 0: nobody won
+    changes: Mapped[list] = mapped_column(JSON)                      # what each seat gained or lost
+    revision: Mapped[int] = mapped_column(default=1)
+    removed: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    created_by: Mapped[str]
+
+    table: Mapped[GameTable] = relationship(back_populates="all_hands")
+    history: Mapped[list[HandChange]] = relationship(back_populates="hand", cascade="all, delete-orphan", order_by="HandChange.id")
+
+
+class HandChange(Base):
+    """A correction. `before` and `after` have a hand's result, value and changes. No `after`: it was removed."""
+    __tablename__ = "hand_changes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    hand_id: Mapped[int] = mapped_column(ForeignKey("hands.id"), index=True)
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+    who: Mapped[str]
+    before: Mapped[dict] = mapped_column(JSON)
+    after: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+
+    hand: Mapped[Hand] = relationship(back_populates="history")
+
+
+class Flag(Base):
+    """Somebody at a table says that something is wrong."""
+    __tablename__ = "flags"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    table_id: Mapped[int] = mapped_column(ForeignKey("game_tables.id"), index=True)
+    hand_id: Mapped[int | None] = mapped_column(ForeignKey("hands.id"))
+    note: Mapped[str]
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+    resolved_by: Mapped[str] = mapped_column(default="")
+
+    table: Mapped[GameTable] = relationship(back_populates="flags")
+    hand: Mapped[Hand | None] = relationship()
+
+
+class Penalty(Base):
+    __tablename__ = "penalties"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    round_id: Mapped[int] = mapped_column(ForeignKey("rounds.id"), index=True)
+    entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"))
+    points: Mapped[int]
+    off: Mapped[str]                                                 # raw or match points
+    reason: Mapped[str]
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+    who: Mapped[str]
+    removed_by: Mapped[str] = mapped_column(default="")
+
+    round: Mapped[Round] = relationship(back_populates="penalties")
+    entry: Mapped[Entry] = relationship()
+
+
+def _tournament_of(obj) -> Tournament | None:
+    for step in ("hand", "table", "round", "tournament"):
+        if isinstance(obj, Tournament):
+            return obj
+        if step in type(obj).__mapper__.relationships:
+            obj = getattr(obj, step)
+            if obj is None:
+                return None
+    return obj if isinstance(obj, Tournament) else None
+
+
+@event.listens_for(Session, "before_flush")
+def _stamp(session: Session, _context, _instances) -> None:
+    """Pages that update by themselves ask whether a tournament's stamp is still the same."""
+    changed = {_tournament_of(obj) for obj in [*session.new, *session.dirty, *session.deleted] if isinstance(obj, Base)}
+    for t in changed - {None}:
+        if t not in session.deleted:
+            t.stamp = secrets.token_hex(4)

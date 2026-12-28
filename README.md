@@ -9,8 +9,12 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - create a tournament with Zung Jung rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes
 - draw tables at random or by score, change seats, and start each round
+- print a QR code for each table; the first player to scan it and pick their name enters that table's scores
+- enter hands by their patterns or total, even while the phone has no connection
+- correct hands, with a history that everyone can see, point out mistakes, and give penalties
+- follow a leaderboard that updates by itself, and look up past tournaments
 
-Entering scores and the live leaderboard come next. Other servers can look up people and clubs by their address, such as
+Other servers can look up people and clubs by their address, such as
 `!jakarta@example.com`, but can't follow them yet.
 
 ## Try it
@@ -42,6 +46,9 @@ Run the tests with `.venv/Scripts/python -m pytest`.
 2. Put a web server that does HTTPS, such as Caddy or nginx, in front of it.
 3. Run one server process only, and back up the database file.
 
+The QR codes contain `base_url`, so it has to be right before you print them, and phones have to be able to reach it.
+Without HTTPS, phones still keep new hands while the connection is gone, but can't reload the page until it's back.
+
 Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset-password NAME`.
 
 ## How it's organized
@@ -52,6 +59,8 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
 | `mahjongnet/seating.py` | Drawing the tables |
 | `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py` | What people can do, and who may do it |
+| `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
+| `mahjongnet/static/zung_jung.js` | The same scoring for the phone. A test compares both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/ap/` | What other servers see |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |

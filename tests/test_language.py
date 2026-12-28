@@ -34,7 +34,7 @@ def wanted():
 
 @pytest.mark.parametrize("path", sorted(HERE.glob("templates/*.html")), ids=lambda path: path.name)
 def test_templates_have_no_bare_words(path):
-    source = re.sub(r"\{%.*?%\}|\{\{.*?\}\}", "", path.read_text(encoding="utf-8"), flags=re.S)
+    source = re.sub(r"\{#.*?#\}|\{%.*?%\}|\{\{.*?\}\}", "", path.read_text(encoding="utf-8"), flags=re.S)
     words = re.sub(r"<[^>]*>", " ", source.replace("mahjongnet", ""))
     assert not re.search(r"[A-Za-z]{2}", words), words.split()
 

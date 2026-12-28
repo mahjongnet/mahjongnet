@@ -177,6 +177,25 @@ def evaluate(patterns: Mapping[str, int] | Iterable[str], options: Options = Opt
     return HandValue(total or 1, total, "", _missing(chosen))
 
 
+def for_page(options: Options) -> dict:
+    """What a phone needs to work out a hand by itself: see static/zung_jung.js."""
+    def most_honors(p: Pattern) -> int:
+        honor = PATTERNS["value-honor"]
+        return max((n for n in range(MOST_HONORS + 1)
+                    if n == 0 or not (_clash(p, h := replace(honor, triplets=n)) or _clash(h, p))), default=0)
+    return {
+        "limit": LIMIT, "shared": SHARED, "minimum": options.minimum, "listed": LISTED if options.listed_limit == "full" else [],
+        "full": options.listed_limit == "full",
+        "patterns": {p.key: {
+            "points": p.points, "win": p.win,
+            "clashes": [q.key for q in _ALL if q is not p and (_clash(p, q) or _clash(q, p))],
+            "honors": MOST_HONORS if p.key == "value-honor" else most_honors(p),
+            "always": [key for key in _missing({p.key: 1}) if key != "value-honor"],
+            "alwaysHonors": {"small-three-dragons": 2, "big-three-dragons": 3}.get(p.key, 0),
+        } for p in _ALL},
+    }
+
+
 def check_value(points: int, options: Options = Options()) -> int:
     """A value that someone added up themselves, if a hand can be worth that."""
     most = LISTED if options.listed_limit == "full" else []

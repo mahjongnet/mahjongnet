@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Table codes") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Table codes") }}</h1>
+<div class="no-print">
+  <p>{{ tr("Print this page and put each code on its table, or show it on your phone. The codes stay the same in every round.") }}</p>
+  {% if t.score_entry == "table" %}<p>{{ tr("Whoever scans a code first in a round and picks their name enters that table's scores.") }}</p>
+  {% else %}<p>{{ tr("Only referees and organizers enter scores in this tournament. Players can follow their table and point out mistakes.") }}</p>{% endif %}
+</div>
+{% if not codes %}<p class="quiet">{{ tr("Add at least four players first.") }}</p>{% endif %}
+<div class="codes">
+  {% for number, address, qr in codes %}
+  <section class="code"><h2>{{ tr("Table {n}", n=number) }}</h2>{{ qr|safe }}<p>{{ address }}</p></section>
+  {% endfor %}
+</div>
+{% endblock %}

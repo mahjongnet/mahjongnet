@@ -17,7 +17,7 @@ from ..db import get_db
 from ..errors import ServiceError
 from ..lang import catalogs, many, tr
 from ..models import Club, Entry, Round, Tournament, User
-from .deps import FORM, address, current_user, flash, render, require_user, safe_path, start_session
+from .deps import FORM, address, current_user, flash, render, require_user, safe_path, start_session, unchanged
 
 router = APIRouter()
 
@@ -40,8 +40,8 @@ def for_software(request: Request) -> bool:
 @router.get("/")
 def front(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     recent = (date.today() - timedelta(days=2)).isoformat()
-    coming = db.scalars(select(Tournament).where(Tournament.date >= recent).order_by(Tournament.date, Tournament.id).limit(30)).all()
-    past = db.scalars(select(Tournament).where(Tournament.date < recent).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
+    coming = db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None)).order_by(Tournament.date, Tournament.id).limit(30)).all()
+    past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
     return render(request, "front.html", user, coming=coming, past=past, clubs=everyone, mine=mine)
@@ -244,7 +244,8 @@ def our_tournament(t: Tournament = Depends(a_tournament), user: User = Depends(r
 def tournament_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
     if for_software(request):
         return ap(serialize.tournament(t))
-    return render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user), values=tournaments.values_of(t))
+    return unchanged(request, t) or render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user),
+                                           values=tournaments.values_of(t), board=tournaments.leaderboard(t))
 
 
 @router.get("/tournament/{tid}/settings")
@@ -316,6 +317,8 @@ def round_page(request: Request, n: int, t: Tournament = Depends(a_tournament), 
     role = clubs.role(t.club, user)
     if r is None or not r.started_at and not role:
         raise nothing()
+    if same := unchanged(request, t):
+        return same
     everyone: list[Entry] = sorted((seat.entry for seat in r.seats), key=lambda e: e.number)
     return render(request, "round.html", user, t=t, r=r, role=role, everyone=everyone, again=tournaments.meeting_again(t, r))
 

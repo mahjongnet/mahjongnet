@@ -21,6 +21,10 @@ def tournament(number: int) -> str:      # (id)
     return f"{base()}/tournament/{number}"
 
 
+def table_code(code: str) -> str:        # printed on QR codes
+    return f"{base()}/t/{code}"
+
+
 def instance_actor() -> str:             # (id)
     return f"{base()}/actor"
 

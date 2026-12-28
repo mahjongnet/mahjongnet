@@ -1,7 +1,8 @@
 {% macro token(csrf) %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 
 {% macro status(t) %}
-{% if t.started %}<span class="mark live">{{ tr("Round {n} of {all}", n=t.started|length, all=t.rounds_planned) }}</span>
+{% if t.finished_at %}<span class="mark">{{ tr("Finished") }}</span>
+{% elif t.started %}<span class="mark live">{{ tr("Round {n} of {all}", n=t.started|length, all=t.rounds_planned) }}</span>
 {% else %}<span class="mark">{{ tr("Not started") }}</span>{% endif %}
 {% endmacro %}
 
@@ -28,4 +29,33 @@
 {% macro number(key, label, value, required=true) %}
 <label>{{ label }}
   <input type="number" inputmode="numeric" name="{{ key }}" value="{{ value }}" min="{{ NUMBERS[key][0] }}" max="{{ NUMBERS[key][1] }}"{% if required %} required{% endif %}></label>
+{% endmacro %}
+
+{# What each of the four gained or lost. #}
+{% macro scores_row(names, changes) %}
+<div class="scores">{% for name in names %}<div><span class="who">{{ name }}</span><strong>{{ changes[loop.index0]|signed }}</strong></div>{% endfor %}</div>
+{% endmacro %}
+
+{% macro hand_text(result, names) %}
+{% if result.winner is none %}{{ tr("Nobody won") }}{% elif result.discarder is none %}{{ tr("{name} drew the winning tile", name=names[result.winner]) }}
+{%- else %}{{ tr("{name} won on a tile from {other}", name=names[result.winner], other=names[result.discarder]) }}
+{%- if result.responsible == "nobody" %}. {{ tr("Nobody is responsible") }}{% elif result.responsible != "discarder" %}. {{ tr("{name} is responsible", name=names[result.responsible]) }}{% endif %}
+{%- endif %}
+{% endmacro %}
+
+{# `board`: from tournaments.leaderboard. #}
+{% macro leaderboard(t, board) %}
+<table class="board">
+  <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
+    {% if t.ranking.ranking == "square-root" %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") }}</th></tr></thead>
+  <tbody>
+    {% for s in board %}
+    <tr><td class="rank">{{ s.rank }}</td>
+      <th scope="row">{{ s.player.name }}{% if s.player.kind == "withdrawn" %} <span class="mark">{{ tr("Withdrawn") }}</span>{% endif %}
+        <span class="meta">{% for points in s.rounds %}<span class="round">{{ points|signed }}</span>{% endfor %}</span></th>
+      {% if t.ranking.ranking == "square-root" %}<td><strong>{{ s.points|signed }}</strong></td>{% endif %}
+      <td>{{ s.raw|int|signed }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endmacro %}

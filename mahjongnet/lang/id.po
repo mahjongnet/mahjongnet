@@ -330,8 +330,8 @@ msgstr "Penyelenggara"
 msgid "Referee"
 msgstr "Wasit"
 
-msgid "Organizers can change everything. Referees see each round before it starts, and will be able to correct scores."
-msgstr "Penyelenggara bisa mengubah semuanya. Wasit melihat setiap babak sebelum dimulai, dan nanti bisa memperbaiki skor."
+msgid "Organizers can change everything. Referees see each round before it starts, correct scores and give penalties."
+msgstr "Penyelenggara bisa mengubah semuanya. Wasit melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti."
 
 msgid "Make them: {role}"
 msgstr "Jadikan: {role}"
@@ -784,3 +784,372 @@ msgstr "Formulir ini sudah kedaluwarsa. Kembali, muat ulang halaman, lalu coba l
 
 msgid "Somebody else changed this at the same moment. Look at it again first."
 msgstr "Orang lain mengubah ini pada saat yang sama. Periksa lagi dulu."
+
+# ---- Tables and scores
+msgid "Table codes"
+msgstr "Kode meja"
+
+msgid "Print this page and put each code on its table, or show it on your phone. The codes stay the same in every round."
+msgstr "Cetak halaman ini dan taruh setiap kode di mejanya, atau tunjukkan di ponsel Anda. Kodenya tetap sama di setiap babak."
+
+msgid "Whoever scans a code first in a round and picks their name enters that table's scores."
+msgstr "Orang pertama yang memindai kode dalam satu babak dan memilih namanya akan memasukkan skor meja itu."
+
+msgid "Only referees and organizers enter scores in this tournament. Players can follow their table and point out mistakes."
+msgstr "Dalam turnamen ini hanya wasit dan penyelenggara yang memasukkan skor. Pemain bisa mengikuti mejanya dan melaporkan kesalahan."
+
+msgid "Only referees and organizers enter scores in this tournament."
+msgstr "Dalam turnamen ini hanya wasit dan penyelenggara yang memasukkan skor."
+
+msgid "Add at least four players first."
+msgstr "Tambahkan minimal empat pemain dulu."
+
+msgid "Show this table's code"
+msgstr "Tampilkan kode meja ini"
+
+msgid "No round is being played at this table now. This page opens the table by itself once one starts."
+msgstr "Saat ini tidak ada babak yang dimainkan di meja ini. Halaman ini akan membuka mejanya sendiri begitu babak dimulai."
+
+msgid "This tournament is finished."
+msgstr "Turnamen ini sudah selesai."
+
+msgid "This tournament is finished. An organizer can open it again."
+msgstr "Turnamen ini sudah selesai. Penyelenggara bisa membukanya lagi."
+
+msgid "Who are you?"
+msgstr "Siapa Anda?"
+
+msgid "One player enters the scores for this table. If that's you, pick your name."
+msgstr "Satu pemain memasukkan skor untuk meja ini. Jika itu Anda, pilih nama Anda."
+
+msgid "Pick your name."
+msgstr "Pilih nama Anda."
+
+msgid "{name} enters the scores here. A referee can hand the role to somebody else."
+msgstr "{name} memasukkan skor di sini. Wasit bisa mengalihkan tugas ini ke orang lain."
+
+msgid "Scores entered by {name}"
+msgstr "Skor dimasukkan oleh {name}"
+
+msgid "Somebody else enters the scores at this table."
+msgstr "Orang lain yang memasukkan skor di meja ini."
+
+msgid "Scan the code on the table to enter its scores."
+msgstr "Pindai kode di meja untuk memasukkan skornya."
+
+msgid "Scan the code on the table to point out a mistake."
+msgstr "Pindai kode di meja untuk melaporkan kesalahan."
+
+msgid "Let somebody else enter the scores"
+msgstr "Biarkan orang lain memasukkan skor"
+
+msgid "The next person who scans the table's code can enter the scores."
+msgstr "Orang berikutnya yang memindai kode meja bisa memasukkan skor."
+
+msgid "Only referees and organizers can do that."
+msgstr "Hanya wasit dan penyelenggara yang bisa melakukan itu."
+
+msgid "{n} of {all}"
+msgstr "{n} dari {all}"
+
+msgid "Hands played: {n} of {all}"
+msgstr "Tangan dimainkan: {n} dari {all}"
+
+msgid "Finished"
+msgstr "Selesai"
+
+msgid "Round closed"
+msgstr "Babak ditutup"
+
+msgid "Being played"
+msgstr "Sedang dimainkan"
+
+msgid "Hand {n}"
+msgstr "Tangan {n}"
+
+msgid "Hands"
+msgstr "Daftar tangan"
+
+msgid "Correct hand {n}"
+msgstr "Perbaiki tangan {n}"
+
+msgid "Who won?"
+msgstr "Siapa yang menang?"
+
+msgid "Nobody: the wall ran out"
+msgstr "Tidak ada: ubin di tembok habis"
+
+msgid "Where did the winning tile come from?"
+msgstr "Dari mana ubin kemenangannya?"
+
+msgid "The winner drew it"
+msgstr "Pemenang mengambilnya sendiri"
+
+msgid "Did somebody discard the same tile just before?"
+msgstr "Apakah baru saja ada yang membuang ubin yang sama?"
+
+msgid "Since the winner's last turn. Then the first to discard it is responsible, or nobody if it was the winner."
+msgstr "Sejak giliran terakhir pemenang. Jika ya, orang pertama yang membuangnya bertanggung jawab, atau tidak ada jika itu pemenang sendiri."
+
+msgid "No"
+msgstr "Tidak"
+
+msgid "Yes, the winner did"
+msgstr "Ya, pemenang sendiri"
+
+msgid "What was the hand worth?"
+msgstr "Berapa nilai tangannya?"
+
+msgid "Pick patterns"
+msgstr "Pilih pola"
+
+msgid "Type the total"
+msgstr "Ketik totalnya"
+
+msgid "Points"
+msgstr "Poin"
+
+msgid "Basics"
+msgstr "Dasar"
+
+msgid "One suit"
+msgstr "Satu jenis"
+
+msgid "Honors"
+msgstr "Kehormatan"
+
+msgid "Triplets and kong"
+msgstr "Triplet dan kong"
+
+msgid "Identical sequences"
+msgstr "Seri kembar"
+
+msgid "Three suits alike"
+msgstr "Serupa di tiga jenis"
+
+msgid "Runs"
+msgstr "Seri bersambung"
+
+msgid "Terminals"
+msgstr "Terminal"
+
+msgid "Lucky wins"
+msgstr "Kemenangan mujur"
+
+msgid "Special hands"
+msgstr "Tangan khusus"
+
+msgid "10 for each set of dragons or the winner's own wind"
+msgstr "10 untuk setiap set naga atau angin pemenang sendiri"
+
+msgid "Hand value: {n} (the limit)"
+msgstr "Nilai tangan: {n} (batas maksimal)"
+
+msgid "Nobody pays anything."
+msgstr "Tidak ada yang membayar."
+
+msgid "Save the hand"
+msgstr "Simpan tangan"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgid "Throw away"
+msgstr "Buang"
+
+msgid "Throw this hand away? It was never sent."
+msgstr "Buang tangan ini? Tangan ini belum pernah terkirim."
+
+msgid "Hand {n}: waiting to be sent"
+msgstr "Tangan {n}: menunggu dikirim"
+
+msgid "Hand {n} wasn't taken: {why}"
+msgstr "Tangan {n} tidak diterima: {why}"
+
+msgid "No connection. New hands are kept on this phone and sent once it's back."
+msgstr "Tidak ada koneksi. Tangan baru disimpan di ponsel ini dan dikirim begitu koneksi kembali."
+
+msgid "Correcting a hand needs a connection. Try again in a moment."
+msgstr "Memperbaiki tangan butuh koneksi. Coba lagi sebentar lagi."
+
+msgid "Entering scores needs JavaScript."
+msgstr "Memasukkan skor memerlukan JavaScript."
+
+msgid "Nobody won"
+msgstr "Tidak ada yang menang"
+
+msgid "{name} drew the winning tile"
+msgstr "{name} menang dengan mengambil sendiri ubinnya"
+
+msgid "{name} won on a tile from {other}"
+msgstr "{name} menang dengan ubin dari {other}"
+
+msgid "{name} is responsible"
+msgstr "{name} bertanggung jawab"
+
+msgid "Nobody is responsible"
+msgstr "Tidak ada yang bertanggung jawab"
+
+msgid "More"
+msgstr "Selengkapnya"
+
+msgid "Correct"
+msgstr "Perbaiki"
+
+msgid "Corrected"
+msgstr "Diperbaiki"
+
+msgid "Corrected by {name}"
+msgstr "Diperbaiki oleh {name}"
+
+msgid "Entered by {name}"
+msgstr "Dimasukkan oleh {name}"
+
+msgid "Before: {what}"
+msgstr "Sebelumnya: {what}"
+
+msgid "Remove this hand? It stays in the history."
+msgstr "Hapus tangan ini? Tangan ini tetap ada di riwayat."
+
+msgid "Removed by {name}"
+msgstr "Dihapus oleh {name}"
+
+msgid "Removed hands"
+msgstr "Tangan yang dihapus"
+
+msgid "This hand has been removed."
+msgstr "Tangan ini sudah dihapus."
+
+msgid "Somebody else has corrected this hand. Look at it again first."
+msgstr "Orang lain sudah memperbaiki tangan ini. Periksa lagi dulu."
+
+msgid "All {n} hands have been played at this table."
+msgstr "Semua {n} tangan sudah dimainkan di meja ini."
+
+msgid "We've finished, though not all hands were played"
+msgstr "Kami sudah selesai, meski belum semua tangan dimainkan"
+
+msgid "Open the table again"
+msgstr "Buka lagi meja ini"
+
+msgid "This table has finished. Open it again to add a hand."
+msgstr "Meja ini sudah selesai. Buka lagi untuk menambahkan tangan."
+
+msgid "Is something wrong?"
+msgstr "Ada yang salah?"
+
+msgid "What should it be?"
+msgstr "Seharusnya bagaimana?"
+
+msgid "Is a hand missing, or something else wrong?"
+msgstr "Ada tangan yang terlewat, atau kesalahan lain?"
+
+msgid "Say what's wrong."
+msgstr "Jelaskan apa yang salah."
+
+msgid "Tell the referees"
+msgstr "Beri tahu wasit"
+
+msgid "The referees can see it now."
+msgstr "Wasit sekarang bisa melihatnya."
+
+msgid "Somebody says this is wrong."
+msgstr "Ada yang mengatakan ini salah."
+
+msgid "A referee already knows that something is wrong here."
+msgstr "Wasit sudah tahu ada yang salah di sini."
+
+msgid "Resolved"
+msgstr "Sudah beres"
+
+
+# ---- Closing rounds, penalties and the leaderboard
+msgid "Go to round {n}"
+msgstr "Ke babak {n}"
+
+msgid "Close the round"
+msgstr "Tutup babak"
+
+msgid "Close round {n}"
+msgstr "Tutup babak {n}"
+
+msgid "Close round {n} first."
+msgstr "Tutup babak {n} dulu."
+
+msgid "Close the round that's being played first."
+msgstr "Tutup dulu babak yang sedang dimainkan."
+
+msgid "After that, only referees and organizers can change its scores, and the next round can be drawn."
+msgstr "Setelah itu, hanya wasit dan penyelenggara yang bisa mengubah skornya, dan babak berikutnya bisa diundi."
+
+msgid "One table hasn't finished. Close the round anyway."
+msgstr "Satu meja belum selesai. Tetap tutup babaknya."
+
+msgid "{n} tables haven't finished. Close the round anyway."
+msgstr "{n} meja belum selesai. Tetap tutup babaknya."
+
+msgid "Some tables haven't finished. Tick the box to close the round anyway."
+msgstr "Beberapa meja belum selesai. Centang kotaknya untuk tetap menutup babak."
+
+msgid "Round {n} is closed."
+msgstr "Babak {n} sudah ditutup."
+
+msgid "This round is closed. Only referees and organizers can change its scores now."
+msgstr "Babak ini sudah ditutup. Sekarang hanya wasit dan penyelenggara yang bisa mengubah skornya."
+
+msgid "Open round {n} again"
+msgstr "Buka lagi babak {n}"
+
+msgid "Only the latest round can be opened again, before the next one is drawn."
+msgstr "Hanya babak terakhir yang bisa dibuka lagi, sebelum babak berikutnya diundi."
+
+msgid "Finish the tournament"
+msgstr "Selesaikan turnamen"
+
+msgid "Open the tournament again"
+msgstr "Buka lagi turnamen ini"
+
+msgid "Leaderboard"
+msgstr "Papan peringkat"
+
+msgid "Final results"
+msgstr "Hasil akhir"
+
+msgid "Live"
+msgstr "Langsung"
+
+msgid "Rank"
+msgstr "Peringkat"
+
+msgid "Round"
+msgstr "Babak"
+
+msgid "Round {n} is being played, so these places can still change. This page updates by itself."
+msgstr "Babak {n} sedang dimainkan, jadi peringkat ini masih bisa berubah. Halaman ini memperbarui diri sendiri."
+
+msgid "Penalties"
+msgstr "Penalti"
+
+msgid "Give a penalty"
+msgstr "Beri penalti"
+
+msgid "Give the penalty"
+msgstr "Berikan penalti"
+
+msgid "What it's for"
+msgstr "Alasannya"
+
+msgid "Everyone can see it."
+msgstr "Semua orang bisa melihatnya."
+
+msgid "Pick a player and a round that has started."
+msgstr "Pilih pemain dan babak yang sudah dimulai."
+
+msgid "A penalty is from 1 to 1000 points."
+msgstr "Penalti bernilai 1 sampai 1000 poin."
+
+msgid "Say what the penalty is for. Everyone can see it."
+msgstr "Jelaskan alasan penaltinya. Semua orang bisa melihatnya."

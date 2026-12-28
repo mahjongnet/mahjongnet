@@ -14,7 +14,7 @@ from . import seating
 from .accounts import clean_line
 from .errors import ServiceError
 from .lang import later, tr
-from .models import Club, Entry, Round, Seat, Tournament, User, utcnow
+from .models import Club, Entry, GameTable, Round, Seat, Tournament, User, utcnow
 from .scoring import standings, zung_jung
 
 RULESETS = {"zung-jung": "Zung Jung"}
@@ -172,7 +172,7 @@ def set_kind(db: Session, entry: Entry, kind: str) -> bool:
 def remove(db: Session, entry: Entry) -> bool:
     """Whether a draft was lost."""
     t = entry.tournament
-    if any(seat.round.started_at for seat in entry.seats):
+    if any(seat.round.started_at for seat in entry.seats) or any(p.entry_id == entry.id for r in t.rounds for p in r.penalties):
         raise ServiceError(tr("{name} has been seated already. Mark them as withdrawn instead.", name=entry.name))
     lost = _players_changed(t)
     db.flush()
@@ -189,11 +189,19 @@ def _seating(r: Round) -> seating.Seating:
     return seating.Seating([tuple(seat.entry_id for seat in table) for table in r.tables], [seat.entry_id for seat in r.sitting_out])
 
 
-def ranks(t: Tournament) -> dict[int, int]:
-    """Everyone's rank so far. Substitutes aren't ranked."""
-    ids = [e.id for e in t.entries if e.kind != "substitute"]
-    scores = [{seat.entry_id: seat.points for seat in r.seats if seat.points is not None and seat.entry_id in ids} for r in t.started]
-    return {s.player: s.rank for s in standings.standings(ids, scores, options=standings.Options(**t.ranking))}
+def leaderboard(t: Tournament) -> list[standings.Standing]:
+    """Everyone's place so far, with entries as players. Substitutes aren't ranked. While a round is open it's provisional."""
+    entries = {e.id: e for e in t.entries if e.kind != "substitute"}
+    scores = [{entries[seat.entry_id]: seat.points for seat in r.seats if seat.points is not None and seat.entry_id in entries}
+              for r in t.started]
+    penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(t.started) for p in r.penalties
+                 if not p.removed_by and p.entry_id in entries]
+    return standings.standings(entries.values(), scores, penalties, standings.Options(**t.ranking))
+
+
+def check_not_finished(t: Tournament) -> None:
+    if t.finished_at:
+        raise ServiceError(tr("This tournament is finished. An organizer can open it again."), 403)
 
 
 def _expect(t: Tournament, number: int, here: Round | None) -> None:
@@ -208,13 +216,16 @@ def draw(db: Session, t: Tournament, number: int, how: str) -> Round:
         raise ServiceError(tr("That can't be done."))
     draft = t.draft
     _expect(t, number, draft)
+    check_not_finished(t)
+    if t.open_round:
+        raise ServiceError(tr("Close round {n} first.", n=t.open_round.number))
     if draft is None and number > t.rounds_planned:
         raise ServiceError(tr("All {n} rounds have been drawn. To play more, change the number of rounds.", n=t.rounds_planned))
     players = [e.id for e in t.entries if e.kind == "player"]
     substitutes = [e.id for e in t.entries if e.kind == "substitute"]
     if len(players) + min(len(substitutes), 3) < 4 or not players:
         raise ServiceError(tr("A round needs at least four players."))
-    found = seating.draw(players, substitutes, [_seating(r) for r in t.started], ranks(t) if how == "score" else None)
+    found = seating.draw(players, substitutes, [_seating(r) for r in t.started], {s.player.id: s.rank for s in leaderboard(t)} if how == "score" else None)
     if draft is None:
         draft = Round(number=number, seating=how)
         t.rounds.append(draft)
@@ -250,10 +261,46 @@ def swap(db: Session, t: Tournament, number: int, one: int, other: int) -> None:
 def start(db: Session, t: Tournament, number: int) -> Round:
     """Everyone can see it from now on, and the scoring rules are fixed."""
     r = _draft(t, number)
+    check_not_finished(t)
     r.started_at = utcnow()
+    r.game_tables = [GameTable(number=n) for n in range(1, len(r.tables) + 1)]
     db.commit()
     return r
 
 
 def meeting_again(t: Tournament, r: Round) -> int:
     return len(seating.meeting_again(_seating(r), [_seating(x) for x in t.started if x.number < r.number]))
+
+
+def close(db: Session, t: Tournament, number: int, sure: bool = False) -> None:
+    """From now on only officials can change the round's scores."""
+    r = t.open_round
+    if r is None or r.number != number:
+        raise ServiceError(tr("Somebody else has changed this round. Look at it again first."), 409)
+    if not sure and not all(table.done for table in r.game_tables):
+        raise ServiceError(tr("Some tables haven't finished. Tick the box to close the round anyway."))
+    r.closed_at = utcnow()
+    db.commit()
+
+
+def reopen(db: Session, t: Tournament, number: int) -> None:
+    check_not_finished(t)
+    r = t.rounds[-1] if t.rounds else None
+    if r is None or r.number != number or not r.closed_at:
+        raise ServiceError(tr("Only the latest round can be opened again, before the next one is drawn."), 409)
+    r.closed_at = None
+    db.commit()
+
+
+def finish(db: Session, t: Tournament) -> None:
+    if not t.started or t.open_round:
+        raise ServiceError(tr("Close the round that's being played first."))
+    if t.draft:
+        t.rounds.remove(t.draft)
+    t.finished_at = t.finished_at or utcnow()
+    db.commit()
+
+
+def unfinish(db: Session, t: Tournament) -> None:
+    t.finished_at = None
+    db.commit()

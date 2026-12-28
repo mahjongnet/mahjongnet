@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "macros.html" import token, scores_row, hand_text %}
+{% set r = table.round %}
+{% set seats = table.seats %}
+{% set names = seats|map(attribute="entry.name")|list %}
+{% set hands = table.hands %}
+{% block title %}{{ tr("Table {n}", n=table.number) }} · {{ tr("Round {n}", n=r.number) }} · {{ t.name }}{% endblock %}
+{% block scripts %}
+<script src="{{ static_url("zung_jung.js") }}" defer></script>
+<script src="{{ static_url("score.js") }}" defer></script>
+{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}/round/{{ r.number }}">{{ tr("Round {n}", n=r.number) }} · {{ t.name }}</a></p>
+<h1>{{ tr("Table {n}", n=table.number) }}</h1>
+<p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
+<div data-live="top" data-stamp="{{ stamp(t) }}">
+  <div id="state" data-hands="{{ hands|length }}" data-can="{{ "" if why_not or table.done_at else 1 }}"></div>
+  <p>{{ tr("Hands played: {n} of {all}", n=hands|length, all=t.hands) }}
+    {% if r.closed_at %}<span class="mark">{{ tr("Round closed") }}</span>{% elif table.done %}<span class="mark live">{{ tr("Finished") }}</span>{% endif %}
+    {% if table.scorer %}<span class="meta">{{ tr("Scores entered by {name}", name=table.scorer.name) }}</span>{% endif %}</p>
+  <div class="scores total">
+    {% for s in seats %}
+    <div><span class="wind" data-wind="{{ s.seat }}">{{ tr(WINDS[(s.seat - hands|length) % 4]) }}</span><span class="who">{{ s.entry.name }}</span><strong>{{ (s.points or 0)|signed }}</strong></div>
+    {% endfor %}
+  </div>
+  {% for f in table.open_flags %}
+  <div class="flash warn flagged"><span>⚑ {% if f.hand and not f.hand.removed %}{{ tr("Hand {n}", n=hands.index(f.hand) + 1) }}: {% endif %}{{ f.note or tr("Somebody says this is wrong.") }}</span>
+    {% if who.official %}<form method="post" action="{{ table.path }}/resolve/{{ f.id }}">{{ token(csrf) }}<button class="small quiet">{{ tr("Resolved") }}</button></form>{% endif %}</div>
+  {% endfor %}
+  {% if can_claim %}
+  <form class="card" method="post" action="{{ table.path }}/claim">{{ token(csrf) }}
+    <h2>{{ tr("Who are you?") }}</h2>
+    <p>{{ tr("One player enters the scores for this table. If that's you, pick your name.") }}</p>
+    <div class="picks">{% for s in seats %}<button class="quiet" name="entry" value="{{ s.entry_id }}">{{ s.entry.name }}</button>{% endfor %}</div>
+  </form>
+  {% elif why_not and who.at_table and not is_scorer and t.score_entry == "table" and not r.closed_at and not t.finished_at %}
+  <p class="quiet">{{ tr("{name} enters the scores here. A referee can hand the role to somebody else.", name=table.scorer.name) }}</p>
+  {% elif why_not and is_scorer %}
+  <p class="flash">{{ why_not }}</p>
+  {% endif %}
+</div>
+
+{% if not why_not %}
+<form id="score" class="card" hidden autocomplete="off">
+  <h2 id="score-title"></h2>
+  <fieldset><legend>{{ tr("Who won?") }}</legend>
+    <div class="picks">
+      {% for s in seats %}
+      <label class="pick"><input type="radio" name="winner" value="{{ s.seat }}"><span class="seat"><small data-wind="{{ s.seat }}"></small> {{ s.entry.name }}</span></label>
+      {% endfor %}
+      <label class="pick wide"><input type="radio" name="winner" value="none"><span>{{ tr("Nobody: the wall ran out") }}</span></label>
+    </div></fieldset>
+  <fieldset data-step="how"><legend>{{ tr("Where did the winning tile come from?") }}</legend>
+    <div class="picks">
+      <label class="pick wide"><input type="radio" name="how" value="self"><span>{{ tr("The winner drew it") }}</span></label>
+      {% for s in seats %}
+      <label class="pick" data-seat="{{ s.seat }}"><input type="radio" name="how" value="{{ s.seat }}"><span>{{ s.entry.name }}</span></label>
+      {% endfor %}
+    </div>
+    <details class="more" data-step="responsible"><summary>{{ tr("Did somebody discard the same tile just before?") }}</summary>
+      <p class="hint">{{ tr("Since the winner's last turn. Then the first to discard it is responsible, or nobody if it was the winner.") }}</p>
+      <div class="picks">
+        <label class="pick wide"><input type="radio" name="responsible" value="discarder" checked><span>{{ tr("No") }}</span></label>
+        {% for s in seats %}
+        <label class="pick" data-seat="{{ s.seat }}"><input type="radio" name="responsible" value="{{ s.seat }}"><span>{{ s.entry.name }}</span></label>
+        {% endfor %}
+        <label class="pick wide"><input type="radio" name="responsible" value="nobody"><span>{{ tr("Yes, the winner did") }}</span></label>
+      </div></details></fieldset>
+  <fieldset data-step="value"><legend>{{ tr("What was the hand worth?") }}</legend>
+    <div class="picks">
+      <label class="pick"><input type="radio" name="mode" value="patterns" checked><span>{{ tr("Pick patterns") }}</span></label>
+      <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type the total") }}</span></label>
+    </div>
+    <label data-mode="points">{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="480"></label>
+    <div data-mode="patterns">
+      {% for name, patterns in pattern_groups() %}
+      <h3>{{ tr(name) }}</h3>
+      <div class="chips">
+        {% for p in patterns if p.key != "value-honor" %}
+        <label class="chip"><input type="checkbox" name="pattern" value="{{ p.key }}"><span>{{ tr(p.name) }} <small>{{ p.points }}</small></span></label>
+        {% endfor %}
+        {% if name == "Honors" %}
+        <label class="honors">{{ tr("Value Honor") }} <small>{{ tr("10 for each set of dragons or the winner's own wind") }}</small>
+          <select name="honors">{% for n in range(5) %}<option>{{ n }}</option>{% endfor %}</select></label>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div></fieldset>
+  <div class="preview" aria-live="polite">
+    <p id="preview-value"></p>
+    <div id="preview" class="scores" hidden>{% for s in seats %}<div><span class="who">{{ s.entry.name }}</span><strong></strong></div>{% endfor %}</div>
+    <p id="score-error" class="flash error" role="alert" hidden></p>
+    <div class="row"><button class="grow" id="save" disabled>{{ tr("Save the hand") }}</button>
+      <button type="button" class="quiet" id="cancel" hidden>{{ tr("Cancel") }}</button></div>
+  </div>
+</form>
+<div id="pending"></div>
+<template id="pending-item"><div class="flash warn flagged"><span></span><span class="row" hidden><button type="button" class="small" data-do="again">{{ tr("Try again") }}</button>
+  <button type="button" class="small danger" data-do="drop">{{ tr("Throw away") }}</button></span></div></template>
+<noscript><p class="flash error">{{ tr("Entering scores needs JavaScript.") }}</p></noscript>
+<script type="application/json" id="score-data">{{ data|tojson }}</script>
+{% endif %}
+
+<div data-live="hands">
+  {% if not why_not %}
+  {% if table.done_at %}
+  <form method="post" action="{{ table.path }}/done">{{ token(csrf) }}<button class="quiet wide">{{ tr("Open the table again") }}</button></form>
+  {% elif hands and not table.done %}
+  <form method="post" action="{{ table.path }}/done">{{ token(csrf) }}<button class="quiet wide" name="done" value="1">{{ tr("We've finished, though not all hands were played") }}</button></form>
+  {% endif %}
+  {% endif %}
+  {% if table.scorer and (who.official or is_scorer) and not r.closed_at and not t.finished_at %}
+  <form method="post" action="{{ table.path }}/release">{{ token(csrf) }}<button class="plain">{{ tr("Let somebody else enter the scores") }}</button></form>
+  {% endif %}
+  <h2>{{ tr("Hands") }}</h2>
+  {% if not hands %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+  {% for hand in hands|reverse %}
+  {% set number = hands|length - loop.index0 %}
+  <section class="hand">
+    <h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+    <p>{{ hand_text(hand.result, names) }}</p>
+    {{ scores_row(names, hand.changes) }}
+    <details><summary>{{ tr("More") }}</summary>
+      {% if hand.result.patterns %}
+      <ul>{% for key, n in hand.result.patterns.items() %}<li>{{ tr(PATTERNS[key].name) }} · {{ PATTERNS[key].points * n }}</li>{% endfor %}</ul>
+      {% endif %}
+      <p class="meta">{{ tr("Entered by {name}", name=hand.created_by) }}, <time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
+      {% for c in hand.history|reverse %}
+      <p class="meta">{{ tr("Corrected by {name}", name=c.who) }}, <time datetime="{{ c.at.isoformat() }}Z">{{ c.at|clock }}</time>.
+        {{ tr("Before: {what}", what=hand_text(c.before.result, names)|trim) }}{% if c.before.value %} · {{ c.before.value }}{% endif %}</p>
+      {% endfor %}
+      {% if not why_not %}
+      <p class="row"><button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "result": hand.result}|tojson|forceescape }}">{{ tr("Correct") }}</button>
+        <button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
+      {% elif who.at_table and not t.finished_at %}
+      <form method="post" action="{{ table.path }}/flag">{{ token(csrf) }}<input type="hidden" name="hand" value="{{ hand.id }}">
+        <label>{{ tr("Is something wrong?") }} <input name="note" maxlength="200" placeholder="{{ tr("What should it be?") }}"></label>
+        <button class="small quiet">{{ tr("Tell the referees") }}</button></form>
+      {% endif %}
+    </details>
+  </section>
+  {% endfor %}
+  {% if table.removed %}
+  <details class="more"><summary>{{ tr("Removed hands") }} ({{ table.removed|length }})</summary>
+    {% for hand in table.removed %}
+    <p class="meta">{{ hand_text(hand.result, names) }}{% if hand.value %} · {{ hand.value }}{% endif %}. {{ tr("Removed by {name}", name=hand.history[-1].who) }},
+      <time datetime="{{ hand.history[-1].at.isoformat() }}Z">{{ hand.history[-1].at|clock }}</time></p>
+    {% endfor %}</details>
+  {% endif %}
+  {% if who.at_table and why_not and not t.finished_at %}
+  <details class="more"><summary>{{ tr("Is a hand missing, or something else wrong?") }}</summary>
+    <form class="card" method="post" action="{{ table.path }}/flag">{{ token(csrf) }}
+      <label>{{ tr("Say what's wrong.") }} <input name="note" required maxlength="200"></label>
+      <button class="small">{{ tr("Tell the referees") }}</button></form></details>
+  {% endif %}
+</div>
+{% if qr %}
+<details class="more"><summary>{{ tr("Show this table's code") }}</summary><div class="code">{{ qr|safe }}</div></details>
+{% endif %}
+{% endblock %}

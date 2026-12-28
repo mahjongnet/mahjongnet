@@ -23,6 +23,7 @@ from .db import SessionLocal, init_db
 from .errors import ServiceError
 from .lang import tr
 from .web.deps import HERE, Language, LoginRequired, current_user, render
+from .web.play_routes import router as play_router
 from .web.routes import router as web_router
 
 log = logging.getLogger("uvicorn.error")
@@ -30,7 +31,7 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "same-origin",
-    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; form-action 'self'; base-uri 'none'; "
+    "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; "
                                "frame-ancestors 'none'",
 }
 
@@ -46,7 +47,7 @@ async def lifespan(app: FastAPI):
 
 
 def _error(request: Request, message: str, status: int):
-    if wants_activitypub(request.headers.get("accept")) or request.url.path.startswith(("/.well-known", "/nodeinfo", "/ap/", "/inbox")):
+    if wants_activitypub(request.headers.get("accept")) or "x-mahjongnet" in request.headers or request.url.path.startswith(("/.well-known", "/nodeinfo", "/ap/", "/inbox")):
         return JSONResponse({"error": message}, status_code=status)
     with SessionLocal() as db:
         return render(request, "error.html", current_user(request, db), status=status, message=message)
@@ -63,11 +64,14 @@ def create_app() -> FastAPI:
         response = await call_next(request)
         for name, value in HEADERS.items():
             response.headers.setdefault(name, value)
+        if "x-live" in request.headers and "set-cookie" in response.headers:
+            del response.headers["set-cookie"]                       # a page updating itself mustn't undo what a form just did
         return response
 
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(ap_router)
     app.include_router(web_router)
+    app.include_router(play_router)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, exc: LoginRequired):

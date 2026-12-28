@@ -14,12 +14,21 @@
 {% if organizer %}
 <form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start round {n}", n=r.number) }}</button></form>
 {% endif %}
+{% if r.started_at %}
+<div data-live="tables" data-stamp="{{ stamp(t) }}">
+{% endif %}
 <div class="tables">
   {% for table in r.tables %}
-  <section class="table"><h2>{{ tr("Table {n}", n=table[0].table) }}</h2>
+  {% set game = r.game_tables[loop.index0] if r.started_at else none %}
+  <section class="table"><h2>
+    {% if game %}<a href="{{ game.path }}">{{ tr("Table {n}", n=table[0].table) }}</a>
+    <span>{% if game.open_flags and role %}<span class="mark warn">⚑ {{ game.open_flags|length }}</span> {% endif %}
+      <span class="mark{% if game.done and not r.closed_at %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.hands|length, all=t.hands) }}</span></span>
+    {% else %}{{ tr("Table {n}", n=table[0].table) }}{% endif %}</h2>
     <ol>
       {% for seat in table %}
-      <li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}{% if seat.entry.kind == "substitute" %} <span class="mark">{{ tr(KINDS.substitute) }}</span>{% endif %}</span></li>
+      <li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}{% if seat.entry.kind == "substitute" %} <span class="mark">{{ tr(KINDS.substitute) }}</span>{% endif %}</span>
+        {% if game %}<strong>{{ seat.points|signed }}</strong>{% endif %}</li>
       {% endfor %}
     </ol></section>
   {% endfor %}
@@ -28,6 +37,19 @@
 {% if r.sitting_out %}
 <p>{{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}</p>
 {% endif %}
+{% if role == "organizer" and r.started_at and not t.finished_at %}
+{% if not r.closed_at %}
+{% set left = r.game_tables|rejectattr("done")|list|length %}
+<form class="card" method="post" action="{{ t.path }}/round/{{ r.number }}/close">{{ token(csrf) }}
+  <h2>{{ tr("Close the round") }}</h2>
+  <p>{{ tr("After that, only referees and organizers can change its scores, and the next round can be drawn.") }}</p>
+  {% if left %}<label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ many("One table hasn't finished. Close the round anyway.", "{n} tables haven't finished. Close the round anyway.", left) }}</span></label>{% endif %}
+  <button>{{ tr("Close round {n}", n=r.number) }}</button></form>
+{% elif r.number == t.rounds|length %}
+<form method="post" action="{{ t.path }}/round/{{ r.number }}/reopen">{{ token(csrf) }}<button class="plain">{{ tr("Open round {n} again", n=r.number) }}</button></form>
+{% endif %}
+{% endif %}
+{% if r.started_at %}</div>{% endif %}
 {% if organizer %}
 <form class="card" method="post" action="{{ t.path }}/round/{{ r.number }}/swap">{{ token(csrf) }}
   <h2>{{ tr("Change two seats") }}</h2>

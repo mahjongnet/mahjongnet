@@ -9,7 +9,7 @@ from datetime import date
 from functools import cache
 from pathlib import Path
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Request, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
@@ -17,7 +17,8 @@ from .. import __version__, clubs, lang, tournaments
 from ..config import settings
 from ..db import get_db
 from ..lang import later, tr
-from ..models import User
+from ..models import Tournament, User
+from ..scoring import zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
@@ -61,9 +62,9 @@ def require_user(user: User | None = Depends(current_user)) -> User:
 
 
 def start_session(request: Request, user: User) -> None:
-    language = request.session.get("language")
+    kept = {key: request.session[key] for key in ("language", "codes", "scorer") if key in request.session}
     request.session.clear()
-    request.session.update(uid=user.id, sv=user.session_version, **({"language": language} if language else {}))
+    request.session.update(uid=user.id, sv=user.session_version, **kept)
 
 
 def csrf_token(request: Request) -> str:
@@ -106,17 +107,43 @@ def day(text: str) -> str:
     return tr("{day} {month} {year}", day=d.day, month=tr(MONTHS[d.month - 1]), year=d.year)
 
 
+def signed(n: float | None) -> str:
+    """A gain or loss, such as +210 or −17.32."""
+    if n is None:
+        return "–"
+    text = str(abs(int(n))) if n == int(n) and isinstance(n, int) else lang.decimal(abs(n))
+    return ("+" if n > 0 else "−" if n < 0 else "") + text
+
+
+# The categories of the rulebook, whose numbers patterns start with.
+CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors"), "4": later("Triplets and kong"), "5": later("Identical sequences"),
+              "6": later("Three suits alike"), "7": later("Runs"), "8": later("Terminals"), "9": later("Lucky wins"), "10": later("Special hands")}
+
+
+def pattern_groups() -> list[tuple[str, list]]:
+    return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]
+
+
+def stamp(t: Tournament) -> str:
+    return f"{t.stamp}.{lang.current()}"
+
+
+def unchanged(request: Request, t: Tournament) -> Response | None:
+    """The answer to a page that asks whether it's out of date, if it isn't."""
+    return Response(status_code=304) if request.headers.get("x-live") == stamp(t) else None
+
+
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters["day"] = day
+templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftime("%H:%M UTC"))
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings,
     version=__version__, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, WINDS=WINDS)
+    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):
-    ctx.update(user=user, csrf=csrf_token(request), flashes=request.session.pop("flash", []),
+    ctx.update(user=user, csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
                here=request.url.path if request.method == "GET" else "/")
     response = templates.TemplateResponse(request, name, ctx, status_code=status)
     response.headers["Vary"] = "Accept, Accept-Language, Cookie"

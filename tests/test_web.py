@@ -161,9 +161,13 @@ def test_a_round(browser):
     assert "Table 1" in guest.get(f"{path}/round/1").text and "Round 1 of 3" in guest.get(path).text
     for what in ("start", "draw", "swap"):
         assert b.submit(f"{path}/round/1/{what}", seating="random", one=a.id, other=z.id).status_code == 409
+    assert b.submit(f"{path}/round/2/draw", seating="random").status_code == 400                       # round 1 is still open
+    assert b.submit(f"{path}/round/1/close").status_code == 400                                        # nobody has played
+    b.submit(f"{path}/round/1/close", sure="1")
     for n in (2, 3):
         b.submit(f"{path}/round/{n}/draw", seating="random")
         b.submit(f"{path}/round/{n}/start")
+        b.submit(f"{path}/round/{n}/close", sure="1")
     assert b.submit(f"{path}/round/4/draw", seating="random").status_code == 400
 
 
@@ -182,6 +186,7 @@ def test_changing_players_drops_the_draft(browser):
         seated = db.scalar(select(Seat.entry_id).where(Seat.table == 1))
     assert b.submit(f"{path}/players/{seated}", action="remove").status_code == 400
     assert b.submit(f"{path}/players/{seated}", name="Gone", kind="withdrawn").status_code == 303
+    b.submit(f"{path}/round/1/close", sure="1")
     b.submit(f"{path}/round/2/draw", seating="random")
     assert "Gone" not in b.get(f"{path}/round/2").text.split("Table 1")[1].split("Change two seats")[0]
 
@@ -196,11 +201,12 @@ def test_by_score_uses_results(browser):
         for seat in db.scalars(select(Seat)):
             seat.points = 90 - 20 * seat.entry.number                # player 1 is best
         db.commit()
+    b.submit(f"{path}/round/1/close", sure="1")
     b.submit(f"{path}/round/2/draw", seating="score")
     with SessionLocal() as db:
         t = db.scalar(select(Tournament))
         assert [sorted(s.entry.number for s in table) for table in t.draft.tables] == [[1, 2, 3, 4], [5, 6, 7, 8]]
-        assert tournaments.ranks(t)[t.entries[0].id] == 1
+        assert tournaments.leaderboard(t)[0].player is t.entries[0]
 
 
 def test_rules_are_fixed_once_a_round_starts(browser):
@@ -239,7 +245,7 @@ def test_strange_addresses(browser):
     for address in ("/x", "/tournament/999", f"/tournament/{10**30}", "/c/nobody", "/u/nobody", f"{path}/round/5", f"{path}/round/0"):
         assert b.get(address).status_code == 404
     assert b.get("/tournament/x").status_code == 400
-    assert "script-src" not in b.get("/").headers["content-security-policy"]
+    assert "script-src 'self';" in b.get("/").headers["content-security-policy"]
 
 
 def test_languages(browser):

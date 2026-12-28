@@ -96,3 +96,57 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
   header.site, footer.site, form, .flash, .back { display: none; }
   body { background: none; }
 }
+
+/* Scores */
+[hidden] { display: none !important; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.table h2 { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.table h2 a { display: inline-flex; align-items: center; min-height: 36px; }
+.table li:has(> strong) { grid-template-columns: 4.5rem 1fr auto; }
+.board { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.board th, .board td { padding: .5rem .6rem; text-align: right; vertical-align: top; }
+.board td, .board .round, .scores strong, button.small { white-space: nowrap; }
+.board thead th { font-size: .8rem; color: var(--faint); vertical-align: bottom; overflow-wrap: normal; }
+.board th:nth-child(2) { text-align: left; width: 60%; }
+.board tbody tr { border-top: 1px solid var(--rule); }
+.board .rank { font-weight: 700; color: var(--link); }
+.board .round { display: inline-block; margin-right: .7rem; font-weight: 400; }
+.scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; font-variant-numeric: tabular-nums; }
+.scores > div { background: var(--wash); border-radius: .5rem; padding: .4rem .3rem; text-align: center; min-width: 0; }
+.scores span { display: block; font-size: .8rem; }
+.scores .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scores.total strong { font-size: 1.25rem; }
+.hand { background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; padding: .75rem 1rem; margin: .7rem 0; }
+.hand summary { min-height: 44px; padding: .6rem 0 0; color: var(--link); cursor: pointer; }
+.hand form { display: grid; gap: .6rem; }
+.flagged { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .6rem 0; }
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.picks .wide { grid-column: 1 / -1; }
+.pick, .chip { display: block; position: relative; }
+.pick input, .chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pick span, .chip span { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 48px; padding: .4rem .6rem; border: 1px solid var(--faint);
+  border-radius: .6rem; text-align: center; font-weight: 600; }
+.pick .seat { flex-direction: column; gap: 0; }
+#score button:disabled { opacity: .45; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip span { min-height: 44px; font-weight: 400; border-color: var(--rule); }
+.pick :checked + span, .chip :checked + span { background: var(--link); color: var(--link-ink); border-color: var(--link); }
+.chip :disabled + span { opacity: .4; }
+.pick :focus-visible + span, .chip :focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+#score fieldset { display: grid; gap: .75rem; }
+#score small { color: inherit; opacity: .75; font-weight: 400; }
+#score h3 { margin: 1rem 0 .4rem; }
+.honors { width: 100%; }
+.honors select { max-width: 6rem; }
+.preview { position: sticky; bottom: 0; background: var(--sheet); border-top: 1px solid var(--rule); margin: 0 -1rem -1rem !important; padding: .75rem 1rem 1rem;
+  border-radius: 0 0 .8rem .8rem; }
+.preview p { margin: 0 0 .5rem; font-weight: 600; }
+.preview .scores { margin-bottom: .6rem; }
+.grow { flex: 1; }
+.codes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.code { background: #fff; color: #000; border: 1px solid var(--rule); border-radius: .8rem; padding: 1rem; text-align: center; break-inside: avoid; }
+.code h2 { margin: 0; font-size: 1.6rem; }
+.code svg { width: 100%; max-width: 18rem; height: auto; }
+.code p { margin: 0; font-size: .85rem; }
+.gone { text-decoration: line-through; }
+@media print { .no-print, .actions { display: none; } }

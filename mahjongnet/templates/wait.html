@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Table {n}", n=number) }} · {{ t.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Table {n}", n=number) }}</h1>
+{% if t.finished_at %}
+<p>{{ tr("This tournament is finished.") }}</p>
+{% else %}
+<p data-wait>{{ tr("No round is being played at this table now. This page opens the table by itself once one starts.") }}</p>
+{% endif %}
+<p><a class="button quiet" href="{{ t.path }}">{{ t.name }}</a></p>
+{% endblock %}

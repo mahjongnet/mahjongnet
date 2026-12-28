@@ -1,0 +1,280 @@
+"""What happens at the tables: codes, scorers, hands, corrections, flags and penalties."""
+
+from __future__ import annotations
+
+import hmac
+import re
+import secrets
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
+
+from .accounts import clean_line
+from .errors import ScoreError, ServiceError
+from .lang import tr
+from .models import Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
+from .scoring import zung_jung
+from .tournaments import check_not_finished
+
+LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
+MOST_FLAGS = 10                                                      # open at one table
+
+
+@dataclass(frozen=True)
+class Who:
+    """Somebody who's looking at a table."""
+    label: str = ""                                                  # what the history says
+    official: bool = False
+    key: str = ""                                                    # what a scorer's phone was given
+    at_table: bool = False                                           # they've scanned its code
+
+
+# ---- codes and scorers ----------------------------------------------------------------------------
+
+
+def codes(db: Session, t: Tournament) -> list[TableCode]:
+    """One for each table that the tournament may need."""
+    playing = sum(e.kind == "player" for e in t.entries)
+    needed = max([-(-playing // 4), *(len(r.tables) for r in t.rounds)])
+    have = {c.number for c in t.codes}
+    for number in range(1, needed + 1):
+        if number not in have:
+            t.codes.append(TableCode(number=number, code="".join(secrets.choice(LETTERS) for _ in range(10))))
+    db.commit()
+    return sorted(t.codes, key=lambda c: c.number)
+
+
+def by_code(db: Session, code: str) -> TableCode | None:
+    return db.scalar(select(TableCode).where(TableCode.code == code.strip().lower()))
+
+
+def find(t: Tournament, round_number: int, number: int) -> GameTable | None:
+    return next((table for r in t.started if r.number == round_number for table in r.game_tables if table.number == number), None)
+
+
+def _lock(db: Session, table: GameTable) -> None:
+    """Changes at one table happen one after another. What was read before may be out of date, so it's read again."""
+    db.execute(update(GameTable).where(GameTable.id == table.id).values(version=GameTable.version + 1))
+    db.expire_all()
+
+
+def is_scorer(table: GameTable, who: Who) -> bool:
+    return bool(who.key and table.scorer_key) and hmac.compare_digest(who.key.encode(), table.scorer_key.encode())
+
+
+def why_not(table: GameTable, who: Who) -> str:
+    """Why they can't change the table's scores, or "" if they can."""
+    if table.round.tournament.finished_at:
+        return tr("This tournament is finished. An organizer can open it again.")
+    if who.official:
+        return ""
+    if table.round.tournament.score_entry != "table":
+        return tr("Only referees and organizers enter scores in this tournament.")
+    if table.round.closed_at:
+        return tr("This round is closed. Only referees and organizers can change its scores now.")
+    if not is_scorer(table, who):
+        return tr("Somebody else enters the scores at this table.")
+    return ""
+
+
+def _check(table: GameTable, who: Who) -> None:
+    if reason := why_not(table, who):
+        raise ServiceError(reason, 403)
+
+
+def can_claim(table: GameTable, who: Who) -> bool:
+    t = table.round.tournament
+    return who.at_table and not table.scorer_id and t.score_entry == "table" and not table.round.closed_at and not t.finished_at
+
+
+def claim(db: Session, table: GameTable, who: Who, entry_id: int) -> str:
+    """Become the table's scorer. The key that their phone needs."""
+    _lock(db, table)
+    if table.scorer_id:
+        raise ServiceError(tr("{name} enters the scores here. A referee can hand the role to somebody else.", name=table.scorer.name), 409)
+    if not can_claim(table, who):
+        raise ServiceError(tr("Scan the code on the table to enter its scores."), 403)
+    if entry_id not in [seat.entry_id for seat in table.seats]:
+        raise ServiceError(tr("Pick your name."))
+    table.scorer_id, table.scorer_key = entry_id, secrets.token_urlsafe(12)
+    db.commit()
+    return table.scorer_key
+
+
+def release(db: Session, table: GameTable, who: Who) -> None:
+    """The next person who scans the code can become the scorer."""
+    if not who.official and not is_scorer(table, who):
+        raise ServiceError(tr("Somebody else enters the scores at this table."), 403)
+    table.scorer_id = table.scorer_key = None
+    db.commit()
+
+
+# ---- hands ----------------------------------------------------------------------------------------
+
+
+def read(data: Mapping) -> dict:
+    """A result as it's kept: {"winner": None} if nobody won. Otherwise with the discarder (None: the winner drew the tile),
+    who's responsible (a seat, "discarder" or "nobody"), and either the patterns or the points."""
+    wrong = ScoreError(tr("That can't be done."))
+
+    def seat(key: str) -> int | None:
+        value = data.get(key)
+        if value is not None and (type(value) is not int or value not in range(4)):
+            raise wrong
+        return value
+    winner, discarder = seat("winner"), seat("discarder")
+    if winner is None:
+        return {"winner": None}
+    responsible = data.get("responsible", "discarder")
+    if responsible not in ("discarder", "nobody"):
+        responsible = seat("responsible")
+        if responsible is None:
+            raise wrong
+        if responsible == discarder:
+            responsible = "discarder"
+    result = {"winner": winner, "discarder": discarder, "responsible": responsible}
+    patterns, points = data.get("patterns"), data.get("points")
+    if isinstance(patterns, dict) and points is None:
+        if len(patterns) > 44 or not all(isinstance(k, str) and type(n) is int for k, n in patterns.items()):
+            raise wrong
+        return result | {"patterns": dict(patterns)}
+    if type(points) is int and patterns is None:
+        return result | {"points": points}
+    raise wrong
+
+
+def score(t: Tournament, result: dict, number: int) -> tuple[int, list[int]]:
+    """What a table's hand is worth, and what each seat gains or loses. The first hand's number is 0."""
+    options = zung_jung.Options(**t.scoring)
+    if result["winner"] is None:
+        return 0, list(zung_jung.settle(zung_jung.Draw(), options))
+    win = zung_jung.Win(result["winner"], result["patterns"] if "patterns" in result else result["points"], result["discarder"],
+                        result["responsible"], zung_jung.east_in(number))
+    return zung_jung.value_of(win, options).points, list(zung_jung.settle(win, options))
+
+
+def _add_up(table: GameTable) -> None:
+    hands = table.hands
+    for seat in table.seats:
+        seat.points = sum(hand.changes[seat.seat] for hand in hands) if hands else None
+
+
+def add(db: Session, table: GameTable, who: Who, client_id: str, data: Mapping) -> Hand:
+    if not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9-]{8,64}", client_id):
+        raise ServiceError(tr("That can't be done."))
+    _lock(db, table)
+    if known := next((hand for hand in table.all_hands if hand.client_id == client_id), None):
+        db.rollback()
+        return known                                                 # it was sent before, but the phone didn't hear back
+    _check(table, who)
+    number, t = len(table.hands), table.round.tournament
+    if number >= t.hands:
+        raise ServiceError(tr("All {n} hands have been played at this table.", n=t.hands))
+    if table.done_at:
+        raise ServiceError(tr("This table has finished. Open it again to add a hand."))
+    result = read(data)
+    value, changes = score(t, result, number)
+    hand = Hand(client_id=client_id, result=result, value=value, changes=changes, created_by=who.label)
+    table.all_hands.append(hand)
+    _add_up(table)
+    db.commit()
+    return hand
+
+
+def _hand(table: GameTable, hand_id: int, revision: int) -> tuple[Hand, int]:
+    for number, hand in enumerate(table.hands):
+        if hand.id == hand_id:
+            if hand.revision != revision:
+                raise ServiceError(tr("Somebody else has corrected this hand. Look at it again first."), 409)
+            return hand, number
+    raise ServiceError(tr("This hand has been removed."), 409)
+
+
+def _as_kept(hand: Hand) -> dict:
+    return {"result": hand.result, "value": hand.value, "changes": hand.changes}
+
+
+def correct(db: Session, table: GameTable, who: Who, hand_id: int, revision: int, data: Mapping) -> Hand:
+    _lock(db, table)
+    _check(table, who)
+    hand, number = _hand(table, hand_id, revision)
+    before, result = _as_kept(hand), read(data)
+    hand.value, hand.changes = score(table.round.tournament, result, number)
+    hand.result = result
+    if _as_kept(hand) != before:
+        hand.revision += 1
+        hand.history.append(HandChange(who=who.label, before=before, after=_as_kept(hand)))
+        _add_up(table)
+    db.commit()
+    return hand
+
+
+def remove(db: Session, table: GameTable, who: Who, hand_id: int, revision: int) -> None:
+    """It stays in the history."""
+    _lock(db, table)
+    _check(table, who)
+    hand, _ = _hand(table, hand_id, revision)
+    hand.removed = True
+    hand.revision += 1
+    hand.history.append(HandChange(who=who.label, before=_as_kept(hand), after=None))
+    _add_up(table)
+    db.commit()
+
+
+def set_done(db: Session, table: GameTable, who: Who, done: bool) -> None:
+    _check(table, who)
+    table.done_at = utcnow() if done else None
+    db.commit()
+
+
+# ---- flags and penalties --------------------------------------------------------------------------
+
+
+def flag(db: Session, table: GameTable, who: Who, hand_id: int | None, note: str) -> None:
+    if not who.at_table and not who.official:
+        raise ServiceError(tr("Scan the code on the table to point out a mistake."), 403)
+    check_not_finished(table.round.tournament)
+    if len(table.open_flags) >= MOST_FLAGS:
+        raise ServiceError(tr("A referee already knows that something is wrong here."))
+    note = clean_line(note, 200)
+    if hand_id is not None and hand_id not in [hand.id for hand in table.hands]:
+        raise ServiceError(tr("This hand has been removed."), 409)
+    if hand_id is None and not note:
+        raise ServiceError(tr("Say what's wrong."))
+    table.flags.append(Flag(hand_id=hand_id, note=note))
+    db.commit()
+
+
+def resolve(db: Session, table: GameTable, who: Who, flag_id: int) -> None:
+    if not who.official:
+        raise ServiceError(tr("Only referees and organizers can do that."), 403)
+    for f in table.open_flags:
+        if f.id == flag_id:
+            f.resolved_by = who.label
+    db.commit()
+
+
+def penalize(db: Session, t: Tournament, who: str, round_number: int, entry_id: int, points: str, off: str, reason: str) -> None:
+    check_not_finished(t)
+    r = next((r for r in t.started if r.number == round_number), None)
+    entry = next((e for e in t.entries if e.id == entry_id), None)
+    if r is None or entry is None or off not in ("raw", "match"):
+        raise ServiceError(tr("Pick a player and a round that has started."))
+    if not re.fullmatch(r"[0-9]{1,4}", points.strip()) or not 1 <= int(points) <= 1000:
+        raise ServiceError(tr("A penalty is from 1 to 1000 points."))
+    reason = clean_line(reason, 200)
+    if not reason:
+        raise ServiceError(tr("Say what the penalty is for. Everyone can see it."))
+    r.penalties.append(Penalty(entry=entry, points=int(points), off=off, reason=reason, who=who))
+    db.commit()
+
+
+def lift(db: Session, t: Tournament, who: str, penalty_id: int) -> None:
+    check_not_finished(t)
+    for r in t.started:
+        for p in r.penalties:
+            if p.id == penalty_id and not p.removed_by:
+                p.removed_by = who
+    db.commit()

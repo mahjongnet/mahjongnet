@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, status %}
+{% from "macros.html" import token, status, leaderboard %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.club.path }}">{{ t.club.title }}</a></p>
@@ -8,8 +8,13 @@
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
 {% if role == "organizer" %}
 <p class="actions"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
+  <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
   <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
-{% if t.draft %}
+{% if t.finished_at %}
+<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="plain">{{ tr("Open the tournament again") }}</button></form>
+{% elif t.open_round %}
+<p><a class="button" href="{{ t.path }}/round/{{ t.open_round.number }}">{{ tr("Go to round {n}", n=t.open_round.number) }}</a></p>
+{% elif t.draft %}
 <p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Continue preparing round {n}", n=t.draft.number) }}</a></p>
 {% elif playing|length < 4 %}
 <p class="quiet">{{ tr("Add at least four players to draw the first round.") }}</p>
@@ -24,17 +29,28 @@
   <p class="hint">{{ tr("Only the club's organizers and referees see them until you start the round.") }}</p>
 </form>
 {% endif %}
-{% elif role and t.draft %}
-<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Round {n}, not started yet", n=t.draft.number) }}</a></p>
+{% elif role %}
+<p class="actions"><a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a></p>
+{% if t.draft %}<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Round {n}, not started yet", n=t.draft.number) }}</a></p>{% endif %}
+{% endif %}
+{% if role == "organizer" and t.started and not t.open_round and not t.finished_at %}
+<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="{{ "wide" if t.rounds|length >= t.rounds_planned else "plain" }}" name="done" value="1">{{ tr("Finish the tournament") }}</button></form>
 {% endif %}
 {% if t.started %}
+<div data-live="board" data-stamp="{{ stamp(t) }}">
+<h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
+{{ leaderboard(t, board) }}
+{% if t.open_round %}<p class="hint">{{ tr("Round {n} is being played, so these places can still change. This page updates by itself.", n=t.open_round.number) }}</p>{% endif %}
+<p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a></p>
 <h2>{{ tr("Rounds") }}</h2>
 <ul class="list">
   {% for r in t.started|reverse %}
   <li><a href="{{ t.path }}/round/{{ r.number }}"><strong>{{ tr("Round {n}", n=r.number) }}</strong>
-    <span class="meta">{{ many("{n} table", "{n} tables", r.tables|length) }}</span></a></li>
+    <span class="meta">{{ many("{n} table", "{n} tables", r.tables|length) }}</span></a>
+    {% if not r.closed_at %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}</li>
   {% endfor %}
 </ul>
+</div>
 {% endif %}
 <h2>{{ tr("Players") }} ({{ playing|length }})</h2>
 {% if t.entries %}

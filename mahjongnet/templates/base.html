@@ -7,6 +7,8 @@
   <title>{% block title %}{{ settings.name }}{% endblock %}</title>
   <link rel="icon" href="{{ static_url("icon.svg") }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ static_url("style.css") }}">
+  <script src="{{ static_url("site.js") }}" defer></script>
+  {% block scripts %}{% endblock %}
 </head>
 <body>
 <a class="skip" href="#content">{{ tr("Skip to the page") }}</a>

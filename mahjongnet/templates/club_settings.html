@@ -10,7 +10,7 @@
   <button>{{ tr("Save") }}</button>
 </form>
 <h2>{{ tr("Who runs it") }}</h2>
-<p>{{ tr("Organizers can change everything. Referees see each round before it starts, and will be able to correct scores.") }}</p>
+<p>{{ tr("Organizers can change everything. Referees see each round before it starts, correct scores and give penalties.") }}</p>
 <ul class="list">
   {% for r in club.roles %}
   <li><details><summary><strong>{{ r.user.label }}</strong> <span class="mark">{{ tr(ROLES[r.role]) }}</span></summary>

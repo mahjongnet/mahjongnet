@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Penalties") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Penalties") }}</h1>
+{% set found = t.started|map(attribute="penalties")|sum(start=[]) %}
+{% if found %}
+<ul class="list">
+  {% for p in found|reverse %}
+  <li><div><strong{% if p.removed_by %} class="gone"{% endif %}>{{ p.entry.name }}: −{{ p.points }}</strong>
+    <span class="meta">{{ tr("Round {n}", n=p.round.number) }} · {{ tr(CHOICES.penalties[p.off]) }} · {{ p.reason }} · {{ p.who }}</span>
+    {% if p.removed_by %}<span class="meta">{{ tr("Removed by {name}", name=p.removed_by) }}</span>{% endif %}</div>
+    {% if role and not p.removed_by and not t.finished_at %}
+    <form method="post" action="{{ t.path }}/penalties/{{ p.id }}/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove") }}</button></form>
+    {% endif %}</li>
+  {% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if role and t.started and not t.finished_at %}
+<form class="card" method="post" action="{{ t.path }}/penalties">{{ token(csrf) }}
+  <h2>{{ tr("Give a penalty") }}</h2>
+  <label>{{ tr("Player") }} <select name="entry" required><option value=""></option>
+    {% for e in t.entries if e.kind != "substitute" %}<option value="{{ e.id }}">{{ e.number }} {{ e.name }}</option>{% endfor %}
+  </select></label>
+  <div class="pair">
+    <label>{{ tr("Round") }} <select name="round">
+      {% for r in t.started|reverse %}<option value="{{ r.number }}">{{ r.number }}</option>{% endfor %}
+    </select></label>
+    <label>{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="1000" required></label>
+  </div>
+  <label>{{ tr("Penalties come off") }} <select name="off">
+    {% for key, label in CHOICES.penalties.items() %}<option value="{{ key }}"{% if key == t.ranking.penalties %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  </select></label>
+  <label>{{ tr("What it's for") }} <input name="reason" required maxlength="200"><span class="hint">{{ tr("Everyone can see it.") }}</span></label>
+  <button>{{ tr("Give the penalty") }}</button>
+</form>
+{% endif %}
+{% endblock %}
