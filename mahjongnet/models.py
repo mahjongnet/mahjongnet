@@ -44,6 +44,8 @@ class User(Base):
     about: Mapped[str] = mapped_column(Text, default="")             # plain text that they wrote about themselves
     link: Mapped[str] = mapped_column(default="")                    # to them somewhere else, with https:// in front
     avatar: Mapped[str] = mapped_column(default="")                  # changes whenever the picture does; empty without one
+    mode: Mapped[str] = mapped_column(default="")                    # "light" or "dark"; empty: as their device is set
+    color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     invited_by: Mapped[User | None] = relationship(remote_side=[id])

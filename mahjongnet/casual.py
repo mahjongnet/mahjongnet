@@ -20,6 +20,7 @@ from .tournaments import read_choices, scoring_of
 
 MOST_HANDS = 200
 LENGTHS = {"free": None, "east": 4, "south": 8}                    # of a Riichi game, in hands. The first is the default
+DRAWS = ("no", "east", "all")                                        # who sits where: as written, only East by lot, or all seats
 MOST_PLAYERS = 40
 
 
@@ -202,8 +203,20 @@ def _seat(db: Session, game: CasualGame, names: Sequence[str]) -> None:
         raise ServiceError(tr("A game can have {n} players at most.", n=MOST_PLAYERS))
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free") -> CasualGame:
-    """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi."""
+def drawn(names: Sequence[str], draw: str) -> list[str]:
+    """The names from East to North, after drawing lots if that's wanted."""
+    names, chance = list(names), secrets.SystemRandom()
+    if draw == "all":
+        chance.shuffle(names)
+    elif draw == "east":                                             # the others stay in the same order around the table
+        first = chance.randrange(len(names))
+        names = names[first:] + names[:first]
+    return names
+
+
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no") -> CasualGame:
+    """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi.
+    `draw`: one of DRAWS."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen = read_choices(values)
@@ -213,7 +226,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
     game.club = _club(clubs_of(db, user), club)
     with db.no_autoflush:
-        _seat(db, game, names)
+        _seat(db, game, drawn(names, draw))
     db.add(game)
     _save(db, game)
     ratelimit.casual_games.count(user.id)

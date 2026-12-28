@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 from urllib.parse import quote, urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__
+from . import __version__, theme
 from .accounts import instance_keys, use_https
 from .ap import wants_activitypub
 from .ap.routes import router as ap_router
@@ -82,6 +82,13 @@ def create_app() -> FastAPI:
         if "x-live" in request.headers and "set-cookie" in response.headers:
             del response.headers["set-cookie"]                       # a page updating itself mustn't undo what a form just did
         return response
+
+    @app.get("/static/color/{color}.css")
+    def color_css(color: str):
+        """Its address changes when theme.py does. Before the folder below, which would answer for it."""
+        if not (color := theme.clean_color(f"#{color}")):
+            raise HTTPException(404)
+        return Response(theme.css(color), media_type="text/css", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(ap_router)

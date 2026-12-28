@@ -18,7 +18,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, casual, clubs, invites, lang, messages, ratelimit, tournaments
+from .. import __version__, casual, clubs, invites, lang, messages, ratelimit, theme, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
@@ -88,7 +88,7 @@ def require_user(user: User | None = Depends(current_user)) -> User:
 
 
 def start_session(request: Request, user: User) -> None:
-    kept = {key: request.session[key] for key in ("language", "codes", "scorer") if key in request.session}
+    kept = {key: request.session[key] for key in ("language", "codes", "scorer", "mode", "color") if key in request.session}
     request.session.clear()
     request.session.update(uid=user.id, sv=user.session_version, **kept)
 
@@ -260,12 +260,15 @@ def unchanged(request: Request, t: Tournament | CasualGame | Now | messages.Thre
     return Response(status_code=304) if request.headers.get("x-live") == stamp(t) else None
 
 
+COLORS = [("#0b6b4f", later("Green")), ("#1c5fb8", later("Blue")), ("#6b46c1", later("Purple")), ("#b83280", later("Pink")),
+          ("#b3261e", later("Red")), ("#c05c00", later("Orange")), ("#5a6268", later("Gray"))]
+
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
 templates.env.filters.update(day=day, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"))
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
-    HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
+    HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
@@ -273,8 +276,14 @@ templates.env.globals.update(
     ABOUT={"zung-jung": examples, "orama-108": orama_examples}, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, START_POINTS=riichi.START_POINTS, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
+def look(request: Request, user: User | None) -> dict:
+    """The mode and colour of the pages: what's kept in the account, or for visitors in their browser."""
+    mode, color = (user.mode, user.color) if user else (request.session.get("mode", ""), request.session.get("color", ""))
+    return {"mode": mode, "color": color, "css": theme.address(color) if color else ""}
+
+
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):
-    ctx.update(other_language=other_language(request), user=user, csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
+    ctx.update(other_language=other_language(request), user=user, look=look(request, user), csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
                here=request.url.path if request.method == "GET" else "/",
                unread=messages.unread(db, user) if user and (db := object_session(user)) else 0)
     response = templates.TemplateResponse(request, name, ctx, status_code=status)

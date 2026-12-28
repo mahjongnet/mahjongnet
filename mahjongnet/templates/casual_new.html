@@ -9,6 +9,11 @@
 <form class="card" method="post" action="/play/new">{{ token(csrf) }}
   <h2>{{ tr("Who sits where?") }}</h2>
   {{ seat_fields(seats, known, user.username) }}
+  <fieldset><legend>{{ tr("Draw lots for the seats?") }}</legend>
+    {% for value, name, hint in (("no", tr("No"), tr("Everyone sits as written above.")), ("east", tr("Only for East"), tr("Chance decides who starts as East. The order around the table stays the same.")), ("all", tr("For all seats"), tr("Chance decides where everyone sits."))) %}
+    <label class="choice"><input type="radio" name="draw" value="{{ value }}"{% if value == draw %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
+    {% endfor %}
+    <p class="hint">{{ tr("You'll see the result when the table opens, before the first hand.") }}</p></fieldset>
   {% if clubs %}{{ club_choice(clubs, chosen) }}{% endif %}
   {{ ruleset_choice(values) }}
   <fieldset{{ only(["riichi"], values.ruleset) }}><legend>{{ tr("Length of the game") }}</legend>

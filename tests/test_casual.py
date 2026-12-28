@@ -5,6 +5,7 @@ import re
 import pytest
 from sqlalchemy import select
 
+from mahjongnet import casual
 from mahjongnet.db import SessionLocal
 from mahjongnet.models import CasualGame, CasualHand, CasualPlayer
 from test_play import JS, WIN
@@ -318,3 +319,20 @@ def test_the_length_of_a_riichi_game(browser):
     assert "All the hands of this game have been played." in page and "end the game below" in page
     assert send(b, path, 6, **win).status_code == 400
     assert '"most": 200' in b.get(opened(b, ruleset="riichi")).text and '"most": 200' in b.get(opened(b, ruleset="orama-108", length="east")).text
+
+
+def test_drawing_lots_for_the_seats(browser, monkeypatch):
+    names = ["Ani", "Budi", "Citra", "Dewi"]
+    assert casual.drawn(names, "no") == casual.drawn(names, "nonsense") == names
+    east = {tuple(casual.drawn(names, "east")) for _ in range(300)}
+    assert east == {(*names[n:], *names[:n]) for n in range(4)}      # everyone can be East, and the order around the table stays
+    assert len({tuple(casual.drawn(names, "all")) for _ in range(2000)}) == 24
+    b = browser("budi")
+    browser("sari")
+    monkeypatch.setattr(casual, "drawn", lambda names, draw: list(reversed(names)) if draw == "all" else list(names))
+    written = {f"seat{n}": name for n, name in enumerate(names)}
+    page = b.get(b.submit("/play/new", ruleset="riichi", draw="all", **written).headers["location"]).text
+    assert "The lots are drawn: East Dewi, South Citra, West Budi, North Ani</p>" in page
+    assert "The lots are drawn" not in b.get(b.submit("/play/new", ruleset="riichi", **written).headers["location"]).text
+    again = b.submit("/play/new", ruleset="riichi", draw="east", **written | {"seat1": ""})
+    assert again.status_code == 400 and 'value="east" checked' in again.text

@@ -11,7 +11,7 @@ from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
 from ..models import CasualGame, User
-from .deps import FORM, current_user, flash, qr, render, require_user, unchanged
+from .deps import FORM, WINDS, current_user, flash, qr, render, require_user, unchanged
 from .play_routes import SCRIPT, for_script, revision_in, sent
 from .routes import go, nothing
 
@@ -39,8 +39,8 @@ def games_page(request: Request, user: User = Depends(require_user), db: Session
     return render(request, "casual_games.html", user, games=casual.games_of(db, user))
 
 
-def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, length: str = "free", **ctx):
-    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
+def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, length: str = "free", draw: str = "no", **ctx):
+    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, draw=draw if draw in casual.DRAWS else "no", values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
 
 
 @router.get("/play/new")
@@ -50,15 +50,17 @@ def new_page(request: Request, club: str = "", user: User = Depends(require_user
 
 @router.post("/play/new", dependencies=FORM)
 def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"),
-        length: str = Form("free"), club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+        length: str = Form("free"), draw: str = Form("no"), club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     club = chosen_club(club)
     values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka}
     values = {key: value for key, value in values.items() if value in tournaments.CHOICES[key]}
     try:
-        game = casual.create(db, user, seats, values, club, length)
+        game = casual.create(db, user, seats, values, club, length, draw)
     except ServiceError as e:
         db.rollback()
-        return _new(request, user, db, [name[:60] for name in seats], values, club, length, status=e.status, error=e.message)
+        return _new(request, user, db, [name[:60] for name in seats], values, club, length, draw, status=e.status, error=e.message)
+    if draw in ("east", "all"):
+        flash(request, tr("The lots are drawn: {seats}", seats=", ".join(f"{tr(wind)} {p.label}" for wind, p in zip(WINDS, game.seated))))
     return go(game.path)
 
 

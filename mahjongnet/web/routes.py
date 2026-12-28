@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, tournaments, urls, watching
+from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, theme, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -105,6 +105,8 @@ def register(request: Request, username: str = Form(""), password: str = Form(""
         return again(tr("That's many new accounts in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     try:
         user = accounts.register(db, username, password, display_name, invite)
+        user.mode, user.color = request.session.pop("mode", ""), request.session.pop("color", "")       # what they chose as a visitor
+        db.commit()
     except ServiceError as e:
         return again(e.message, e.status)
     if not invite:
@@ -191,6 +193,24 @@ def language(request: Request, code: str = Form(""), back: str = Form("/")):
     if code in catalogs():
         request.session["language"] = code
     return go(safe_path(back))
+
+
+@router.post("/look", dependencies=FORM)
+def look(request: Request, mode: str | None = Form(None), color: str | None = Form(None), preset: str | None = Form(None), back: str = Form("/"),
+         user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    """Day or night, and the colour. Only what was sent changes. `mode`: "auto" is as the device is set. `preset`: a button that counts more than the free choice next to it."""
+    found = {}
+    if mode is not None:
+        found["mode"] = theme.clean_mode(mode)
+    if preset or color is not None:
+        found["color"] = theme.clean_color(preset or color)
+    if user:
+        for name, value in found.items():
+            setattr(user, name, value)
+        db.commit()
+    else:
+        request.session.update(found)
+    return Response(status_code=204) if "x-quiet" in request.headers else go(safe_path(back))
 
 
 @router.get("/settings")

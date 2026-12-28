@@ -3597,3 +3597,87 @@ msgstr "Kelompok khusus {n}"
 
 msgid "Lucky wins {n}"
 msgstr "Kemenangan mujur {n}"
+
+msgid "The lots are drawn: {seats}"
+msgstr "Hasil undian: {seats}"
+
+msgid "Draw lots for the seats?"
+msgstr "Undi tempat duduk?"
+
+msgid "Everyone sits as written above."
+msgstr "Semua duduk seperti yang ditulis di atas."
+
+msgid "Only for East"
+msgstr "Hanya untuk Timur"
+
+msgid "Chance decides who starts as East. The order around the table stays the same."
+msgstr "Undian menentukan siapa yang mulai sebagai Timur. Urutan di sekeliling meja tetap sama."
+
+msgid "For all seats"
+msgstr "Untuk semua kursi"
+
+msgid "Chance decides where everyone sits."
+msgstr "Undian menentukan tempat duduk semua pemain."
+
+msgid "You'll see the result when the table opens, before the first hand."
+msgstr "Hasilnya terlihat saat meja dibuka, sebelum tangan pertama."
+
+msgid "Night mode"
+msgstr "Mode malam"
+
+msgid "Day mode"
+msgstr "Mode siang"
+
+msgid "Colors"
+msgstr "Warna"
+
+msgid "Color"
+msgstr "Warna"
+
+msgid "Day or night"
+msgstr "Siang atau malam"
+
+msgid "As on this device"
+msgstr "Seperti di perangkat ini"
+
+msgid "Day"
+msgstr "Siang"
+
+msgid "Night"
+msgstr "Malam"
+
+msgid "Or any color you like"
+msgstr "Atau warna apa pun yang Anda suka"
+
+msgid "It's made a little darker by day or lighter by night if texts would be hard to read."
+msgstr "Warnanya dibuat sedikit lebih gelap di siang hari atau lebih terang di malam hari jika teks menjadi sulit dibaca."
+
+msgid "Your choice is kept in your account."
+msgstr "Pilihan Anda disimpan di akun Anda."
+
+msgid "Your choice is kept in this browser. Log in to keep it in your account."
+msgstr "Pilihan Anda disimpan di browser ini. Masuk untuk menyimpannya di akun Anda."
+
+msgid "This couldn't be saved. Try again when you're online."
+msgstr "Ini tidak bisa disimpan. Coba lagi saat Anda online."
+
+msgid "Green"
+msgstr "Hijau"
+
+msgid "Blue"
+msgstr "Biru"
+
+msgid "Purple"
+msgstr "Ungu"
+
+msgid "Pink"
+msgstr "Merah muda"
+
+msgid "Red"
+msgstr "Merah"
+
+msgid "Orange"
+msgstr "Oranye"
+
+msgid "Gray"
+msgstr "Abu-abu"

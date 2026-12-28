@@ -255,15 +255,15 @@ def test_codes_are_the_same_each_round(event):
     event.start(2)
     assert b.get(f"/t/{before[2]}").headers["location"] == event.table(2, 2)
     page = event.boss.get(f"{event.path}/codes").text
-    assert all(f"http://testserver/t/{code}" in page for code in before.values()) and page.split("<main")[1].count("<svg") == 2
+    assert all(f"http://testserver/t/{code}" in page for code in before.values()) and page.split("<main")[1].count('class="segno"') == 2
     assert b.get("/t/nosuchcode").status_code == 404
     assert b.get(f"{event.path}/codes").status_code == 303
 
 
 def test_codes_are_only_for_officials(event):
     page = event.browser().get(event.table()).text + event.browser().get(event.path).text + event.scan().get(event.table()).text
-    assert not any(code in page for code in event.codes.values()) and "<svg" not in page
-    assert "<svg" in event.boss.get(event.table()).text
+    assert not any(code in page for code in event.codes.values()) and 'class="segno"' not in page
+    assert 'class="segno"' in event.boss.get(event.table()).text
 
 
 # ---- the leaderboard

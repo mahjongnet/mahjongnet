@@ -43,6 +43,59 @@ const Site = {
     } catch { /* later */ }
   },
 };
+/* Day and night mode and the colour change at once, and are saved in the background. Without this script the buttons are ordinary ones. */
+function looks() {
+  const root = document.documentElement, menu = document.querySelector(".look form"), {mode, color} = menu.elements;
+  let last = 0;
+  const bar = () => {                                              // the phone's own bar above the page
+    const {backgroundColor} = getComputedStyle(document.querySelector("header.site"));
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = backgroundColor;
+  };
+  async function save(what, value) {
+    const turn = ++last, body = new FormData();
+    body.set("csrf", menu.elements.csrf.value);
+    body.set(what, value);
+    let good = false;
+    try { good = (await fetch("/look", {method: "POST", body, headers: {"X-Quiet": "1"}, signal: Site.timeout(15000)})).status === 204; } catch { /* offline */ }
+    if (turn !== last) return;
+    menu.querySelector("[data-done]").hidden = !good;
+    menu.querySelector("[data-bad]").hidden = good;
+    if (!good) menu.parentElement.open = true;
+  }
+  function light(value) {
+    if (value === "auto") delete root.dataset.mode; else root.dataset.mode = value;
+    mode.value = value;
+    bar();
+    save("mode", value);
+  }
+  function paint(value) {
+    const old = document.querySelectorAll("link[data-color]"), link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.dataset.color = "";
+    link.href = menu.dataset.css.replace("000000", value.slice(1));
+    const done = () => { old.forEach(el => el.remove()); bar(); };
+    if (value === menu.querySelector("[name=preset]").value) done(); // the usual colour needs no file
+    else { link.addEventListener("load", done); document.head.append(link); }
+    for (const button of menu.querySelectorAll("[name=preset]")) button.toggleAttribute("aria-current", button.value === value);
+  }
+  menu.querySelector("[data-save]").hidden = true;
+  if (root.dataset.mode) bar();
+  menu.addEventListener("submit", event => {
+    event.preventDefault();
+    const value = event.submitter?.value;
+    if (!value) return;
+    color.value = value;
+    paint(value);
+    save("color", value);
+  });
+  document.querySelector(".modes").addEventListener("submit", event => { event.preventDefault(); light(event.submitter.value); });
+  for (const input of mode) input.addEventListener("change", () => light(input.value));
+  let wait;
+  color.addEventListener("input", () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => { paint(color.value); save("color", color.value); }, 300);
+  });
+}
 /* A short name for an address, made from another field until somebody writes their own. */
 function suggest(field) {
   const from = field.form.elements[field.dataset.suggest];
@@ -188,6 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(button));
   document.querySelectorAll('form:has(input[name="ruleset"])').forEach(ruleset);
   document.querySelectorAll("[data-suggest]").forEach(suggest);
+  looks();
   Site.times();
   if (document.querySelector("[data-stamp]")) setInterval(() => document.hidden || Site.refresh(), 10000);
   if (document.querySelector("[data-wait]")) setInterval(() => document.hidden || Site.wait(), 10000);
