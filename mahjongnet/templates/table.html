@@ -9,10 +9,11 @@
 {% block scripts %}
 {% if t.ruleset == "zung-jung" %}
 <script src="{{ static_url("zung_jung.js") }}" defer></script>
-<script src="{{ static_url("tiles.js") }}" defer></script>
 {% else %}
 <script src="{{ static_url("orama.js") }}" defer></script>
+<script src="{{ static_url("orama_tiles.js") }}" defer></script>
 {% endif %}
+<script src="{{ static_url("tiles.js") }}" defer></script>
 <script src="{{ static_url("score.js") }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -76,18 +77,19 @@
     {% endif %}</fieldset>
   <fieldset data-step="value"><legend>{{ tr("What was the hand worth?") }}</legend>
     <div class="picks">
-      {% if zung_jung %}<label class="pick wide"><input type="radio" name="mode" value="tiles"><span>{{ tr("Pick the tiles") }}</span></label>{% endif %}
+      <label class="pick wide"><input type="radio" name="mode" value="tiles"><span>{{ tr("Pick the tiles") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="patterns" checked><span>{{ tr("Pick patterns") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type the total") }}</span></label>
     </div>
     <label data-mode="points">{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="{{ 480 if zung_jung else 200 }}"></label>
-    {% if zung_jung %}
     <div id="picker" data-mode="tiles" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
       <label class="button quiet photo">{{ tr("Read the tiles from a photo") }}<input type="file" id="photo" accept="image/*"></label>
-      <p class="hint">{{ tr("Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}</p>
+      <p class="hint">{{ tr("Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}
+        {% if not zung_jung %}{{ tr("Leave the flowers out of it. Jokers are read as the tile they are: take those out of the hand and add jokers instead.") }}{% endif %}</p>
       <p id="photo-says" role="status" hidden></p>
       <canvas id="photo-shown" hidden></canvas>
-      <p class="hint">{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}</p>
+      <p class="hint">{% if zung_jung %}{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}
+        {%- else %}{{ tr("Tap a tile in the hand to take it out. Add the joker tile for each joker, whatever tile is the joker in this hand.") }}{% endif %}</p>
       <div id="picked" class="tiles" aria-live="polite"></div>
       <div class="picks adding">
         <label class="pick wide"><input type="radio" name="add" value="tile" checked><span>{{ tr("Tiles in the hand") }}</span></label>
@@ -99,11 +101,16 @@
       <p class="hint" id="lowest" hidden>{{ tr("Tap the sequence's lowest tile.") }}</p>
       <div class="palette">
         {% for t in TILES %}<button type="button" data-tile="{{ t }}">{{ tile(t) }}</button>{% endfor %}
+        {% if not zung_jung %}<button type="button" data-tile="0j">{{ tile("0j") }}</button>{% endif %}
       </div>
+      {% if not zung_jung %}
+      <p><strong>{{ tr("The winner's flowers") }}</strong></p>
+      <div class="tiles flowers">{% for t in FLOWERS %}<button type="button" data-flower="{{ t }}" aria-pressed="false">{{ tile(t) }}</button>{% endfor %}</div>
+      <p class="hint">{{ tr("Not those that are jokers in this hand.") }}</p>
+      {% endif %}
       <div id="winning" hidden><p><strong>{{ tr("Which tile won?") }}</strong></p><div class="tiles"></div></div>
       <ul id="found" hidden></ul>
     </div>
-    {% endif %}
     {% for name, patterns in pattern_groups(t.ruleset) %}
     <div data-mode="patterns{% if name == "Lucky wins" %} tiles{% endif %}">
       <h3>{{ tr(name) }}</h3>
@@ -126,6 +133,7 @@
   {% if not zung_jung %}
   <details class="more" data-step="extras"><summary>{{ tr("Kongs and fouls") }}</summary>
     <p class="hint">{{ tr("Whoever has a kong gets 6 for a concealed one and 3 for any other, whoever wins. A foul, such as calling a win that isn't one, gives 5 to each of the others.") }}</p>
+    <p class="hint" data-mode="tiles">{{ tr("The winner's kongs are counted from the tiles.") }}</p>
     <table class="extras"><thead><tr><th></th><th scope="col">{{ tr("Concealed kongs") }}</th><th scope="col">{{ tr("Other kongs") }}</th><th scope="col">{{ tr("Fouls") }}</th></tr></thead>
       <tbody>{% for s in seats %}<tr><th scope="row">{{ s.entry.name }}</th>
         {% for what, label, most in (("closed", tr("Concealed kongs"), 4), ("open", tr("Other kongs"), 4), ("fouls", tr("Fouls"), 3)) %}

@@ -12,6 +12,7 @@ from pathlib import Path
 import segno
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from sqlalchemy.orm import Session
 
 from .. import __version__, clubs, invites, lang, tournaments
@@ -19,7 +20,7 @@ from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..models import Tournament, User
-from ..scoring import orama, tiles, zung_jung
+from ..scoring import orama, orama_tiles, tiles, zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
@@ -137,9 +138,15 @@ WIND_TILES = [later("East wind"), later("South wind"), later("West wind"), later
               later("White dragon"), later("Green dragon"), later("Red dragon")]
 
 
+def only(rulesets: list[str], chosen: str) -> Markup:
+    """Attributes for a part of a form that only some rulesets have. static/site.js shows it when one of them is chosen."""
+    return Markup(' data-only="{}"').format(" ".join(rulesets)) + Markup("" if chosen in rulesets else " hidden")
+
+
 def tile_name(tile: str) -> str:
     n, suit = int(tile[0]), tile[1]
     return {"m": lambda: tr("{n} of characters", n=n), "p": lambda: tr("{n} of dots", n=n), "s": lambda: tr("{n} of bamboo", n=n),
+            "j": lambda: tr("Joker"), "r": lambda: tr("Red flower {n}", n=n), "b": lambda: tr("Black flower {n}", n=n),
             "z": lambda: tr(WIND_TILES[n - 1])}[suit]()
 
 
@@ -161,9 +168,11 @@ templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
 templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftime("%H:%M UTC"))
 templates.env.globals.update(
-    tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings,
-    version=__version__, HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, USUAL=tournaments.USUAL, pattern_points=pattern_points, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
+    HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
+    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
+    INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, pattern_points=pattern_points,
+    TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):

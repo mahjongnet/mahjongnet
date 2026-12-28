@@ -1697,5 +1697,35 @@ msgstr "Poin dimenangkan dari pemain lain."
 msgid "PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."
 msgstr "Peraturan PB ORAMA untuk majiang olahraga, dengan joker dan bunga. Tidak ada yang kehilangan poin."
 
-msgid "So that not every hand can win. ORAMA has this for advanced players."
-msgstr "Supaya tidak semua tangan bisa menang. Di ORAMA, ini untuk tingkat lanjutan."
+msgid "For beginners."
+msgstr "Untuk tingkat pemula."
+
+msgid "For advanced players."
+msgstr "Untuk tingkat lanjutan."
+
+msgid "A hand without any pattern can't win."
+msgstr "Tangan tanpa pola tidak bisa menang."
+
+msgid "In ORAMA 108 a round is always 8 hands, and has no time limit."
+msgstr "Di ORAMA 108, satu babak selalu 8 permainan, tanpa batas waktu."
+
+msgid "Red flower {n}"
+msgstr "Bunga merah {n}"
+
+msgid "Black flower {n}"
+msgstr "Bunga hitam {n}"
+
+msgid "The winner's flowers"
+msgstr "Bunga milik pemenang"
+
+msgid "Not those that are jokers in this hand."
+msgstr "Kecuali bunga yang menjadi joker di permainan ini."
+
+msgid "The winner's kongs are counted from the tiles."
+msgstr "Kuartet pemenang dihitung dari ubinnya."
+
+msgid "Leave the flowers out of it. Jokers are read as the tile they are: take those out of the hand and add jokers instead."
+msgstr "Jangan ikutkan bunga. Joker terbaca sebagai ubin aslinya: keluarkan dari tangan, lalu tambahkan joker."
+
+msgid "Tap a tile in the hand to take it out. Add the joker tile for each joker, whatever tile is the joker in this hand."
+msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Tambahkan ubin joker untuk setiap joker, apa pun ubin yang menjadi joker di permainan ini."

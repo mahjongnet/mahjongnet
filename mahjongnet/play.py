@@ -161,7 +161,7 @@ def score(t: Tournament, result: dict, number: int) -> tuple[int, list[int]]:
 
     If the result has tiles, their patterns are put into it."""
     if t.ruleset == "orama-108":
-        return orama.score(result, orama.Options(**t.scoring))
+        return orama.score(result, orama.Options(**t.scoring), number)
     options = zung_jung.Options(**t.scoring)
     if result["winner"] is None:
         return 0, list(zung_jung.settle(zung_jung.Draw(), options))

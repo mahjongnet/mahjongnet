@@ -21,8 +21,6 @@ from .scoring import orama, standings, zung_jung
 
 RULESETS = {"zung-jung": "Zung Jung", "orama-108": "ORAMA 108"}
 RULES = {"zung-jung": zung_jung, "orama-108": orama}
-# What a tournament with other rules starts with, where that isn't the first choice.
-USUAL = {"zung-jung": {}, "orama-108": {"ranking": "raw", "ties": "wins"}}
 KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
 SEATINGS = {"random": later("Random"), "score": later("By score")}
 
@@ -40,7 +38,12 @@ CHOICES = {
     "minimum": {"0": later("None"), "5": later("5 points")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
-SCORING = ("ruleset", "ranking", "ties", "penalties", "minimum", "listed_limit")    # these can't change once a round has started
+# Which of them each ruleset has, its default first. Where there's only one, it isn't shown.
+OFFERED = {
+    "zung-jung": {"ranking": ("square-root", "raw"), "ties": ("raw-total", "shared"), "penalties": ("raw", "match"), "minimum": ("0", "5"),
+                  "listed_limit": ("full", "capped")},
+    "orama-108": {"ranking": ("raw",), "ties": ("wins", "shared"), "penalties": ("raw",), "minimum": ("0", "5"), "listed_limit": ()},
+}
 NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400)}
 OPTIONAL = ("minutes", "places")
 DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
@@ -48,6 +51,12 @@ MOST_PLAYERS = 400
 
 
 # ---- the rules ------------------------------------------------------------------------------------
+
+
+def _offered(values: Mapping[str, str]) -> dict[str, str]:
+    """With the ruleset's default for whatever it doesn't have."""
+    offered = OFFERED.get(values.get("ruleset", DEFAULTS["ruleset"]), {})
+    return {**values, **{key: next(iter(options), DEFAULTS[key]) for key, options in offered.items() if values.get(key) not in options}}
 
 
 def values_of(t: Tournament) -> dict[str, str]:
@@ -59,14 +68,14 @@ def values_of(t: Tournament) -> dict[str, str]:
 
 def new_values(club: Club) -> dict[str, str]:
     known = {key: value for key, value in (club.preset or {}).items() if key in DEFAULTS and (key not in CHOICES or value in CHOICES[key])}
-    return {"name": "", "date": date.today().isoformat(), "time": "", "place": "", "about": "", **DEFAULTS, **known}
+    return _offered({"name": "", "date": date.today().isoformat(), "time": "", "place": "", "about": "", **DEFAULTS, **known})
 
 
 def copied_values(t: Tournament) -> dict[str, str]:
     """For another one like it: on the same day of the week, the first that's after both it and today."""
     day = date.fromisoformat(t.date)
     weeks = max(0, (date.today() - day).days // 7) + 1
-    return {**values_of(t), "date": (day + timedelta(weeks=weeks)).isoformat(), "copy": str(t.id), "players": "1"}
+    return {**_offered(values_of(t)), "date": (day + timedelta(weeks=weeks)).isoformat(), "copy": str(t.id), "players": "1"}
 
 
 def _read(values: Mapping[str, str]) -> dict:
@@ -94,11 +103,10 @@ def _read(values: Mapping[str, str]) -> dict:
         if not re.fullmatch(r"[0-9]{1,4}", text) or not least <= int(text) <= most:
             raise ServiceError(tr("{what}: from {least} to {most}.", what=labels[key], least=least, most=most))
         numbers[key] = int(text)
-    chosen = {}
-    for key, options in CHOICES.items():
-        chosen[key] = values.get(key, DEFAULTS[key])
-        if chosen[key] not in options:
-            raise ServiceError(tr("That can't be done."))
+    chosen = {key: values.get(key, DEFAULTS[key]) for key in CHOICES}
+    if any(chosen[key] not in options for key, options in CHOICES.items()):
+        raise ServiceError(tr("That can't be done."))
+    chosen = _offered(chosen)
     return {
         "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
         "seating": chosen["seating"], "score_entry": chosen["score_entry"],
@@ -123,9 +131,9 @@ def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep:
 
 
 def change(db: Session, t: Tournament, values: Mapping[str, str], keep: bool = False) -> None:
+    new = _read({**values_of(t), **values} if t.started else values)
     if t.started:
-        values = {**values, **{key: value for key, value in values_of(t).items() if key in SCORING}}
-    new = _read(values)
+        new = {key: value for key, value in new.items() if key not in ("ruleset", "ranking", "scoring")}
     if new["rounds_planned"] < len(t.rounds):
         raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(t.rounds)))
     for key, value in new.items():

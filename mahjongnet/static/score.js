@@ -4,14 +4,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("score"), source = document.getElementById("score-data");
   if (!form) return;
   const {path, most, rules, winds, names, texts} = JSON.parse(source.textContent);
-  const Rules = typeof Orama === "undefined" ? ZungJung : Orama;     // the page only loads its own ruleset
+  const orama = typeof Orama !== "undefined", Rules = orama ? Orama : ZungJung;                     // the page only loads its own ruleset
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
   const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
   const checked = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
   const step = name => form.querySelector(`[data-step="${name}"]`);
-  const none = () => ({hand: [], melds: []});
-  const picker = $("picker");                                        // Zung Jung has one
+  const none = () => orama ? {hand: [], melds: [], jokers: 0, flowers: []} : {hand: [], melds: []};
+  const JOKER = "0j";
   let unsure = [];                                                   // tiles that were hard to read in a photo
   let tiles = none();                                                // in the order they were picked, and `win`
   let editing = null;                                                // the hand that's being corrected
@@ -83,6 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!step("extras")) return {};
     const count = what => [0, 1, 2, 3].map(seat => Number(form.querySelector(`[data-extra="${what}"][data-seat="${seat}"]`).value));
     const closed = count("closed"), open = count("open"), fouls = count("fouls"), found = {};
+    if (checked("mode") === "tiles" && /^\d$/.test(checked("winner"))) [closed[checked("winner")], open[checked("winner")]] = OramaTiles.kongs(tiles);
     if (closed.some(Boolean) || open.some(Boolean)) found.kongs = closed.map((n, seat) => [n, open[seat]]);
     if (fouls.some(Boolean)) found.fouls = fouls;
     return found;
@@ -90,10 +91,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const lucky = () => Object.keys(chosen()).filter(key => rules.patterns[key].lucky);
   /* The patterns of the tiles, or null. */
   function patternsOfTiles() {
-    if (!picker || Tiles.left(tiles)) return null;
-    const number = editing ? editing.number : done() + queue.length;
-    return Tiles.patterns(rules, tiles, (Number(checked("winner")) - number % 4 + 4) % 4, checked("how") === "self", lucky());
+    if (Tiles.left(tiles)) return null;
+    const number = editing ? editing.number : done() + queue.length, wind = (Number(checked("winner")) - number % 4 + 4) % 4, self = checked("how") === "self";
+    if (!orama) return Tiles.patterns(rules, tiles, wind, self, lucky());
+    const asked = JSON.stringify([tiles, wind, number, self]);       // it's asked several times, and jokers take a while
+    if (asked !== before) [before, answer] = [asked, OramaTiles.patterns(rules, tiles, wind, Math.floor(number / 4) % 4, self)];
+    return answer;
   }
+  let before = "", answer = null;
   function choose(patterns) {
     for (const box of form.querySelectorAll('input[name="pattern"]')) box.checked = box.value in patterns;
     for (const select of form.querySelectorAll("[data-times]")) select.value = patterns[select.dataset.times] || 0;
@@ -130,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* Whether there's room for what a tap on this tile would add. */
   function fitsIn(tile) {
     const add = checked("add"), i = Tiles.number(tile), used = Tiles.used(tiles), left = Tiles.left(tiles);
+    if (tile === JOKER) return add === "tile" && left >= 1 && tiles.jokers < 4;
     if (add === "tile") return left >= 1 && used[i] < 4;
     if (left < 3) return false;
     if (add === "sequence") return Tiles.canStart(i) && [i, i + 1, i + 2].every(n => used[n] < 4);
@@ -138,7 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function addTile(tile) {
     const add = checked("add");
     if (!fitsIn(tile)) return;
-    if (add === "tile") {
+    if (tile === JOKER) tiles.jokers++;
+    else if (add === "tile") {
       tiles.hand.push(tile);
       tiles.win = tile;
     } else {
@@ -149,7 +156,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showTiles() {
-    if (!picker) return;
     const sorted = [...tiles.hand].sort((a, b) => Tiles.number(a) - Tiles.number(b));
     const kinds = [...new Set(sorted)], full = !Tiles.left(tiles), found = full && patternsOfTiles();
     $("picked").replaceChildren(
@@ -157,19 +163,22 @@ document.addEventListener("DOMContentLoaded", () => {
       ...sorted.map(tile => tileButton([tile], unsure.includes(tile) ? "unsure" : "", () => {
         tiles.hand.splice(tiles.hand.lastIndexOf(tile), 1);
         if (!tiles.hand.includes(tiles.win)) tiles.win = tiles.hand.at(-1);
-      })));
+      })),
+      ...Array(tiles.jokers || 0).fill(JOKER).map(tile => tileButton([tile], "", () => { tiles.jokers--; })));
+    for (const button of form.querySelectorAll("[data-flower]")) button.setAttribute("aria-pressed", tiles.flowers.includes(button.dataset.flower));
     for (const button of form.querySelectorAll(".palette button")) button.disabled = !fitsIn(button.dataset.tile);
     $("lowest").hidden = checked("add") !== "sequence";
-    $("winning").hidden = !full;
-    if (full) $("winning").lastElementChild.replaceChildren(...kinds.map(tile => {
+    $("winning").hidden = !full || orama;                            // which tile won matters to Zung Jung only
+    if (full && !orama) $("winning").lastElementChild.replaceChildren(...kinds.map(tile => {
       const button = tileButton([tile], tile === tiles.win ? "win" : "", () => { tiles.win = tile; });
       button.setAttribute("aria-pressed", tile === tiles.win);
       return button;
     }));
     $("found").hidden = !found;
+    const each = orama && found && Rules.pointsOf(rules, found);
     if (found) $("found").replaceChildren(...Object.entries(found).map(([key, n]) => {
       const item = document.createElement("li");
-      item.textContent = `${names[key]} · ${rules.patterns[key].points * n}`;
+      item.textContent = `${names[key]} · ${each ? each[key] : rules.patterns[key].points * n}`;
       return item;
     }));
     if (found && !Object.keys(found).length) $("found").textContent = texts.chicken;
@@ -178,10 +187,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let reader = null;
   function says(text) { $("photo-says").textContent = text; $("photo-says").hidden = !text; }
-  function forgetPhoto() { if (!picker) return; unsure = []; says(""); $("photo-shown").hidden = true; $("photo").value = ""; }
+  function forgetPhoto() { unsure = []; says(""); $("photo-shown").hidden = true; $("photo").value = ""; }
   /* What was read, as far as it fits into a hand. How many tiles didn't. */
   function take({hand, melds, win, unsure: marked, unread}) {
-    tiles = none();
+    tiles = {...none(), ...(orama && {flowers: tiles.flowers})};
     let left = unread;
     for (const m of melds) {
       const used = Tiles.used(tiles), adds = inMeld(m);
@@ -211,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     canvas.hidden = false;
   }
-  $("photo")?.addEventListener("change", async () => {
+  $("photo").addEventListener("change", async () => {
     const [file] = $("photo").files;
     if (!file) return;
     forgetPhoto();
@@ -223,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
       picture.width = Math.round(image.width * scale); picture.height = Math.round(image.height * scale);
       picture.getContext("2d").drawImage(image, 0, 0, picture.width, picture.height);
     } catch { says(texts.photo); return; }
-    const {vision, model} = picker.dataset;
+    const {vision, model} = $("picker").dataset;
     reader ||= new Worker(vision);
     reader.onerror = () => { reader = null; says(texts.photo); };
     reader.onmessage = ({data}) => {
@@ -238,9 +247,14 @@ document.addEventListener("DOMContentLoaded", () => {
     reader.postMessage({photo: {width, height, data}, model}, [data.buffer]);
   });
 
-  document.querySelector(".palette")?.addEventListener("click", event => {
+  document.querySelector(".palette").addEventListener("click", event => {
     const button = event.target.closest("[data-tile]");
     if (button) addTile(button.dataset.tile);
+  });
+  for (const button of form.querySelectorAll("[data-flower]")) button.addEventListener("click", () => {
+    const flower = button.dataset.flower;
+    tiles.flowers = tiles.flowers.includes(flower) ? tiles.flowers.filter(f => f !== flower) : [...tiles.flowers, flower];
+    update();
   });
 
   function hide(option, hidden) {
@@ -260,7 +274,10 @@ document.addEventListener("DOMContentLoaded", () => {
     step("how").hidden = !won;
     for (const el of step("how").querySelectorAll(":scope > .picks > [data-seat]")) hide(el, el.dataset.seat === winner);
     const how = checked("how"), discard = won && how !== undefined && how !== "self";
-    if (step("extras")) step("extras").hidden = winner === undefined;
+    if (step("extras")) {
+      step("extras").hidden = winner === undefined;
+      for (const el of form.querySelectorAll("[data-extra]")) el.hidden = el.dataset.extra !== "fouls" && el.dataset.seat === winner && checked("mode") === "tiles";
+    }
     if (step("responsible")) {
       step("responsible").hidden = !discard;
       for (const el of step("responsible").querySelectorAll("[data-seat]")) hide(el, el.dataset.seat === winner || el.dataset.seat === how);
@@ -331,6 +348,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try { localStorage.setItem("mahjongnet:mode", value); } catch { /* never mind */ }
       const found = value === "patterns" && patternsOfTiles();
       if (found) choose(found);
+      if (found && orama) OramaTiles.kongs(tiles).forEach((n, i) => {                                   // no longer counted from the tiles
+        form.querySelector(`[data-extra="${i ? "open" : "closed"}"][data-seat="${checked("winner")}"]`).value = n;
+      });
     }
     if (name === "pattern" && on && checked("mode") === "patterns") {
       const before = chosen();
@@ -388,13 +408,14 @@ document.addEventListener("DOMContentLoaded", () => {
           step("responsible").open = responsible !== "discarder";
         }
         pick("mode", kept ? "tiles" : patterns ? "patterns" : "points");
-        if (kept) { tiles = structuredClone(kept); choose(Object.fromEntries(luck.map(key => [key, 1]))); }
+        if (kept) { tiles = structuredClone(kept); choose(Object.fromEntries((luck || []).map(key => [key, 1]))); }
         else if (patterns) choose(patterns); else form.points.value = points;
       }
       if (step("extras")) {
         for (const el of form.querySelectorAll("[data-extra]")) {
           const {extra, seat} = el.dataset;
-          el.value = extra === "fouls" ? fouls?.[seat] || 0 : kongs?.[seat][extra === "open" ? 1 : 0] || 0;
+          const counted = kept && Number(seat) === winner;           // from the tiles
+          el.value = extra === "fouls" ? fouls?.[seat] || 0 : !counted && kongs?.[seat][extra === "open" ? 1 : 0] || 0;
         }
         step("extras").open = Boolean(kongs || fouls);
       }
@@ -419,7 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const cache = await caches.open("mahjongnet-1");
       const page = await fetch(path, {headers: {"X-Live": "all"}});
       if (page.ok) await cache.put(path, page);
-      await cache.addAll([...document.querySelectorAll("script[src], link[href]")].map(el => el.src || el.href).concat(Object.values(picker?.dataset || {}).filter(value => value.startsWith("/"))));
+      await cache.addAll([...document.querySelectorAll("script[src], link[href]")].map(el => el.src || el.href).concat(Object.values($("picker").dataset).filter(value => value.startsWith("/"))));
     }).catch(() => {});
   }
 });

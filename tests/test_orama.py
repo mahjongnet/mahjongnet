@@ -181,7 +181,7 @@ def test_a_tournament(browser):
     assert "ORAMA 108" in page and "Single patterns worth more than 320" not in page
     b, table = event.scorer(), event.table()
     page = b.get(table).text
-    assert "orama.js" in page and "zung_jung.js" not in page and 'id="picker"' not in page and 'data-extra="closed"' in page
+    assert "orama.js" in page and "zung_jung.js" not in page and "orama_tiles.js" in page and 'data-extra="closed"' in page
     assert send(b, table, winner=1, discarder=2, patterns={"mixed-flush": 1, "other-dragon": 1, "joker": 1}).json() == {"value": 5, "changes": [5, 30, 0, 5]}
     assert send(b, table, 2, winner=None, kongs=[[1, 0], [0, 0], [0, 0], [0, 0]], fouls=[0, 0, 1, 0]).json() == {"value": 0, "changes": [11, 5, 0, 5]}
     assert send(b, table, 3, winner=0, discarder=1, tiles={}).status_code == 400
@@ -208,6 +208,33 @@ def test_counting_wins(browser):
         seats = {s.entry_id: s.seat for s in db.get(Tournament, 1).rounds[0].seats}
         assert [(seats[s.player.id], s.raw) for s in board][0] == (0, 43)
         assert tournaments._wins(db.get(Tournament, 1)) == {next(e for e, s in seats.items() if s == n): c for n, c in ((0, (1, 0)), (1, (2, 0)), (2, (0, 2)))}
+
+
+def shown(page):
+    """The text of a form that its ruleset doesn't hide."""
+    page = page.split("<form class=\"card\"")[1].split("</form>")[0]
+    for tag in ("fieldset", "label", "span", "p"):
+        page = re.sub(rf"<{tag}\b[^>]* hidden>.*?</{tag}>", "", page, flags=re.S)
+    return page
+
+
+def test_settings_that_a_ruleset_has(browser):
+    b = browser("budi")
+    a_club(b)
+    page = shown(b.get("/c/jakarta/new").text)
+    assert "Square-root" in page and "worth more than 320" in page and "can't win" in page.replace("&#39;", "'")
+    assert "advanced players" not in page and "Hands won" not in page
+    path = a_tournament(b, 8, ruleset="orama-108", ranking="square-root", ties="raw-total", penalties="match")
+    with SessionLocal() as db:
+        assert db.get(Tournament, 1).ranking == {"ranking": "raw", "ties": "wins", "penalties": "raw"}
+    page = shown(b.get(f"{path}/settings").text)
+    assert "advanced players" in page and "Hands won" in page and 'value="wins" checked' in page
+    assert not re.search("(?i)square.root|320|Penalties come off|can.*t win\\.", page)
+    assert "Square-root" not in b.get(path).text and "Penalties come off" not in b.get(path).text
+    b.submit(f"{path}/round/1/draw", seating="random")
+    b.submit(f"{path}/round/1/start")
+    page = b.get(f"{path}/penalties").text
+    assert 'type="hidden" name="off" value="raw"' in page and "Match points" not in page
 
 
 def test_the_ruleset_is_fixed_once_a_round_starts(browser):

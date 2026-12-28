@@ -38,11 +38,19 @@ def read(data: Mapping) -> dict:
 
     `hand` has the tiles that aren't in melds, with the winning tile. A concealed kong is a meld that isn't open.
     """
+    hand, melds = read_hand(data)
+    if data.get("win") not in hand:
+        raise ScoreError(tr("That can't be done."))
+    return {"hand": hand, "melds": melds, "win": data["win"]}
+
+
+def read_hand(data: Mapping, jokers: int = 0) -> tuple[list[str], list[dict]]:
+    """The hand and the melds, checked. `jokers`: how many tiles aren't in the hand because they are jokers."""
     wrong = ScoreError(tr("That can't be done."))
-    hand, melds, win = (data.get(key) for key in ("hand", "melds", "win")) if isinstance(data, Mapping) else (None, None, None)
+    hand, melds = (data.get("hand"), data.get("melds")) if isinstance(data, Mapping) else (None, None)
     if not isinstance(hand, list) or not isinstance(melds, list) or len(melds) > 4 or len(hand) > 14:
         raise wrong
-    if not all(isinstance(tile, str) and tile in NUMBER for tile in [*hand, win]):
+    if not all(isinstance(tile, str) and tile in NUMBER for tile in hand):
         raise wrong
     kept = []
     for meld in melds:
@@ -54,14 +62,14 @@ def read(data: Mapping) -> dict:
         if kind == "sequence" and (NUMBER[tile] >= HONOR or NUMBER[tile] % 9 > 6):
             raise wrong
         kept.append({"kind": kind, "tile": tile, "open": is_open})
-    if len(hand) != 14 - 3 * len(kept) or win not in hand:
+    if len(hand) + jokers != 14 - 3 * len(kept):
         raise ScoreError(tr("A winning hand has 14 tiles, and one more for each kong."))
     every = Counter(NUMBER[tile] for tile in hand)
     for meld in _melds(kept):
         every.update(meld.tiles)
     if max(every.values()) > 4:
         raise ScoreError(tr("There are only four of each tile."))
-    return {"hand": sorted(hand, key=NUMBER.get), "melds": kept, "win": win}
+    return sorted(hand, key=NUMBER.get), kept
 
 
 def _melds(melds: Iterable[Mapping]) -> list[Set]:

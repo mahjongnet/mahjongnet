@@ -9,7 +9,7 @@
 <ul class="list">
   {% for p in found|reverse %}
   <li><div><strong{% if p.removed_by %} class="gone"{% endif %}>{{ p.entry.name }}: −{{ p.points }}</strong>
-    <span class="meta">{{ tr("Round {n}", n=p.round.number) }} · {{ tr(CHOICES.penalties[p.off]) }} · {{ p.reason }} · {{ p.who }}</span>
+    <span class="meta">{{ tr("Round {n}", n=p.round.number) }} {% if t.ranking.ranking != "raw" %}· {{ tr(CHOICES.penalties[p.off]) }} {% endif %}· {{ p.reason }} · {{ p.who }}</span>
     {% if p.removed_by %}<span class="meta">{{ tr("Removed by {name}", name=p.removed_by) }}</span>{% endif %}</div>
     {% if role and not p.removed_by and not t.finished_at %}
     <form method="post" action="{{ t.path }}/penalties/{{ p.id }}/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove") }}</button></form>
@@ -29,9 +29,10 @@
     </select></label>
     <label>{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="1000" required></label>
   </div>
+  {% if t.ranking.ranking == "raw" %}<input type="hidden" name="off" value="raw">{% else %}
   <label>{{ tr("Penalties come off") }} <select name="off">
     {% for key, label in CHOICES.penalties.items() %}<option value="{{ key }}"{% if key == t.ranking.penalties %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
-  </select></label>
+  </select></label>{% endif %}
   <label>{{ tr("What it's for") }} <input name="reason" required maxlength="200"><span class="hint">{{ tr("Everyone can see it.") }}</span></label>
   <button>{{ tr("Give the penalty") }}</button>
 </form>

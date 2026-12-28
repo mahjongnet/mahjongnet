@@ -24,12 +24,18 @@
 </ul>
 {% endmacro %}
 
-{% macro choice(key, legend, value, hints={}, locked=false, usual={}) %}
-<fieldset{% if locked %} disabled{% endif %}>
+{# `ruleset`: the one that's chosen, if the options depend on it. A hint can be different for each: {"zung-jung": ...}. #}
+{% macro choice(key, legend, value, hints={}, locked=false, ruleset="") %}
+{% set ns = namespace(having=[]) %}
+{% for r, offered in OFFERED.items() if ruleset and offered[key]|length > 1 %}{% set ns.having = ns.having + [r] %}{% endfor %}
+<fieldset{% if locked %} disabled{% endif %}{% if ruleset %}{{ only(ns.having, ruleset) }}{% endif %}>
   <legend>{{ legend }}</legend>
   {% for option, label in CHOICES[key].items() %}
-  <label class="choice"><input type="radio" name="{{ key }}" value="{{ option }}"{% if value == option %} checked{% endif %}{% if option in usual %} data-usual="{{ usual[option]|tojson|forceescape }}"{% endif %}>
-    <span>{{ tr(label) }}{% if option in hints %}<span class="hint">{{ hints[option] }}</span>{% endif %}</span></label>
+  {% set ns.having = [] %}
+  {% for r, offered in OFFERED.items() if ruleset and option in offered[key] %}{% set ns.having = ns.having + [r] %}{% endfor %}
+  <label class="choice"{% if ruleset %}{{ only(ns.having, ruleset) }}{% endif %}><input type="radio" name="{{ key }}" value="{{ option }}"{% if value == option %} checked{% endif %}>
+    <span>{{ tr(label) }}{% if hints[option] is mapping %}{% for r, hint in hints[option].items() %}<span class="hint"{{ only([r], ruleset) }}>{{ hint }}</span>{% endfor %}
+      {%- elif option in hints %}<span class="hint">{{ hints[option] }}</span>{% endif %}</span></label>
   {% endfor %}
 </fieldset>
 {% endmacro %}
@@ -41,15 +47,16 @@
 
 {% macro tile(t, class="") %}<svg class="tile {{ class }}" role="img" aria-label="{{ tile_name(t) }}"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg>{% endmacro %}
 
-{# `tiles`: from scoring/tiles.py. The winning tile is by itself at the end. #}
+{# `tiles`: from scoring/tiles.py, with the winning tile by itself at the end, or from orama_tiles.py. #}
 {% macro tiles_row(tiles) %}
-{% set at = tiles.hand.index(tiles.win) %}
+{% set at = tiles.hand.index(tiles.win) if tiles.win else tiles.hand|length %}
 <div class="tiles">
   {% for m in tiles.melds %}<span class="meld{% if not m.open %} closed{% endif %}">
     {%- if m.kind == "sequence" %}{% for i in range(3) %}{{ tile((m.tile[0]|int + i)|string + m.tile[1]) }}{% endfor %}
     {%- else %}{% for i in range(4 if m.kind == "kong" else 3) %}{{ tile(m.tile) }}{% endfor %}{% endif %}</span>{% endfor %}
-  <span class="meld">{% for t in tiles.hand[:at] + tiles.hand[at + 1:] %}{{ tile(t) }}{% endfor %}</span>
-  <span class="meld">{{ tile(tiles.win, "win") }}</span>
+  <span class="meld">{% for t in tiles.hand[:at] + tiles.hand[at + 1:] %}{{ tile(t) }}{% endfor %}{% for _ in range(tiles.jokers or 0) %}{{ tile("0j") }}{% endfor %}</span>
+  {% if tiles.win %}<span class="meld">{{ tile(tiles.win, "win") }}</span>{% endif %}
+  {% if tiles.flowers %}<span class="meld">{% for t in tiles.flowers %}{{ tile(t) }}{% endfor %}</span>{% endif %}
 </div>
 {% endmacro %}
 
@@ -69,7 +76,7 @@
 {% macro leaderboard(t, board) %}
 <table class="board">
   <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
-    {% if t.ranking.ranking == "square-root" %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") }}</th></tr></thead>
+    {% if t.ranking.ranking == "square-root" %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") if t.ruleset == "zung-jung" else tr("Points") }}</th></tr></thead>
   <tbody>
     {% for s in board %}
     <tr><td class="rank">{{ s.rank }}</td>

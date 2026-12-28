@@ -85,7 +85,7 @@ const Tiles = (() => {
   }
 
   /* How many tiles are missing. Kongs count as three. */
-  const left = ({hand, melds}) => 14 - 3 * melds.length - hand.length;
+  const left = ({hand, melds, jokers = 0}) => 14 - 3 * melds.length - hand.length - jokers;
   /* How many of a tile are used. */
   function used({hand, melds}) { return count([...hand.map(number), ...readMelds(melds).flatMap(inSet)]); }
 

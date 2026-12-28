@@ -179,7 +179,7 @@ def check_value(points: int, options: Options = Options()) -> int:
 
 def read(data: Mapping) -> dict:
     """A result as it's kept: {"winner": None} if nobody won. Otherwise with the discarder (None: the winner drew the tile),
-    and either the patterns or the points.
+    and either the patterns, the points or the tiles. With tiles, `score` adds the patterns and the winner's kongs.
 
     There can also be `kongs`, with each seat's concealed and open ones, and `fouls`, with how many each seat made, such as
     calling a win that wasn't one."""
@@ -215,6 +215,11 @@ def read(data: Mapping) -> dict:
         raise ScoreError(tr("The winner can't be the one who discarded the tile."))
     result = {"winner": winner, "discarder": discarder, "responsible": "discarder"} | extras
     patterns, points = data.get("patterns"), data.get("points")
+    if data.get("tiles") is not None:
+        if patterns is not None or points is not None:
+            raise wrong
+        from . import orama_tiles                                    # which needs this file
+        return result | {"tiles": orama_tiles.read(data["tiles"])}
     if isinstance(patterns, dict) and points is None:
         if len(patterns) > len(PATTERNS) or not all(isinstance(k, str) and type(n) is int for k, n in patterns.items()):
             raise wrong
@@ -224,12 +229,21 @@ def read(data: Mapping) -> dict:
     raise wrong
 
 
-def score(result: dict, options: Options = Options()) -> tuple[int, list[int]]:
-    """What a hand from `read` is worth, and what each seat gets. Its patterns are completed."""
+def score(result: dict, options: Options = Options(), number: int = 0) -> tuple[int, list[int]]:
+    """What a hand from `read` is worth, and what each seat gets. Its patterns are completed.
+
+    `number`: which of the table's hands it is, the first being 0. The table's wind changes after every four."""
     changes, points = [0] * 4, 0
     winner = result["winner"]
     if winner is not None:
         self_draw = result["discarder"] is None
+        if "tiles" in result:
+            from . import orama_tiles
+            result["patterns"] = orama_tiles.patterns(result["tiles"], (winner - number) % 4, number // 4 % 4, self_draw)
+            kongs = [list(each) for each in result.pop("kongs", [[0, 0]] * 4)]
+            kongs[winner] = orama_tiles.kongs(result["tiles"])
+            if any(map(any, kongs)):
+                result["kongs"] = kongs
         if "patterns" in result:
             result["patterns"] = evaluate(result["patterns"], self_draw, options)
             points = sum(points_of(result["patterns"]).values())

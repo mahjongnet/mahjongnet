@@ -173,6 +173,9 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .palette button { justify-content: center; }
 .palette .tile { width: 100%; max-width: 44px; height: auto; aspect-ratio: 30 / 42; }
 .palette button:disabled { opacity: .3 !important; }
+.flowers button { opacity: .45; }
+.flowers [aria-pressed="true"] { opacity: 1; outline: 3px solid var(--link); outline-offset: 1px; }
+.flowers .tile { width: 34px; height: 48px; }
 #found { margin: .6rem 0 0; padding-left: 1.2rem; }
 .hand .tiles { gap: .3rem 2px; }
 .hand .tile { width: 24px; height: 34px; }

@@ -28,18 +28,19 @@
   {{ choice("ruleset", tr("Ruleset"), values.ruleset, {
     "zung-jung": tr("Points are won from the other players."),
     "orama-108": tr("PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."),
-  }, locked, USUAL) }}
+  }, locked) }}
   <div class="pair three">
     {{ number("rounds_planned", tr("Rounds"), values.rounds_planned) }}
     {{ number("hands", tr("Hands in each round"), values.hands) }}
     {{ number("minutes", tr("Minutes for each round"), values.minutes, false) }}
   </div>
+  <p class="hint"{{ only(["orama-108"], values.ruleset) }}>{{ tr("In ORAMA 108 a round is always 8 hands, and has no time limit.") }}</p>
   <p class="hint">{{ tr("With 4, 8, 12 or 16 hands, everyone is East equally often. Leave the minutes empty for no time limit.") }}</p>
   {% if locked %}<p class="flash warn">{{ tr("A round has started, so the rules for scoring and ranking can't change any more.") }}</p>{% endif %}
   {{ choice("ranking", tr("Ranking"), values.ranking, {
     "square-root": tr("Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."),
     "raw": tr("Everyone's points are simply added up."),
-  }, locked) }}
+  }, locked, values.ruleset) }}
   {{ choice("seating", tr("Seating"), values.seating, {
     "random": tr("People meet those they haven't played yet, where that's possible."),
     "score": tr("The best four play each other, then the next four, and so on."),
@@ -47,17 +48,18 @@
   <p class="hint">{{ tr("You can choose again for each round.") }}</p>
   {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
   <details class="more"{% if error %} open{% endif %}><summary>{{ tr("More scoring rules") }}</summary>
-    {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked) }}
+    {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked, values.ruleset) }}
     {{ choice("penalties", tr("Penalties come off"), values.penalties, {
       "raw": tr("Before the square root is taken."),
       "match": tr("After the square root is taken, so they weigh more."),
-    }, locked) }}
+    }, locked, values.ruleset) }}
     {{ choice("minimum", tr("Points a hand needs to win"), values.minimum, {
-      "5": tr("So that not every hand can win. ORAMA has this for advanced players."),
-    }, locked) }}
-    <div data-only="zung-jung">{{ choice("listed_limit", tr("Single patterns worth more than 320"), values.listed_limit, {
+      "0": {"orama-108": tr("For beginners.")},
+      "5": {"zung-jung": tr("A hand without any pattern can't win."), "orama-108": tr("For advanced players.")},
+    }, locked, values.ruleset) }}
+    {{ choice("listed_limit", tr("Single patterns worth more than 320"), values.listed_limit, {
       "full": tr("Such as Nine Gates, for 480."),
-    }, locked) }}</div>
+    }, locked, values.ruleset) }}
   </details>
   <label class="choice"><input type="checkbox" name="keep" value="1"{% if values.keep %} checked{% endif %}>
     <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>

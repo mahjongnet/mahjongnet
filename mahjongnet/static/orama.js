@@ -26,9 +26,14 @@ const Orama = {
     if (!all["seven-pairs"] && !rules.jokers.some(key => all[key])) all["no-joker"] = 1;
     return all;
   },
+  /* What each pattern of a complete hand counts for. */
+  pointsOf(rules, all) {
+    const points = rules.jokers.some(key => all[key]) ? "points" : "clean";
+    return Object.fromEntries(Object.entries(all).map(([key, n]) => [key, rules.patterns[key][points] * n]));
+  },
   value(rules, chosen, selfDraw) {
-    const all = this.complete(rules, chosen, selfDraw), points = rules.jokers.some(key => all[key]) ? "points" : "clean";
-    return {points: Object.entries(all).reduce((sum, [key, n]) => sum + rules.patterns[key][points] * n, 0), limit: false};
+    const each = this.pointsOf(rules, this.complete(rules, chosen, selfDraw));
+    return {points: Object.values(each).reduce((sum, n) => sum + n, 0), limit: false};
   },
   possible(rules, points) { return Number.isInteger(points) && points >= 1 && points <= rules.most; },
   settle(rules, {winner, discarder, kongs, fouls}, points) {
