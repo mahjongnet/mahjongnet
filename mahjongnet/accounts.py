@@ -23,6 +23,11 @@ def clean_line(text: str, most: int) -> str:
     return " ".join("".join(c if c.isprintable() else " " for c in text).split())[:most].strip()
 
 
+def clean_text(text: str, most: int = 2000) -> str:
+    """Several lines."""
+    return "\n".join(clean_line(line, 500) for line in text[:most].splitlines()).strip()
+
+
 def check_name(db: Session, name: str) -> str:
     """Whether someone new, or a new club, can have a name. The name as it's kept.
 
@@ -32,7 +37,7 @@ def check_name(db: Session, name: str) -> str:
     if not valid_name(name):
         raise ServiceError(tr("A name for an address is 2 to 32 characters: a-z, 0-9 and _."))
     if (name in RESERVED or db.scalar(select(User.id).where(User.local, User.username == name)) is not None
-            or db.scalar(select(Club.id).where(Club.local, Club.name == name)) is not None):
+            or db.scalar(select(Club.id).where(Club.local, Club.name == name)) is not None or db.get(KeyValue, f"gone:{name}")):
         raise ServiceError(tr("The name {name} is taken.", name=name))
     return name
 

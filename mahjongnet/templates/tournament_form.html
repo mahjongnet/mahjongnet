@@ -7,11 +7,24 @@
 <p class="back"><a href="{{ t.path if t else club.path }}">{{ t.name if t else club.title }}</a></p>
 <h1>{{ heading }}</h1>
 <form class="card" method="post" action="{{ t.path ~ "/settings" if t else club.path ~ "/new" }}">{{ token(csrf) }}
+  {% if other %}<input type="hidden" name="copy" value="{{ other.id }}">
+  <label class="choice"><input type="checkbox" name="players" value="1"{% if values.players %} checked{% endif %}>
+    <span>{{ tr("With the same players as {name}", name=other.name) }}<span class="hint">{{ tr("Without those who withdrew or were waiting.") }}</span></span></label>{% endif %}
   <label>{{ tr("Name of the tournament") }} <input name="name" value="{{ values.name }}" required maxlength="100"></label>
   <div class="pair">
     <label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
+    <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
     <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
   </div>
+  <label>{{ tr("About the tournament (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
+    <span class="hint">{{ tr("Such as what it costs, what to bring, and whom to ask.") }}</span></label>
+  {{ choice("signup", tr("Who puts players on the list"), values.signup, {
+    "closed": tr("You paste in the names."),
+    "accounts": tr("They can also cancel by themselves."),
+    "anyone": tr("The easiest for players, but anyone can write any name."),
+  }) }}
+  <div class="pair">{{ number("places", tr("Places (optional)"), values.places, false) }}</div>
+  <p class="hint">{{ tr("Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out.") }}</p>
   <p>{{ tr("Rules: {name}", name=RULESETS["zung-jung"]) }} <span class="hint">{{ tr("More rulesets are coming.") }}</span></p>
   <div class="pair three">
     {{ number("rounds_planned", tr("Rounds"), values.rounds_planned) }}

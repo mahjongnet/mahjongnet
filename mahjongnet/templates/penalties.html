@@ -21,7 +21,7 @@
 <form class="card" method="post" action="{{ t.path }}/penalties">{{ token(csrf) }}
   <h2>{{ tr("Give a penalty") }}</h2>
   <label>{{ tr("Player") }} <select name="entry" required><option value=""></option>
-    {% for e in t.entries if e.kind != "substitute" %}<option value="{{ e.id }}">{{ e.number }} {{ e.name }}</option>{% endfor %}
+    {% for e in t.entries if e.kind not in ("substitute", "waiting") %}<option value="{{ e.id }}">{{ e.number }} {{ e.name }}</option>{% endfor %}
   </select></label>
   <div class="pair">
     <label>{{ tr("Round") }} <select name="round">

@@ -46,6 +46,9 @@ wrong_passwords_account = Limiter(5, 15 * 60)                        # (username
 wrong_passwords_address = Limiter(20, 15 * 60)                       # address
 signups = Limiter(10, 3600)                                          # address
 
+joining_account = Limiter(10, 3600)                                  # user: signing up for tournaments
+joining_address = Limiter(60, 3600)                                  # address: a whole club may be on the same Wi-Fi
+
 
 def minutes(seconds: int) -> str:
     return many("{n} minute", "{n} minutes", max(1, math.ceil(seconds / 60)))

@@ -20,7 +20,7 @@
     <form method="post" action="/logout">{{ token(csrf) }}<button class="plain">{{ tr("Log out") }}</button></form>
     {% else %}
     <a href="/login?next={{ here|urlencode }}">{{ tr("Log in") }}</a>
-    <a class="button small" href="/register">{{ tr("Sign up") }}</a>
+    <a class="button small" href="/register?next={{ here|urlencode }}">{{ tr("Sign up") }}</a>
     {% endif %}
   </nav>
 </header>

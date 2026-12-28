@@ -7,7 +7,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 
 - sign up, start a club, and choose its organizers and referees
 - create a tournament with Zung Jung rules, and choose how it's ranked
-- paste in a list of players, who don't need accounts, and name substitutes
+- paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
+- make another tournament like an earlier one, with the same rules and players
 - draw tables at random or by score, change seats, and start each round
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
 - enter hands by their tiles, patterns or total, or read the tiles from a photo, even while the phone has no connection

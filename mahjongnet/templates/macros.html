@@ -3,6 +3,7 @@
 {% macro status(t) %}
 {% if t.finished_at %}<span class="mark">{{ tr("Finished") }}</span>
 {% elif t.started %}<span class="mark live">{{ tr("Round {n} of {all}", n=t.started|length, all=t.rounds_planned) }}</span>
+{% elif signup_open(t) %}<span class="mark live">{{ tr("Sign-up is open") }}</span>
 {% else %}<span class="mark">{{ tr("Not started") }}</span>{% endif %}
 {% endmacro %}
 
@@ -10,7 +11,7 @@
 <ul class="list">
   {% for t in tournaments %}
   <li><a href="{{ t.path }}"><strong>{{ t.name }}</strong>
-    <span class="meta">{{ t.date|day }}{% if t.place %} · {{ t.place }}{% endif %}{% if with_club %} · {{ t.club.title }}{% endif %}</span></a>
+    <span class="meta">{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %}{% if with_club %} · {{ t.club.title }}{% endif %}</span></a>
     {{ status(t) }}</li>
   {% endfor %}
 </ul>

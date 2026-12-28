@@ -29,4 +29,11 @@
   </select></label>
   <button>{{ tr("Add") }}</button>
 </form>
+{% if not club.tournaments %}
+<details class="more"><summary>{{ tr("Delete the club") }}</summary>
+  <form class="card" method="post" action="{{ club.path }}/delete">{{ token(csrf) }}
+    <label class="choice"><input type="checkbox" name="sure" value="1" required>
+      <span>{{ tr("Delete it. This can't be undone, and nobody can use its address again.") }}</span></label>
+    <button class="danger">{{ tr("Delete the club") }}</button></form></details>
+{% endif %}
 {% endblock %}

@@ -41,6 +41,7 @@ def tournament(t: Tournament) -> dict:
     """Players aren't in it: whether their results are shared with other servers is up to them."""
     return {"id": t.ap_id, "type": "Event", "name": t.name, "url": t.ap_id, "attributedTo": t.club.ap_id, "audience": t.club.ap_id,
             "startTime": f"{t.date}T00:00:00Z", "published": f"{t.created_at:%Y-%m-%dT%H:%M:%SZ}",
+            **({"summary": html.escape(t.about).replace("\n", "<br>")} if t.about else {}),
             **({"location": {"type": "Place", "name": t.place}} if t.place else {})}
 
 

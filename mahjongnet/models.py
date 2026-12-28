@@ -100,7 +100,11 @@ class Tournament(Base):
     club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), index=True)
     name: Mapped[str]
     date: Mapped[str]                                                # such as 2026-12-28, where it's played
+    time: Mapped[str] = mapped_column(default="")                    # such as 19:00, or nothing
     place: Mapped[str] = mapped_column(default="")
+    about: Mapped[str] = mapped_column(Text, default="")             # plain text
+    signup: Mapped[str] = mapped_column(default="closed")            # see tournaments.CHOICES
+    places: Mapped[int | None]                                       # how many can sign up before there's a waiting list
     ruleset: Mapped[str] = mapped_column(default="zung-jung")
     rounds_planned: Mapped[int]
     hands: Mapped[int]                                               # in each round
@@ -145,16 +149,18 @@ class Tournament(Base):
 class Entry(Base):
     """Someone in a tournament. They don't need an account."""
     __tablename__ = "entries"
-    __table_args__ = (UniqueConstraint("tournament_id", "number"),)
+    __table_args__ = (UniqueConstraint("tournament_id", "number"), UniqueConstraint("tournament_id", "user_id"))
 
     id: Mapped[int] = mapped_column(primary_key=True)
     tournament_id: Mapped[int] = mapped_column(ForeignKey("tournaments.id"))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)          # if they signed up with an account
     number: Mapped[int]                                              # tells people with the same name apart
     name: Mapped[str]
     kind: Mapped[str] = mapped_column(default="player")              # one of tournaments.KINDS
 
     tournament: Mapped[Tournament] = relationship(back_populates="entries")
     seats: Mapped[list[Seat]] = relationship(back_populates="entry")
+    user: Mapped[User | None] = relationship()
 
 
 class Round(Base):

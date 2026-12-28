@@ -8,11 +8,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import accounts, urls
-from .accounts import clean_line
+from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
 from .lang import later, tr
-from .models import Club, Role, User, utcnow
+from .models import Club, KeyValue, Role, User, utcnow
 from .security import generate_keypair
 
 ROLES = {"organizer": later("Organizer"), "referee": later("Referee")}
@@ -22,7 +22,7 @@ def _texts(title: str, description: str) -> dict:
     title = clean_line(title, 80)
     if not title:
         raise ServiceError(tr("The club needs a name."))
-    return {"title": title, "description": "\n".join(clean_line(line, 500) for line in description[:2000].splitlines()).strip()}
+    return {"title": title, "description": clean_text(description)}
 
 
 def create(db: Session, user: User, name: str, title: str, description: str = "") -> Club:
@@ -44,6 +44,15 @@ def create(db: Session, user: User, name: str, title: str, description: str = ""
 def change(db: Session, club: Club, title: str, description: str) -> None:
     for key, value in _texts(title, description).items():
         setattr(club, key, value)
+    db.commit()
+
+
+def delete(db: Session, club: Club) -> None:
+    """Its name stays taken: to other servers, a new club with the same address would be the old one with the wrong key."""
+    if club.tournaments:
+        raise ServiceError(tr("A club that has tournaments can't be deleted."))
+    db.add(KeyValue(key=f"gone:{club.name}", value=utcnow().isoformat()))
+    db.delete(club)
     db.commit()
 
 

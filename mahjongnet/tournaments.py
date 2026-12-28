@@ -3,26 +3,30 @@
 from __future__ import annotations
 
 import re
+import threading
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import asdict
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
 from . import seating
-from .accounts import clean_line
+from .accounts import clean_line, clean_text
 from .errors import ServiceError
 from .lang import later, tr
 from .models import Club, Entry, GameTable, Round, Seat, Tournament, User, utcnow
 from .scoring import standings, zung_jung
 
 RULESETS = {"zung-jung": "Zung Jung"}
-KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "withdrawn": later("Withdrawn")}
+KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
 SEATINGS = {"random": later("Random"), "score": later("By score")}
 
 # What organizers choose between, the default first.
 CHOICES = {
+    "signup": {"closed": later("The organizers add everyone"), "accounts": later("People with an account can sign up"),
+               "anyone": later("Anyone can sign up")},
     "seating": SEATINGS,
     "score_entry": {"table": later("One player at each table"), "officials": later("Only referees and organizers")},
     "ranking": {"square-root": later("Square-root match points"), "raw": later("Raw points")},
@@ -32,8 +36,9 @@ CHOICES = {
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
 SCORING = ("ranking", "ties", "penalties", "minimum", "listed_limit")    # these can't change once a round has started
-NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600)}
-DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60"} | {key: next(iter(options)) for key, options in CHOICES.items()}
+NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400)}
+OPTIONAL = ("minutes", "places")
+DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
 MOST_PLAYERS = 400
 
 
@@ -42,14 +47,21 @@ MOST_PLAYERS = 400
 
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
-    return {"name": t.name, "date": t.date, "place": t.place, "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
+    return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
             "minutes": str(t.minutes or ""), "seating": t.seating, "score_entry": t.score_entry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items()}}
 
 
 def new_values(club: Club) -> dict[str, str]:
     known = {key: value for key, value in (club.preset or {}).items() if key in DEFAULTS and (key not in CHOICES or value in CHOICES[key])}
-    return {"name": "", "date": date.today().isoformat(), "place": "", **DEFAULTS, **known}
+    return {"name": "", "date": date.today().isoformat(), "time": "", "place": "", "about": "", **DEFAULTS, **known}
+
+
+def copied_values(t: Tournament) -> dict[str, str]:
+    """For another one like it: on the same day of the week, the first that's after both it and today."""
+    day = date.fromisoformat(t.date)
+    weeks = max(0, (date.today() - day).days // 7) + 1
+    return {**values_of(t), "date": (day + timedelta(weeks=weeks)).isoformat(), "copy": str(t.id), "players": "1"}
 
 
 def _read(values: Mapping[str, str]) -> dict:
@@ -58,14 +70,20 @@ def _read(values: Mapping[str, str]) -> dict:
     if not name:
         raise ServiceError(tr("The tournament needs a name."))
     try:
-        day = date.fromisoformat(values.get("date", "")).isoformat()
+        day = date.fromisoformat(values.get("date", ""))
+        if not 1900 <= day.year <= 2200:
+            raise ValueError
     except ValueError:
         raise ServiceError(tr("Pick a date for the tournament.")) from None
-    labels = {"rounds_planned": tr("Rounds"), "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round")}
+    time = values.get("time", "").strip()[:5]                        # some browsers add seconds
+    if time and not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", time):
+        raise ServiceError(tr("Write the time like this: 19:00."))
+    labels = {"rounds_planned": tr("Rounds"), "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"),
+              "places": tr("Places")}
     numbers = {}
     for key, (least, most) in NUMBERS.items():
         text = values.get(key, "").strip()
-        if key == "minutes" and not text:
+        if key in OPTIONAL and not text:
             numbers[key] = None
             continue
         if not re.fullmatch(r"[0-9]{1,4}", text) or not least <= int(text) <= most:
@@ -77,16 +95,18 @@ def _read(values: Mapping[str, str]) -> dict:
         if chosen[key] not in options:
             raise ServiceError(tr("That can't be done."))
     return {
-        "name": name, "date": day, "place": clean_line(values.get("place", ""), 120), **numbers,
+        "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
         "seating": chosen["seating"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
         "scoring": asdict(zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"])),
     }
 
 
-def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep: bool = False) -> Tournament:
-    """`keep`: the club's next tournaments start with these rules."""
+def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep: bool = False, players_of: Tournament | None = None) -> Tournament:
+    """`keep`: the club's next tournaments start with these rules. `players_of`: the same people play."""
+    came = [e for e in players_of.entries if e.kind in ("player", "substitute")] if players_of else []
     t = Tournament(club=club, created_by_id=user.id, **_read(values))
+    t.entries = [Entry(number=n, name=e.name, kind=e.kind, user_id=e.user_id) for n, e in enumerate(came, 1)]
     db.add(t)
     db.flush()
     if keep:
@@ -103,6 +123,7 @@ def change(db: Session, t: Tournament, values: Mapping[str, str], keep: bool = F
         raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(t.rounds)))
     for key, value in new.items():
         setattr(t, key, value)
+    _fill(t)
     if keep:
         _keep(t)
     db.commit()
@@ -132,20 +153,88 @@ def _players_changed(t: Tournament) -> bool:
     return True
 
 
+def _fill(t: Tournament) -> None:
+    """Whoever has waited longest gets a place that's free, until the first round is drawn."""
+    if t.rounds:
+        return
+    free = (t.places or MOST_PLAYERS) - sum(e.kind == "player" for e in t.entries)
+    for entry in [e for e in t.entries if e.kind == "waiting"][:max(0, free)]:
+        entry.kind = "player"
+
+
+_list = threading.Lock()
+
+
+@contextmanager
+def _alone(db: Session) -> Iterator[None]:
+    """One change to a list of players at a time, as many people may sign up at once. Everything is read again."""
+    with _list:
+        db.rollback()
+        try:
+            yield
+        finally:
+            db.rollback()                                            # does nothing after a commit
+
+
+def signup_open(t: Tournament) -> bool:
+    return t.signup != "closed" and not t.rounds and not t.finished_at and t.date >= (date.today() - timedelta(days=1)).isoformat()
+
+
+def entry_of(t: Tournament, user: User | None) -> Entry | None:
+    return next((e for e in t.entries if user and e.user_id == user.id), None)
+
+
+def sign_up(db: Session, t: Tournament, user: User | None, name: str) -> Entry:
+    """Someone puts themselves on the list."""
+    with _alone(db):
+        if not signup_open(t):
+            raise ServiceError(tr("Sign-up for this tournament is closed. Ask the organizers."), 403)
+        if t.signup == "accounts" and user is None:
+            raise ServiceError(tr("Log in to sign up for this tournament."), 403)
+        name = clean_line(name, 60)
+        if not name:
+            raise ServiceError(tr("Write your name."))
+        if entry_of(t, user):
+            raise ServiceError(tr("You're on the list already."), 409)
+        if any(e.name.casefold() == name.casefold() for e in t.entries):
+            raise ServiceError(tr("{name} is on the list already. If that's somebody else, add an initial to your name.", name=name), 409)
+        if len(t.entries) >= MOST_PLAYERS:
+            raise ServiceError(tr("A tournament can have {n} players at most.", n=MOST_PLAYERS))
+        entry = Entry(number=max((e.number for e in t.entries), default=0) + 1, name=name, user_id=user.id if user else None, kind="waiting")
+        t.entries.append(entry)
+        _fill(t)
+        db.commit()
+        return entry
+
+
+def cancel(db: Session, t: Tournament, user: User) -> None:
+    """Someone takes themselves off the list again."""
+    with _alone(db):
+        entry = entry_of(t, user)
+        if entry is None:
+            raise ServiceError(tr("You aren't on the list."), 409)
+        if t.rounds:
+            raise ServiceError(tr("The tables have been drawn already. Tell the organizers that you can't come."), 409)
+        t.entries.remove(entry)
+        _fill(t)
+        db.commit()
+
+
 def add_players(db: Session, t: Tournament, text: str) -> tuple[int, list[str], bool]:
     """One on each line, numbered or not. How many there were, which names are now there twice, and whether a draft was lost."""
     names = [clean_line(re.sub(r"^\s*(?:\d+\s*[.)]|[-*•])\s*", "", line), 60) for line in text[:100_000].splitlines()]
     names = [name for name in names if name]
     if not names:
         raise ServiceError(tr("Write at least one name."))
-    if len(t.entries) + len(names) > MOST_PLAYERS:
-        raise ServiceError(tr("A tournament can have {n} players at most.", n=MOST_PLAYERS))
-    number = max((e.number for e in t.entries), default=0)
-    for name in names:
-        number += 1
-        t.entries.append(Entry(number=number, name=name))
-    lost = _players_changed(t)
-    db.commit()
+    with _alone(db):
+        if len(t.entries) + len(names) > MOST_PLAYERS:
+            raise ServiceError(tr("A tournament can have {n} players at most.", n=MOST_PLAYERS))
+        number = max((e.number for e in t.entries), default=0)
+        for name in names:
+            number += 1
+            t.entries.append(Entry(number=number, name=name))
+        lost = _players_changed(t)
+        db.commit()
     counts = Counter(e.name.casefold() for e in t.entries)
     twice = {name.casefold(): name for name in names if counts[name.casefold()] > 1}
     return len(names), list(twice.values()), lost
@@ -165,6 +254,8 @@ def set_kind(db: Session, entry: Entry, kind: str) -> bool:
         raise ServiceError(tr("That can't be done."))
     lost = kind != entry.kind and _players_changed(entry.tournament)
     entry.kind = kind
+    if kind != "waiting":
+        _fill(entry.tournament)
     db.commit()
     return lost
 
@@ -178,6 +269,7 @@ def remove(db: Session, entry: Entry) -> bool:
     db.flush()
     db.expire(entry, ["seats"])
     t.entries.remove(entry)
+    _fill(t)
     db.commit()
     return lost
 
@@ -190,8 +282,8 @@ def _seating(r: Round) -> seating.Seating:
 
 
 def leaderboard(t: Tournament) -> list[standings.Standing]:
-    """Everyone's place so far, with entries as players. Substitutes aren't ranked. While a round is open it's provisional."""
-    entries = {e.id: e for e in t.entries if e.kind != "substitute"}
+    """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional."""
+    entries = {e.id: e for e in t.entries if e.kind not in ("substitute", "waiting")}
     scores = [{entries[seat.entry_id]: seat.points for seat in r.seats if seat.points is not None and seat.entry_id in entries}
               for r in t.started]
     penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(t.started) for p in r.penalties
@@ -211,7 +303,12 @@ def _expect(t: Tournament, number: int, here: Round | None) -> None:
 
 
 def draw(db: Session, t: Tournament, number: int, how: str) -> Round:
-    """Prepare the next round, or prepare it again."""
+    """Prepare the next round, or prepare it again. Nobody can sign up in the middle of it."""
+    with _alone(db):
+        return _draw(db, t, number, how)
+
+
+def _draw(db: Session, t: Tournament, number: int, how: str) -> Round:
     if how not in SEATINGS:
         raise ServiceError(tr("That can't be done."))
     draft = t.draft

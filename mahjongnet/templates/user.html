@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import tournament_list %}
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ person.label }}</h1>
@@ -10,5 +11,9 @@
   <li><a href="{{ club.path }}"><strong>{{ club.title }}</strong> <span class="meta">!{{ club.name }}</span></a></li>
   {% endfor %}
 </ul>
+{% endif %}
+{% if played %}
+<h2>{{ tr("Tournaments") }}</h2>
+{{ tournament_list(played) }}
 {% endif %}
 {% endblock %}

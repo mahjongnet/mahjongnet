@@ -4,12 +4,38 @@
 {% block content %}
 <p class="back"><a href="{{ t.club.path }}">{{ t.club.title }}</a></p>
 <h1>{{ t.name }}</h1>
-<p>{{ t.date|day }}{% if t.place %} · {{ t.place }}{% endif %} {{ status(t) }}</p>
+<p>{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %} {{ status(t) }}</p>
+{% if t.about %}<p class="lines">{{ t.about }}</p>{% endif %}
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
+{% set waiting = t.entries|selectattr("kind", "equalto", "waiting")|list %}
+{% if me and not t.started %}
+<div class="card">
+  <p><strong>{% if me.kind == "waiting" %}{{ tr("{name}, you're number {n} on the waiting list.", name=me.name, n=waiting.index(me) + 1) }}
+    {%- else %}{{ tr("{name}, you're on the list.", name=me.name) }}{% endif %}</strong></p>
+  {% if not t.rounds %}<form method="post" action="{{ t.path }}/cancel">{{ token(csrf) }}<button class="plain">{{ tr("I can't come") }}</button></form>{% endif %}
+</div>
+{% elif signup_open(t) and (user or t.signup == "anyone") %}
+<form class="card" method="post" action="{{ t.path }}/sign-up">{{ token(csrf) }}
+  <h2>{{ tr("Sign up to play") }}</h2>
+  {% if t.places %}<p>{% if playing|length < t.places %}{{ tr("Places left: {n} of {all}.", n=t.places - playing|length, all=t.places) }}
+    {%- else %}{{ tr("All places are taken, but you can join the waiting list.") }}{% endif %}</p>{% endif %}
+  <label>{{ tr("Your name") }} <input name="name" value="{{ user.label if user else "" }}" required maxlength="60" autocomplete="name">
+    <span class="hint">{% if user %}{{ tr("Anyone can see it, with a link to your account.") }}{% else %}{{ tr("Anyone can see it. A nickname is fine. If you can't come after all, tell the organizers.") }}{% endif %}</span></label>
+  <button>{{ tr("Sign up to play") if not t.places or playing|length < t.places else tr("Join the waiting list") }}</button>
+</form>
+{% elif signup_open(t) %}
+<div class="card">
+  <h2>{{ tr("Sign up to play") }}</h2>
+  <p>{{ tr("You need an account on this server.") }}</p>
+  <p class="actions"><a class="button" href="/register?next={{ t.path|urlencode }}">{{ tr("Create an account") }}</a>
+    <a class="button quiet" href="/login?next={{ t.path|urlencode }}">{{ tr("Log in") }}</a></p>
+</div>
+{% endif %}
 {% if role == "organizer" %}
 <p class="actions"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
   <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
-  <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
+  <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a>
+  <a class="button quiet" href="{{ t.club.path }}/new?copy={{ t.id }}">{{ tr("Make another like it") }}</a></p>
 {% if t.finished_at %}
 <form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="plain">{{ tr("Open the tournament again") }}</button></form>
 {% elif t.open_round %}
@@ -52,11 +78,11 @@
 </ul>
 </div>
 {% endif %}
-<h2>{{ tr("Players") }} ({{ playing|length }})</h2>
+<h2>{{ tr("Players") }} ({{ playing|length }}{% if t.places and not t.started %}/{{ t.places }}{% endif %})</h2>
 {% if t.entries %}
 <ol class="names">
   {% for e in t.entries %}
-  <li value="{{ e.number }}">{{ e.name }}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
+  <li value="{{ e.number }}">{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
   {% endfor %}
 </ol>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}

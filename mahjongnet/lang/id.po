@@ -1254,3 +1254,151 @@ msgstr "Tidak ada ubin yang ditemukan. Coba lagi dari lebih dekat, dengan cahaya
 
 msgid "This photo couldn't be opened."
 msgstr "Foto ini tidak bisa dibuka."
+
+# ---- Signing up, copying and deleting
+msgid "The organizers add everyone"
+msgstr "Penyelenggara memasukkan semua pemain"
+
+msgid "People with an account can sign up"
+msgstr "Orang yang punya akun bisa mendaftar"
+
+msgid "Anyone can sign up"
+msgstr "Siapa saja bisa mendaftar"
+
+msgid "Waiting list"
+msgstr "Daftar tunggu"
+
+msgid "Write the time like this: 19:00."
+msgstr "Tulis jamnya seperti ini: 19:00."
+
+msgid "Places"
+msgstr "Tempat yang tersedia"
+
+msgid "Sign-up for this tournament is closed. Ask the organizers."
+msgstr "Pendaftaran turnamen ini sudah ditutup. Hubungi penyelenggara."
+
+msgid "Log in to sign up for this tournament."
+msgstr "Masuk dulu untuk mendaftar ke turnamen ini."
+
+msgid "Write your name."
+msgstr "Tulis nama Anda."
+
+msgid "You're on the list already."
+msgstr "Anda sudah ada di daftar."
+
+msgid "{name} is on the list already. If that's somebody else, add an initial to your name."
+msgstr "{name} sudah ada di daftar. Jika itu orang lain, tambahkan inisial pada nama Anda."
+
+msgid "You aren't on the list."
+msgstr "Anda tidak ada di daftar."
+
+msgid "The tables have been drawn already. Tell the organizers that you can't come."
+msgstr "Meja sudah diundi. Beri tahu penyelenggara bahwa Anda tidak bisa datang."
+
+msgid "A club that has tournaments can't be deleted."
+msgstr "Klub yang punya turnamen tidak bisa dihapus."
+
+msgid "Tick the box to delete the club."
+msgstr "Centang kotaknya untuk menghapus klub."
+
+msgid "The club is deleted."
+msgstr "Klub sudah dihapus."
+
+msgid "That's many sign-ups in a short time. Try again in {time}."
+msgstr "Terlalu banyak pendaftaran dalam waktu singkat. Coba lagi dalam {time}."
+
+msgid "All places are taken, so {name} is on the waiting list."
+msgstr "Semua tempat sudah terisi, jadi {name} masuk daftar tunggu."
+
+msgid "{name} is on the list."
+msgstr "{name} sudah masuk daftar."
+
+msgid "You aren't on the list any more."
+msgstr "Anda sudah tidak ada di daftar."
+
+msgid "Sign-up is open"
+msgstr "Pendaftaran dibuka"
+
+msgid "Make another like it"
+msgstr "Buat lagi yang serupa"
+
+msgid "{name}, you're number {n} on the waiting list."
+msgstr "{name}, Anda nomor {n} di daftar tunggu."
+
+msgid "{name}, you're on the list."
+msgstr "{name}, Anda sudah ada di daftar."
+
+msgid "I can't come"
+msgstr "Saya tidak bisa datang"
+
+msgid "Sign up to play"
+msgstr "Daftar untuk bermain"
+
+msgid "Places left: {n} of {all}."
+msgstr "Sisa tempat: {n} dari {all}."
+
+msgid "All places are taken, but you can join the waiting list."
+msgstr "Semua tempat sudah terisi, tetapi Anda bisa masuk daftar tunggu."
+
+msgid "Your name"
+msgstr "Nama Anda"
+
+msgid "Anyone can see it, with a link to your account."
+msgstr "Siapa saja bisa melihatnya, dengan tautan ke akun Anda."
+
+msgid "Anyone can see it. A nickname is fine. If you can't come after all, tell the organizers."
+msgstr "Siapa saja bisa melihatnya. Nama panggilan juga boleh. Jika ternyata tidak bisa datang, beri tahu penyelenggara."
+
+msgid "Join the waiting list"
+msgstr "Masuk daftar tunggu"
+
+msgid "You need an account on this server."
+msgstr "Anda perlu akun di server ini."
+
+msgid "Create an account"
+msgstr "Buat akun"
+
+msgid "People can also sign up themselves on the tournament's page, until you draw the first round. Send them its address: {address}"
+msgstr "Orang juga bisa mendaftar sendiri di halaman turnamen, sampai Anda mengundi babak pertama. Kirimkan alamatnya: {address}"
+
+msgid "Until the first round is drawn, places that become free go to the waiting list."
+msgstr "Sampai babak pertama diundi, tempat yang kosong diberikan kepada daftar tunggu."
+
+msgid "Start time (optional)"
+msgstr "Jam mulai (opsional)"
+
+msgid "About the tournament (optional)"
+msgstr "Tentang turnamen (opsional)"
+
+msgid "Such as what it costs, what to bring, and whom to ask."
+msgstr "Misalnya biaya, apa yang perlu dibawa, dan siapa yang bisa dihubungi."
+
+msgid "Who puts players on the list"
+msgstr "Siapa yang memasukkan pemain ke daftar"
+
+msgid "You paste in the names."
+msgstr "Anda menempelkan nama-namanya."
+
+msgid "They can also cancel by themselves."
+msgstr "Mereka juga bisa membatalkan sendiri."
+
+msgid "The easiest for players, but anyone can write any name."
+msgstr "Paling mudah bagi pemain, tetapi siapa saja bisa menulis nama apa saja."
+
+msgid "Places (optional)"
+msgstr "Jumlah tempat (opsional)"
+
+msgid "Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out."
+msgstr "Pendaftar setelah itu masuk daftar tunggu. Pilih kelipatan empat agar tidak ada yang absen bermain."
+
+msgid "With the same players as {name}"
+msgstr "Dengan pemain yang sama seperti {name}"
+
+msgid "Without those who withdrew or were waiting."
+msgstr "Tanpa yang mengundurkan diri atau yang ada di daftar tunggu."
+
+msgid "Delete the club"
+msgstr "Hapus klub"
+
+msgid "Delete it. This can't be undone, and nobody can use its address again."
+msgstr "Hapus klub. Ini tidak bisa dibatalkan, dan alamatnya tidak bisa dipakai lagi oleh siapa pun."

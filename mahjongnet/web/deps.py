@@ -149,7 +149,7 @@ templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftim
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings,
     version=__version__, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):

@@ -40,3 +40,4 @@ def test_from_version_1(tmp_path):
     assert upgraded.execute("PRAGMA user_version").fetchone() == new.execute("PRAGMA user_version").fetchone()
     assert upgraded.execute("SELECT round_id, number FROM game_tables").fetchall() == [(1, 1)]
     assert upgraded.execute("SELECT name FROM entries").fetchall() == [("Budi",), ("Sari",)]
+    assert upgraded.execute("SELECT signup, places, time, about FROM tournaments").fetchall() == [("closed", None, "", "")]

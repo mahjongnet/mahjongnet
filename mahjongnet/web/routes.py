@@ -40,7 +40,7 @@ def for_software(request: Request) -> bool:
 @router.get("/")
 def front(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     recent = (date.today() - timedelta(days=2)).isoformat()
-    coming = db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None)).order_by(Tournament.date, Tournament.id).limit(30)).all()
+    coming = db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
     past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
@@ -48,15 +48,16 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
 
 
 @router.get("/register")
-def register_page(request: Request, user: User | None = Depends(current_user)):
-    return go("/") if user else render(request, "register.html", None)
+def register_page(request: Request, next: str = "/", user: User | None = Depends(current_user)):
+    return go(safe_path(next)) if user else render(request, "register.html", None, next=safe_path(next))
 
 
 @router.post("/register", dependencies=FORM)
 def register(request: Request, username: str = Form(""), password: str = Form(""), display_name: str = Form(""),
-             db: Session = Depends(get_db)):
+             next: str = Form("/"), db: Session = Depends(get_db)):
     def again(message: str, status: int = 400):
-        return render(request, "register.html", None, status=status, error=message, username=username[:100], display_name=display_name[:100])
+        return render(request, "register.html", None, status=status, error=message, username=username[:100],
+                      display_name=display_name[:100], next=safe_path(next))
     # The first person can always sign up: they're the server's admin.
     if not settings.open_signups and db.scalar(select(func.count()).select_from(User)):
         return again(tr("This server isn't taking new accounts."), 403)
@@ -69,7 +70,7 @@ def register(request: Request, username: str = Form(""), password: str = Form(""
     ratelimit.signups.count(address(request))
     start_session(request, user)
     flash(request, tr("Welcome, {name}!", name=user.label))
-    return go("/")
+    return go(safe_path(next))
 
 
 @router.get("/login")
@@ -143,7 +144,9 @@ def person(request: Request, name: str, user: User | None = Depends(current_user
     if for_software(request):
         return ap(serialize.user_actor(found))
     theirs = db.scalars(select(Club).where(Club.roles.any(user_id=found.id)).order_by(func.lower(Club.title))).all()
-    return render(request, "user.html", user, person=found, clubs=theirs)
+    played = db.scalars(select(Tournament).where(Tournament.entries.any((Entry.user_id == found.id) & (Entry.kind != "waiting")))
+                        .order_by(Tournament.date.desc(), Tournament.id.desc()).limit(50)).all()
+    return render(request, "user.html", user, person=found, clubs=theirs, played=played)
 
 
 # ---- clubs ----------------------------------------------------------------------------------------
@@ -197,6 +200,15 @@ def change_club(request: Request, title: str = Form(""), description: str = Form
     return go(club.path)
 
 
+@router.post("/c/{name}/delete", dependencies=FORM)
+def delete_club(request: Request, sure: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    if not sure:
+        raise ServiceError(tr("Tick the box to delete the club."))
+    clubs.delete(db, club)
+    flash(request, tr("The club is deleted."))
+    return go("/")
+
+
 @router.post("/c/{name}/people", dependencies=FORM)
 def club_people(request: Request, username: str = Form(""), role: str = Form(""), club: Club = Depends(our_club),
                 user: User = Depends(require_user), db: Session = Depends(get_db)):
@@ -209,21 +221,29 @@ def club_people(request: Request, username: str = Form(""), role: str = Form("")
 
 
 async def form_values(request: Request) -> dict[str, str]:
-    return {key: value[:500] for key, value in (await request.form()).items() if isinstance(value, str)}
+    return {key: value[:2000] for key, value in (await request.form()).items() if isinstance(value, str)}
+
+
+def copied(club: Club, tid: str) -> Tournament | None:
+    """The club's tournament that a new one is like."""
+    return next((t for t in club.tournaments if str(t.id) == tid), None)
 
 
 @router.get("/c/{name}/new")
-def new_tournament_page(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user)):
-    return render(request, "tournament_form.html", user, club=club, t=None, values=tournaments.new_values(club))
+def new_tournament_page(request: Request, copy: str = "", club: Club = Depends(our_club), user: User = Depends(require_user)):
+    other = copied(club, copy)
+    return render(request, "tournament_form.html", user, club=club, t=None, other=other,
+                  values=tournaments.copied_values(other) if other else tournaments.new_values(club))
 
 
 @router.post("/c/{name}/new", dependencies=FORM)
 def new_tournament(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user),
                    values: dict = Depends(form_values), db: Session = Depends(get_db)):
+    other = copied(club, values.get("copy", ""))
     try:
-        t = tournaments.create(db, club, user, values, bool(values.get("keep")))
+        t = tournaments.create(db, club, user, values, bool(values.get("keep")), other if values.get("players") else None)
     except ServiceError as e:
-        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=club, t=None,
+        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=club, t=None, other=other,
                       values={**tournaments.new_values(club), **values})
     return go(f"{t.path}/players")
 
@@ -245,7 +265,7 @@ def tournament_page(request: Request, t: Tournament = Depends(a_tournament), use
     if for_software(request):
         return ap(serialize.tournament(t))
     return unchanged(request, t) or render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user),
-                                           values=tournaments.values_of(t), board=tournaments.leaderboard(t))
+                                           values=tournaments.values_of(t), board=tournaments.leaderboard(t), me=tournaments.entry_of(t, user))
 
 
 @router.get("/tournament/{tid}/settings")
@@ -273,6 +293,28 @@ def delete_tournament(request: Request, sure: str = Form(""), t: Tournament = De
     tournaments.delete(db, t)
     flash(request, tr("The tournament is deleted."))
     return go(club)
+
+
+@router.post("/tournament/{tid}/sign-up", dependencies=FORM)
+def sign_up(request: Request, name: str = Form(""), t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user),
+            db: Session = Depends(get_db)):
+    limiter, key = (ratelimit.joining_account, user.id) if user else (ratelimit.joining_address, address(request))
+    if wait := limiter.wait(key):
+        raise ServiceError(tr("That's many sign-ups in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
+    entry = tournaments.sign_up(db, t, user, name)
+    limiter.count(key)
+    if entry.kind == "waiting":
+        flash(request, tr("All places are taken, so {name} is on the waiting list.", name=entry.name), "warn")
+    else:
+        flash(request, tr("{name} is on the list.", name=entry.name))
+    return go(t.path)
+
+
+@router.post("/tournament/{tid}/cancel", dependencies=FORM)
+def cancel_sign_up(request: Request, t: Tournament = Depends(a_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    tournaments.cancel(db, t, user)
+    flash(request, tr("You aren't on the list any more."))
+    return go(t.path)
 
 
 @router.get("/tournament/{tid}/players")

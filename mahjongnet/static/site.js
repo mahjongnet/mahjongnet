@@ -41,7 +41,17 @@ const Site = {
     } catch { /* later */ }
   },
 };
+/* A short name for an address, made from another field until somebody writes their own. */
+function suggest(field) {
+  const from = field.form.elements[field.dataset.suggest];
+  let own = field.value !== "";
+  field.addEventListener("input", () => { own = field.value !== ""; });
+  from.addEventListener("input", () => {
+    if (!own) field.value = from.value.normalize("NFD").toLowerCase().replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").slice(0, 32).replace(/^_+|_+$/g, "");
+  });
+}
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-suggest]").forEach(suggest);
   Site.times();
   if (document.querySelector("[data-stamp]")) setInterval(() => document.hidden || Site.refresh(), 10000);
   if (document.querySelector("[data-wait]")) setInterval(() => document.hidden || Site.wait(), 10000);
