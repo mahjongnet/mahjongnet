@@ -205,3 +205,6 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .offer:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 44rem; margin: .75rem auto; }
 #bonus { white-space: pre-line; }
 #bonus::first-line { font-weight: 600; }
+.section { border-bottom: 1px solid var(--rule); margin: 0; }
+.section summary { min-height: 44px; display: list-item; padding: .6rem 0; }
+.section[open] { padding-bottom: .75rem; }

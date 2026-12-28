@@ -117,12 +117,13 @@
       <p class="hint" id="which-honors" hidden>{{ tr("How many there were is kept, but not which ones. So these may be others.") }}</p>
       <h3>{{ tr("Common patterns") }}</h3>
       <div class="chips">{% for key in COMMON %}{{ pattern_row(zung_jung_patterns[key]) }}{% endfor %}</div>
-      <details class="more patterns"><summary>{{ tr("More patterns") }}</summary>
-        {% for name, patterns in pattern_groups(t.ruleset) if name != "Lucky wins" %}
-        {% for p in patterns if p.key != "value-honor" and p.key not in COMMON %}
-        {% if loop.first %}<h3>{{ tr(name) }}</h3><div class="chips">{% endif %}{{ pattern_row(p) }}{% if loop.last %}</div>{% endif %}
-        {% endfor %}
-        {% endfor %}</details>
+      <h3>{{ tr("More patterns") }}</h3>
+      {% for name, patterns in pattern_groups(t.ruleset) if name != "Lucky wins" %}
+      {% for p in patterns if p.key != "value-honor" and p.key not in COMMON %}
+      {% if loop.first %}<details class="more patterns section"><summary>{{ tr(name) }} <small>{{ loop.length }}</small></summary><div class="chips">{% endif %}
+      {{- pattern_row(p) }}{% if loop.last %}</div></details>{% endif %}
+      {% endfor %}
+      {% endfor %}
     </div>
     <details class="more patterns" data-mode="patterns tiles"><summary>{{ tr("Was it a lucky win, such as on the last tile?") }}</summary>
       <div class="chips">{% for name, patterns in pattern_groups(t.ruleset) if name == "Lucky wins" %}{% for p in patterns %}{{ pattern_row(p) }}{% endfor %}{% endfor %}</div></details>
