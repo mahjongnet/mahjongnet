@@ -27,6 +27,52 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 People on other servers, also on Mastodon, can follow clubs and players by their address, such as
 `!jakarta@example.com`, and get their results: see [docs/federation.md](docs/federation.md).
 
+## Screenshots
+
+The club, the people and the results in them are made up.
+
+![The big screen of a tournament, with the round's clock and the leaderboard](docs/screenshots/04-big-screen-leaderboard.png)
+
+![Entering a Riichi hand step by step: who won, off whose tile, the yaku, the dora, and the payments](docs/screenshots/07-riichi-scoring-wizard.png)
+
+| A tournament, as its organizer sees it | All tables of a round |
+|---|---|
+| ![A tournament's page with the clock, the organizer's buttons and the live leaderboard](docs/screenshots/01-organizer-tournament.png) | ![Eight tables with their scores, one of them with a flag for a mistake](docs/screenshots/02-organizer-round.png) |
+
+| A club's leaderboard | Results to share |
+|---|---|
+| ![Points of a club's players from tournaments and casual games](docs/screenshots/05-club-leaderboard.png) | ![A picture with the final results of a tournament](docs/screenshots/11-shareable-results.png) |
+
+![On phones: signing up, the live leaderboard, and a table's scores](docs/screenshots/12-live-on-every-phone.png)
+
+<details><summary>More screenshots</summary>
+
+**Reading tiles from a photo, and the yaku with examples**
+
+![A hand's tiles read from a photo, and the list of yaku](docs/screenshots/08-score-from-a-photo.png)
+
+**Profile and statistics**
+
+![A player's profile, win rate, best hand and favorite patterns](docs/screenshots/09-player-statistics.png)
+
+**Any color, day or night, in English or Bahasa Indonesia**
+
+![A club's page in four looks, one of them in Bahasa Indonesia](docs/screenshots/13-your-colors-day-or-night.png)
+
+**Seating on the big screen**
+
+![The big screen with who sits at which table](docs/screenshots/03-big-screen-seating.png)
+
+**A club's page**
+
+![A club with its tournaments and the people who run it](docs/screenshots/06-club-page.png)
+
+**QR codes for the tables**
+
+![Codes to print, one for each table](docs/screenshots/10-table-qr-codes.png)
+
+</details>
+
 ## Try it
 
 You need Python 3.11 or newer. On Linux and macOS, write `.venv/bin` for `.venv/Scripts`.
