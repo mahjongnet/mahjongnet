@@ -43,6 +43,7 @@
 {% endif %}
 <h2>{{ tr("Games played") }}</h2>
 {% if played %}
+<p><a class="button quiet" href="{{ person.path }}/statistics">{{ tr("Statistics") }}</a></p>
 <ul class="list">
   {% for g in played %}
   <li><a href="{{ g.of.path }}"><strong>{% if g.casual %}{{ tr("With {names}", names=g.others|join(", ")) }}{% else %}{{ g.of.name }}{% endif %}</strong>

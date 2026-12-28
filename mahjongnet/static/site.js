@@ -113,7 +113,9 @@ const Clock = {
 };
 /* Day and night mode and the colour change at once, and are saved in the background. Without this script the buttons are ordinary ones. */
 function looks() {
-  const root = document.documentElement, menu = document.querySelector(".look form"), {mode, color} = menu.elements;
+  const root = document.documentElement, menu = document.querySelector(".look form");
+  if (!menu) return;                                               // the page without a connection
+  const {mode, color} = menu.elements;
   let last = 0;
   const bar = () => {                                              // the phone's own bar above the page
     const {backgroundColor} = getComputedStyle(document.querySelector("header.site"));

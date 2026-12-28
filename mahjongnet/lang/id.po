@@ -4387,3 +4387,111 @@ msgstr "Babak ini sudah tidak dimainkan."
 
 msgid "Time's up"
 msgstr "Waktu habis"
+
+msgid "After round {n} of {all}"
+msgstr "Setelah babak {n} dari {all}"
+
+msgid "Against others"
+msgstr "Melawan pemain lain"
+
+msgid "Ahead"
+msgstr "Unggul"
+
+msgid "Average winning hand"
+msgstr "Rata-rata nilai saat menang"
+
+msgid "Best hand"
+msgstr "Tangan terbaik"
+
+msgid "Declared riichi"
+msgstr "Deklarasi riichi"
+
+msgid "Discarded the winning tile"
+msgstr "Membuang ubin kemenangan lawan"
+
+msgid "Players' names are in the picture."
+msgstr "Nama pemain ada di dalam gambar ini."
+
+msgid "Favorite patterns"
+msgstr "Pola favorit"
+
+msgid "Gained or lost"
+msgstr "Naik atau turun"
+
+msgid "Hands won"
+msgstr "Permainan dimenangkan"
+
+msgid "How many wins had them. For {n} of {all} wins, the patterns were entered."
+msgstr "Jumlah kemenangan yang memakainya. Polanya dicatat pada {n} dari {all} kemenangan."
+
+msgid "Lost to them"
+msgstr "Kalah dari mereka"
+
+msgid "Picture of the results"
+msgstr "Gambar hasil"
+
+msgid "Place {n}"
+msgstr "Peringkat {n}"
+
+msgid "Places at the table"
+msgstr "Peringkat di meja"
+
+msgid "Share"
+msgstr "Bagikan"
+
+msgid "Statistics"
+msgstr "Statistik"
+
+msgid "They're made from finished tournaments and casual games."
+msgstr "Statistik dihitung dari turnamen dan sesi santai yang sudah selesai."
+
+msgid "Those they played with the most. Ahead: in how many games they had more points than the other, and in how many fewer. Won and lost: wins on a tile that one of the two discarded."
+msgstr "Lawan yang paling sering bermain bersama. Unggul: di berapa sesi poinnya lebih banyak daripada lawan itu, dan di berapa sesi lebih sedikit. Menang dan kalah: kemenangan dari ubin yang dibuang salah satu dari keduanya."
+
+msgid "Wins with a tile they drew"
+msgstr "Menang dari ubin sendiri"
+
+msgid "With fewer than 100 hands, luck still counts for a lot here."
+msgstr "Dengan kurang dari 100 permainan, keberuntungan masih sangat berpengaruh di sini."
+
+msgid "Won from them"
+msgstr "Menang dari mereka"
+
+msgid "and {n} more"
+msgstr "dan {n} lainnya"
+
+msgid "in {n} game"
+msgstr "dalam {n} sesi"
+
+msgid "in {n} games"
+msgstr "dalam {n} sesi"
+
+msgid "of all wins"
+msgstr "dari semua kemenangan"
+
+msgid "points"
+msgstr "poin"
+
+msgid "points in an average hand"
+msgstr "poin rata-rata per permainan"
+
+msgid "{n} game"
+msgstr "{n} sesi"
+
+msgid "{n} games"
+msgstr "{n} sesi"
+
+msgid "{n} time"
+msgstr "{n} kali"
+
+msgid "{n} times"
+msgstr "{n} kali"
+
+msgid "{n} win"
+msgstr "{n} kemenangan"
+
+msgid "{n} wins"
+msgstr "{n} kemenangan"
+
+msgid "{n}% of these won"
+msgstr "{n}% di antaranya menang"

@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, theme, tournaments, urls, watching
+from .. import accounts, casual, changelog, clubs, invites, logos, rankings, ratelimit, statistics, theme, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -20,7 +20,7 @@ from ..db import get_db
 from ..errors import NotAllowed, ServiceError
 from ..lang import catalogs, many, tr
 from ..models import CasualGame, Club, Entry, Invite, Role, Round, Tournament, User
-from . import cheatsheet
+from . import cheatsheet, sharing
 from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_powers, start_session, unchanged
 
 router = APIRouter()
@@ -327,6 +327,15 @@ def person(request: Request, name: str, page: int = Query(1, ge=1, le=100_000), 
     return render(request, "user.html", user, person=found, clubs=theirs, current=current, played=played, page=page, more=more)
 
 
+@router.get("/u/{name}/statistics")
+def statistics_page(request: Request, name: str, ruleset: str = "", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    found = accounts.find(db, name)
+    if found is None:
+        raise nothing()
+    numbers = statistics.of(db, found, ruleset)
+    return render(request, "statistics.html", user, person=found, s=numbers, patterns=tournaments.RULES[numbers.ruleset].PATTERNS)
+
+
 @router.get("/u/{name}/avatar")
 def avatar(name: str, v: str = "", db: Session = Depends(get_db)):
     found = accounts.find(db, name)
@@ -612,8 +621,11 @@ def changes_page(request: Request, page: int = Query(1, ge=1, le=100_000), t: To
 def tournament_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
     if for_software(request):
         return ap(serialize.tournament(t))
-    return unchanged(request, t) or render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user),
-                                           values=tournaments.values_of(t), board=tournaments.leaderboard(t), me=tournaments.entry_of(t, user))
+    if same := unchanged(request, t):
+        return same
+    board = tournaments.leaderboard(t)
+    return render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, me=tournaments.entry_of(t, user),
+                  picture=sharing.of_tournament(t, board))
 
 
 @router.get("/tournament/{tid}/settings")

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Statistics") }} · {{ person.label }}{% endblock %}
+{# A bar as long as its part of `most`. The number beside it says the same. #}
+{% macro bar(n, most) %}<svg class="bar-of" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ (100 * n / most)|round(1) if most else 0 }}" height="10"/></svg>{% endmacro %}
+{% macro share(n, of) %}{{ (100 * n / of)|round|int if of else "–" }}{% if of %}%{% endif %}{% endmacro %}
+{% block content %}
+<p class="back"><a href="{{ person.path }}">{{ person.label }}</a></p>
+<h1>{{ tr("Statistics") }}</h1>
+{% if s.rulesets|length > 1 %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in s.rulesets %}<a href="{{ person.path }}/statistics?ruleset={{ key }}"{% if key == s.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav>
+{% elif s.rulesets %}<p>{{ ruleset_name(s.ruleset) }}</p>{% endif %}
+{% if not s.hands %}
+<p class="quiet">{{ tr("There are none yet.") }} {{ tr("They're made from finished tournaments and casual games.") }}</p>
+{% else %}
+{% set riichi = s.ruleset == "riichi" %}
+<dl class="figures">
+  <div><dt>{{ tr("Hands played") }}</dt><dd>{{ s.hands|grouped }}</dd><dd class="meta">{{ many("in {n} game", "in {n} games", s.games) }}</dd></div>
+  <div><dt>{{ tr("Hands won") }}</dt><dd>{{ share(s.wins, s.hands) }}</dd><dd class="meta">{{ many("{n} win", "{n} wins", s.wins) }}</dd></div>
+  <div><dt>{{ tr("Discarded the winning tile") }}</dt><dd>{{ share(s.given, s.hands) }}</dd><dd class="meta">{{ many("{n} time", "{n} times", s.given) }}</dd></div>
+  <div><dt>{{ tr("Average winning hand") }}</dt><dd>{{ (s.worth / s.wins)|round|int|grouped if s.wins else "–" }}</dd><dd class="meta">{{ tr("points") }}</dd></div>
+  <div><dt>{{ tr("Wins with a tile they drew") }}</dt><dd>{{ share(s.drawn, s.wins) }}</dd><dd class="meta">{{ tr("of all wins") }}</dd></div>
+  {% if riichi %}<div><dt>{{ tr("Declared riichi") }}</dt><dd>{{ share(s.declared, s.hands) }}</dd><dd class="meta">{{ tr("{n}% of these won", n=(100 * s.declared_won / s.declared)|round|int) if s.declared else "" }}</dd></div>
+  {% else %}<div><dt>{{ tr("Gained or lost") }}</dt><dd>{{ (s.points / s.hands)|round|int|signed }}</dd><dd class="meta">{{ tr("points in an average hand") }}</dd></div>{% endif %}
+</dl>
+{% if s.hands < 100 %}<p class="hint">{{ tr("With fewer than 100 hands, luck still counts for a lot here.") }}</p>{% endif %}
+{% if s.places|sum %}
+<h2>{{ tr("Places at the table") }}</h2>
+<ol class="bars">{% for n in s.places %}<li><span>{{ tr("Place {n}", n=loop.index) }}</span>{{ bar(n, s.places|max) }}<strong>{{ n }}</strong></li>{% endfor %}</ol>
+{% endif %}
+{% if s.best %}
+<h2>{{ tr("Best hand") }}</h2>
+<p class="card best"><strong>{{ s.best.value|worth }}</strong>{% if s.best.patterns %}<span>{% for key in s.best.patterns %}{{ tr(patterns[key].name) }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
+  <a href="{{ s.best.path }}"><time data-day datetime="{{ s.best.at.isoformat() }}Z">{{ s.best.at.date().isoformat()|day }}</time></a></p>
+{% endif %}
+{% if s.patterns %}
+<h2>{{ tr("Favorite patterns") }}</h2>
+<ul class="bars">{% for key, n in s.patterns %}<li><span>{{ tr(patterns[key].name) }}</span>{{ bar(n, s.patterns[0][1]) }}<strong>{{ n }}</strong></li>{% endfor %}</ul>
+<p class="hint">{{ tr("How many wins had them. For {n} of {all} wins, the patterns were entered.", n=s.known, all=s.wins) }}</p>
+{% endif %}
+{% if s.others %}
+<h2>{{ tr("Against others") }}</h2>
+<table class="board against">
+  <thead><tr><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Ahead") }}</th><th scope="col">{{ tr("Won from them") }}</th><th scope="col">{{ tr("Lost to them") }}</th></tr></thead>
+  <tbody>{% for o in s.others %}<tr><th scope="row">{% if o.user %}<a href="{{ o.user.path if o.user.local else o.user.ap_id }}">{{ o.name }}</a>{% else %}{{ o.name }}{% endif %}
+    <span class="meta">{{ many("{n} game", "{n} games", o.games) }} · {{ many("{n} hand", "{n} hands", o.hands) }}</span></th>
+    <td><strong>{{ o.ahead }}</strong>–{{ o.behind }}</td><td>{{ o.won }}</td><td>{{ o.lost }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="hint">{{ tr("Those they played with the most. Ahead: in how many games they had more points than the other, and in how many fewer. Won and lost: wins on a tile that one of the two discarded.") }}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

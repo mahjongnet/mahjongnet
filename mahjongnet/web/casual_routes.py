@@ -12,6 +12,7 @@ from ..errors import ServiceError
 from ..lang import tr
 from ..models import CasualGame, User
 from .deps import FORM, WINDS, current_user, flash, qr, render, require_user, unchanged
+from . import sharing
 from .play_routes import SCRIPT, for_script, revision_in, sent
 from .routes import go, nothing
 
@@ -74,7 +75,7 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
     response = render(request, "casual.html", user, t=game, board=board, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
-                      why_not=casual.why_not(game, user), bonus=bonus if any(bonus.values()) else {}, known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
+                      why_not=casual.why_not(game, user), bonus=bonus if any(bonus.values()) else {}, picture=sharing.of_game(game), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, game.length or casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
     response.headers["X-Robots-Tag"] = "noindex"                     # only for those who were given the address
     return response

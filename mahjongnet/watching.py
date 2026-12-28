@@ -87,15 +87,19 @@ def log(db: Session, page: int = 1) -> tuple[list[Record], bool]:
     return records, len(found) > PER_PAGE
 
 
-def history(db: Session, user: User, page: int = 1) -> tuple[list[Played], bool]:
-    """What somebody played that's over, the latest first, and whether there are more."""
+def played_by(user: User):
+    """What somebody played that's over, the latest first: rows as in `over`."""
     every, seats = over(), func.json_each(CasualHand.seats).table_valued("value")
     hand = select(literal(1)).select_from(CasualHand).join(seats, true()).where(
         CasualHand.game_id == CasualPlayer.game_id, CasualHand.removed.is_(False), seats.c.value == CasualPlayer.id).correlate(CasualPlayer).exists()
     games = select(CasualPlayer.game_id).where(CasualPlayer.user_id == user.id, hand)
     joined = select(Entry.tournament_id).where(Entry.user_id == user.id, Entry.seats.any((Seat.table > 0) & Seat.round.has(Round.started_at.is_not(None))))
-    found = db.execute(select(every).where((every.c.casual & every.c.id.in_(games)) | (~every.c.casual & every.c.id.in_(joined)))
-                       .order_by(every.c.at.desc(), every.c.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
+    return select(every).where((every.c.casual & every.c.id.in_(games)) | (~every.c.casual & every.c.id.in_(joined))).order_by(every.c.at.desc(), every.c.id.desc())
+
+
+def history(db: Session, user: User, page: int = 1) -> tuple[list[Played], bool]:
+    """What somebody played, and whether there are more."""
+    found = db.execute(played_by(user).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
     played = []
     for row in found[:PER_PAGE]:
         if row.casual:

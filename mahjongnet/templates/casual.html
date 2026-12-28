@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, seat_fields, club_choice %}
+{% from "macros.html" import patterns_link, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, seat_fields, club_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -8,6 +8,7 @@
 {% block title %}{{ tr("Casual play") }} · {{ names|join(", ") }}{% endblock %}
 {% block scripts %}
 {% include "score_scripts.html" %}
+{% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}
 {% if owner %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
@@ -38,6 +39,7 @@
   {% endif %}
 </div>
 
+{% if picture %}{{ share_data(picture) }}{{ share_button() }}{% endif %}
 {{ patterns_link(t.ruleset, t.path) }}
 {% if not why_not %}
 {% include "score_form.html" %}

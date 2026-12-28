@@ -212,6 +212,14 @@
 </table>
 {% endmacro %}
 
+{# The results as a picture. static/share.js draws it from what's in `share_data`, which changes with the page. #}
+{% macro share_data(picture) %}<div data-live="picture" hidden{% if picture %} data-picture="{{ picture|tojson|forceescape }}"{% endif %}></div>{% endmacro %}
+{% macro share_button() %}
+<div id="share"><button type="button" class="quiet" data-make><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8.5h14V12"/></svg>{{ tr("Picture of the results") }}</button>
+  <div data-ready hidden><img data-shown alt=""><div class="actions"><button type="button" data-send hidden>{{ tr("Share") }}</button><a class="button quiet" data-save>{{ tr("Save the picture") }}</a></div>
+    <p class="hint">{{ tr("Players' names are in the picture.") }}</p></div></div>
+{% endmacro %}
+
 {# The time that's left in a round. static/site.js counts it down. #}
 {% macro clock(r) %}
 {% if r and not r.closed_at and r.seconds_left is not none %}

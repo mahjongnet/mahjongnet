@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% from "macros.html" import clock, logo, token, status, leaderboard %}
+{% from "macros.html" import clock, logo, token, share_button, share_data, status, leaderboard %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
+{% block scripts %}{% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.club.path }}">{{ logo(t.club, 28) }}{{ t.club.title }}</a></p>
 <h1>{{ t.name }}</h1>
@@ -80,6 +81,7 @@
 </ul>
 </div>
 {% endif %}
+{% if picture %}{{ share_data(picture) }}{{ share_button() }}{% endif %}
 <h2>{{ tr("Players") }} ({{ playing|length }}{% if t.places and not t.started %}/{{ t.places }}{% endif %})</h2>
 {% if t.entries %}
 <ol class="names">

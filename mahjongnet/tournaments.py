@@ -364,7 +364,7 @@ def _wins(t: Tournament) -> dict[int, tuple[int, int]]:
     return {entry: (won[entry], given[entry]) for entry in {*won, *given}}
 
 
-def _scores(table: GameTable) -> dict[int, int]:
+def table_points(table: GameTable) -> dict[int, int]:
     """What each entry at a table has. Once it's over, the riichi bets that nobody won go to whoever is first."""
     points = {seat.entry_id: seat.points for seat in table.seats if seat.points is not None}
     return riichi.collect(points, table.states[-1]) if points and table.round.tournament.ruleset == "riichi" and (table.done or table.round.closed_at) else points
@@ -378,7 +378,7 @@ def others(r: Round, entry_id: int) -> list[Entry]:
 def leaderboard(t: Tournament) -> list[standings.Standing]:
     """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional."""
     entries = {e.id: e for e in t.entries if e.kind not in ("substitute", "waiting")}
-    tables = [[{entries.get(n, n): points for n, points in _scores(table).items()} for table in r.game_tables] for r in t.started]
+    tables = [[{entries.get(n, n): points for n, points in table_points(table).items()} for table in r.game_tables] for r in t.started]
     scores = [{e: n for table in at for e, n in table.items() if isinstance(e, Entry)} for at in tables]
     penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(t.started) for p in r.penalties
                  if not p.removed_by and p.entry_id in entries and p.off != "others"]
