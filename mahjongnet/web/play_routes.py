@@ -139,7 +139,7 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "nothing": tr("No tiles were found. Try again from closer, with more light."), "photo": tr("This photo couldn't be opened."),
             "plain": tr("Choose the hand's patterns, or say that it had none."), "ownWind": tr("Own wind: {wind}"),
             "chicken": tr("No patterns: a chicken hand."), "kong": tr("{name} needs a kong.", name=tr(rules.PATTERNS[{"mcr": "replacement-tile", "riichi": "after-a-quad"}.get(t.ruleset, "win-on-kong")].name)) if t.ruleset != "orama-108" else "",
-            "han": tr("{han} han, {fu} fu: {n}"), "yaku": tr("A hand needs at least one yaku to win. Dora aren't one."),
+            "han": tr("{han} han, {fu} fu: {n}"), "hanSum": tr("{list} = {han} han"), "yaku": tr("A hand needs at least one yaku to win. Dora aren't one."),
             "openRiichi": tr("Whoever declared riichi can't have open sets."), "clash": tr("{a} and {b} can't be counted together."),
             "chombo": tr("Chombo: the hand is played again."), "again": tr("Hand {n}: another win on the same tile"),
             "fu": tr("A hand can't have {han} han and {fu} fu."), "count": tr("Say how many fu there were."), "next": tr("Still to answer: {question}"),

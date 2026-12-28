@@ -3456,3 +3456,6 @@ msgstr "Apakah tertutup?"
 
 msgid "There's an open triplet or kong, but the hand is entered as concealed. Change one of the two."
 msgstr "Ada triplet atau kong terbuka, tetapi tangannya dicatat sebagai tertutup. Ubah salah satunya."
+
+msgid "{list} = {han} han"
+msgstr "{list} = {han} han"

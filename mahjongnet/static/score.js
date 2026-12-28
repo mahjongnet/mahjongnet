@@ -441,6 +441,13 @@ document.addEventListener("DOMContentLoaded", () => {
     return {...now, han: Riichi.hanOf(rules, all), fu: at ? at.fu : Riichi.fuOf(all, self, now.fu), all,
             why: a ? say(texts.clash, {a: names[a], b: names[b]}) : Riichi.wins(all) ? "" : texts.yaku};
   }
+  /* What the han are made of, also those that count by themselves: "Riichi 1 · Dora 2 = 3 han". */
+  function hanList(all) {
+    const first = ["riichi", "double-riichi", "ippatsu", "fully-concealed"], place = key => key === "dora" ? 9 : first.includes(key) ? first.indexOf(key) : 5;
+    const points = Object.entries(Riichi.pointsOf(rules, all)).filter(([, n]) => n).sort(([a], [b]) => place(a) - place(b));
+    if (rules.yakuman.some(key => all[key])) return `${points.map(([key]) => names[key]).join(" · ")} = Yakuman`;
+    return say(texts.hanSum, {list: points.map(([key, n]) => `${names[key]} ${n}`).join(" · "), han: Riichi.sum(points.map(([, n]) => n))});
+  }
   const limitName = (han, fu) => ({2000: "Mangan", 3000: "Haneman", 4000: "Baiman", 6000: "Sanbaiman", 8000: "Yakuman"})[Riichi.base(han, fu)];
 
   // ---- the tile picker
@@ -695,7 +702,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // What it comes to
     const now = result();
-    let text = "", changes = null;
+    let text = "", changes = null, hanOf = "";
     if (now?.kongs?.some(([closed, open]) => closed + open > 4)) text = texts.kongs;
     else if (now?.fouls?.[now.winner]) text = orama ? texts.dead : texts.foul;
     else if (now?.dead?.[now.winner]) text = texts.dead;
@@ -710,6 +717,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const n = Riichi.sum(Riichi.payments(Riichi.base(han, fu), now.winner, now.discarder, east)), name = limitName(han, fu);
         text = name ? `${name}: ${n}` : say(texts.han, {han, fu, n});
         changes = Riichi.settle(rules, hand, state);
+        if (hand.all) hanOf = hanList(hand.all);
       }
     }
     else if (now) {
@@ -726,7 +734,12 @@ document.addEventListener("DOMContentLoaded", () => {
       text = jokerMissing() ? texts.which : left ? say(texts.left, {n: left}) : kong ? texts.kong : opened ? texts.openRiichi : texts.no;
     }
     else if (zungJung && won && how !== undefined && mode === "patterns") text = texts.plain;
-    else if (riichi && won && how !== undefined) text = settled() !== "early" ? askNext() : mode === "patterns" ? texts.yaku : "";
+    else if (riichi && won && how !== undefined) {
+      const early = settled() === "early";
+      text = !early ? askNext() : mode === "patterns" ? texts.yaku : "";
+      if (!early && mode === "patterns") hanOf = hanList(allOf());
+    }
+    if (riichi) { $("han-list").textContent = hanOf; $("han-list").hidden = !hanOf; }
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });

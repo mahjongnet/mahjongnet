@@ -201,6 +201,7 @@
     <button type="button" class="small quiet" id="to-notes">{{ tr("Add or change them") }}</button></div>
   {% endif %}
   <div class="preview" aria-live="polite">
+    {% if riichi %}<p id="han-list" hidden></p>{% endif %}
     <p id="preview-value"></p>
     <div id="preview" class="scores" hidden>{% for name in names %}<div><span class="who">{{ player(loop.index0, name) }}</span><strong></strong></div>{% endfor %}</div>
     <p id="score-error" class="flash error" role="alert" hidden></p>
