@@ -8,15 +8,22 @@
 {% if user %}
 <p class="actions">{% if role == "organizer" %}<a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>{% endif %}
   <a class="button{% if role == "organizer" %} quiet{% endif %}" href="/play/new">{{ tr("Casual play") }}</a>
-  {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>
-  <a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a>{% endif %}</p>
+  {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>{% endif %}
+  {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a>{% endif %}</p>
 {% endif %}
 <h2>{{ tr("Tournaments") }}</h2>
 {% if club.tournaments %}{{ tournament_list(club.tournaments, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 <h2>{{ tr("Who runs it") }}</h2>
 <ul class="list">
-  {% for r in club.roles %}
+  {% for r in club.roles if r.role in OFFICIALS %}
   <li><a href="{{ r.user.path }}"><strong>{{ r.user.label }}</strong></a> <span class="mark">{{ tr(ROLES[r.role]) }}</span></li>
   {% endfor %}
 </ul>
+{% set members = club.roles|rejectattr("role", "in", OFFICIALS)|list %}
+{% if user and members %}
+<h2>{{ tr("Members ({n})", n=members|length) }}</h2>
+<ul class="list">
+  {% for r in members %}<li><a href="{{ r.user.path }}"><strong>{{ r.user.label }}</strong> <span class="meta">@{{ r.user.username }}</span></a></li>{% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

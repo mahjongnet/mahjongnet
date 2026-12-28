@@ -60,7 +60,8 @@ Without HTTPS, phones still keep new hands while the connection is gone, but can
 ### Who can join
 
 A server is closed at first. The admin sends people a link that lets them start a club (Settings, Invitations and people),
-and each club's organizers invite their own players, referees and organizers. Following a tournament never needs an account.
+and each club's organizers invite their own players, referees and organizers. A club's members can also
+invite others to the club, and everyone with an account can invite others to the server; `open_invites = false` in `config.toml` stops that, and the links they've made. Following a tournament never needs an account.
 
 To let everyone in, set these in `config.toml`:
 
@@ -84,6 +85,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/static/vision.js`, `vision.bin` | Reading tiles in a photo, on the phone. See `tools/vision` |
 | `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
 | `mahjongnet/casual.py` | Casual play: one table, whose players can change |
+| `mahjongnet/watching.py` | What's being played now, and the log of finished games. Both are public |
 | `mahjongnet/static/zung_jung.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/ap/` | What other servers see |

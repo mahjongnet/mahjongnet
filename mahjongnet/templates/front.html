@@ -8,6 +8,21 @@
   {% else %}<p>{{ tr("Follow tournaments live, without an account.") }}{% if not settings.open_signups %} {{ tr("Accounts on this server are by invitation. Ask your club for one.") }}{% endif %}</p>{% endif %}
 </section>
 {% endif %}
+<div data-live="now" data-stamp="{{ stamp(now) }}">
+{% if now.tournaments or now.games %}
+<h2>{{ tr("Being played now") }} <span class="mark live">{{ tr("Live") }}</span></h2>
+{% if now.tournaments %}{{ tournament_list(now.tournaments) }}{% endif %}
+{% if now.games %}
+<ul class="list">
+  {% for g in now.games %}
+  {% set has = points(g) %}
+  <li><a href="{{ g.path }}"><strong>{% for p in g.seated %}{{ p.label }} {{ has[p.id]|signed }}{% if not loop.last %} · {% endif %}{% endfor %}</strong>
+    <span class="meta">{{ tr("Casual play") }} · {{ RULESETS[g.ruleset] }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+</div>
 {% if mine %}
 <h2>{{ tr("Your clubs") }}</h2>
 <ul class="list">
@@ -25,10 +40,12 @@
 {% if user %}
 <h2>{{ tr("Casual play") }}</h2>
 {% if games %}{{ casual_list(games) }}{% endif %}
-<p class="actions"><a class="button quiet" href="/play/new">{{ tr("Open a table") }}</a> <a class="button quiet" href="/play">{{ tr("Your casual games") }}</a></p>
+<p class="actions"><a class="button quiet" href="/play/new">{{ tr("Open a table") }}</a> <a class="button quiet" href="/play">{{ tr("Your casual games") }}</a>
+  {% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ tr("Invite people") }}</a>{% endif %}</p>
 {% endif %}
 <h2>{{ tr("Current and coming tournaments") }}</h2>
 {% if coming %}{{ tournament_list(coming) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+<p><a class="button quiet" href="/log">{{ tr("Log of finished games") }}</a></p>
 {% if past %}
 <h2>{{ tr("Past tournaments") }}</h2>
 {{ tournament_list(past) }}

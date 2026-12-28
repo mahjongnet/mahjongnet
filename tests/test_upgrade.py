@@ -43,6 +43,25 @@ def test_from_version_1(tmp_path):
     assert upgraded.execute("SELECT signup, places, time, about FROM tournaments").fetchall() == [("closed", None, "", "")]
 
 
+def test_invited_people_become_members(tmp_path):
+    conn = start(tmp_path / "x.db")
+    conn.execute("PRAGMA foreign_keys=OFF")
+    conn.execute("INSERT INTO clubs (id, name, domain, local, ap_id, title, description, created_at) VALUES "
+                 "(7, 'a', 'y', 1, 'c7', 'A', '', '2026-12-28'), (8, 'b', 'y', 1, 'c8', 'B', '', '2026-12-28')")
+    user = "INSERT INTO users (id, username, domain, local, ap_id, display_name, session_version, is_admin, can_start_clubs, invited_by_id, created_at) VALUES "
+    conn.execute(user + ", ".join(f"({n}, 'u{n}', 'y', 1, 'a{n}', '', 0, 0, {founder}, {by}, '2026-12-28')"
+                                  for n, founder, by in ((1, 0, "NULL"), (2, 0, 1), (3, 1, 1), (4, 0, 1), (5, 0, "NULL"), (6, 0, 5))))
+    conn.execute("INSERT INTO roles (club_id, user_id, role) VALUES (7, 1, 'organizer'), (7, 4, 'referee')")
+    invite = "INSERT INTO invites (code, club_id, kind, uses, used, created_by_id, created_at, expires_at) VALUES "
+    conn.execute(invite + ", ".join(f"('{n}', {club}, 'player', 9, {used}, {by}, '2026-12-28', '2026-12-29')"
+                                    for n, (club, used, by) in enumerate(((7, 2, 1), (8, 0, 1), ("NULL", 1, 1), (7, 1, 5), (8, 1, 5)))))
+    conn.execute("PRAGMA user_version=5")
+    conn.commit()
+    conn.close()
+    found = start(tmp_path / "x.db").execute("SELECT club_id, user_id FROM roles WHERE role='member'").fetchall()
+    assert found == [(7, 2)]                                         # for 6 it could be either club
+
+
 def test_a_copy_is_made_first(tmp_path):
     path = tmp_path / "old.db"
     old = sqlite3.connect(path)

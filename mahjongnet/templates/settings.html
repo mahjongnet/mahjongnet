@@ -4,9 +4,11 @@
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
 <p class="address"><a href="{{ user.path }}">@{{ user.username }}@{{ user.domain }}</a></p>
-{% if user.is_admin %}<p><a class="button quiet" href="/invitations">{{ tr("Invitations and people") }}</a></p>{% endif %}
+<p class="actions">{% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ tr("Invite people") }}</a>{% endif %}
+  {% if user.is_admin %}<a class="button quiet" href="/invitations">{{ tr("Invitations and people") }}</a>{% endif %}</p>
 <form class="card" method="post" action="/settings/name">{{ token(csrf) }}
-  <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ user.display_name }}" maxlength="80"></label>
+  <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ user.display_name }}" maxlength="80">
+    <span class="hint">{{ tr("You can change this as often as you like. Your username, @{name}, can't be changed.", name=user.username) }}</span></label>
   <button>{{ tr("Save") }}</button>
 </form>
 <form class="card" method="post" action="/settings/password">{{ token(csrf) }}

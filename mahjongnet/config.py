@@ -27,6 +27,7 @@ DEFAULTS: dict[str, Any] = {
     "contact": "",                # an address for questions and complaints
     "source_url": HOME,           # where the source code of what this server runs is
     "open_signups": False,        # otherwise people need an invitation from a club
+    "open_invites": True,         # everyone with an account can invite others. Otherwise only admins and clubs' organizers
     "open_clubs": False,          # otherwise only admins, and the people they allow, can start clubs
     "clubs_per_day": 3,           # that one person can start
     # the server
@@ -80,6 +81,7 @@ class Settings:
     contact: str
     source_url: str
     open_signups: bool
+    open_invites: bool
     open_clubs: bool
     clubs_per_day: int
     base_url: str

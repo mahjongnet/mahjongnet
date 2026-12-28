@@ -15,7 +15,8 @@ from .lang import later, tr
 from .models import Club, KeyValue, Role, User, utcnow
 from .security import generate_keypair
 
-ROLES = {"organizer": later("Organizer"), "referee": later("Referee")}
+ROLES = {"organizer": later("Organizer"), "referee": later("Referee"), "member": later("Member")}
+OFFICIALS = ("organizer", "referee")                                 # members have no say over tournaments
 
 
 def _texts(title: str, description: str) -> dict:
@@ -75,10 +76,15 @@ def find(db: Session, name: str) -> Club | None:
 
 
 def role(club: Club, user: User | None) -> str:
-    """One of ROLES, or "". Admins of the server can do what organizers can."""
+    """What they may do: one of OFFICIALS, or "", also for members. Admins of the server can do what organizers can."""
     if user is None:
         return ""
-    return "organizer" if user.is_admin else next((r.role for r in club.roles if r.user_id == user.id), "")
+    return "organizer" if user.is_admin else next((r.role for r in club.roles if r.user_id == user.id and r.role in OFFICIALS), "")
+
+
+def belongs(club: Club, user: User | None) -> bool:
+    """Whether they're a member, or more than that."""
+    return user is not None and any(r.user_id == user.id for r in club.roles)
 
 
 def set_role(db: Session, club: Club, name: str, kind: str) -> User:

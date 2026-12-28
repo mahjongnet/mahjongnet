@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 log = logging.getLogger("uvicorn.error")
 
 
@@ -104,7 +104,16 @@ def _add_casual(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
-MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual}
+def _add_members(conn) -> None:
+    """People who came with a club's invitation belong to it now. Which one it was is only known if whoever sent it did so for one club."""
+    conn.exec_driver_sql("""INSERT INTO roles (club_id, user_id, role)
+        SELECT MIN(invites.club_id), users.id, 'member' FROM users
+            JOIN invites ON invites.created_by_id = users.invited_by_id AND invites.club_id IS NOT NULL AND invites.used > 0
+        WHERE NOT users.can_start_clubs AND users.id NOT IN (SELECT user_id FROM roles)
+        GROUP BY users.id HAVING COUNT(DISTINCT invites.club_id) = 1""")
+
+
+MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members}
 
 
 class Base(DeclarativeBase):

@@ -12,7 +12,8 @@
 <form class="card" method="post" action="/register">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next or "/" }}">{% if invite %}<input type="hidden" name="invitation" value="{{ invite.code }}">{% endif %}
   <label>{{ tr("Username") }}
     <input name="username" value="{{ username or "" }}" required pattern="[a-zA-Z0-9_]{2,32}" autocomplete="username" autocapitalize="none" spellcheck="false">
-    <span class="hint">{{ tr("Letters a-z, digits and _. Your address will be @name@{domain}, and it can't be changed later.", domain=settings.domain) }}</span></label>
+    <span class="hint">{{ tr("Letters a-z, digits and _. Your address will be @name@{domain}.", domain=settings.domain) }}</span></label>
+  <p class="flash warn">{{ tr("Choose your username carefully: it can never be changed. The name people see can be changed at any time, in Settings.") }}</p>
   <label>{{ tr("Name people see (optional)") }}
     <input name="display_name" value="{{ display_name or "" }}" maxlength="80" autocomplete="name"></label>
   <label>{{ tr("Password") }}

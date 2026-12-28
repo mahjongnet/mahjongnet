@@ -20,6 +20,7 @@ from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..models import CasualGame, Tournament, User
+from ..watching import Now
 from ..scoring import orama, orama_tiles, tiles, zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
@@ -161,11 +162,11 @@ def qr(address: str) -> str:
     return segno.make(address, error="m").svg_inline(border=3, light="#fff", omitsize=True)
 
 
-def stamp(t: Tournament | CasualGame) -> str:
+def stamp(t: Tournament | CasualGame | Now) -> str:
     return f"{t.stamp}.{lang.current()}"
 
 
-def unchanged(request: Request, t: Tournament | CasualGame) -> Response | None:
+def unchanged(request: Request, t: Tournament | CasualGame | Now) -> Response | None:
     """The answer to a page that asks whether it's out of date, if it isn't."""
     return Response(status_code=304) if request.headers.get("x-live") == stamp(t) else None
 
@@ -177,6 +178,7 @@ templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
     HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
+    may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, suggests=suggests, pattern_points=pattern_points,
     TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 

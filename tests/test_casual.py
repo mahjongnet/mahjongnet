@@ -68,7 +68,7 @@ def test_playing(people):
         assert b.submit(f"{path}/seats", **seats(["A", "B", "C", "D"])).status_code in (303, 403)
     assert len(at_table()) == 4 and totals()["budi"] == (1, 210, 1)
     assert "Pak Joko" in sari.get("/play").text and "Pak Joko" in sari.get("/").text and visitor.get("/play").status_code == 303
-    assert "Pak Joko" not in visitor.get("/").text and "Pak Joko" not in visitor.get("/u/budi").text
+    assert "Pak Joko" in visitor.get("/").text and "Pak Joko" not in visitor.get("/u/budi").text
 
 
 def test_changing_players(people):

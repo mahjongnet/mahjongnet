@@ -8,6 +8,6 @@
 <form method="post" action="/join/{{ invite.code }}">{{ token(csrf) }}<button>{{ tr("Accept") }}</button></form>
 {% else %}
 <p>{{ tr("You're logged in already, so you don't need it.") }}</p>
-<p><a class="button" href="{{ invite.club.path if invite.club else "/new-club" }}">{{ tr("Continue") }}</a></p>
+<p><a class="button" href="{{ after }}">{{ tr("Continue") }}</a></p>
 {% endif %}
 {% endblock %}

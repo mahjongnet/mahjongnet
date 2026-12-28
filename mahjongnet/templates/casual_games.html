@@ -7,5 +7,5 @@
 <p><a class="button" href="/play/new">{{ tr("Open a table") }}</a></p>
 <h2>{{ tr("Your casual games") }}</h2>
 {% if games %}{{ casual_list(games) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
-<p class="hint">{{ tr("Only you and the others in a game see it in a list. Whoever you give its address to can follow it.") }}</p>
+<p class="hint">{{ tr("Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named.") }}</p>
 {% endblock %}

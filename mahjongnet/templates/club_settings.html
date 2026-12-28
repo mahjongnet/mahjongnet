@@ -9,8 +9,8 @@
   <label>{{ tr("About the club (optional)") }} <textarea name="description" rows="3" maxlength="2000">{{ club.description }}</textarea></label>
   <button>{{ tr("Save") }}</button>
 </form>
-<h2>{{ tr("Who runs it") }}</h2>
-<p>{{ tr("Organizers can change everything. Referees see each round before it starts, correct scores and give penalties.") }}</p>
+<h2>{{ tr("People in the club") }}</h2>
+<p>{{ tr("Organizers can change everything. Referees see each round before it starts, correct scores and give penalties. Members can't change anything.") }}</p>
 <ul class="list">
   {% for r in club.roles %}
   <li><details><summary><strong>{{ r.user.label }}</strong> <span class="mark">{{ tr(ROLES[r.role]) }}</span></summary>

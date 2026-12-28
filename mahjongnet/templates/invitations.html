@@ -1,22 +1,30 @@
 {% extends "base.html" %}
 {% from "macros.html" import token %}
 {% block title %}{{ tr("Invitations") }} · {{ club.title if club else settings.name }}{% endblock %}
-{% set here = club.path ~ "/invitations" if club else "/invitations" %}
+{% set here = club.path ~ "/invitations" if club else "/invite" if friends else "/invitations" %}
 {% block content %}
-<p class="back"><a href="{{ club.path if club else "/settings" }}">{{ club.title if club else tr("Settings") }}</a></p>
+<p class="back"><a href="{{ club.path if club else "/" if friends else "/settings" }}">{{ club.title if club else tr("Front page") if friends else tr("Settings") }}</a></p>
 <h1>{{ tr("Invitations") }}</h1>
-{% if club %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account on this server.") }}</p>
+{% if club %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they become a member of {club}, and make an account if they have none.", club=club.title) }}</p>
+{% elif friends %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account on this server.") }}</p>
 {% else %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account and start clubs. Clubs then invite their own people.") }}</p>{% endif %}
+{% if friends and ours %}
+<p>{{ tr("To make them a member of your club as well, invite them there:") }}</p>
+<p class="actions">{% for c in ours %}<a class="button quiet" href="{{ c.path }}/invitations">{{ c.title }}</a>{% endfor %}</p>
+{% endif %}
 <form class="card" method="post" action="{{ here }}">{{ token(csrf) }}
-  {% if club %}
+  {% if club and runs %}
   <fieldset><legend>{{ tr("Invite them as") }}</legend>
     {% for key, label in INVITED.items() %}
     <label class="choice"><input type="radio" name="kind" value="{{ key }}"{% if loop.first %} checked{% endif %}>
-      <span>{{ tr(label) }}<span class="hint">{% if key == "player" %}{{ tr("Just an account. They have no say in the club.") }}
+      <span>{{ tr(label) }}<span class="hint">{% if key == "player" %}{{ tr("They belong to the club, but can't change anything in it.") }}
         {%- elif key == "referee" %}{{ tr("They see each round before it starts, correct scores and give penalties. For one person.") }}
         {%- else %}{{ tr("They can change everything in the club. For one person.") }}{% endif %}</span></span></label>
     {% endfor %}</fieldset>
-  <label>{{ tr("How many players can use it") }} <input type="number" inputmode="numeric" name="uses" value="1" min="1" max="200" required></label>
+  {% endif %}
+  {% if club or friends %}
+  <label>{{ tr("How many players can use it") if club else tr("How many people can use it") }}
+    <input type="number" inputmode="numeric" name="uses" value="1" min="1" max="{{ 200 if club and runs else MOST_FRIENDS }}" required></label>
   {% endif %}
   <label>{{ tr("It works for") }} <select name="days">
     {% for key, label in INVITE_DAYS.items() %}<option value="{{ key }}"{% if key == "7" %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
@@ -25,10 +33,11 @@
 </form>
 {% for i, address, qr in found %}
 <section class="card">
-  <h2>{{ tr(INVITED[i.kind]) if club else tr("Can start clubs") }}</h2>
+  <h2>{{ tr(INVITED[i.kind]) if club else tr("Just an account") if friends else tr("Can start clubs") }}</h2>
   <button type="button" class="copy" data-copy="{{ address }}" data-done="{{ tr("Copied") }}"><span class="address">{{ address }}</span>
     <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
   <p class="quiet">{{ tr("Used {n} of {all} times. Works until {day}.", n=i.used, all=i.uses, day=i.expires_at.date().isoformat()|day) }}</p>
+  {% if club and i.created_by_id != user.id %}<p class="quiet">{{ tr("Made by {name}.", name=i.created_by.label) }}</p>{% endif %}
   <details class="more"><summary>{{ tr("Show the code") }}</summary><div class="code">{{ qr|safe }}</div></details>
   <form method="post" action="{{ here }}/{{ i.id }}/withdraw">{{ token(csrf) }}<button class="small danger">{{ tr("Withdraw it") }}</button></form>
 </section>

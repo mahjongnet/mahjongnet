@@ -233,9 +233,6 @@ msgstr "Selamat datang, {name}!"
 msgid "You need an account to run a club or its tournaments. Players don't."
 msgstr "Anda perlu akun untuk mengelola klub atau turnamennya. Pemain tidak perlu."
 
-msgid "Letters a-z, digits and _. Your address will be @name@{domain}, and it can't be changed later."
-msgstr "Huruf a-z, angka, dan _. Alamat Anda akan menjadi @nama@{domain}, dan tidak bisa diubah nanti."
-
 msgid "Change your password"
 msgstr "Ganti kata sandi"
 
@@ -326,9 +323,6 @@ msgstr "Penyelenggara"
 
 msgid "Referee"
 msgstr "Wasit"
-
-msgid "Organizers can change everything. Referees see each round before it starts, correct scores and give penalties."
-msgstr "Penyelenggara bisa mengubah semuanya. Wasit melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti."
 
 msgid "Make them: {role}"
 msgstr "Jadikan: {role}"
@@ -1443,9 +1437,6 @@ msgstr "Kirimkan tautannya kepada seseorang, atau biarkan mereka memindai kodeny
 msgid "Invite them as"
 msgstr "Undang sebagai"
 
-msgid "Just an account. They have no say in the club."
-msgstr "Hanya akun, tanpa wewenang di klub."
-
 msgid "They see each round before it starts, correct scores and give penalties. For one person."
 msgstr "Melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti. Untuk satu orang."
 
@@ -1484,9 +1475,6 @@ msgstr "Admin"
 
 msgid "{name} invites you to start a club here."
 msgstr "{name} mengundang Anda untuk membuat klub di sini."
-
-msgid "{name} from {club} invites you to join."
-msgstr "{name} dari {club} mengundang Anda untuk bergabung."
 
 msgid "{name} invites you to be a referee of {club}."
 msgstr "{name} mengundang Anda menjadi wasit {club}."
@@ -1752,9 +1740,6 @@ msgstr "Buka mejanya"
 msgid "Open a table"
 msgstr "Buka meja"
 
-msgid "Only you and the others in a game see it in a list. Whoever you give its address to can follow it."
-msgstr "Hanya Anda dan pemain lain di permainan itu yang melihatnya di daftar. Siapa pun yang Anda beri alamatnya bisa mengikutinya."
-
 msgid "Write @ and pick somebody with an account here, such as {name}. Anything else is a guest's name."
 msgstr "Tulis @ lalu pilih orang yang punya akun di sini, misalnya {name}. Selain itu dianggap nama tamu."
 
@@ -1877,3 +1862,75 @@ msgstr "Tersalin"
 
 msgid "Click or tap to copy"
 msgstr "Klik atau ketuk untuk menyalin"
+
+msgid "Letters a-z, digits and _. Your address will be @name@{domain}."
+msgstr "Huruf a-z, angka, dan _. Alamat Anda akan menjadi @nama@{domain}."
+
+msgid "Choose your username carefully: it can never be changed. The name people see can be changed at any time, in Settings."
+msgstr "Pilih nama pengguna dengan cermat: nama pengguna tidak pernah bisa diubah. Nama yang dilihat orang bisa diubah kapan saja, di Pengaturan."
+
+msgid "You can change this as often as you like. Your username, @{name}, can't be changed."
+msgstr "Ini bisa Anda ubah kapan saja. Nama pengguna Anda, @{name}, tidak bisa diubah."
+
+msgid "{name} invites you to join."
+msgstr "{name} mengundang Anda untuk bergabung."
+
+msgid "How many people can use it"
+msgstr "Berapa orang yang bisa memakainya"
+
+msgid "Just an account"
+msgstr "Akun saja"
+
+msgid "That's many invitations in one day. Try again in {time}."
+msgstr "Terlalu banyak undangan dalam satu hari. Coba lagi dalam {time}."
+
+msgid "Member"
+msgstr "Anggota"
+
+msgid "Members ({n})"
+msgstr "Anggota ({n})"
+
+msgid "{name} invites you to be a member of {club}."
+msgstr "{name} mengundang Anda menjadi anggota {club}."
+
+msgid "They belong to the club, but can't change anything in it."
+msgstr "Mereka menjadi anggota klub, tetapi tidak bisa mengubah apa pun di dalamnya."
+
+msgid "Only the club's members can do that."
+msgstr "Hanya anggota klub yang bisa melakukan itu."
+
+msgid "Made by {name}."
+msgstr "Dibuat oleh {name}."
+
+msgid "People in the club"
+msgstr "Orang-orang di klub"
+
+msgid "To make them a member of your club as well, invite them there:"
+msgstr "Agar mereka juga menjadi anggota klub Anda, undang mereka di sana:"
+
+msgid "Send somebody a link, or let them scan its code. With it they become a member of {club}, and make an account if they have none."
+msgstr "Kirimkan tautan kepada seseorang, atau biarkan mereka memindai kodenya. Dengan itu mereka menjadi anggota {club}, dan membuat akun jika belum punya."
+
+msgid "Organizers can change everything. Referees see each round before it starts, correct scores and give penalties. Members can't change anything."
+msgstr "Panitia bisa mengubah semuanya. Wasit melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti. Anggota tidak bisa mengubah apa pun."
+
+msgid "Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named."
+msgstr "Siapa pun bisa menonton permainan dan menemukannya di catatan setelahnya, tanpa akun. Pakailah nama panggilan untuk tamu yang tidak ingin disebut namanya."
+
+msgid "Being played now"
+msgstr "Sedang dimainkan"
+
+msgid "Log of finished games"
+msgstr "Catatan permainan yang selesai"
+
+msgid "Every tournament and casual game that's over, with all its hands."
+msgstr "Semua turnamen dan main santai yang sudah selesai, lengkap dengan setiap tangan."
+
+msgid "Tournament"
+msgstr "Turnamen"
+
+msgid "Newer"
+msgstr "Lebih baru"
+
+msgid "Older"
+msgstr "Lebih lama"

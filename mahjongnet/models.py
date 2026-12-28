@@ -85,7 +85,7 @@ class Club(Base):
 
 
 class Role(Base):
-    """What someone does in a club: one of clubs.ROLES."""
+    """Who belongs to a club, and what they do there: one of clubs.ROLES."""
     __tablename__ = "roles"
     __table_args__ = (UniqueConstraint("club_id", "user_id"),)
 
@@ -104,8 +104,8 @@ class Invite(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(unique=True)
-    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)          # none: from the server's admins
-    kind: Mapped[str]                                                # one of invites.KINDS, or invites.FOUNDER
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)          # none: from an admin, or a friend
+    kind: Mapped[str]                                                # one of invites.KINDS, or FOUNDER or FRIEND
     uses: Mapped[int]                                                # how many people it's for
     used: Mapped[int] = mapped_column(default=0)
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
@@ -358,11 +358,11 @@ class Penalty(Base):
 
 
 class CasualGame(Base):
-    """One table without a tournament. Whoever has its address can follow it."""
+    """One table without a tournament. Anyone can watch it: see watching.py."""
     __tablename__ = "casual_games"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(unique=True)                   # its address, which can't be guessed
+    code: Mapped[str] = mapped_column(unique=True)                   # its address
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
