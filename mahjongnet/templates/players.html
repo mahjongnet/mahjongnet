@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import token %}
 {% block title %}{{ tr("Players") }} · {{ t.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list|length %}
@@ -13,8 +14,8 @@
 {% endif %}
 <form class="card" method="post" action="{{ t.path }}/players">{{ token(csrf) }}
   <label>{{ tr("Add players, one name on each line") }}
-    <textarea name="names" rows="6" required placeholder="Budi&#10;Sari&#10;Wei"></textarea>
-    <span class="hint">{{ tr("You can paste a list. Anyone can see the names, so use nicknames for people who'd rather not be named.") }}</span></label>
+    <textarea name="names" rows="6" required placeholder="Budi&#10;Sari&#10;@wei"{{ suggests(t.entries|selectattr("user")|map(attribute="user.username")|join(" ")) }}>{{ names }}</textarea>
+    <span class="hint">{{ tr("For somebody with an account here, write @ and pick them. The tournament is then also on their page.") }} {{ tr("You can paste a list. Anyone can see the names, so use nicknames for people who'd rather not be named.") }}</span></label>
   <button>{{ tr("Add") }}</button>
 </form>
 {% if playing >= 4 %}<p><a class="button" href="{{ t.path }}">{{ tr("On to the rounds") }}</a></p>{% endif %}

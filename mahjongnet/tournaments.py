@@ -13,6 +13,7 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session
 
 from . import seating
+from . import accounts
 from .accounts import clean_line, clean_text
 from .errors import ServiceError
 from .lang import later, tr
@@ -245,18 +246,25 @@ def cancel(db: Session, t: Tournament, user: User) -> None:
 
 
 def add_players(db: Session, t: Tournament, text: str) -> tuple[int, list[str], bool]:
-    """One on each line, numbered or not. How many there were, which names are now there twice, and whether a draft was lost."""
+    """One on each line, numbered or not. @name is somebody with an account here. How many there were, which names are now there twice, and whether a draft was lost."""
     names = [clean_line(re.sub(r"^\s*(?:\d+\s*[.)]|[-*•])\s*", "", line), 60) for line in text[:100_000].splitlines()]
     names = [name for name in names if name]
     if not names:
         raise ServiceError(tr("Write at least one name."))
     with _alone(db):
+        people = [accounts.find(db, name) if name.startswith("@") else None for name in names]
+        if unknown := [name for name, user in zip(names, people) if name.startswith("@") and user is None]:
+            raise ServiceError(tr("There's no account called {name} on this server. For a guest, leave out the @.", name=", ".join(unknown[:10])))
+        there = {e.user_id for e in t.entries} | {n for n, times in Counter(user.id for user in people if user).items() if times > 1}
+        if again := {f"@{user.username}": 1 for user in people if user and user.id in there}:
+            raise ServiceError(tr("These would be on the list twice: {names}", names=", ".join(list(again)[:10])))
+        names = [user.label[:60] if user else name for name, user in zip(names, people)]
         if len(t.entries) + len(names) > MOST_PLAYERS:
             raise ServiceError(tr("A tournament can have {n} players at most.", n=MOST_PLAYERS))
         number = max((e.number for e in t.entries), default=0)
-        for name in names:
+        for name, user in zip(names, people):
             number += 1
-            t.entries.append(Entry(number=number, name=name))
+            t.entries.append(Entry(number=number, name=name, user_id=user.id if user else None))
         lost = _players_changed(t)
         db.commit()
     counts = Counter(e.name.casefold() for e in t.entries)

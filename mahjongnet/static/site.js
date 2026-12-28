@@ -63,7 +63,23 @@ function ruleset(form) {
     }
   });
 }
+/* A button that copies an address. */
+async function copy(button) {
+  const says = button.querySelector(".says"), before = button.dataset.before ||= says.textContent;
+  try {
+    await navigator.clipboard.writeText(button.dataset.copy);
+  } catch {                                                          // without HTTPS, or if it isn't allowed: select it, and try the old way
+    const range = document.createRange(), selection = getSelection();
+    range.selectNodeContents(button.querySelector(".address"));
+    selection.removeAllRanges();
+    selection.addRange(range);
+    if (!document.execCommand("copy")) return;
+  }
+  says.textContent = button.dataset.done;
+  setTimeout(() => { says.textContent = before; }, 2500);
+}
 document.addEventListener("DOMContentLoaded", () => {
+  for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(button));
   document.querySelectorAll('form:has(input[name="ruleset"])').forEach(ruleset);
   document.querySelectorAll("[data-suggest]").forEach(suggest);
   Site.times();

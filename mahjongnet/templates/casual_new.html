@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import token, seat_fields, ruleset_choice, hand_rules %}
 {% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
 <p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>
 <h1>{{ tr("New casual game") }}</h1>

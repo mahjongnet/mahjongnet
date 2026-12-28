@@ -6,6 +6,7 @@
 {% block title %}{{ tr("Casual play") }} · {{ names|join(", ") }}{% endblock %}
 {% block scripts %}
 {% include "score_scripts.html" %}
+{% if owner %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
 {% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
@@ -49,7 +50,7 @@
 <details class="more"><summary>{{ tr("Correct a name") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/name">{{ token(csrf) }}
     <label>{{ tr("Player") }} <select name="player">{% for p in t.players %}<option value="{{ p.id }}">{{ p.label }}</option>{% endfor %}</select></label>
-    <label>{{ tr("New name") }} <input name="name" required maxlength="60" autocomplete="off">
+    <label>{{ tr("New name") }} <input name="name" required maxlength="60"{{ suggests() }}>
       <span class="hint">{{ tr("For the same person, who keeps their points. With @ and a username, the game is also in their list.") }}</span></label>
     <button data-when-sent>{{ tr("Save") }}</button></form></details>
 <form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide" name="ended" value="1" data-when-sent>{{ tr("End the game") }}</button></form>

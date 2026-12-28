@@ -46,7 +46,7 @@ Run the tests with `.venv/Scripts/python -m pytest`.
 
 ## Run it for others
 
-1. Copy `config.example.toml` to `config.toml`. Set `base_url` to your `https://` address and `proxy_headers` to true. **The address can't change** once other servers have seen yours.
+1. Copy `config.example.toml` to `config.toml`. Set `base_url` to your `https://` address (a domain name always gets https) and `proxy_headers` to true. **The address can't change** once other servers have seen yours.
 2. Put a web server that does HTTPS, such as Caddy or nginx, in front of it.
 3. Run one server process only, and back up the database file regularly.
 

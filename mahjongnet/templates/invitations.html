@@ -26,7 +26,8 @@
 {% for i, address, qr in found %}
 <section class="card">
   <h2>{{ tr(INVITED[i.kind]) if club else tr("Can start clubs") }}</h2>
-  <p class="address">{{ address }}</p>
+  <button type="button" class="copy" data-copy="{{ address }}" data-done="{{ tr("Copied") }}"><span class="address">{{ address }}</span>
+    <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
   <p class="quiet">{{ tr("Used {n} of {all} times. Works until {day}.", n=i.used, all=i.uses, day=i.expires_at.date().isoformat()|day) }}</p>
   <details class="more"><summary>{{ tr("Show the code") }}</summary><div class="code">{{ qr|safe }}</div></details>
   <form method="post" action="{{ here }}/{{ i.id }}/withdraw">{{ token(csrf) }}<button class="small danger">{{ tr("Withdraw it") }}</button></form>

@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import urls
 from .config import settings
 from .errors import ServiceError
 from .lang import tr
-from .models import Club, Invite, KeyValue, User
+from .models import CasualGame, CasualPlayer, Club, Entry, Invite, KeyValue, Role, Tournament, User
 from .security import generate_keypair, hash_password, valid_name, verify_password
 
 RESERVED = {"actor", "admin", "administrator", "inbox", "mahjongnet", "root", "support", "system"}
@@ -82,6 +82,31 @@ def find(db: Session, name: str) -> User | None:
     if domain not in ("", settings.domain):
         return None
     return db.scalar(select(User).where(User.local, User.username == name))
+
+
+def suggest(db: Session, user: User, text: str, most: int = 8) -> list[User]:
+    """People here whose username, or a word of whose name, starts with this. First those that `user` knows from clubs and games."""
+    text = clean_line(text, 40).lstrip("@").lower()
+    name = func.lower(User.display_name)
+    played = select(CasualPlayer.user_id).join(CasualGame).where(CasualGame.owner_id == user.id, CasualPlayer.user_id.is_not(None))
+    ours = select(Role.club_id).where(Role.user_id == user.id)
+    signed_up = select(Entry.user_id).join(Tournament).where(Tournament.club_id.in_(ours), Entry.user_id.is_not(None))
+    known = User.id.in_(played) | User.id.in_(signed_up) | User.id.in_(select(Role.user_id).where(Role.club_id.in_(ours)))
+    starts: list[ColumnElement[bool]] = [User.username.startswith(text, autoescape=True), name.startswith(text, autoescape=True),
+                                         name.contains(" " + text, autoescape=True)]
+    return list(db.scalars(select(User).where(User.local, or_(*starts))
+                           .order_by((User.username == text).desc(), known.desc(), starts[0].desc(), User.username).limit(most)))
+
+
+def use_https(db: Session) -> None:
+    """Addresses from when the settings said http, which is no longer possible for a domain name."""
+    old = f"http://{settings.domain}/"
+    if settings.base_url.startswith("https://"):
+        for kind in (User, Club):
+            for one in db.scalars(select(kind).where(kind.local, kind.ap_id.startswith(old, autoescape=True) | kind.inbox.startswith(old, autoescape=True))):
+                one.ap_id = one.ap_id.replace(old, f"{settings.base_url}/", 1)
+                one.inbox = one.inbox and one.inbox.replace(old, f"{settings.base_url}/", 1)
+        db.commit()
 
 
 def log_in(db: Session, name: str, password: str) -> User | None:

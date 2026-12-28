@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -163,6 +163,14 @@ def change_password(request: Request, old: str = Form(""), new: str = Form(""), 
     start_session(request, user)
     flash(request, tr("Your password is changed, and you're logged out everywhere else."))
     return go("/settings")
+
+
+@router.get("/people")
+def people(q: str = "", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    """What static/people.js suggests after an @. Only for people with an account."""
+    if user is None:
+        return JSONResponse([], status_code=403)
+    return JSONResponse([{"username": u.username, "name": u.label} for u in accounts.suggest(db, user, q)], headers={"Cache-Control": "no-store"})
 
 
 @router.get("/u/{name}")
@@ -405,7 +413,7 @@ def cancel_sign_up(request: Request, t: Tournament = Depends(a_tournament), user
 
 @router.get("/tournament/{tid}/players")
 def players_page(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user)):
-    return render(request, "players.html", user, t=t)
+    return render(request, "players.html", user, t=t, names="")
 
 
 def _lost(request: Request, lost: bool) -> None:
@@ -414,8 +422,11 @@ def _lost(request: Request, lost: bool) -> None:
 
 
 @router.post("/tournament/{tid}/players", dependencies=FORM)
-def add_players(request: Request, names: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
-    n, twice, lost = tournaments.add_players(db, t, names)
+def add_players(request: Request, names: str = Form(""), t: Tournament = Depends(our_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    try:
+        n, twice, lost = tournaments.add_players(db, t, names)
+    except ServiceError as e:
+        return render(request, "players.html", user, status=e.status, t=t, names=names[:100_000], error=e.message)
     flash(request, many("{n} player added.", "{n} players added.", n))
     if twice:
         flash(request, tr("More than one player has this name: {names}. Their numbers tell them apart, or rename them.",

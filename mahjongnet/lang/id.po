@@ -1755,8 +1755,8 @@ msgstr "Buka meja"
 msgid "Only you and the others in a game see it in a list. Whoever you give its address to can follow it."
 msgstr "Hanya Anda dan pemain lain di permainan itu yang melihatnya di daftar. Siapa pun yang Anda beri alamatnya bisa mengikutinya."
 
-msgid "Write @ and the username of somebody with an account here, such as {name}. Anything else is a guest's name."
-msgstr "Tulis @ dan nama pengguna orang yang punya akun di sini, misalnya {name}. Selain itu dianggap nama tamu."
+msgid "Write @ and pick somebody with an account here, such as {name}. Anything else is a guest's name."
+msgstr "Tulis @ lalu pilih orang yang punya akun di sini, misalnya {name}. Selain itu dianggap nama tamu."
 
 msgid "Table opened by {name}"
 msgstr "Meja dibuka oleh {name}"
@@ -1862,3 +1862,18 @@ msgstr "Pemainnya sudah berganti. Muat ulang halaman dan masukkan lagi tangannya
 
 msgid "Hands played"
 msgstr "Tangan"
+
+msgid "Nobody like that has an account here."
+msgstr "Tidak ada yang seperti itu punya akun di sini."
+
+msgid "For somebody with an account here, write @ and pick them. The tournament is then also on their page."
+msgstr "Untuk orang yang punya akun di sini, tulis @ lalu pilih orangnya. Turnamen ini juga akan muncul di halamannya."
+
+msgid "These would be on the list twice: {names}"
+msgstr "Ini akan tercantum dua kali di daftar: {names}"
+
+msgid "Copied"
+msgstr "Tersalin"
+
+msgid "Click or tap to copy"
+msgstr "Klik atau ketuk untuk menyalin"

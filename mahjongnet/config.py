@@ -6,6 +6,7 @@ MAHJONGNET_CONFIG points at a different file.
 
 from __future__ import annotations
 
+import ipaddress
 import os
 import re
 import secrets
@@ -17,6 +18,8 @@ from urllib.parse import urlsplit
 CONFIG_PATH = Path(os.environ.get("MAHJONGNET_CONFIG", "config.toml"))
 
 HOME = "https://github.com/mahjongnet/mahjongnet"                    # the original project, which every version gives credit to
+
+PRIVATE = ("localhost", "local", "lan", "home", "internal", "test", "arpa")                    # names that only work in one's own network
 
 DEFAULTS: dict[str, Any] = {
     # the site
@@ -34,6 +37,16 @@ DEFAULTS: dict[str, Any] = {
     "secret": "",
     "proxy_headers": False,
 }
+
+
+def _public(host: str) -> bool:
+    """Whether it's a domain name that anyone can reach, on the usual port. Links there, and logins, need HTTPS."""
+    host = host.lower().rstrip(".")
+    try:
+        ipaddress.ip_address(host)
+        return False
+    except ValueError:
+        return bool(re.fullmatch(r"([a-z0-9-]+\.)+[a-z][a-z0-9-]*", host)) and host.rpartition(".")[2] not in PRIVATE
 
 
 def _parse(key: str, value: Any, default: Any) -> Any:
@@ -55,6 +68,8 @@ def _parse(key: str, value: Any, default: Any) -> Any:
         text = text.rstrip("/")
         if not re.fullmatch(r"https?://[^/\s]+", text):
             raise SystemExit("mahjongnet: base_url must be an address like https://mahjong.example.com")
+        if text.startswith("http://") and _public(text[7:]):
+            text = "https://" + text[7:]
     if key == "source_url" and not re.fullmatch(r"https?://\S+", text):
         raise SystemExit("mahjongnet: source_url must be an address like https://example.com/my-mahjongnet")
     return text

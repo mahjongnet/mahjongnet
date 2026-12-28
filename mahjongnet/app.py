@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__
-from .accounts import instance_keys
+from .accounts import instance_keys, use_https
 from .ap import wants_activitypub
 from .ap.routes import router as ap_router
 from .config import settings
@@ -42,6 +42,7 @@ async def lifespan(app: FastAPI):
     init_db()
     with SessionLocal() as db:
         instance_keys(db)
+        use_https(db)
     yield
 
 

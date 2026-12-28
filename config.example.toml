@@ -12,6 +12,7 @@ open_clubs = false          # true: everyone with an account can start clubs. fa
 clubs_per_day = 3           # that one person can start
 
 # For a server that others can reach. The address can't change once other servers have seen yours.
+# A domain name always gets https. For trying it out without, use localhost, an IP address, or an address with a port.
 base_url = "http://localhost:8000"      # such as https://mahjong.example.com
 secret = ""                 # keeps people logged in. If it's empty, one is made up and kept in a file beside the database
 proxy_headers = false       # true if a web server such as Caddy or nginx on the same machine is in front

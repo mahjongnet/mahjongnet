@@ -143,6 +143,12 @@ def only(rulesets: list[str], chosen: str) -> Markup:
     return Markup(' data-only="{}"').format(" ".join(rulesets)) + Markup("" if chosen in rulesets else " hidden")
 
 
+def suggests(taken: str = "") -> Markup:
+    """Attributes for a field where @ and some letters suggest people: see static/people.js. `taken`: usernames that aren't suggested."""
+    return Markup(' data-people="{}" data-taken="{}" autocapitalize="none" autocomplete="off" spellcheck="false"').format(
+        tr("Nobody like that has an account here."), taken)
+
+
 def tile_name(tile: str) -> str:
     n, suit = int(tile[0]), tile[1]
     return {"m": lambda: tr("{n} of characters", n=n), "p": lambda: tr("{n} of dots", n=n), "s": lambda: tr("{n} of bamboo", n=n),
@@ -171,7 +177,7 @@ templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
     HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
-    INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, pattern_points=pattern_points,
+    INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, suggests=suggests, pattern_points=pattern_points,
     TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 

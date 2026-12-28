@@ -117,11 +117,11 @@
 {% macro seat_fields(values, known, me, number=0) %}
 <div class="pair">
   {% for value in values %}
-  <label><span data-next-wind="{{ loop.index0 }}">{{ tr(WINDS[(loop.index0 - number) % 4]) }}</span> <input name="seat{{ loop.index0 }}" value="{{ value }}" list="known" maxlength="60" required autocomplete="off" autocapitalize="words"></label>
+  <label><span data-next-wind="{{ loop.index0 }}">{{ tr(WINDS[(loop.index0 - number) % 4]) }}</span> <input name="seat{{ loop.index0 }}" value="{{ value }}" list="known" maxlength="60" required{{ suggests() }}></label>
   {% endfor %}
 </div>
-<datalist id="known">{% for name in known %}<option value="{{ name }}"></option>{% endfor %}</datalist>
-<p class="hint">{{ tr("Write @ and the username of somebody with an account here, such as {name}. Anything else is a guest's name.", name="@" ~ me) }}</p>
+<datalist id="known">{% for name in known if name[0] != "@" %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+<p class="hint">{{ tr("Write @ and pick somebody with an account here, such as {name}. Anything else is a guest's name.", name="@" ~ me) }}</p>
 {% endmacro %}
 
 {# `board`: from tournaments.leaderboard. #}

@@ -180,3 +180,12 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .hand .tiles { gap: .3rem 2px; }
 .hand .tile { width: 24px; height: 34px; }
 @media print { .no-print, .actions { display: none; } }
+.copy { display: grid; gap: .2rem; width: 100%; background: var(--wash); border-color: var(--rule); text-align: left; justify-content: stretch; }
+.copy .address { color: var(--ink); font-weight: 400; user-select: text; }
+.copy .says { color: var(--link); font-size: .875rem; }
+.people { position: absolute; z-index: 2; margin: 0; padding: .25rem; list-style: none; background: var(--sheet); border: 1px solid var(--faint); border-radius: .6rem;
+  box-shadow: 0 6px 20px #0005; max-height: 17rem; overflow-y: auto; }
+.people li { padding: .6rem .7rem; min-height: 44px; border-radius: .4rem; cursor: pointer; }
+.people li .meta { display: inline; }
+.people [aria-selected="true"] { background: var(--wash); outline: 2px solid var(--link); outline-offset: -2px; }
+.people .nobody { color: var(--faint); cursor: default; }
