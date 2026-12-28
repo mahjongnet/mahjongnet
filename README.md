@@ -5,7 +5,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 
 **It isn't ready for a real tournament yet.** So far you can:
 
-- sign up, start a club, and choose its organizers and referees
+- run a closed server, where clubs invite people and admins decide who can start a club, or one that's open to everyone
+- start a club, and choose its organizers and referees
 - create a tournament with Zung Jung rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
 - make another tournament like an earlier one, with the same rules and players
@@ -28,7 +29,7 @@ python -m venv .venv
 .venv/Scripts/python -m mahjongnet serve
 ```
 
-Open http://localhost:8000 and sign up. The first account is the server's admin.
+Open http://localhost:8000 and create the first account, which is the server's admin.
 
 To check scoring from the command line (put `--language id` right after `mahjongnet` for Bahasa Indonesia):
 
@@ -50,6 +51,18 @@ Run the tests with `.venv/Scripts/python -m pytest`.
 The QR codes contain `base_url`, so it has to be right before you print them, and phones have to be able to reach it.
 Without HTTPS, phones still keep new hands while the connection is gone, but can't reload the page until it's back.
 
+### Who can join
+
+A server is closed at first. The admin sends people a link that lets them start a club (Settings, Invitations and people),
+and each club's organizers invite their own players, referees and organizers. Following a tournament never needs an account.
+
+To let everyone in, set these in `config.toml`:
+
+- `open_signups = true`: anyone can make an account
+- `open_clubs = true`: everyone with an account can start clubs
+
+**If you ran an earlier version**, your server was open and now closes unless you set these. Accounts and clubs stay as they are.
+
 Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset-password NAME`.
 
 ## How it's organized
@@ -59,7 +72,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/scoring/zung_jung.py` | The 44 patterns, what a hand is worth, and who pays |
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
 | `mahjongnet/seating.py` | Drawing the tables |
-| `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py` | What people can do, and who may do it |
+| `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py`, `invites.py` | What people can do, and who may do it |
 | `mahjongnet/scoring/tiles.py`, `static/tiles.js` | Finding the patterns of a hand from its tiles, on the server and the phone |
 | `mahjongnet/static/vision.js`, `vision.bin` | Reading tiles in a photo, on the phone. See `tools/vision` |
 | `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
@@ -74,4 +87,16 @@ connected to either.
 
 ## License
 
-Public domain, under the [Unlicense](LICENSE).
+Copyright (C) 2026 the MahjongNet contributors. MahjongNet is free software under the
+[GNU Affero General Public License](LICENSE), version 3 or later, with the additional terms in [NOTICE](NOTICE). In short:
+
+- You can use, change and share it, also for money.
+- If you share a changed version, **or run one as a server for others**, its users have to be able to get its source code
+  under the same license.
+- Keep the credit to MahjongNet and its authors, in the source and at the bottom of the pages, and say that your version
+  is a different one.
+
+If you run a changed version, set `source_url` in `config.toml` to where its source code is. Every page links to it.
+
+This summary isn't the license; the two files are. Versions up to commit `b1e6a43` were released into the public domain
+under the Unlicense, and that can't be taken back for them.

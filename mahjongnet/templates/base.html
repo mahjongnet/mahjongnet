@@ -20,7 +20,7 @@
     <form method="post" action="/logout">{{ token(csrf) }}<button class="plain">{{ tr("Log out") }}</button></form>
     {% else %}
     <a href="/login?next={{ here|urlencode }}">{{ tr("Log in") }}</a>
-    <a class="button small" href="/register?next={{ here|urlencode }}">{{ tr("Sign up") }}</a>
+    {% if settings.open_signups %}<a class="button small" href="/register?next={{ here|urlencode }}">{{ tr("Sign up") }}</a>{% endif %}
     {% endif %}
   </nav>
 </header>
@@ -39,7 +39,11 @@
     <button class="plain" name="code" value="{{ c.code }}" lang="{{ c.code }}"{% if c.code == language() %} aria-current="true"{% endif %}>{{ c.name }}</button>
     {% endfor %}
   </form>
-  <p>{{ settings.domain }}{% if settings.contact %} · {{ settings.contact }}{% endif %} · <a href="https://github.com/mahjongnet/mahjongnet">mahjongnet {{ version }}</a></p>
+  <p>{{ settings.domain }}{% if settings.contact %} · {{ settings.contact }}{% endif %}</p>
+  {# The license requires this credit and the link to the source code: see NOTICE. #}
+  <p><a href="{{ HOME }}">MahjongNet {{ version }}</a> {{ tr("by its contributors") }} ·
+    <a href="{{ settings.source_url }}">{{ tr("Source code") }}</a> ·
+    <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">{{ tr("Free software under the {name}, without warranty", name="GNU AGPL") }}</a></p>
 </footer>
 </body>
 </html>

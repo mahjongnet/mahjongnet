@@ -1,9 +1,17 @@
 {% extends "base.html" %}
-{% from "macros.html" import tournament_list %}
+{% from "macros.html" import token, tournament_list %}
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ person.label }}</h1>
 <p class="address">@{{ person.username }}@{{ person.domain }}</p>
+{% if user and user.is_admin %}
+{% if person.invited_by %}<p>{{ tr("Invited by {name}.", name=person.invited_by.label) }}</p>{% endif %}
+{% if not person.is_admin and not settings.open_clubs %}
+<form method="post" action="{{ person.path }}/clubs">{{ token(csrf) }}
+  {% if person.can_start_clubs %}<button class="danger" name="allow" value="">{{ tr("Don't let them start clubs any more") }}</button>
+  {% else %}<button class="quiet" name="allow" value="1">{{ tr("Let them start clubs") }}</button>{% endif %}</form>
+{% endif %}
+{% endif %}
 {% if clubs %}
 <h2>{{ tr("Clubs") }}</h2>
 <ul class="list">

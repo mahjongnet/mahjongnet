@@ -38,7 +38,11 @@ class User(Base):
     password_hash: Mapped[str | None]
     session_version: Mapped[int] = mapped_column(default=0)
     is_admin: Mapped[bool] = mapped_column(default=False)
+    can_start_clubs: Mapped[bool] = mapped_column(default=False)     # on a server where not everyone can
+    invited_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    invited_by: Mapped[User | None] = relationship(remote_side=[id])
 
     @property
     def label(self) -> str:
@@ -68,6 +72,7 @@ class Club(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     roles: Mapped[list[Role]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Role.id")
+    invites: Mapped[list[Invite]] = relationship(back_populates="club", cascade="all, delete-orphan")
     tournaments: Mapped[list[Tournament]] = relationship(back_populates="club", order_by="Tournament.date.desc(), Tournament.id.desc()")
 
     @property
@@ -91,6 +96,24 @@ class Role(Base):
 
     club: Mapped[Club] = relationship(back_populates="roles")
     user: Mapped[User] = relationship()
+
+
+class Invite(Base):
+    """A link that lets people in: see invites.py."""
+    __tablename__ = "invites"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(unique=True)
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)          # none: from the server's admins
+    kind: Mapped[str]                                                # one of invites.KINDS, or invites.FOUNDER
+    uses: Mapped[int]                                                # how many people it's for
+    used: Mapped[int] = mapped_column(default=0)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    expires_at: Mapped[datetime]
+
+    club: Mapped[Club | None] = relationship(back_populates="invites")
+    created_by: Mapped[User] = relationship()
 
 
 class Tournament(Base):

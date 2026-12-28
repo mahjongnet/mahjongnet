@@ -1,10 +1,15 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import token, invited_to %}
 {% block title %}{{ tr("Sign up") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Sign up") }}</h1>
-<p>{{ tr("You need an account to run a club or its tournaments. Players don't.") }}</p>
-<form class="card" method="post" action="/register">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next or "/" }}">
+{% if closed %}
+<p>{{ tr("Accounts on this server are by invitation. Ask your club for one.") }}</p>
+<p>{{ tr("You can follow every tournament without an account.") }}</p>
+{% else %}
+{% if invite %}<p><strong>{{ invited_to(invite) }}</strong></p>
+{% else %}<p>{{ tr("You need an account to run a club or its tournaments. Players don't.") }}</p>{% endif %}
+<form class="card" method="post" action="/register">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next or "/" }}">{% if invite %}<input type="hidden" name="invitation" value="{{ invite.code }}">{% endif %}
   <label>{{ tr("Username") }}
     <input name="username" value="{{ username or "" }}" required pattern="[a-zA-Z0-9_]{2,32}" autocomplete="username" autocapitalize="none" spellcheck="false">
     <span class="hint">{{ tr("Letters a-z, digits and _. Your address will be @name@{domain}, and it can't be changed later.", domain=settings.domain) }}</span></label>
@@ -15,5 +20,6 @@
     <span class="hint">{{ tr("At least 8 characters.") }}</span></label>
   <button>{{ tr("Sign up") }}</button>
 </form>
-<p>{{ tr("Have an account?") }} <a href="/login?next={{ (next or "/")|urlencode }}">{{ tr("Log in") }}</a></p>
+{% endif %}
+<p>{{ tr("Have an account?") }} <a href="/login?next={{ ("/join/" ~ invite.code if invite else next or "/")|urlencode }}">{{ tr("Log in") }}</a></p>
 {% endblock %}

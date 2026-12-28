@@ -7,6 +7,7 @@
 {% if club.description %}<p class="lines">{{ club.description }}</p>{% endif %}
 {% if role == "organizer" %}
 <p class="actions"><a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>
+  <a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>
   <a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a></p>
 {% endif %}
 <h2>{{ tr("Tournaments") }}</h2>

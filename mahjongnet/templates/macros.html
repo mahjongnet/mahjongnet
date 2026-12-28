@@ -1,5 +1,12 @@
 {% macro token(csrf) %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 
+{% macro invited_to(invite) %}
+{% if not invite.club %}{{ tr("{name} invites you to start a club here.", name=invite.created_by.label) }}
+{%- elif invite.kind == "player" %}{{ tr("{name} from {club} invites you to join.", name=invite.created_by.label, club=invite.club.title) }}
+{%- elif invite.kind == "referee" %}{{ tr("{name} invites you to be a referee of {club}.", name=invite.created_by.label, club=invite.club.title) }}
+{%- else %}{{ tr("{name} invites you to be an organizer of {club}.", name=invite.created_by.label, club=invite.club.title) }}{% endif %}
+{% endmacro %}
+
 {% macro status(t) %}
 {% if t.finished_at %}<span class="mark">{{ tr("Finished") }}</span>
 {% elif t.started %}<span class="mark live">{{ tr("Round {n} of {all}", n=t.started|length, all=t.rounds_planned) }}</span>

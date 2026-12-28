@@ -25,6 +25,10 @@ def table_code(code: str) -> str:        # printed on QR codes
     return f"{base()}/t/{code}"
 
 
+def invitation(code: str) -> str:
+    return f"{base()}/join/{code}"
+
+
 def instance_actor() -> str:             # (id)
     return f"{base()}/actor"
 

@@ -25,7 +25,17 @@ def _texts(title: str, description: str) -> dict:
     return {"title": title, "description": clean_text(description)}
 
 
+def may_start(user: User | None) -> bool:
+    return user is not None and (settings.open_clubs or user.is_admin or user.can_start_clubs)
+
+
+def check_may_start(user: User) -> None:
+    if not may_start(user):
+        raise ServiceError(tr("On this server, only people whom its admins allow can start a club."), 403)
+
+
 def create(db: Session, user: User, name: str, title: str, description: str = "") -> Club:
+    check_may_start(user)
     texts = _texts(title, description)
     name = accounts.check_name(db, name)
     today = db.scalar(select(func.count()).select_from(Club)

@@ -26,9 +26,9 @@
 {% elif signup_open(t) %}
 <div class="card">
   <h2>{{ tr("Sign up to play") }}</h2>
-  <p>{{ tr("You need an account on this server.") }}</p>
-  <p class="actions"><a class="button" href="/register?next={{ t.path|urlencode }}">{{ tr("Create an account") }}</a>
-    <a class="button quiet" href="/login?next={{ t.path|urlencode }}">{{ tr("Log in") }}</a></p>
+  <p>{{ tr("You need an account on this server.") }}{% if not settings.open_signups %} {{ tr("Accounts here are by invitation. Ask {club} for one.", club=t.club.title) }}{% endif %}</p>
+  <p class="actions">{% if settings.open_signups %}<a class="button" href="/register?next={{ t.path|urlencode }}">{{ tr("Create an account") }}</a>{% endif %}
+    <a class="button{% if settings.open_signups %} quiet{% endif %}" href="/login?next={{ t.path|urlencode }}">{{ tr("Log in") }}</a></p>
 </div>
 {% endif %}
 {% if role == "organizer" %}

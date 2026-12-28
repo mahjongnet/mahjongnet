@@ -9,7 +9,7 @@ from . import urls
 from .config import settings
 from .errors import ServiceError
 from .lang import tr
-from .models import Club, KeyValue, User
+from .models import Club, Invite, KeyValue, User
 from .security import generate_keypair, hash_password, valid_name, verify_password
 
 RESERVED = {"actor", "admin", "administrator", "inbox", "mahjongnet", "root", "support", "system"}
@@ -52,14 +52,25 @@ def check_password(password: str, name: str) -> None:
         raise ServiceError(tr("That password is among the first that others would guess. Pick another one."))
 
 
-def register(db: Session, name: str, password: str, display_name: str = "") -> User:
+def nobody_yet(db: Session) -> bool:
+    """The first person can always sign up: they're the server's admin."""
+    return not db.scalar(select(func.count()).select_from(User).where(User.local))
+
+
+def register(db: Session, name: str, password: str, display_name: str = "", invite: Invite | None = None) -> User:
+    first = nobody_yet(db)
+    if not (settings.open_signups or first or invite):
+        raise ServiceError(tr("Accounts on this server are by invitation. Ask your club for one."), 403)
     name = check_name(db, name)
     check_password(password, name)
     private, public = generate_keypair()
-    first = not db.scalar(select(func.count()).select_from(User).where(User.local))
     user = User(username=name, domain=settings.domain, local=True, ap_id=urls.user(name), inbox=f"{urls.base()}/ap/u/{name}/inbox",
                 display_name=clean_line(display_name, 80), private_key_pem=private, public_key_pem=public,
                 password_hash=hash_password(password), is_admin=first)
+    if invite:
+        from . import invites                                        # which needs clubs, and that needs this file
+        user.invited_by_id = invite.created_by_id
+        invites.use(db, invite, user)
     db.add(user)
     db.commit()
     return user

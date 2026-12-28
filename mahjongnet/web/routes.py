@@ -9,21 +9,27 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import accounts, clubs, ratelimit, tournaments
+from .. import accounts, clubs, invites, ratelimit, tournaments, urls
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import catalogs, many, tr
-from ..models import Club, Entry, Round, Tournament, User
-from .deps import FORM, address, current_user, flash, render, require_user, safe_path, start_session, unchanged
+from ..models import Club, Entry, Invite, Round, Tournament, User
+from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_session, unchanged
 
 router = APIRouter()
 
 
 def go(path: str) -> RedirectResponse:
     return RedirectResponse(path, status_code=303)
+
+
+def admin(user: User = Depends(require_user)) -> User:
+    if not user.is_admin:
+        raise ServiceError(tr("Only the server's admins can do that."), 403)
+    return user
 
 
 def nothing() -> HTTPException:
@@ -44,33 +50,56 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
-    return render(request, "front.html", user, coming=coming, past=past, clubs=everyone, mine=mine)
+    return render(request, "front.html", user, coming=coming, past=past, clubs=everyone, mine=mine, new=accounts.nobody_yet(db))
 
 
 @router.get("/register")
-def register_page(request: Request, next: str = "/", user: User | None = Depends(current_user)):
-    return go(safe_path(next)) if user else render(request, "register.html", None, next=safe_path(next))
+def register_page(request: Request, next: str = "/", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    if user:
+        return go(safe_path(next))
+    return render(request, "register.html", None, next=safe_path(next), closed=not settings.open_signups and not accounts.nobody_yet(db))
 
 
 @router.post("/register", dependencies=FORM)
 def register(request: Request, username: str = Form(""), password: str = Form(""), display_name: str = Form(""),
-             next: str = Form("/"), db: Session = Depends(get_db)):
+             next: str = Form("/"), invitation: str = Form(""), db: Session = Depends(get_db)):
+    invite = invites.find(db, invitation) if invitation else None
+
     def again(message: str, status: int = 400):
         return render(request, "register.html", None, status=status, error=message, username=username[:100],
-                      display_name=display_name[:100], next=safe_path(next))
-    # The first person can always sign up: they're the server's admin.
-    if not settings.open_signups and db.scalar(select(func.count()).select_from(User)):
-        return again(tr("This server isn't taking new accounts."), 403)
-    if wait := ratelimit.signups.wait(address(request)):
+                      display_name=display_name[:100], next=safe_path(next), invite=invite)
+    # Invitations have a limit of their own, and a whole club may be on the same Wi-Fi.
+    if not invite and (wait := ratelimit.signups.wait(address(request))):
         return again(tr("That's many new accounts in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     try:
-        user = accounts.register(db, username, password, display_name)
+        user = accounts.register(db, username, password, display_name, invite)
     except ServiceError as e:
         return again(e.message, e.status)
-    ratelimit.signups.count(address(request))
+    if not invite:
+        ratelimit.signups.count(address(request))
     start_session(request, user)
     flash(request, tr("Welcome, {name}!", name=user.label))
-    return go(safe_path(next))
+    return go(_after(invite) if invite else safe_path(next))
+
+
+def _after(invite: Invite) -> str:
+    return invite.club.path if invite.club else "/new-club"
+
+
+@router.get("/join/{code}")
+def invited(request: Request, code: str, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    invite = invites.find(db, code)
+    if user is None:
+        return render(request, "register.html", None, invite=invite)
+    return render(request, "join.html", user, invite=invite, news=invites.news(invite, user))
+
+
+@router.post("/join/{code}", dependencies=FORM)
+def accept(request: Request, code: str, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    invite = invites.find(db, code)
+    invites.accept(db, invite, user)
+    flash(request, tr("Welcome, {name}!", name=user.label))
+    return go(_after(invite))
 
 
 @router.get("/login")
@@ -149,11 +178,24 @@ def person(request: Request, name: str, user: User | None = Depends(current_user
     return render(request, "user.html", user, person=found, clubs=theirs, played=played)
 
 
+@router.post("/u/{name}/clubs", dependencies=FORM)
+def allow_clubs(request: Request, name: str, allow: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    admin(user)
+    found = accounts.find(db, name)
+    if found is None:
+        raise nothing()
+    found.can_start_clubs = bool(allow)
+    db.commit()
+    flash(request, tr("Saved."))
+    return go(found.path)
+
+
 # ---- clubs ----------------------------------------------------------------------------------------
 
 
 @router.get("/new-club")
 def new_club_page(request: Request, user: User = Depends(require_user)):
+    clubs.check_may_start(user)
     return render(request, "new_club.html", user)
 
 
@@ -215,6 +257,50 @@ def club_people(request: Request, username: str = Form(""), role: str = Form("")
     clubs.set_role(db, club, username, role)
     flash(request, tr("Saved."))
     return go(f"{club.path}/settings" if clubs.role(club, user) == "organizer" else club.path)
+
+
+# ---- invitations ----------------------------------------------------------------------------------
+
+
+def _invitations(request: Request, db: Session, user: User, club: Club | None):
+    found = [(i, urls.invitation(i.code), qr(urls.invitation(i.code))) for i in invites.working(db, club)]
+    people = [] if club else db.scalars(select(User).where(User.local).order_by(User.id.desc()).limit(200)).all()
+    return render(request, "invitations.html", user, club=club, found=found, people=people)
+
+
+@router.get("/invitations")
+def server_invitations(request: Request, user: User = Depends(admin), db: Session = Depends(get_db)):
+    return _invitations(request, db, user, None)
+
+
+@router.post("/invitations", dependencies=FORM)
+def invite_founder(days: str = Form("7"), user: User = Depends(admin), db: Session = Depends(get_db)):
+    invites.create(db, user, None, invites.FOUNDER, days=days)
+    return go("/invitations")
+
+
+@router.post("/invitations/{number}/withdraw", dependencies=FORM)
+def withdraw_founder(number: int, user: User = Depends(admin), db: Session = Depends(get_db)):
+    invites.withdraw(db, None, number)
+    return go("/invitations")
+
+
+@router.get("/c/{name}/invitations")
+def club_invitations(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return _invitations(request, db, user, club)
+
+
+@router.post("/c/{name}/invitations", dependencies=FORM)
+def invite_to_club(kind: str = Form("player"), uses: str = Form("1"), days: str = Form("7"), club: Club = Depends(our_club),
+                   user: User = Depends(require_user), db: Session = Depends(get_db)):
+    invites.create(db, user, club, kind, uses, days)
+    return go(f"{club.path}/invitations")
+
+
+@router.post("/c/{name}/invitations/{number}/withdraw", dependencies=FORM)
+def withdraw_from_club(number: int, club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    invites.withdraw(db, club, number)
+    return go(f"{club.path}/invitations")
 
 
 # ---- tournaments ----------------------------------------------------------------------------------

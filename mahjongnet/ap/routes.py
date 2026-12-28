@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import __version__, accounts, clubs, urls
-from ..config import settings
+from ..config import HOME, settings
 from ..db import get_db
 from ..models import User
 from . import CONTENT_TYPE, serialize
@@ -52,7 +52,7 @@ def nodeinfo_links():
 @router.get("/nodeinfo/2.1")
 def nodeinfo(db: Session = Depends(get_db)):
     users = db.scalar(select(func.count()).select_from(User).where(User.local))
-    return {"version": "2.1", "software": {"name": "mahjongnet", "version": __version__}, "protocols": ["activitypub"],
+    return {"version": "2.1", "software": {"name": "mahjongnet", "version": __version__, "repository": settings.source_url, "homepage": HOME}, "protocols": ["activitypub"],
             "services": {"inbound": [], "outbound": []}, "openRegistrations": settings.open_signups,
             "usage": {"users": {"total": users}}, "metadata": {"nodeName": settings.name}}
 

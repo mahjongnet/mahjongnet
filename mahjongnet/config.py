@@ -16,11 +16,15 @@ from urllib.parse import urlsplit
 
 CONFIG_PATH = Path(os.environ.get("MAHJONGNET_CONFIG", "config.toml"))
 
+HOME = "https://github.com/mahjongnet/mahjongnet"                    # the original project, which every version gives credit to
+
 DEFAULTS: dict[str, Any] = {
     # the site
     "name": "MahjongNet",
     "contact": "",                # an address for questions and complaints
-    "open_signups": True,
+    "source_url": HOME,           # where the source code of what this server runs is
+    "open_signups": False,        # otherwise people need an invitation from a club
+    "open_clubs": False,          # otherwise only admins, and the people they allow, can start clubs
     "clubs_per_day": 3,           # that one person can start
     # the server
     "base_url": "http://localhost:8000",
@@ -51,13 +55,17 @@ def _parse(key: str, value: Any, default: Any) -> Any:
         text = text.rstrip("/")
         if not re.fullmatch(r"https?://[^/\s]+", text):
             raise SystemExit("mahjongnet: base_url must be an address like https://mahjong.example.com")
+    if key == "source_url" and not re.fullmatch(r"https?://\S+", text):
+        raise SystemExit("mahjongnet: source_url must be an address like https://example.com/my-mahjongnet")
     return text
 
 
 class Settings:
     name: str
     contact: str
+    source_url: str
     open_signups: bool
+    open_clubs: bool
     clubs_per_day: int
     base_url: str
     host: str

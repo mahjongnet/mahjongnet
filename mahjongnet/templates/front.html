@@ -4,7 +4,8 @@
 {% if not user %}
 <section class="hero">
   <h1>{{ tr("Mahjong tournaments, run from your phone") }}</h1>
-  <p>{{ tr("Start a club, add your players and draw the tables. It's free, and players don't need an account.") }}</p>
+  {% if settings.open_signups and settings.open_clubs %}<p>{{ tr("Start a club, add your players and draw the tables. It's free, and players don't need an account.") }}</p>
+  {% else %}<p>{{ tr("Follow tournaments live, without an account.") }}{% if not settings.open_signups %} {{ tr("Accounts on this server are by invitation. Ask your club for one.") }}{% endif %}</p>{% endif %}
 </section>
 {% endif %}
 {% if mine %}
@@ -15,7 +16,12 @@
   {% endfor %}
 </ul>
 {% endif %}
+{% if new %}
+<div class="card"><p>{{ tr("Nobody has an account on this server yet. The first one is its admin's.") }}</p>
+  <p><a class="button" href="/register">{{ tr("Create the admin's account") }}</a></p></div>
+{% elif may_start(user) or not user and settings.open_signups and settings.open_clubs %}
 <p><a class="button" href="/new-club">{{ tr("Start a club") }}</a></p>
+{% endif %}
 <h2>{{ tr("Current and coming tournaments") }}</h2>
 {% if coming %}{{ tournament_list(coming) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% if past %}

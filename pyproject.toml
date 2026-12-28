@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "Mahjong tournaments: seating, scoring and live leaderboards, on servers that federate over ActivityPub."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "Unlicense"
-license-files = ["LICENSE"]
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
 dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",

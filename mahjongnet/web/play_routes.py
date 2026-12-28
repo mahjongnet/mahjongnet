@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 
-import segno
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
@@ -15,7 +14,7 @@ from ..errors import ServiceError
 from ..lang import tr
 from ..models import GameTable, Tournament, User
 from ..scoring import zung_jung
-from .deps import FORM, HERE, WINDS, current_user, flash, render, require_user, unchanged
+from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, unchanged
 from .routes import a_tournament, go, nothing, our_tournament
 
 router = APIRouter()
@@ -74,13 +73,9 @@ def service_worker():
 # ---- codes ----------------------------------------------------------------------------------------
 
 
-def _qr(code: str) -> str:
-    return segno.make(urls.table_code(code), error="m").svg_inline(border=3, light="#fff", omitsize=True)
-
-
 @router.get("/tournament/{tid}/codes")
 def codes_page(request: Request, t: Tournament = Depends(official), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    found = [(c.number, urls.table_code(c.code), _qr(c.code)) for c in play.codes(db, t)]
+    found = [(c.number, urls.table_code(c.code), qr(urls.table_code(c.code))) for c in play.codes(db, t)]
     return render(request, "codes.html", user, t=t, codes=found)
 
 
@@ -130,7 +125,7 @@ def table_page(request: Request, table: GameTable = Depends(a_table), who: play.
         return same
     code = next((c for c in play.codes(db, t) if c.number == table.number), None) if who.official else None
     return render(request, "table.html", user, t=t, table=table, who=who, why_not=play.why_not(table, who),
-                  can_claim=play.can_claim(table, who), is_scorer=play.is_scorer(table, who), qr=_qr(code.code) if code else "",
+                  can_claim=play.can_claim(table, who), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
                   data=_for_script(table))
 
 

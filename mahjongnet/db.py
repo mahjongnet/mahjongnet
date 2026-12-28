@@ -13,7 +13,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def _add_scores(conn) -> None:
@@ -64,7 +64,20 @@ def _add_signups(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
-MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups}
+def _add_invites(conn) -> None:
+    for sql in (
+        "ALTER TABLE users ADD COLUMN can_start_clubs BOOLEAN NOT NULL DEFAULT 0",
+        "ALTER TABLE users ADD COLUMN invited_by_id INTEGER REFERENCES users (id)",
+        """CREATE TABLE invites (
+            id INTEGER NOT NULL PRIMARY KEY, code VARCHAR NOT NULL UNIQUE, club_id INTEGER REFERENCES clubs (id), kind VARCHAR NOT NULL,
+            uses INTEGER NOT NULL, used INTEGER NOT NULL, created_by_id INTEGER NOT NULL REFERENCES users (id),
+            created_at DATETIME NOT NULL, expires_at DATETIME NOT NULL)""",
+        "CREATE INDEX ix_invites_club_id ON invites (club_id)",
+    ):
+        conn.exec_driver_sql(sql)
+
+
+MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites}
 
 
 class Base(DeclarativeBase):

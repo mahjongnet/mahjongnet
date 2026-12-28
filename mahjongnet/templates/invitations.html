@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Invitations") }} · {{ club.title if club else settings.name }}{% endblock %}
+{% set here = club.path ~ "/invitations" if club else "/invitations" %}
+{% block content %}
+<p class="back"><a href="{{ club.path if club else "/settings" }}">{{ club.title if club else tr("Settings") }}</a></p>
+<h1>{{ tr("Invitations") }}</h1>
+{% if club %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account on this server.") }}</p>
+{% else %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account and start clubs. Clubs then invite their own people.") }}</p>{% endif %}
+<form class="card" method="post" action="{{ here }}">{{ token(csrf) }}
+  {% if club %}
+  <fieldset><legend>{{ tr("Invite them as") }}</legend>
+    {% for key, label in INVITED.items() %}
+    <label class="choice"><input type="radio" name="kind" value="{{ key }}"{% if loop.first %} checked{% endif %}>
+      <span>{{ tr(label) }}<span class="hint">{% if key == "player" %}{{ tr("Just an account. They have no say in the club.") }}
+        {%- elif key == "referee" %}{{ tr("They see each round before it starts, correct scores and give penalties. For one person.") }}
+        {%- else %}{{ tr("They can change everything in the club. For one person.") }}{% endif %}</span></span></label>
+    {% endfor %}</fieldset>
+  <label>{{ tr("How many players can use it") }} <input type="number" inputmode="numeric" name="uses" value="1" min="1" max="200" required></label>
+  {% endif %}
+  <label>{{ tr("It works for") }} <select name="days">
+    {% for key, label in INVITE_DAYS.items() %}<option value="{{ key }}"{% if key == "7" %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  </select></label>
+  <button>{{ tr("Make a link") }}</button>
+</form>
+{% for i, address, qr in found %}
+<section class="card">
+  <h2>{{ tr(INVITED[i.kind]) if club else tr("Can start clubs") }}</h2>
+  <p class="address">{{ address }}</p>
+  <p class="quiet">{{ tr("Used {n} of {all} times. Works until {day}.", n=i.used, all=i.uses, day=i.expires_at.date().isoformat()|day) }}</p>
+  <details class="more"><summary>{{ tr("Show the code") }}</summary><div class="code">{{ qr|safe }}</div></details>
+  <form method="post" action="{{ here }}/{{ i.id }}/withdraw">{{ token(csrf) }}<button class="small danger">{{ tr("Withdraw it") }}</button></form>
+</section>
+{% endfor %}
+{% if people %}
+<h2>{{ tr("People on this server") }}</h2>
+{% if not settings.open_clubs %}<p class="hint">{{ tr("Open somebody's page to let them start clubs, or to stop them.") }}</p>{% endif %}
+<ul class="list">
+  {% for p in people %}
+  <li><a href="{{ p.path }}"><strong>{{ p.label }}</strong> <span class="meta">@{{ p.username }}</span></a>
+    {% if p.is_admin %}<span class="mark">{{ tr("Admin") }}</span>{% elif p.can_start_clubs %}<span class="mark">{{ tr("Can start clubs") }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

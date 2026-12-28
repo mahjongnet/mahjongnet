@@ -2,7 +2,13 @@
 
 name = "MahjongNet"
 contact = ""                # an address for questions and complaints
-open_signups = true
+
+# If you've changed the software, the license requires that people can get your version's source code: put its address here.
+source_url = "https://github.com/mahjongnet/mahjongnet"
+
+# A server is closed unless you change these two. The first account is always the admin's.
+open_signups = false        # true: anyone can make an account. false: people need an invitation from a club
+open_clubs = false          # true: everyone with an account can start clubs. false: only admins, and the people they allow
 clubs_per_day = 3           # that one person can start
 
 # For a server that others can reach. The address can't change once other servers have seen yours.

@@ -263,9 +263,6 @@ msgstr "Terlalu banyak kata sandi salah. Coba lagi dalam {time}."
 msgid "That's many new accounts in a short time. Try again in {time}."
 msgstr "Terlalu banyak akun baru dalam waktu singkat. Coba lagi dalam {time}."
 
-msgid "This server isn't taking new accounts."
-msgstr "Server ini tidak menerima akun baru."
-
 msgid "The password needs at least 8 characters."
 msgstr "Kata sandi harus minimal 8 karakter."
 
@@ -1402,3 +1399,149 @@ msgstr "Hapus klub"
 
 msgid "Delete it. This can't be undone, and nobody can use its address again."
 msgstr "Hapus klub. Ini tidak bisa dibatalkan, dan alamatnya tidak bisa dipakai lagi oleh siapa pun."
+
+# ---- Invitations
+msgid "1 day"
+msgstr "1 hari"
+
+msgid "7 days"
+msgstr "7 hari"
+
+msgid "30 days"
+msgstr "30 hari"
+
+msgid "People who can use it"
+msgstr "Jumlah orang yang bisa memakainya"
+
+msgid "There are many invitations already. Withdraw some first."
+msgstr "Sudah ada banyak undangan. Batalkan sebagian dulu."
+
+msgid "This invitation doesn't work any more. Ask for a new one."
+msgstr "Undangan ini sudah tidak berlaku. Minta yang baru."
+
+msgid "On this server, only people whom its admins allow can start a club."
+msgstr "Di server ini, hanya orang yang diizinkan admin yang bisa membuat klub."
+
+msgid "Accounts on this server are by invitation. Ask your club for one."
+msgstr "Akun di server ini hanya lewat undangan. Mintalah kepada klub Anda."
+
+msgid "Only the server's admins can do that."
+msgstr "Hanya admin server yang bisa melakukan itu."
+
+msgid "Invitation"
+msgstr "Undangan"
+
+msgid "Accept"
+msgstr "Terima"
+
+msgid "You're logged in already, so you don't need it."
+msgstr "Anda sudah masuk, jadi tidak memerlukannya."
+
+msgid "Continue"
+msgstr "Lanjutkan"
+
+msgid "Invitations"
+msgstr "Undangan"
+
+msgid "Send somebody a link, or let them scan its code. With it they can make an account on this server."
+msgstr "Kirimkan tautannya kepada seseorang, atau biarkan mereka memindai kodenya. Dengan itu mereka bisa membuat akun di server ini."
+
+msgid "Send somebody a link, or let them scan its code. With it they can make an account and start clubs. Clubs then invite their own people."
+msgstr "Kirimkan tautannya kepada seseorang, atau biarkan mereka memindai kodenya. Dengan itu mereka bisa membuat akun dan klub. Setelah itu klub mengundang orangnya sendiri."
+
+msgid "Invite them as"
+msgstr "Undang sebagai"
+
+msgid "Just an account. They have no say in the club."
+msgstr "Hanya akun, tanpa wewenang di klub."
+
+msgid "They see each round before it starts, correct scores and give penalties. For one person."
+msgstr "Melihat setiap babak sebelum dimulai, memperbaiki skor, dan memberi penalti. Untuk satu orang."
+
+msgid "They can change everything in the club. For one person."
+msgstr "Bisa mengubah semuanya di klub. Untuk satu orang."
+
+msgid "How many players can use it"
+msgstr "Berapa pemain yang bisa memakainya"
+
+msgid "It works for"
+msgstr "Berlaku selama"
+
+msgid "Make a link"
+msgstr "Buat tautan"
+
+msgid "Can start clubs"
+msgstr "Bisa membuat klub"
+
+msgid "Used {n} of {all} times. Works until {day}."
+msgstr "Dipakai {n} dari {all} kali. Berlaku sampai {day}."
+
+msgid "Show the code"
+msgstr "Tampilkan kodenya"
+
+msgid "Withdraw it"
+msgstr "Batalkan undangan"
+
+msgid "People on this server"
+msgstr "Orang di server ini"
+
+msgid "Open somebody's page to let them start clubs, or to stop them."
+msgstr "Buka halaman seseorang untuk mengizinkannya membuat klub, atau mencabut izinnya."
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "{name} invites you to start a club here."
+msgstr "{name} mengundang Anda untuk membuat klub di sini."
+
+msgid "{name} from {club} invites you to join."
+msgstr "{name} dari {club} mengundang Anda untuk bergabung."
+
+msgid "{name} invites you to be a referee of {club}."
+msgstr "{name} mengundang Anda menjadi wasit {club}."
+
+msgid "{name} invites you to be an organizer of {club}."
+msgstr "{name} mengundang Anda menjadi penyelenggara {club}."
+
+msgid "You can follow every tournament without an account."
+msgstr "Anda bisa mengikuti semua turnamen tanpa akun."
+
+msgid "Follow tournaments live, without an account."
+msgstr "Ikuti turnamen secara langsung, tanpa akun."
+
+msgid "Nobody has an account on this server yet. The first one is its admin's."
+msgstr "Belum ada yang punya akun di server ini. Akun pertama adalah milik adminnya."
+
+msgid "Create the admin's account"
+msgstr "Buat akun admin"
+
+msgid "Accounts here are by invitation. Ask {club} for one."
+msgstr "Akun di sini hanya lewat undangan. Mintalah kepada {club}."
+
+msgid "Invite people"
+msgstr "Undang orang"
+
+msgid "If they don't have an account yet, send them an invitation instead."
+msgstr "Jika mereka belum punya akun, kirimkan undangan."
+
+msgid "Invitations and people"
+msgstr "Undangan dan orang"
+
+msgid "Invited by {name}."
+msgstr "Diundang oleh {name}."
+
+msgid "Don't let them start clubs any more"
+msgstr "Cabut izin membuat klub"
+
+msgid "Let them start clubs"
+msgstr "Izinkan membuat klub"
+
+# ---- License
+msgid "by its contributors"
+msgstr "oleh para kontributornya"
+
+msgid "Source code"
+msgstr "Kode sumber"
+
+msgid "Free software under the {name}, without warranty"
+msgstr "Perangkat lunak bebas berlisensi {name}, tanpa jaminan"

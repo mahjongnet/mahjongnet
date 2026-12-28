@@ -9,6 +9,8 @@ os.environ.update({
     "MAHJONGNET_DB": os.path.join(_tmp, "test.db"),
     "MAHJONGNET_BASE_URL": "http://testserver",
     "MAHJONGNET_SECRET": "test-secret",
+    "MAHJONGNET_OPEN_SIGNUPS": "true",                               # test_invites.py is about closed servers
+    "MAHJONGNET_OPEN_CLUBS": "true",
 })
 
 import pytest  # noqa: E402

@@ -9,12 +9,13 @@ from datetime import date
 from functools import cache
 from pathlib import Path
 
+import segno
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from .. import __version__, clubs, lang, tournaments
-from ..config import settings
+from .. import __version__, clubs, invites, lang, tournaments
+from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..models import Tournament, User
@@ -134,6 +135,11 @@ def tile_name(tile: str) -> str:
             "z": lambda: tr(WIND_TILES[n - 1])}[suit]()
 
 
+def qr(address: str) -> str:
+    """An SVG picture."""
+    return segno.make(address, error="m").svg_inline(border=3, light="#fff", omitsize=True)
+
+
 def stamp(t: Tournament) -> str:
     return f"{t.stamp}.{lang.current()}"
 
@@ -148,8 +154,8 @@ templates.env.trim_blocks = templates.env.lstrip_blocks = True
 templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftime("%H:%M UTC"))
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings,
-    version=__version__, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    version=__version__, HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
+    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):

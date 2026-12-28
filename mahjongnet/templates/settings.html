@@ -4,6 +4,7 @@
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
 <p class="address"><a href="{{ user.path }}">@{{ user.username }}@{{ user.domain }}</a></p>
+{% if user.is_admin %}<p><a class="button quiet" href="/invitations">{{ tr("Invitations and people") }}</a></p>{% endif %}
 <form class="card" method="post" action="/settings/name">{{ token(csrf) }}
   <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ user.display_name }}" maxlength="80"></label>
   <button>{{ tr("Save") }}</button>

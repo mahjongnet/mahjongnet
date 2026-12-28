@@ -4,6 +4,7 @@ from sqlalchemy import select
 
 from conftest import PASSWORD
 from mahjongnet import tournaments
+from mahjongnet.config import settings
 from mahjongnet.db import SessionLocal
 from mahjongnet.models import Club, Entry, Seat, Tournament
 
@@ -260,3 +261,14 @@ def test_languages(browser):
         page = b.get(address).text
         assert '<html lang="id">' in page and not re.search(r"\b(the|Round|Players|Save|Table)\b", re.sub(r"Player \d", "", page)), address
     assert "28 Desember 2026" in b.get(path).text and "Timur" in b.get(f"{path}/round/1").text
+
+
+def test_credits_and_source(browser, monkeypatch):
+    """What the license asks of every version."""
+    monkeypatch.setattr(settings, "source_url", "https://example.com/changed")
+    b = browser()
+    for address in ("/", "/login", "/nothing"):
+        page = b.get(address).text
+        assert 'href="https://github.com/mahjongnet/mahjongnet"' in page and "by its contributors" in page
+        assert 'href="https://example.com/changed"' in page and "GNU AGPL" in page
+    assert b.get("/nodeinfo/2.1").json()["software"]["repository"] == "https://example.com/changed"
