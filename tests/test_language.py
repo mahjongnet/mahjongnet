@@ -1,0 +1,57 @@
+import ast
+import re
+from pathlib import Path
+
+import pytest
+
+import mahjongnet
+from mahjongnet import lang
+from mahjongnet.cli import main
+from mahjongnet.scoring import zung_jung as zj
+
+OTHERS = [code for code in lang.catalogs() if code != "en"]
+
+
+def wanted():
+    """Every text in the code that's shown to people."""
+    found = {p.name for p in zj.PATTERNS.values()}
+    for path in Path(mahjongnet.__file__).parent.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr" and node.args
+                    and isinstance(node.args[0], ast.Constant)):
+                found.add(node.args[0].value)
+    return found
+
+
+def test_indonesian_is_there():
+    assert "id" in OTHERS
+
+
+@pytest.mark.parametrize("code", OTHERS)
+def test_complete(code):
+    found = lang.catalogs()[code].texts
+    assert set(found) == wanted()
+    for english, other in found.items():
+        assert sorted(re.findall(r"\{\w+\}", english)) == sorted(re.findall(r"\{\w+\}", other)), english
+
+
+@pytest.mark.parametrize("code", OTHERS)
+def test_patterns_have_names_of_their_own(code):
+    with lang.using(code):
+        assert len({lang.tr(p.name) for p in zj.PATTERNS.values()}) == 44
+
+
+def test_words():
+    with lang.using("id"):
+        assert lang.tr("Seven Pairs") == "Tujuh Pasang" and lang.decimal(17.071) == "17,07"
+    with lang.using("xx"):
+        assert lang.tr("Seven Pairs") == "Seven Pairs" and lang.decimal(17.071) == "17.07"
+
+
+def test_command_line(capsys):
+    main(["score", "70", "--winner", "1", "--discarder", "2"])
+    assert capsys.readouterr().out.splitlines() == ["Hand value: 70", "Player 1: +210", "Player 2: -160", "Player 3: -25", "Player 4: -25"]
+    main(["--language", "id", "patterns"])
+    assert "Tujuh Pasang" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="tidak bisa dihitung bersama"):
+        main(["--language", "id", "score", "seven-pairs", "all-triplets", "--winner", "1"])

@@ -1,0 +1,194 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: id\n"
+"X-Language-Name: Bahasa Indonesia\n"
+"X-Draft: yes\n"
+
+# ---- Zung Jung patterns
+msgid "All Sequences"
+msgstr "Semua Seri"
+
+msgid "Concealed Hand"
+msgstr "Tangan Tertutup"
+
+msgid "No Terminals"
+msgstr "Tanpa Terminal"
+
+msgid "Mixed One-Suit"
+msgstr "Satu Jenis Campuran"
+
+msgid "Pure One-Suit"
+msgstr "Satu Jenis Murni"
+
+msgid "Nine Gates"
+msgstr "Sembilan Gerbang"
+
+msgid "Value Honor"
+msgstr "Kehormatan Bernilai"
+
+msgid "Small Three Dragons"
+msgstr "Tiga Naga Kecil"
+
+msgid "Big Three Dragons"
+msgstr "Tiga Naga Besar"
+
+msgid "Small Three Winds"
+msgstr "Tiga Angin Kecil"
+
+msgid "Big Three Winds"
+msgstr "Tiga Angin Besar"
+
+msgid "Small Four Winds"
+msgstr "Empat Angin Kecil"
+
+msgid "Big Four Winds"
+msgstr "Empat Angin Besar"
+
+msgid "All Honors"
+msgstr "Semua Kehormatan"
+
+msgid "All Triplets"
+msgstr "Semua Triplet"
+
+msgid "Two Concealed Triplets"
+msgstr "Dua Triplet Tertutup"
+
+msgid "Three Concealed Triplets"
+msgstr "Tiga Triplet Tertutup"
+
+msgid "Four Concealed Triplets"
+msgstr "Empat Triplet Tertutup"
+
+msgid "One Kong"
+msgstr "Satu Kong"
+
+msgid "Two Kong"
+msgstr "Dua Kong"
+
+msgid "Three Kong"
+msgstr "Tiga Kong"
+
+msgid "Four Kong"
+msgstr "Empat Kong"
+
+msgid "Two Identical Sequences"
+msgstr "Dua Seri Identik"
+
+msgid "Two Identical Sequences Twice"
+msgstr "Dua Pasang Seri Identik"
+
+msgid "Three Identical Sequences"
+msgstr "Tiga Seri Identik"
+
+msgid "Four Identical Sequences"
+msgstr "Empat Seri Identik"
+
+msgid "Three Similar Sequences"
+msgstr "Tiga Seri Serupa"
+
+msgid "Small Three Similar Triplets"
+msgstr "Tiga Triplet Serupa Kecil"
+
+msgid "Three Similar Triplets"
+msgstr "Tiga Triplet Serupa"
+
+msgid "Nine-Tile Straight"
+msgstr "Seri Lengkap Sembilan Ubin"
+
+msgid "Three Consecutive Triplets"
+msgstr "Tiga Triplet Berurutan"
+
+msgid "Four Consecutive Triplets"
+msgstr "Empat Triplet Berurutan"
+
+msgid "Mixed Lesser Terminals"
+msgstr "Terminal Minor Campuran"
+
+msgid "Pure Lesser Terminals"
+msgstr "Terminal Minor Murni"
+
+msgid "Mixed Greater Terminals"
+msgstr "Terminal Mayor Campuran"
+
+msgid "Pure Greater Terminals"
+msgstr "Terminal Mayor Murni"
+
+msgid "Final Draw"
+msgstr "Ambilan Terakhir"
+
+msgid "Final Discard"
+msgstr "Buangan Terakhir"
+
+msgid "Win on Kong"
+msgstr "Menang dari Kong"
+
+msgid "Robbing a Kong"
+msgstr "Merampas Kong"
+
+msgid "Blessing of Heaven"
+msgstr "Berkah Langit"
+
+msgid "Blessing of Earth"
+msgstr "Berkah Bumi"
+
+msgid "Thirteen Terminals"
+msgstr "Tiga Belas Terminal"
+
+msgid "Seven Pairs"
+msgstr "Tujuh Pasang"
+
+# ---- Why a result can't be right
+msgid "There's no pattern called “{name}”."
+msgstr "Tidak ada pola bernama “{name}”."
+
+msgid "{name} can't be counted {n} times."
+msgstr "{name} tidak bisa dihitung {n} kali."
+
+msgid "{a} and {b} can't be counted together."
+msgstr "{a} dan {b} tidak bisa dihitung bersama."
+
+msgid "A hand needs at least {n} points to win here."
+msgstr "Di sini, tangan harus bernilai minimal {n} poin untuk menang."
+
+msgid "A hand can't be worth {n} points."
+msgstr "Nilai tangan tidak mungkin {n} poin."
+
+msgid "There's nobody in that seat."
+msgstr "Tidak ada pemain di kursi itu."
+
+msgid "The winner can't be the one who discarded the tile."
+msgstr "Pemenang tidak mungkin sekaligus pembuang ubin itu."
+
+msgid "Nobody is responsible when the winner draws the tile."
+msgstr "Tidak ada yang bertanggung jawab jika pemenang mengambil sendiri ubinnya."
+
+msgid "If the winner discarded the same tile first, nobody is responsible."
+msgstr "Jika pemenang lebih dulu membuang ubin yang sama, tidak ada yang bertanggung jawab."
+
+msgid "{name} needs a self-drawn win."
+msgstr "{name} hanya berlaku jika pemenang mengambil sendiri ubinnya."
+
+msgid "{name} needs a win on another player's tile."
+msgstr "{name} hanya berlaku jika menang dengan ubin pemain lain."
+
+msgid "Only East can have {name}."
+msgstr "Hanya Timur yang bisa mendapat {name}."
+
+msgid "{name} needs East's first discard."
+msgstr "{name} hanya berlaku pada buangan pertama Timur."
+
+# ---- The command line
+msgid "Hand value: {n}"
+msgstr "Nilai tangan: {n}"
+
+msgid "Such a hand always has these too: {names}"
+msgstr "Tangan seperti ini selalu memiliki pola berikut juga: {names}"
+
+msgid "Player {n}: {points}"
+msgstr "Pemain {n}: {points}"
+
+# ---- The decimal point
+msgid "."
+msgstr ","

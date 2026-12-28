@@ -1,0 +1,92 @@
+"""Who is winning a tournament, from what each player has scored in its rounds.
+
+A round is what some rulebooks call a session: several hands at one table.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Hashable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from math import copysign, fsum, sqrt
+from typing import Literal
+
+
+@dataclass(frozen=True)
+class Options:
+    """What organizers choose. The first choice is the default."""
+
+    ranking: Literal["square-root", "raw"] = "square-root"
+    ties: Literal["raw-total", "shared"] = "raw-total"               # what's looked at before a rank is shared
+    penalties: Literal["raw", "match"] = "raw"                       # what they come off, unless a penalty says otherwise
+
+    def __post_init__(self):
+        if (self.ranking not in ("square-root", "raw") or self.ties not in ("raw-total", "shared")
+                or self.penalties not in ("raw", "match")):
+            raise ValueError("unknown ranking option")
+
+
+@dataclass(frozen=True)
+class Penalty:
+    """Points a player loses. Nobody else gets them."""
+
+    player: Hashable
+    round: int                                                       # the first is 0
+    points: float
+    off: Literal["", "raw", "match"] = ""                            # empty: as the tournament's options say
+
+    def __post_init__(self):
+        if not self.points > 0 or self.round < 0 or self.off not in ("", "raw", "match"):
+            raise ValueError("a penalty takes points off a round")
+
+
+@dataclass(frozen=True)
+class Standing:
+    rank: int
+    player: Hashable
+    points: float                                                    # what they're ranked by
+    raw: float
+    rounds: tuple[float | None, ...]                                 # points from each round. None: they didn't play it
+
+
+def match_points(raw: float) -> float:
+    """The square root, with the sign kept."""
+    return copysign(sqrt(abs(raw)), raw) if raw else 0.0
+
+
+def standings(players: Iterable[Hashable], rounds: Sequence[Mapping[Hashable, int]], penalties: Iterable[Penalty] = (),
+              options: Options = Options()) -> list[Standing]:
+    """Everyone in order. People who tie have the same rank, and the ranks after it are skipped: 1, 2, 2, 4.
+
+    `rounds` has each player's total for a round, and leaves out those who didn't play it. A round that isn't over can be
+    included, which makes the result provisional.
+    """
+    players = list(dict.fromkeys(players))
+    penalties = list(penalties)
+    strangers = ({p for scores in rounds for p in scores} | {p.player for p in penalties}) - set(players)
+    if strangers or any(p.round >= len(rounds) for p in penalties):
+        raise ValueError("a score or penalty is for somebody, or a round, that isn't in the tournament")
+
+    def taken(player: Hashable, n: int, off: str) -> float:
+        return fsum(p.points for p in penalties if p.player == player and p.round == n and (p.off or options.penalties) == off)
+
+    found = []
+    for player in players:
+        raws, points = [], []
+        for n, scores in enumerate(rounds):
+            raw = scores.get(player, 0) - taken(player, n, "raw")
+            off = taken(player, n, "match")
+            raws.append(raw)
+            played = player in scores or raw or off
+            points.append((match_points(raw) if options.ranking == "square-root" else raw) - off if played else None)
+        # Rounded far below what's shown, so that sums that are equal on paper are equal here too.
+        found.append((round(fsum(p for p in points if p is not None), 9), round(fsum(raws), 9), player, tuple(points)))
+
+    def order(entry) -> tuple:
+        return (-entry[0], -entry[1]) if options.ties == "raw-total" else (-entry[0],)
+
+    found.sort(key=order)
+    result: list[Standing] = []
+    for i, entry in enumerate(found):
+        rank = result[-1].rank if i and order(entry) == order(found[i - 1]) else i + 1
+        result.append(Standing(rank, entry[2], entry[0], entry[1], entry[3]))
+    return result
