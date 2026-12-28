@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from .. import clubs, lang, play, tournaments, urls
 from ..config import settings
 from ..db import get_db
-from ..errors import ServiceError
+from ..errors import NotAllowed, ServiceError
 from ..lang import tr
 from ..models import CasualGame, GameTable, Tournament, User
 from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, static_url, unchanged
@@ -23,7 +23,7 @@ KEEP = 8                                                             # tables th
 
 def official(t: Tournament = Depends(a_tournament), user: User = Depends(require_user)) -> Tournament:
     if not clubs.role(t.club, user):
-        raise ServiceError(tr("Only referees and organizers can do that."), 403)
+        raise NotAllowed(tr("Only referees and organizers can do that."))
     return t
 
 
@@ -39,7 +39,7 @@ def who(request: Request, table: GameTable = Depends(a_table), user: User | None
     key = request.session.get("scorer", {}).get(str(table.id), "")
     at_table = f"{t.id}:{table.number}" in request.session.get("codes", [])
     if clubs.role(t.club, user):
-        return play.Who(f"@{user.username}", True, key, at_table)
+        return play.Who(clubs.signature(user, clubs.own_role(t.club, user)), True, key, at_table)
     scorer = play.is_scorer(table, play.Who(key=key))
     return play.Who(table.scorer.name if scorer else "", False, key, at_table)
 
@@ -231,14 +231,14 @@ def penalties_page(request: Request, t: Tournament = Depends(a_tournament), user
 @router.post("/tournament/{tid}/penalties", dependencies=FORM)
 def penalize(request: Request, round: int = Form(0), entry: int = Form(0), points: str = Form(""), off: str = Form(""), reason: str = Form(""),
              t: Tournament = Depends(official), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    play.penalize(db, t, f"@{user.username}", round, entry, points, off, reason)
+    play.penalize(db, t, clubs.signature(user, clubs.own_role(t.club, user)), round, entry, points, off, reason)
     flash(request, tr("Saved."))
     return go(f"{t.path}/penalties")
 
 
 @router.post("/tournament/{tid}/penalties/{pid}/remove", dependencies=FORM)
 def lift(pid: int, t: Tournament = Depends(official), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    play.lift(db, t, f"@{user.username}", pid)
+    play.lift(db, t, clubs.signature(user, clubs.own_role(t.club, user)), pid)
     return go(f"{t.path}/penalties")
 
 

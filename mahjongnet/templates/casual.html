@@ -99,7 +99,7 @@
       {{ hand_details(t.ruleset, hand.result, then) }}
       <p class="meta"><time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
       {% for c in hand.history|reverse %}
-      <p class="meta">{{ tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at[11:16] }}</time>.
+      <p class="meta">{{ tr("Corrected by {name}", name=c.by) if c.by else tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at[11:16] }}</time>.
         {{ tr("Before: {what}", what=hand_text(c.result, then, t.ruleset)|trim) }}{% if c.value %} · {{ c.value }}{% endif %}</p>
       {% endfor %}
       {% if not why_not %}
@@ -111,12 +111,12 @@
   {% if t.removed %}
   <details class="more"><summary>{{ tr("Removed hands") }} ({{ t.removed|length }})</summary>
     {% for hand in t.removed %}
-    <p class="meta">{{ hand_text(hand.result, names_in(hand), t.ruleset) }}{% if hand.value %} · {{ hand.value }}{% endif %}</p>
+    <p class="meta">{{ hand_text(hand.result, names_in(hand), t.ruleset) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history and hand.history[-1].by %}. {{ tr("Removed by {name}", name=hand.history[-1].by) }}{% endif %}</p>
     {% endfor %}</details>
   {% endif %}
 </div>
 <details class="more"><summary>{{ tr("Let others follow the scores") }}</summary>
-  <p>{{ tr("They scan this code or open the page's address, without an account. Only you can change anything.") if owner else tr("They scan this code or open the page's address, without an account.") }}</p>
+  <p>{{ tr("They scan this code or open the page's address, without an account. Only you can change anything.") if user and user.id == t.owner_id else tr("They scan this code or open the page's address, without an account.") }}</p>
   <div class="code">{{ qr|safe }}</div></details>
 {% if owner %}
 <details class="more"><summary>{{ tr("Delete the game") }}</summary>

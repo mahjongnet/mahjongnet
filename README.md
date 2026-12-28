@@ -75,6 +75,10 @@ To let everyone in, set these in `config.toml`:
 
 **If you ran an earlier version**, your server was open and now closes unless you set these. Accounts and clubs stay as they are.
 
+An admin of the server can change every game, tournament, club and profile on it, but has to confirm first that they want to use
+those powers. They then stay on for an hour in that browser. Corrected hands say when an admin did it, and the server's log has the rest.
+Private messages stay private.
+
 Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset-password NAME`.
 
 ## How it's organized

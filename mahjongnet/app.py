@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -20,10 +20,10 @@ from .ap import wants_activitypub
 from .ap.routes import router as ap_router
 from .config import settings
 from .db import SessionLocal, init_db
-from .errors import ServiceError
+from .errors import NotAllowed, ServiceError
 from .lang import tr
 from .web.casual_routes import router as casual_router
-from .web.deps import HERE, Language, LoginRequired, current_user, render
+from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
 from .web.message_routes import router as message_router
 from .web.play_routes import router as play_router
 from .web.routes import router as web_router
@@ -52,6 +52,19 @@ def _error(request: Request, message: str, status: int):
         return JSONResponse({"error": message}, status_code=status)
     with SessionLocal() as db:
         return render(request, "error.html", current_user(request, db), status=status, message=message)
+
+
+def _offer_powers(request: Request, exc: NotAllowed):
+    """For an admin who isn't using their powers: they only have to confirm it. None for everyone else."""
+    with SessionLocal() as db:
+        user = current_user(request, db)
+        if user is None or not user.is_admin or user.powers:
+            return None
+        if "x-mahjongnet" in request.headers:
+            return JSONResponse({"error": tr("Your admin powers are off. Turn them on to change this game.")}, status_code=exc.status)
+        sent = request.method != "GET"
+        back = urlsplit(request.headers.get("referer", "")).path if sent else request.url.path
+        return render(request, "admin.html", user, status=exc.status, message=exc.message, sent=sent, next=safe_path(back))
 
 
 def create_app() -> FastAPI:
@@ -84,7 +97,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(ServiceError)
     async def service_error(request: Request, exc: ServiceError):
-        return _error(request, exc.message, exc.status)
+        return isinstance(exc, NotAllowed) and _offer_powers(request, exc) or _error(request, exc.message, exc.status)
 
     @app.exception_handler(IntegrityError)
     async def changed_at_once(request: Request, exc: IntegrityError):

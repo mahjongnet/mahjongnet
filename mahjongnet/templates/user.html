@@ -12,12 +12,20 @@
 {% endif %}
 {% if user and user.is_admin %}
 {% if person.invited_by %}<p>{{ tr("Invited by {name}.", name=person.invited_by.label) }}</p>{% endif %}
-{% if not person.is_admin and not settings.open_clubs %}
+{% if user.powers and not person.is_admin and not settings.open_clubs %}
 <form method="post" action="{{ person.path }}/clubs">{{ token(csrf) }}
   {% if person.can_start_clubs %}<button class="danger" name="allow" value="">{{ tr("Don't let them start clubs any more") }}</button>
   {% else %}<button class="quiet" name="allow" value="1">{{ tr("Let them start clubs") }}</button>{% endif %}</form>
 {% endif %}
-{% if user.id != person.id and (person.about or person.link or person.avatar) %}
+{% if user.powers and user.id != person.id %}
+<details class="more"><summary>{{ tr("Edit this profile") }}</summary>
+  <form class="card" method="post" action="{{ person.path }}/profile">{{ token(csrf) }}
+    <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ person.display_name }}" maxlength="80"></label>
+    <label>{{ tr("Description (optional)") }} <textarea name="about" rows="3" maxlength="500">{{ person.about }}</textarea></label>
+    <label>{{ tr("Social media link (optional)") }} <input name="link" value="{{ person.link }}" maxlength="300" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+    <button>{{ tr("Save") }}</button></form></details>
+{% endif %}
+{% if user.powers and user.id != person.id and (person.about or person.link or person.avatar) %}
 <details class="more"><summary>{{ tr("Empty this profile") }}</summary>
   <form method="post" action="{{ person.path }}/empty">{{ token(csrf) }}
     <p>{{ tr("Removes the picture, description and link, for example if they break the server's rules. This can't be undone.") }}</p>

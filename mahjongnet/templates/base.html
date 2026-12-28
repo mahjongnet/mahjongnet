@@ -35,6 +35,13 @@
   <button class="small" name="code" value="{{ other_language.code }}">{{ other_language.yes }}</button>
   <button class="small quiet" name="code" value="{{ language() }}" lang="{{ language() }}">{{ LANGUAGES()[language()].name }}</button></form>
 {% endif %}
+{% if user and user.powers %}
+<form class="flash warn offer" method="post" action="/admin/off">{{ token(csrf) }}<input type="hidden" name="back" value="{{ here }}">
+  <span><strong>{{ tr("Your admin powers are on.") }}</strong> {{ tr("They turn off in {time}.", time=minutes(user.powers)) }}</span>
+  <button class="small">{{ tr("Turn them off") }}</button></form>
+{% elif user and user.is_admin and next is not defined %}
+<p class="powers"><a href="/admin?next={{ here|urlencode }}">{{ tr("Use admin powers") }}</a></p>
+{% endif %}
 <main id="content">
   {% for kind, message in flashes %}
   <p class="flash {{ kind }}" role="status">{{ message }}</p>

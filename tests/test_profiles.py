@@ -36,6 +36,7 @@ def test_profile(browser):
     wrong = sari.submit("/settings/profile", display_name="S", about="Something long", link="javascript:alert(1)")
     assert wrong.status_code == 400 and "Something long" in wrong.text and "Sari W." in guest.get("/u/sari").text
     # Only admins can empty somebody else's.
+    budi.submit("/admin")
     assert guest.submit("/u/sari/empty").status_code == 303 and sari.submit("/u/budi/empty").status_code == 403
     assert "Riichi" in guest.get("/u/sari").text
     budi.submit("/u/sari/empty")

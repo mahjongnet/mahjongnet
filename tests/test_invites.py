@@ -25,7 +25,9 @@ def closed(monkeypatch):
 
 @pytest.fixture
 def admin(closed, browser):
-    return browser("boss")                                           # the first account needs no invitation
+    b = browser("boss")                                              # the first account needs no invitation
+    b.submit("/admin")                                               # and has confirmed that they want to use their powers
+    return b
 
 
 def link(b, where, **form):

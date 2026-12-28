@@ -211,7 +211,8 @@ def test_a_table_that_its_opener_forgot(browser):
     opener.submit(f"{path}/club", club="jakarta")
     assert may(member) == may(stranger) == (False, 403) and browser().submit(f"{path}/end", ended="1").status_code != 200
     assert path in referee.get("/c/jakarta").text and path not in member.get("/c/jakarta").text and path not in browser().get("/c/jakarta").text
-    for b in (boss, referee, admin):
+    assert may(admin) == (False, 403)                                # not before they confirm: see test_admin.py
+    for b in (boss, referee):
         assert may(b) == (True, 303)
         page = b.get(path).text
         assert "Final scores" in page and "sari can still play on" in page and end not in page and path not in b.get("/c/jakarta").text

@@ -76,10 +76,18 @@ def find(db: Session, name: str) -> Club | None:
 
 
 def role(club: Club, user: User | None) -> str:
-    """What they may do: one of OFFICIALS, or "", also for members. Admins of the server can do what organizers can."""
-    if user is None:
-        return ""
-    return "organizer" if user.is_admin else next((r.role for r in club.roles if r.user_id == user.id and r.role in OFFICIALS), "")
+    """What they may do: one of OFFICIALS, or "", also for members. Admins of the server can do what organizers can while they use their powers."""
+    return "organizer" if user is not None and user.powers else own_role(club, user)
+
+
+def own_role(club: Club, user: User | None) -> str:
+    """The same without an admin's powers."""
+    return "" if user is None else next((r.role for r in club.roles if r.user_id == user.id and r.role in OFFICIALS), "")
+
+
+def signature(user: User, theirs: object) -> str:
+    """What a history says about who changed something. `theirs`: whether they could do it without an admin's powers."""
+    return f"@{user.username}" if theirs else f"@{user.username} (admin)"
 
 
 def belongs(club: Club, user: User | None) -> bool:

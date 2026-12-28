@@ -15,10 +15,10 @@ from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
 from ..db import get_db
-from ..errors import ServiceError
+from ..errors import NotAllowed, ServiceError
 from ..lang import catalogs, many, tr
 from ..models import CasualGame, Club, Entry, Invite, Role, Round, Tournament, User
-from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_session, unchanged
+from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_powers, start_session, unchanged
 
 router = APIRouter()
 
@@ -28,8 +28,8 @@ def go(path: str) -> RedirectResponse:
 
 
 def admin(user: User = Depends(require_user)) -> User:
-    if not user.is_admin:
-        raise ServiceError(tr("Only the server's admins can do that."), 403)
+    if not user.powers:
+        raise NotAllowed(tr("Only the server's admins can do that."))
     return user
 
 
@@ -160,7 +160,30 @@ def login(request: Request, username: str = Form(""), password: str = Form(""), 
 @router.post("/logout", dependencies=FORM)
 def logout(request: Request):
     request.session.pop("uid", None)
+    request.session.pop("powers", None)
     return go("/")
+
+
+@router.get("/admin")
+def powers_page(request: Request, next: str = "/", user: User = Depends(require_user)):
+    """Where an admin confirms that they want to use their powers."""
+    if not user.is_admin:
+        raise NotAllowed(tr("Only the server's admins can do that."))
+    return go(safe_path(next)) if user.powers else render(request, "admin.html", user, next=safe_path(next))
+
+
+@router.post("/admin", dependencies=FORM)
+def use_powers(request: Request, next: str = Form("/"), user: User = Depends(require_user)):
+    if not user.is_admin:
+        raise NotAllowed(tr("Only the server's admins can do that."))
+    start_powers(request, user)
+    return go(safe_path(next))
+
+
+@router.post("/admin/off", dependencies=FORM)
+def stop_powers(request: Request, back: str = Form("/")):
+    request.session.pop("powers", None)
+    return go(safe_path(back))
 
 
 @router.post("/language", dependencies=FORM)
@@ -246,6 +269,18 @@ def avatar(name: str, v: str = "", db: Session = Depends(get_db)):
     return _picture(found.picture.data, v == found.avatar)
 
 
+@router.post("/u/{name}/profile", dependencies=FORM)
+def change_their_profile(request: Request, name: str, display_name: str = Form(""), about: str = Form(""), link: str = Form(""),
+                         user: User = Depends(require_user), db: Session = Depends(get_db)):
+    admin(user)
+    found = accounts.find(db, name)
+    if found is None:
+        raise nothing()
+    accounts.change_profile(db, found, display_name, about, link)
+    flash(request, tr("Saved."))
+    return go(found.path)
+
+
 @router.post("/u/{name}/empty", dependencies=FORM)
 def empty_profile(request: Request, name: str, user: User = Depends(require_user), db: Session = Depends(get_db)):
     admin(user)
@@ -299,7 +334,7 @@ def a_club(name: str, db: Session = Depends(get_db)) -> Club:
 
 def our_club(club: Club = Depends(a_club), user: User = Depends(require_user)) -> Club:
     if clubs.role(club, user) != "organizer":
-        raise ServiceError(tr("Only the club's organizers can do that."), 403)
+        raise NotAllowed(tr("Only the club's organizers can do that."))
     return club
 
 
@@ -426,7 +461,7 @@ def withdraw_from_friends(number: int, user: User = Depends(require_user), db: S
 
 def inviting_to(club: Club = Depends(a_club), user: User = Depends(require_user)) -> Club:
     if not invites.may_invite_to(club, user):
-        raise ServiceError(tr("Only the club's members can do that.") if settings.open_invites else tr("Only the club's organizers can do that."), 403)
+        raise NotAllowed(tr("Only the club's members can do that.") if settings.open_invites else tr("Only the club's organizers can do that."))
     return club
 
 

@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import secrets
+import time
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -16,7 +18,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, clubs, invites, lang, messages, tournaments
+from .. import __version__, clubs, invites, lang, messages, ratelimit, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
@@ -25,6 +27,7 @@ from ..models import CasualGame, Tournament, User
 from ..watching import Now
 from ..scoring import examples, mcr, orama, orama_tiles, riichi, tiles, zung_jung
 
+log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
           later("August"), later("September"), later("October"), later("November"), later("December"))
@@ -57,7 +60,25 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User | None
     if user is None or request.session.get("sv") != user.session_version:
         request.session.pop("uid", None)
         return None
+    user.powers = _powers(request, user)
+    if user.powers and request.method != "GET" and not hasattr(request.state, "logged"):
+        request.state.logged = True
+        log.info("With admin powers, @%s: %s %s", user.username, request.method, request.url.path)
     return user
+
+
+POWERS_LAST = 3600                                                   # seconds
+
+
+def _powers(request: Request, user: User) -> int:
+    """For how long an admin still uses their powers. Without them they can do what everyone else can."""
+    until = request.session.get("powers")
+    return max(0, min(POWERS_LAST, until - int(time.time()))) if user.is_admin and type(until) is int else 0
+
+
+def start_powers(request: Request, user: User) -> None:
+    request.session["powers"] = int(time.time()) + POWERS_LAST
+    log.info("@%s turned on their admin powers", user.username)
 
 
 def require_user(user: User | None = Depends(current_user)) -> User:
@@ -225,7 +246,7 @@ templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
     HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
-    may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, MOST_FRIENDS=invites.MOST_FRIENDS,
+    may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,
     COMMON=examples.COMMON, NOTES=examples.NOTES, example=examples.example, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)

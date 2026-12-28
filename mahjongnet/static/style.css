@@ -231,6 +231,7 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .people .nobody { color: var(--faint); cursor: default; }
 .pick.sure span { border-style: dashed; background: var(--rule); }
 .offer:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 44rem; margin: .75rem auto; }
+.powers { max-width: 44rem; margin: .5rem auto 0; padding: 0 1rem; text-align: right; font-size: .9rem; }
 #bonus { white-space: pre-line; }
 #bonus::first-line { font-weight: 600; }
 .section { border-bottom: 1px solid var(--rule); margin: 0; }

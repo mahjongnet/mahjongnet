@@ -2922,3 +2922,42 @@ msgstr "{name} menang dengan HU dari ubin {other}"
 
 msgid "This hand only says that it had white or green dragons, not which. Change it if they were green."
 msgstr "Tangan ini hanya mencatat surat putih atau hijau, bukan yang mana. Ubah jika yang hijau."
+
+msgid "Description (optional)"
+msgstr "Deskripsi (opsional)"
+
+msgid "Edit this profile"
+msgstr "Ubah profil ini"
+
+msgid "No, go back"
+msgstr "Tidak, kembali"
+
+msgid "Nothing was changed."
+msgstr "Tidak ada yang diubah."
+
+msgid "They stay on for an hour in this browser, or until you turn them off. You can't read other people's private messages with them."
+msgstr "Wewenang ini aktif selama satu jam di browser ini, atau sampai Anda matikan. Pesan pribadi orang lain tetap tidak bisa Anda baca."
+
+msgid "They turn off in {time}."
+msgstr "Akan mati dalam {time}."
+
+msgid "Turn them off"
+msgstr "Matikan"
+
+msgid "Use admin powers"
+msgstr "Pakai wewenang admin"
+
+msgid "Use admin powers?"
+msgstr "Pakai wewenang admin?"
+
+msgid "With them you can change every game, tournament, club and profile here, also those that aren't yours. Other people's scores and pages change right away."
+msgstr "Dengan wewenang ini Anda bisa mengubah setiap permainan, turnamen, klub, dan profil di sini, juga yang bukan milik Anda. Skor dan halaman orang lain langsung berubah."
+
+msgid "Yes, use my admin powers"
+msgstr "Ya, pakai wewenang admin saya"
+
+msgid "Your admin powers are off. Turn them on to change this game."
+msgstr "Wewenang admin Anda tidak aktif. Aktifkan untuk mengubah permainan ini."
+
+msgid "Your admin powers are on."
+msgstr "Wewenang admin Anda aktif."

@@ -49,6 +49,8 @@ class User(Base):
     invited_by: Mapped[User | None] = relationship(remote_side=[id])
     picture: Mapped[UserAvatar | None] = relationship(cascade="all, delete-orphan")
 
+    powers = 0                                                       # not kept: for how many seconds an admin still uses their powers. See current_user
+
     @property
     def label(self) -> str:
         return self.display_name or self.username

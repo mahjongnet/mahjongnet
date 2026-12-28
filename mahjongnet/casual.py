@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from . import accounts, clubs, play, ratelimit
 from .accounts import clean_line
-from .errors import ServiceError
+from .errors import NotAllowed, ServiceError
 from .lang import tr
 from .models import CasualGame, CasualHand, CasualPlayer, Club, Role, User, utcnow
 from .scoring import riichi, standings
@@ -79,16 +79,21 @@ def end_bonus(game: CasualGame) -> dict[int, int]:
 # ---- who may do what ------------------------------------------------------------------------------
 
 
+def runs(game: CasualGame, user: User | None) -> bool:
+    """Whoever opened it, and an admin who uses their powers."""
+    return user is not None and (user.id == game.owner_id or bool(user.powers))
+
+
 def why_not(game: CasualGame, user: User | None) -> str:
     """Why they can't change the game, or "" if they can."""
-    if user is None or user.id != game.owner_id:
+    if not runs(game, user):
         return tr("Only {name}, who opened this table, can do that.", name=game.owner.label)
     return tr("This game has ended.") if game.ended_at else ""
 
 
 def can_end(game: CasualGame, user: User | None) -> bool:
-    """Whoever opened it, admins, and those who run its club: the opener may have forgotten the table."""
-    return user is not None and (user.id == game.owner_id or user.is_admin or game.club is not None and bool(clubs.role(game.club, user)))
+    """See runs, and those who run its club: the opener may have forgotten the table."""
+    return runs(game, user) or game.club is not None and bool(clubs.role(game.club, user))
 
 
 def open_in(db: Session, club: Club) -> Sequence[CasualGame]:
@@ -102,6 +107,11 @@ def clubs_of(db: Session, user: User) -> Sequence[Club]:
     return db.scalars(select(Club).where(Club.roles.any(Role.user_id == user.id)).order_by(func.lower(Club.title))).all()
 
 
+def clubs_for(db: Session, game: CasualGame, user: User) -> Sequence[Club]:
+    """The clubs that somebody can give a game to: an admin who uses their powers has them all."""
+    return db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title))).all() if user.powers else clubs_of(db, user)
+
+
 def usual_club(db: Session, user: User, asked: str = "") -> str | None:
     """What a new table starts with: the club whose page they came from, their only one, or the last table's. "": none. None: they have to say."""
     ours = [club.name for club in clubs_of(db, user)]
@@ -113,8 +123,8 @@ def usual_club(db: Session, user: User, asked: str = "") -> str | None:
     return None if last is None else "" if last.club is None else last.club.name if last.club.name in ours else None
 
 
-def _club(db: Session, user: User, name: str) -> Club | None:
-    club = next((club for club in clubs_of(db, user) if club.name == name), None)
+def _club(ours: Sequence[Club], name: str) -> Club | None:
+    club = next((club for club in ours if club.name == name), None)
     if name and club is None:
         raise ServiceError(tr("You can only choose a club that you belong to."))
     return club
@@ -124,7 +134,7 @@ def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
     """Also once the game has ended."""
     _start(db, game, user, even_if_ended=True)
     if game.club is None or game.club.name != name:
-        game.club = _club(db, user, name)
+        game.club = _club(clubs_for(db, game, user), name)
     _save(db, game)
 
 
@@ -132,8 +142,10 @@ def _start(db: Session, game: CasualGame, user: User, even_if_ended: bool = Fals
     """Changes to a game happen one after another. What was read before may be out of date, so it's read again."""
     db.execute(update(CasualGame).where(CasualGame.id == game.id).values(version=CasualGame.version + 1))
     db.expire_all()
-    if (reason := why_not(game, user)) and not (even_if_ended and user.id == game.owner_id):
-        raise ServiceError(reason, 403)
+    if not runs(game, user):
+        raise NotAllowed(why_not(game, user))
+    if game.ended_at and not even_if_ended:
+        raise ServiceError(why_not(game, user), 403)
 
 
 def _save(db: Session, game: CasualGame) -> None:
@@ -190,7 +202,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     if club is None and (club := usual_club(db, user)) is None:
         raise ServiceError(tr("Choose which club this game belongs to, if any."))
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
-    game.club = _club(db, user, club)
+    game.club = _club(clubs_of(db, user), club)
     with db.no_autoflush:
         _seat(db, game, names)
     db.add(game)
@@ -270,7 +282,7 @@ def _free_name(game: CasualGame, player: CasualPlayer) -> str:
 
 def add(db: Session, game: CasualGame, user: User, client_id: str, data: Mapping) -> CasualHand:
     play.check_client_id(client_id)
-    if known := next((hand for hand in game.all_hands if hand.client_id == client_id and user.id == game.owner_id), None):
+    if known := next((hand for hand in game.all_hands if hand.client_id == client_id and runs(game, user)), None):
         return known                                                 # it was sent before, but the phone didn't hear back
     _start(db, game, user)
     if known := next((hand for hand in game.all_hands if hand.client_id == client_id), None):
@@ -298,28 +310,30 @@ def _hand(game: CasualGame, hand_id: int, revision: int) -> tuple[CasualHand, in
     raise ServiceError(tr("This hand has been removed."), 409)
 
 
-def _remember(hand: CasualHand) -> None:
-    hand.history = [*hand.history, {"at": utcnow().isoformat(), "result": hand.result, "value": hand.value, "changes": hand.changes}]
+def _remember(game: CasualGame, hand: CasualHand, user: User) -> None:
+    """`by`: only if it wasn't whoever opened the game."""
+    by = {} if user.id == game.owner_id else {"by": clubs.signature(user, False)}
+    hand.history = [*hand.history, {"at": utcnow().isoformat(), "result": hand.result, "value": hand.value, "changes": hand.changes, **by}]
     hand.revision += 1
 
 
-def _change(game: CasualGame, hand: CasualHand, result: dict, state: Mapping) -> None:
+def _change(game: CasualGame, hand: CasualHand, user: User, result: dict, state: Mapping) -> None:
     value, changes = play.score(game, result, state)
     if (result, value, changes) != (hand.result, hand.value, hand.changes):
-        _remember(hand)
+        _remember(game, hand, user)
         hand.result, hand.value, hand.changes = result, value, changes
 
 
-def _rescore(game: CasualGame, start: int) -> None:
-    play.rescore(game.ruleset, game.hands[start:], game.states[start:], lambda hand, state: _change(game, hand, dict(hand.result), state))
+def _rescore(game: CasualGame, user: User, start: int) -> None:
+    play.rescore(game.ruleset, game.hands[start:], game.states[start:], lambda hand, state: _change(game, hand, user, dict(hand.result), state))
 
 
 def correct(db: Session, game: CasualGame, user: User, hand_id: int, revision: int, data: Mapping) -> CasualHand:
     """What happened in the hand. Who played stays as it was."""
     _start(db, game, user)
     hand, number = _hand(game, hand_id, revision)
-    _change(game, hand, play.read(game, data), game.states[number])
-    _rescore(game, number + 1)
+    _change(game, hand, user, play.read(game, data), game.states[number])
+    _rescore(game, user, number + 1)
     _save(db, game)
     return hand
 
@@ -327,9 +341,9 @@ def correct(db: Session, game: CasualGame, user: User, hand_id: int, revision: i
 def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: int) -> None:
     _start(db, game, user)
     hand, number = _hand(game, hand_id, revision)
-    _remember(hand)
+    _remember(game, hand, user)
     hand.removed = True
-    _rescore(game, number)
+    _rescore(game, user, number)
     _save(db, game)
 
 
@@ -337,7 +351,7 @@ def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: in
 
 
 def end(db: Session, game: CasualGame, user: User, ended: bool) -> None:
-    """See can_end. Only the owner can go on after all."""
+    """See can_end. Only those who run it can go on after all."""
     _start(db, game, game.owner if ended and can_end(game, user) else user, even_if_ended=True)
     game.ended_at = (game.ended_at or utcnow()) if ended else None
     _save(db, game)

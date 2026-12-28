@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Use admin powers?") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Use admin powers?") }}</h1>
+{% if message %}<p class="flash warn" role="alert">{{ message }}{% if sent %} {{ tr("Nothing was changed.") }}{% endif %}</p>{% endif %}
+<p>{{ tr("With them you can change every game, tournament, club and profile here, also those that aren't yours. Other people's scores and pages change right away.") }}</p>
+<p>{{ tr("They stay on for an hour in this browser, or until you turn them off. You can't read other people's private messages with them.") }}</p>
+<form class="card" method="post" action="/admin">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next }}">
+  <button class="danger">{{ tr("Yes, use my admin powers") }}</button></form>
+<p><a href="{{ next if not message else "/" }}">{{ tr("No, go back") }}</a></p>
+{% endblock %}
