@@ -6,9 +6,17 @@
 <p><a href="{{ person.path }}">@{{ person.username }}@{{ person.domain }}</a></p>
 <p class="meta">{{ tr("Joined {day}", day=person.created_at.date().isoformat()|day) }}{% if person.invited_by %} · {{ tr("Invited by {name}.", name=person.invited_by.label) }}{% endif %}
   {% if person.seen_at %} · {{ tr("Last here {day}", day=person.seen_at.date().isoformat()|day) }}{% endif %}</p>
-{% if password %}
-<div class="flash warn" role="status"><p>{{ tr("The new password of {name}:", name=person.label) }} <strong class="address">{{ password }}</strong></p>
-  <p>{{ tr("It's only shown now. Give it to them safely, and ask them to change it in their settings.") }}</p></div>
+{% if link %}
+<section class="card" role="status">
+  <h2>{{ tr("A link for {name}", name=person.label) }}</h2>
+  <p>{{ tr("Send them this link, or let them scan the code. With it they choose a new password. It works once, for {n} days.", n=RESET_DAYS) }}</p>
+  <button type="button" class="copy" data-copy="{{ link }}" data-done="{{ tr("Copied") }}"><span class="address">{{ link }}</span>
+    <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
+  <div class="code">{{ code|safe }}</div>
+  <p class="hint">{{ tr("Whoever has the link can use the account, so only give it to them. It's only shown now: if it gets lost, reset the password again.") }}</p>
+</section>
+{% elif not person.password_hash %}
+<p class="flash">{{ tr("Their password was reset, and they haven't chosen a new one yet.") }}</p>
 {% endif %}
 <section class="card">
   <h2>{{ tr("Permissions") }}</h2>
@@ -35,8 +43,10 @@
 {% if not person.is_admin %}
 <section class="card">
   <h2>{{ tr("Account") }}</h2>
-  <form method="post" action="{{ path }}/password">{{ token(csrf) }}<p class="hint">{{ tr("For somebody who forgot theirs. The old one stops working, and they're logged out everywhere.") }}</p>
-    <button class="quiet">{{ tr("Give them a new password") }}</button></form>
+  {% if not person.suspended %}
+  <form method="post" action="{{ path }}/password">{{ token(csrf) }}<p class="hint">{{ tr("For somebody who forgot theirs. The old one stops working right away, they're logged out everywhere, and you get a link with which they choose a new one.") }}</p>
+    <button class="quiet">{{ tr("Reset their password") }}</button></form>
+  {% endif %}
   <form method="post" action="{{ path }}/logout">{{ token(csrf) }}<button class="quiet">{{ tr("Log them out everywhere") }}</button></form>
   <form method="post" action="{{ path }}/suspend">{{ token(csrf) }}
     {% if person.suspended %}<button class="quiet" name="on" value="">{{ tr("End the suspension") }}</button>

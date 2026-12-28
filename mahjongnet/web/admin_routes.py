@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, Form, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import accounts, admin
+from .. import accounts, admin, urls
 from ..config import settings
 from ..db import get_db
 from ..lang import tr
 from ..models import Club, User
-from .deps import FORM, flash, render
+from .deps import FORM, flash, qr, render
 from .routes import admin as an_admin
 from .routes import go, nothing
 
@@ -44,8 +44,8 @@ def people(request: Request, q: str = "", show: str = "", page: int = PAGE, user
                   show=show if show in admin.SHOW else "", SHOW=admin.SHOW)
 
 
-def _person(request: Request, db: Session, user: User, person: User, password: str = ""):
-    response = render(request, "admin_person.html", user, tab="people", person=person, roles=admin.roles(db, [person])[person.id], password=password)
+def _person(request: Request, db: Session, user: User, person: User, link: str = ""):
+    response = render(request, "admin_person.html", user, tab="people", person=person, roles=admin.roles(db, [person])[person.id], link=link, code=qr(link) if link else "", RESET_DAYS=accounts.RESET_DAYS)
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -56,9 +56,9 @@ def person_page(request: Request, person: User = Depends(somebody), user: User =
 
 
 @router.post("/people/{name}/password", dependencies=FORM)
-def new_password(request: Request, person: User = Depends(somebody), user: User = Depends(an_admin), db: Session = Depends(get_db)):
-    """Shown once, on this page only."""
-    return _person(request, db, user, person, admin.new_password(db, user, person))
+def reset_password(request: Request, person: User = Depends(somebody), user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    """The link is shown once, on this page only."""
+    return _person(request, db, user, person, urls.reset(admin.reset_password(db, user, person)))
 
 
 @router.post("/people/{name}/{what}", dependencies=FORM)

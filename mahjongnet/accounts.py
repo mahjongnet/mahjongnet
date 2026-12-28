@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
+from itsdangerous import BadData, URLSafeTimedSerializer
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -138,6 +139,34 @@ def use_https(db: Session) -> None:
 def log_in(db: Session, name: str, password: str) -> User | None:
     user = find(db, name)
     return user if verify_password(password, user.password_hash if user else None) else None
+
+
+RESET_DAYS = 3                                                       # that a link to choose a new password works
+
+
+def _resets() -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(settings.secret, salt="mahjongnet-reset")
+
+
+def reset_password(db: Session, user: User) -> str:
+    """The old password stops working, and they're logged out everywhere. The code of a link with which they choose a new one.
+
+    It isn't kept anywhere. It's signed, and has the number of their session, which changes with each new password, link, suspension
+    and so on: so it works once, and only the latest."""
+    user.password_hash = None
+    user.session_version += 1
+    db.commit()
+    return _resets().dumps([user.id, user.session_version])
+
+
+def of_reset(db: Session, code: str) -> User | None:
+    """Whose link it is, if it still works."""
+    try:
+        number, version = _resets().loads(code, max_age=RESET_DAYS * 86400)
+    except (BadData, TypeError, ValueError):
+        return None
+    user = db.get(User, number)
+    return user if user and user.local and user.session_version == version and not user.suspended else None
 
 
 def set_password(db: Session, user: User, password: str) -> None:

@@ -33,6 +33,10 @@ def invitation(code: str) -> str:
     return f"{base()}/join/{code}"
 
 
+def reset(code: str) -> str:             # to choose a new password
+    return f"{base()}/reset/{code}"
+
+
 def instance_actor() -> str:             # (id)
     return f"{base()}/actor"
 

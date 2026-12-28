@@ -79,6 +79,9 @@ An admin of the server can change every game, tournament, club and profile on it
 those powers. They then stay on for an hour in that browser. Corrected hands say when an admin did it, and the server's log has the rest.
 Private messages stay private.
 
+Their admin page, `/admin/overview`, has the people, permissions, clubs and settings of the site. For somebody who forgot their password it makes a
+link, also as a QR code, with which they choose a new one. It works once, for three days.
+
 Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset-password NAME`.
 
 ## How it's organized

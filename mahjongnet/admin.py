@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 import re
-import secrets
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
@@ -33,7 +32,7 @@ WHAT = {
     "admin-on": later("made {name} an admin"), "admin-off": later("took {name}'s admin role away"),
     "clubs-on": later("let {name} start clubs"), "clubs-off": later("no longer lets {name} start clubs"),
     "suspended": later("suspended {name}"), "unsuspended": later("ended the suspension of {name}"),
-    "password": later("gave {name} a new password"), "logged-out": later("logged {name} out everywhere"),
+    "password": later("reset the password of {name}"), "logged-out": later("logged {name} out everywhere"),
     "profile": later("changed the profile of {name}"), "emptied": later("emptied the profile of {name}"),
     "deleted-club": later("deleted the club {name}"), "deleted-tournament": later("deleted the tournament {name}"),
     "deleted-game": later("deleted the casual game of {name}"),
@@ -127,12 +126,13 @@ def suspend(db: Session, by: User, user: User, on: bool) -> None:
     db.commit()
 
 
-def new_password(db: Session, by: User, user: User) -> str:
+def reset_password(db: Session, by: User, user: User) -> str:
+    """The code of a link with which they choose a new one."""
     _not_an_admin(user)
-    password = secrets.token_urlsafe(9)
+    if user.suspended:
+        raise ServiceError(tr("This account is suspended."))
     note(db, by, "password", user.username)
-    accounts.set_password(db, user, password)
-    return password
+    return accounts.reset_password(db, user)
 
 
 def log_out(db: Session, by: User, user: User) -> None:

@@ -162,6 +162,33 @@ def login(request: Request, username: str = Form(""), password: str = Form(""), 
     return go(safe_path(next))
 
 
+def _reset(request: Request, person: User | None, code: str, status: int = 200, **ctx):
+    """Without a person, the link doesn't work any more."""
+    response = render(request, "reset.html", None, status=status if person else 404, person=person, code=code, **ctx)
+    response.headers["Cache-Control"], response.headers["X-Robots-Tag"] = "no-store", "noindex"
+    return response
+
+
+@router.get("/reset/{code}")
+def reset_page(request: Request, code: str, db: Session = Depends(get_db)):
+    """Where somebody chooses a new password after an admin reset theirs. Opening it uses nothing up: apps do that to show a preview."""
+    return _reset(request, accounts.of_reset(db, code), code)
+
+
+@router.post("/reset/{code}", dependencies=FORM)
+def reset(request: Request, code: str, password: str = Form(""), db: Session = Depends(get_db)):
+    person = accounts.of_reset(db, code)
+    if person is None:
+        return _reset(request, None, code)
+    try:
+        accounts.set_password(db, person, password)
+    except ServiceError as e:
+        return _reset(request, person, code, e.status, error=e.message)
+    start_session(request, person)
+    flash(request, tr("Your new password is saved, and you're logged in."))
+    return go("/")
+
+
 @router.post("/logout", dependencies=FORM)
 def logout(request: Request):
     request.session.pop("uid", None)

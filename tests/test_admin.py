@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from mahjongnet import accounts
 from mahjongnet import admin as admins
 from mahjongnet.config import settings
 from mahjongnet.db import SessionLocal
@@ -222,7 +223,7 @@ def test_permissions(admin, browser):
     assert "let budi start clubs" in log and "made budi an admin" in log and "took budi&#39;s admin role away" in log
 
 
-def test_suspending_and_new_passwords(admin, browser):
+def test_suspending(admin, browser):
     budi = browser("budi")
     a_club(budi)
     budi.submit("/c/jakarta/invitations", kind="player", uses="1", days="7")
@@ -235,11 +236,6 @@ def test_suspending_and_new_passwords(admin, browser):
     assert "suspended" not in budi.submit("/login", username="budi", password="wrong one 99").text
     admin.submit("/admin/people/budi/suspend", on="")
     assert budi.submit("/login", username="budi", password="red dragon 13").status_code == 303
-    page = admin.submit("/admin/people/budi/password")
-    password = re.search(r'<strong class="address">([^<]+)</strong>', page.text)[1]
-    assert page.headers["cache-control"] == "no-store" and password not in admin.get("/admin/people/budi").text + admin.get("/admin/log").text
-    assert "Log in" in budi.get("/").text and budi.submit("/login", username="budi", password="red dragon 13").status_code == 403
-    assert budi.submit("/login", username="budi", password=password).status_code == 303
     admin.submit("/admin/people/budi/logout")
     assert "Log in" in budi.get("/").text
 
@@ -267,3 +263,40 @@ def test_site_settings(admin, browser):
     finally:
         for key, value in before.items():
             setattr(settings, key, value)
+
+
+def reset_link(admin):
+    page = admin.submit("/admin/people/budi/password")
+    assert page.status_code == 200 and page.headers["cache-control"] == "no-store" and 'class="segno"' in page.text
+    return re.search(r'data-copy="http://testserver(/reset/[^"]+)"', page.text)[1]
+
+
+def test_resetting_a_password(admin, browser, monkeypatch):
+    budi, phone = browser("budi"), browser()
+    turn_on(admin)
+    old, link = reset_link(admin), reset_link(admin)
+    assert "Log in" in budi.get("/").text and budi.submit("/login", username="budi", password="red dragon 13").status_code == 403
+    assert link not in admin.get("/admin/people/budi").text and "chosen a new one yet" in admin.get("/admin/people/budi").text
+    assert "reset the password of budi" in admin.get("/admin/log").text
+    for wrong in (old, link[:-9] + ("a" if link[-9] != "a" else "b") + link[-8:], "/reset/nonsense"):                  # only the latest, unchanged
+        assert phone.get(wrong).status_code == phone.submit(wrong, password="green dragon 14").status_code == 404
+    assert "@budi" in phone.get(link).text and phone.get(link).status_code == 200                       # looking doesn't use it up
+    assert phone.post(link, data={"password": "green dragon 14"}).status_code == 403
+    assert phone.submit(link, password="short").status_code == 400
+    assert phone.submit(link, password="green dragon 14").status_code == 303 and "you&#39;re logged in" in phone.get("/").text
+    assert phone.get(link).status_code == browser().submit(link, password="white dragon 15").status_code == 404
+    assert budi.submit("/login", username="budi", password="green dragon 14").status_code == 303
+    assert "chosen a new one yet" not in admin.get("/admin/people/budi").text
+
+
+def test_reset_links_end(admin, browser, monkeypatch):
+    budi = browser("budi")
+    turn_on(admin)
+    link = reset_link(admin)
+    admin.submit("/admin/people/budi/suspend", on="1")
+    assert budi.get(link).status_code == 404 and admin.submit("/admin/people/budi/password").status_code == 400
+    admin.submit("/admin/people/budi/suspend", on="")
+    link = reset_link(admin)
+    assert budi.get(link).status_code == 200
+    monkeypatch.setattr(accounts, "RESET_DAYS", -1)
+    assert budi.get(link).status_code == 404

@@ -3727,12 +3727,6 @@ msgstr "Semua yang punya akun bisa membuat klub"
 msgid "For questions and complaints. Everyone can see it at the bottom of each page."
 msgstr "Untuk pertanyaan dan keluhan. Semua orang bisa melihatnya di bagian bawah setiap halaman."
 
-msgid "For somebody who forgot theirs. The old one stops working, and they're logged out everywhere."
-msgstr "Untuk orang yang lupa kata sandinya. Yang lama tidak berlaku lagi, dan mereka dikeluarkan dari semua perangkat."
-
-msgid "Give them a new password"
-msgstr "Beri kata sandi baru"
-
 msgid "Here this week"
 msgstr "Hadir minggu ini"
 
@@ -3744,9 +3738,6 @@ msgstr "Di klub"
 
 msgid "Invite people who can start clubs"
 msgstr "Undang orang yang bisa membuat klub"
-
-msgid "It's only shown now. Give it to them safely, and ask them to change it in their settings."
-msgstr "Ini hanya ditampilkan sekarang. Berikan dengan aman, dan minta mereka menggantinya di pengaturan."
 
 msgid "Joined {day}"
 msgstr "Bergabung {day}"
@@ -3826,9 +3817,6 @@ msgstr "Cabut peran adminnya"
 msgid "The database takes {n} MB."
 msgstr "Basis data memakai {n} MB."
 
-msgid "The new password of {name}:"
-msgstr "Kata sandi baru {name}:"
-
 msgid "The site needs a name."
 msgstr "Situs memerlukan nama."
 
@@ -3883,9 +3871,6 @@ msgstr "mengosongkan profil {name}"
 msgid "ended the suspension of {name}"
 msgstr "mengakhiri penangguhan {name}"
 
-msgid "gave {name} a new password"
-msgstr "memberi {name} kata sandi baru"
-
 msgid "let {name} start clubs"
 msgstr "mengizinkan {name} membuat klub"
 
@@ -3915,3 +3900,42 @@ msgstr "{n} turnamen"
 
 msgid "{n} tournaments"
 msgstr "{n} turnamen"
+
+msgid "Choose a new password"
+msgstr "Pilih kata sandi baru"
+
+msgid "For {name}, whose username is @{username}."
+msgstr "Untuk {name}, dengan nama pengguna @{username}."
+
+msgid "Save and log in"
+msgstr "Simpan dan masuk"
+
+msgid "This link doesn't work any more. Ask the server's admin for a new one."
+msgstr "Tautan ini tidak berlaku lagi. Minta yang baru kepada admin server."
+
+msgid "reset the password of {name}"
+msgstr "mengatur ulang kata sandi {name}"
+
+msgid "A link for {name}"
+msgstr "Tautan untuk {name}"
+
+msgid "Send them this link, or let them scan the code. With it they choose a new password. It works once, for {n} days."
+msgstr "Kirim tautan ini, atau minta mereka memindai kodenya. Dengan itu mereka memilih kata sandi baru. Berlaku satu kali, selama {n} hari."
+
+msgid "Whoever has the link can use the account, so only give it to them. It's only shown now: if it gets lost, reset the password again."
+msgstr "Siapa pun yang punya tautan ini bisa memakai akunnya, jadi berikan hanya kepada mereka. Tautan ini hanya ditampilkan sekarang: jika hilang, atur ulang kata sandinya sekali lagi."
+
+msgid "Their password was reset, and they haven't chosen a new one yet."
+msgstr "Kata sandinya sudah diatur ulang, dan mereka belum memilih yang baru."
+
+msgid "For somebody who forgot theirs. The old one stops working right away, they're logged out everywhere, and you get a link with which they choose a new one."
+msgstr "Untuk orang yang lupa kata sandinya. Yang lama langsung tidak berlaku, mereka dikeluarkan dari semua perangkat, dan Anda mendapat tautan untuk memilih yang baru."
+
+msgid "Reset their password"
+msgstr "Atur ulang kata sandinya"
+
+msgid "Your new password is saved, and you're logged in."
+msgstr "Kata sandi baru Anda disimpan, dan Anda sudah masuk."
+
+msgid "Forgot your password? Ask the server's admin for a link to choose a new one."
+msgstr "Lupa kata sandi? Minta tautan kepada admin server untuk memilih yang baru."
