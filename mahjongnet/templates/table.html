@@ -64,14 +64,14 @@
   <section class="hand">
     <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
       {% if not why_not %}<button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result}|tojson|forceescape }}" aria-label="{{ tr("Edit hand {n}", n=number) }}">{{ pencil() }}{{ tr("Edit") }}</button>{% endif %}</div>
-    <p>{{ hand_text(hand.result, names) }}</p>
+    <p>{{ hand_text(hand.result, names, t.ruleset) }}</p>
     {{ scores_row(names, hand.changes) }}
     <details><summary>{{ tr("More") }}</summary>
       {{ hand_details(t.ruleset, hand.result, names) }}
       <p class="meta">{{ tr("Entered by {name}", name=hand.created_by) }}, <time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
       {% for c in hand.history|reverse %}
       <p class="meta">{{ tr("Corrected by {name}", name=c.who) }}, <time datetime="{{ c.at.isoformat() }}Z">{{ c.at|clock }}</time>.
-        {{ tr("Before: {what}", what=hand_text(c.before.result, names)|trim) }}{% if c.before.value %} · {{ c.before.value }}{% endif %}</p>
+        {{ tr("Before: {what}", what=hand_text(c.before.result, names, t.ruleset)|trim) }}{% if c.before.value %} · {{ c.before.value }}{% endif %}</p>
       {% endfor %}
       {% if not why_not %}
       <p class="row"><button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
@@ -86,7 +86,7 @@
   {% if table.removed %}
   <details class="more"><summary>{{ tr("Removed hands") }} ({{ table.removed|length }})</summary>
     {% for hand in table.removed %}
-    <p class="meta">{{ hand_text(hand.result, names) }}{% if hand.value %} · {{ hand.value }}{% endif %}. {{ tr("Removed by {name}", name=hand.history[-1].who) }},
+    <p class="meta">{{ hand_text(hand.result, names, t.ruleset) }}{% if hand.value %} · {{ hand.value }}{% endif %}. {{ tr("Removed by {name}", name=hand.history[-1].who) }},
       <time datetime="{{ hand.history[-1].at.isoformat() }}Z">{{ hand.history[-1].at|clock }}</time></p>
     {% endfor %}</details>
   {% endif %}

@@ -7,6 +7,8 @@ don't add up to nought.
 PB ORAMA's short and long documents differ on whether "No jokers" also counts with the higher values of patterns 8 to 16.
 Here it does, as in the short one.
 
+The words are theirs too: ZI-MO for a self-drawn win, HU for one on another player's tile, and CHI, PONG and KANG.
+
 Seats are numbers from 0 to 3, as in zung_jung.py. The deal passes after every hand here too.
 """
 
@@ -57,6 +59,7 @@ class Pattern:
     irregular: bool = False                                          # it isn't four sets and a pair
     win: Literal["", "self-draw", "discard"] = ""
     auto: bool = False                                               # it's added without being asked for
+    old: bool = False                                                # only in hands from before the form told the two dragons apart
 
     def worth(self, jokers: bool) -> int:
         return self.points if jokers or not self.clean else self.clean
@@ -78,12 +81,14 @@ _ALL = (
     Pattern("big-four-winds", 13, "Big four winds", 30, 40, apart=(2, 22, 23), triplets=4, winds=4, has="w"),
     Pattern("thirteen-orphans", 14, "Thirteen orphans", 30, 40, has="tdwh3", lacks="ms", irregular=True),
     Pattern("nine-gates", 15, "Nine gates", 30, 40, apart=(8,), sequences=2, triplets=1, has="tm", lacks="dwh3"),
-    Pattern("all-kongs", 16, "All kongs", 40, 50, apart=(2,), triplets=4),
-    Pattern("self-drawn", 17, "Self-drawn", 1, win="self-draw", auto=True),
+    Pattern("all-kongs", 16, "All KANG", 40, 50, apart=(2,), triplets=4),
+    Pattern("self-drawn", 17, "Self-drawn (ZI-MO)", 1, win="self-draw", auto=True),
     Pattern("closed-hand", 18, "Closed hand", 1, win="discard"),     # with a self-draw it's the next one
     Pattern("all-from-wall", 19, "Every tile from the wall", 3, apart=(17, 18), win="self-draw"),
     Pattern("red-dragon", 20, "Triplet of red dragons", 2, triplets=1, dragons=1, has="d"),
-    Pattern("other-dragon", 21, "Triplet of white or green dragons", 1, most=2, triplets=1, dragons=1, has="d"),
+    Pattern("white-dragon", 21, "Triplet of white dragons", 1, triplets=1, dragons=1, has="d"),
+    Pattern("green-dragon", 21, "Triplet of green dragons", 1, triplets=1, dragons=1, has="d"),
+    Pattern("other-dragon", 21, "Triplet of white or green dragons", 1, most=2, triplets=1, dragons=1, has="d", old=True),
     Pattern("table-wind", 22, "Triplet of the table's wind", 1, triplets=1, winds=1, has="w"),
     Pattern("seat-wind", 23, "Triplet of the winner's wind", 1, triplets=1, winds=1, has="w"),
     Pattern("pair-of-2-or-8", 24, "Pair of 2s or 8s", 1, has="m", pair="m"),
@@ -100,6 +105,7 @@ _ALL = (
     Pattern("no-flowers-or-honors", 35, "No flowers, winds or dragons", 2, lacks="fdwh"),
 )
 PATTERNS = {p.key: p for p in _ALL}
+DRAGONS = ("red-dragon", "white-dragon", "green-dragon", "other-dragon")
 JOKERS = ("joker", "joker-pair", "joker-triplet", "four-jokers")
 _NEVER = [{6, 9}, {12, 13}, {7, 14}, {27, 28}, {32, 33}]             # what the facts in the table don't rule out
 
@@ -109,6 +115,7 @@ _BESIDE = {"joker": {"joker-pair": 1}, "seat-flower": {"four-black-flowers": 1, 
 
 def _clash(a: Pattern, b: Pattern) -> bool:
     return (b.number in a.apart
+            or a.old and a is not b and a.number == b.number
             or {a.number, b.number} in _NEVER
             or a.sequences + b.triplets > 4
             or a.dragons + b.winds > 4
@@ -122,7 +129,10 @@ def _clash(a: Pattern, b: Pattern) -> bool:
 def _fits(chosen: Mapping[str, int]) -> bool:
     """Whether four sets are enough for all of them. static/orama.js does the same."""
     found = [PATTERNS[key] for key in chosen]
-    dragons = max(max((p.dragons for p in found), default=0), chosen.get("red-dragon", 0) + chosen.get("other-dragon", 0))
+    triplets = sum(chosen.get(key, 0) for key in DRAGONS)
+    if triplets > 2 and "small-three-dragons" in chosen:             # the third is the pair
+        return False
+    dragons = max(max((p.dragons for p in found), default=0), triplets)
     return max((p.sequences for p in found), default=0) + dragons + max((p.winds for p in found), default=0) <= 4
 
 
@@ -155,9 +165,9 @@ def evaluate(patterns: Mapping[str, int], self_draw: bool, options: Options = Op
         if not 1 <= times <= min([PATTERNS[key].most, *(n for other, n in _BESIDE.get(key, {}).items() if other in chosen)]):
             raise ScoreError(tr("{name} can't be counted {n} times.", name=name, n=times))
         if needs == "self-draw" and not self_draw:
-            raise ScoreError(tr("{name} needs a self-drawn win.", name=name))
+            raise ScoreError(tr("{name} only counts with ZI-MO.", name=name))
         if needs == "discard" and self_draw:
-            raise ScoreError(tr("{name} needs a win on another player's tile.", name=name))
+            raise ScoreError(tr("{name} only counts with HU.", name=name))
     found = [PATTERNS[key] for key in chosen]
     for i, a in enumerate(found):
         for b in found[i + 1:]:
@@ -201,7 +211,7 @@ def read(data: Mapping) -> dict:
             raise wrong
         kongs = [numbers(each, 2, 4) for each in data["kongs"]]
         if any(sum(each) > 4 for each in kongs):
-            raise ScoreError(tr("Nobody can have more than four kongs."))
+            raise ScoreError(tr("Nobody can have more than four KANG."))
         if any(map(any, kongs)):
             extras["kongs"] = kongs
     if data.get("fouls") is not None and any(fouls := numbers(data["fouls"], 4, MOST_FOULS)):
@@ -271,7 +281,7 @@ def for_page(options: Options) -> dict:
     """What a phone needs to work out a hand by itself: see static/orama.js."""
     return {
         "minimum": options.minimum, "most": MOST_POINTS, "times": [SELF_DRAW, DISCARD, OTHERS], "extra": [CLOSED_KONG, OPEN_KONG, FOUL],
-        "jokers": JOKERS,
+        "jokers": JOKERS, "triplets": DRAGONS,
         "patterns": {p.key: {
             "points": p.points, "clean": p.clean or p.points, "win": p.win, "auto": p.auto, "most": p.most,
             "sequences": p.sequences, "dragons": p.dragons, "winds": p.winds, "beside": _BESIDE.get(p.key, {}),

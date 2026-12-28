@@ -127,7 +127,7 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
         "texts": {
             "hand": tr("Hand {n}"), "correcting": tr("Edit hand {n}"), "value": tr("Hand value: {n}"),
             "limit": tr("Hand value: {n} (the limit)"), "draw": tr("Nobody pays anything.") if t.ruleset == "zung-jung" else tr("Nobody won"),
-            "foul": tr("Whoever makes a foul can't win that hand."), "kongs": tr("Nobody can have more than four kongs."),
+            "foul": tr("Whoever makes a foul can't win that hand."), "kongs": tr("Nobody can have more than four KANG."),
             "low": tr("A hand needs at least {n} points to win here."), "wrong": tr("A hand can't be worth {n} points."),
             "waiting": tr("Hand {n}: waiting to be sent"), "refused": tr("Hand {n} wasn't taken: {why}"),
             "remove": tr("Remove this hand? It stays in the history."), "drop": tr("Throw this hand away? It was never sent."),
@@ -144,8 +144,8 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "chombo": tr("Chombo: the hand is played again."), "again": tr("Hand {n}: another win on the same tile"),
             "fu": tr("A hand can't have {han} han and {fu} fu."),
             "dead": tr("Whoever has a dead hand can't win."), "noted": tr("Noted: {what}"), "gained": tr("Points from this: {what}"),
-            "unnoted": tr("Were there any kongs, penalties or dead hands? None are noted."), "differ": tr("Kongs noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."),
-            "extras": {"closed": tr("Concealed kongs"), "open": tr("Other kongs"), "fouls": tr("Penalties"), "dead": tr("Dead hand")},
+            "unnoted": tr("Were there any KANG, penalties or dead hands? None are noted."), "differ": tr("KANG noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."),
+            "extras": {"closed": tr("Concealed KANG"), "open": tr("Other KANG"), "fouls": tr("Penalties"), "dead": tr("Dead hand")},
             "offline": tr("Correcting a hand needs a connection. Try again in a moment."),
         },
     }

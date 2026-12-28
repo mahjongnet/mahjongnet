@@ -36,15 +36,15 @@ def hand(text, melds=(), flowers=""):
     ("123m 456m 789m 11p", ["234s"], "", "all-sequences pure-sequence no-joker no-flowers-or-honors", 9),
     ("555z 666z 77z 234m 99m", [], "", None, 0),
     ("555z 666z 77z J 234m 99m", [], "", "mixed-flush big-three-dragons closed-hand joker", 25),
-    ("555z 666z 234m 99m JJJ", [], "", "mixed-flush other-dragon:2 joker-triplet closed-hand", 26),      # not three sets of dragons
-    ("555z 666z 234m 789m JJ", [], "", "mixed-flush other-dragon:2 joker-pair closed-hand", 16),
-    ("555z 777z 6z J 234m 789m", [], "", "mixed-flush small-three-dragons red-dragon other-dragon joker closed-hand", 11),
+    ("555z 666z 234m 99m JJJ", [], "", "mixed-flush white-dragon green-dragon joker-triplet closed-hand", 26),      # not three sets of dragons
+    ("555z 666z 234m 789m JJ", [], "", "mixed-flush white-dragon green-dragon joker-pair closed-hand", 16),
+    ("555z 777z 6z J 234m 789m", [], "", "mixed-flush small-three-dragons red-dragon white-dragon joker closed-hand", 11),
     ("11m 222m 333m 444m JJJ", [], "", "all-triplets all-flush joker-triplet closed-hand no-flowers-or-honors", 41),
     ("111z 222z 333z 55z JJJ", [], "", "all-honors joker-triplet closed-hand", 41),
     ("111z 222z 333z 44z 234m", [], "", "mixed-flush small-four-winds no-joker closed-hand", 41),
     ("111z 222z 333z 444z 5z J", [], "", "all-honors big-four-winds joker closed-hand", 52),
     ("555z 66z 666z J 234m 99m J", [], "", None, 0),                                                    # five of a tile
-    ("555z 666z 6z 234m 678m J", [], "", "mixed-flush other-dragon:2 joker closed-hand", 7),             # the pair isn't the third dragon
+    ("555z 666z 6z 234m 678m J", [], "", "mixed-flush white-dragon green-dragon joker closed-hand", 7),             # the pair isn't the third dragon
     ("111m 999m 111p 99p JJJ", [], "", "all-triplets all-terminals joker-triplet closed-hand no-flowers-or-honors", 46),
     ("111z 111m", ["999p", "999s"], "", None, 0),
     ("111z 99m", ["999p", "999s", "111m"], "", "all-triplets mixed-terminals table-wind seat-wind no-joker", 10),
@@ -137,7 +137,7 @@ def test_every_hand_can_be_scored():
         if found is not None:
             assert orama.evaluate(found, given[3]) == found, given
             seen |= set(found)
-    assert set(orama.PATTERNS) - seen <= {"nine-gates", "thirteen-orphans", "all-kongs"}
+    assert set(orama.PATTERNS) - seen <= {"nine-gates", "thirteen-orphans", "all-kongs", "other-dragon"}
     assert slowest < 1
 
 

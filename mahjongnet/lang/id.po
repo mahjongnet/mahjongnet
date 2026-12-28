@@ -1565,11 +1565,11 @@ msgstr "13 Pusaka"
 msgid "Nine gates"
 msgstr "9 Pintu"
 
-msgid "All kongs"
+msgid "All KANG"
 msgstr "Semua Kuartet"
 
-msgid "Self-drawn"
-msgstr "Menang Sendiri (Zi-Mo)"
+msgid "Self-drawn (ZI-MO)"
+msgstr "Menang Sendiri (ZI-MO)"
 
 msgid "Closed hand"
 msgstr "Tangan Tertutup (selain ubin kemenangan)"
@@ -1637,8 +1637,8 @@ msgstr "Kelompok khusus"
 msgid "These patterns need more than four sets."
 msgstr "Pola-pola ini membutuhkan lebih dari empat kelompok."
 
-msgid "Nobody can have more than four kongs."
-msgstr "Tidak ada yang bisa punya lebih dari empat kuartet."
+msgid "Nobody can have more than four KANG."
+msgstr "Tidak ada yang bisa punya lebih dari empat KANG."
 
 msgid "Whoever makes a foul can't win that hand."
 msgstr "Pemain yang melanggar tidak bisa memenangkan permainan itu."
@@ -1646,11 +1646,11 @@ msgstr "Pemain yang melanggar tidak bisa memenangkan permainan itu."
 msgid "Hands won, then the fewest winning tiles discarded"
 msgstr "Jumlah kemenangan, lalu yang paling sedikit membuang ubin kemenangan"
 
-msgid "Concealed kongs"
-msgstr "Kuartet tertutup"
+msgid "Concealed KANG"
+msgstr "KANG tertutup"
 
-msgid "Other kongs"
-msgstr "Kuartet lainnya"
+msgid "Other KANG"
+msgstr "KANG lainnya"
 
 msgid "Fouls"
 msgstr "Pelanggaran"
@@ -1658,8 +1658,8 @@ msgstr "Pelanggaran"
 msgid "{n} each"
 msgstr "@ {n}"
 
-msgid "Where there are two numbers, the first is for a hand with jokers. A self-drawn win, jokers and flowers are already counted. Leave kongs out: they go below."
-msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. Menang sendiri, joker, dan bunga sudah dihitung. Kuartet diisi di bawah."
+msgid "Where there are two numbers, the first is for a hand with jokers. ZI-MO, jokers and flowers are already counted. Leave KANG out: they go at the top."
+msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. ZI-MO, joker, dan bunga sudah dihitung. Bonus KANG diisi di bagian atas."
 
 msgid "Points are won from the other players."
 msgstr "Poin dimenangkan dari pemain lain."
@@ -1688,8 +1688,8 @@ msgstr "Bunga hitam {n}"
 msgid "Not those that are jokers in this hand."
 msgstr "Kecuali bunga yang menjadi joker di tangan ini."
 
-msgid "The winner's kongs are counted from the tiles."
-msgstr "Kuartet pemenang dihitung dari ubinnya."
+msgid "The winner's KANG are counted from the tiles."
+msgstr "KANG pemenang dihitung dari ubinnya."
 
 # ---- Casual play
 msgid "Casual play"
@@ -2398,11 +2398,11 @@ msgstr "Ya, Bahasa Indonesia"
 msgid "How did they win?"
 msgstr "Bagaimana cara menangnya?"
 
-msgid "Tsumo: they drew the tile"
-msgstr "Tsumo: mengambil ubin sendiri"
+msgid "ZI-MO: they drew the tile"
+msgstr "ZI-MO: mengambil ubin sendiri"
 
-msgid "Or ron: who discarded the tile?"
-msgstr "Atau ron: siapa yang membuang ubinnya?"
+msgid "Or HU: who discarded the tile?"
+msgstr "Atau HU: siapa yang membuang ubinnya?"
 
 msgid "Jokers and flowers"
 msgstr "Joker dan bunga"
@@ -2626,8 +2626,8 @@ msgstr "Pemain dengan tangan mati tidak bisa menang."
 msgid "Add or change them"
 msgstr "Tambah atau ubah"
 
-msgid "Kong bonuses, penalties and dead hands"
-msgstr "Bonus kong, penalti, dan tangan mati"
+msgid "KANG bonuses, penalties and dead hands"
+msgstr "Bonus KANG, penalti, dan tangan mati"
 
 msgid "Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand."
 msgstr "Catat saat terjadi, atau di akhir permainan. Ponsel ini menyimpannya sampai tangan disimpan."
@@ -2635,8 +2635,8 @@ msgstr "Catat saat terjadi, atau di akhir permainan. Ponsel ini menyimpannya sam
 msgid "Dead hand"
 msgstr "Tangan mati"
 
-msgid "A concealed kong gives its player 6 at once and any other kong 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win."
-msgstr "Kong tertutup langsung memberi pemainnya 6 poin dan kong lain 3 poin, siapa pun yang menang. Poin ini tidak dihitung dalam nilai tangan yang menang. Penalti, misalnya karena menang palsu, memberi 5 poin kepada setiap pemain lain dan membuat tangannya mati. Pemain dengan tangan mati tetap bermain, tetapi tidak bisa menang."
+msgid "A concealed KANG gives its player 6 at once and any other KANG 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win."
+msgstr "KANG tertutup langsung memberi pemainnya 6 poin dan KANG lain 3 poin, siapa pun yang menang. Poin ini tidak dihitung dalam nilai tangan yang menang. Penalti, misalnya karena menang palsu, memberi 5 poin kepada setiap pemain lain dan membuat tangannya mati. Pemain dengan tangan mati tetap bermain, tetapi tidak bisa menang."
 
 msgid "Noted: {what}"
 msgstr "Tercatat: {what}"
@@ -2644,11 +2644,11 @@ msgstr "Tercatat: {what}"
 msgid "Points from this: {what}"
 msgstr "Poin dari ini: {what}"
 
-msgid "Were there any kongs, penalties or dead hands? None are noted."
-msgstr "Apakah ada kong, penalti, atau tangan mati? Belum ada yang dicatat."
+msgid "Were there any KANG, penalties or dead hands? None are noted."
+msgstr "Apakah ada KANG, penalti, atau tangan mati? Belum ada yang dicatat."
 
-msgid "Kongs noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."
-msgstr "Kong yang dicatat untuk pemenang: {n}. Di ubinnya: {m}. Hanya yang ada di ubin yang dihitung."
+msgid "KANG noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."
+msgstr "KANG yang dicatat untuk pemenang: {n}. Di ubinnya: {m}. Hanya yang ada di ubin yang dihitung."
 
 msgid "The joker is also in this hand as an ordinary tile."
 msgstr "Joker juga ada di tangan ini sebagai ubin biasa."
@@ -2886,3 +2886,39 @@ msgstr "{n} orang"
 
 msgid "{n} person"
 msgstr "{n} orang"
+
+msgid "Triplet of white dragons"
+msgstr "Trio Surat Putih"
+
+msgid "Triplet of green dragons"
+msgstr "Trio Surat Hijau"
+
+msgid "{name} only counts with ZI-MO."
+msgstr "{name} hanya berlaku dengan ZI-MO."
+
+msgid "{name} only counts with HU."
+msgstr "{name} hanya berlaku dengan HU."
+
+msgid "Nobody: a draw, the wall is empty"
+msgstr "Tidak ada: seri, dinding habis"
+
+msgid "CHI: open sequence"
+msgstr "CHI: deret urut terbuka"
+
+msgid "PONG: open triplet"
+msgstr "PONG: trio terbuka"
+
+msgid "Open KANG"
+msgstr "KANG terbuka"
+
+msgid "Tap the lowest tile of the CHI."
+msgstr "Ketuk ubin terkecil dari CHI itu."
+
+msgid "{name} won with ZI-MO"
+msgstr "{name} menang dengan ZI-MO"
+
+msgid "{name} won with HU on a tile from {other}"
+msgstr "{name} menang dengan HU dari ubin {other}"
+
+msgid "This hand only says that it had white or green dragons, not which. Change it if they were green."
+msgstr "Tangan ini hanya mencatat surat putih atau hijau, bukan yang mana. Ubah jika yang hijau."

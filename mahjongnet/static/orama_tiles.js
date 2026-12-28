@@ -2,7 +2,7 @@
 /* ORAMA 108 patterns from tiles, on the phone. The same as scoring/orama_tiles.py, which explains it: tests/test_orama_tiles.py
    compares them. A set's tile is null if it's only made of jokers. */
 const OramaTiles = (() => {
-  const HONOR = 27, DRAGON = 31, RED_DRAGON = 33, SUITS = [0, 9, 18], GATES = [3, 1, 1, 1, 1, 1, 1, 1, 3];
+  const HONOR = 27, DRAGON = 31, TRIPLETS = [[31, "white-dragon"], [32, "green-dragon"], [33, "red-dragon"]], SUITS = [0, 9, 18], GATES = [3, 1, 1, 1, 1, 1, 1, 1, 3];
   const end = i => i >= HONOR || i % 9 === 0 || i % 9 === 8;
   const inPart = (kind, n) => kind === "sequence" ? [n, n + 1, n + 2] : Array(kind === "pair" ? 2 : 3).fill(n);
   const sum = numbers => numbers.reduce((a, b) => a + b, 0);
@@ -83,11 +83,7 @@ const OramaTiles = (() => {
     const honors = found["all-honors"];
     if (sets.every(s => s.kind === "kong")) found["all-kongs"] = 1;
     else if (!runs.length && !honors && winds < 4) found["all-triplets"] = 1;
-    if (!honors && dragons < 3) {
-      const red = solid.has(RED_DRAGON) ? 1 : 0;
-      if (red) found["red-dragon"] = 1;
-      if (dragons - red) found["other-dragon"] = dragons - red;
-    }
+    if (!honors && dragons < 3) for (const [tile, key] of TRIPLETS) if (solid.has(tile)) found[key] = 1;
     if (!honors && winds < 4 && !found["small-four-winds"]) {
       if (solid.has(HONOR + table)) found["table-wind"] = 1;
       if (solid.has(HONOR + seat)) found["seat-wind"] = 1;

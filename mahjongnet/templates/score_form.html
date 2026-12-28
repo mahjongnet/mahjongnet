@@ -7,17 +7,17 @@
   <h2 id="score-title"></h2>
   {% if riichi %}<p id="again" class="flash" hidden>{{ tr("Somebody else won on the same tile. This is their hand.") }}</p>{% endif %}
   {% if orama %}
-  <div data-step="extras"><details class="more" id="notes"><summary>{{ tr("Kong bonuses, penalties and dead hands") }}</summary>
+  <div data-step="extras"><details class="more" id="notes"><summary>{{ tr("KANG bonuses, penalties and dead hands") }}</summary>
     <p class="hint">{{ tr("Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand.") }}</p>
-    <table class="extras"><thead><tr><th scope="col" id="extra-closed">{{ tr("Concealed kongs") }}</th><th scope="col" id="extra-open">{{ tr("Other kongs") }}</th>
+    <table class="extras"><thead><tr><th scope="col" id="extra-closed">{{ tr("Concealed KANG") }}</th><th scope="col" id="extra-open">{{ tr("Other KANG") }}</th>
       <th scope="col" id="extra-fouls">{{ tr("Penalties") }}</th><th scope="col" id="extra-dead">{{ tr("Dead hand") }}</th></tr></thead>
       <tbody>{% for name in names %}{% set seat = loop.index0 %}<tr><th colspan="4" id="extra-{{ seat }}">{{ player(seat, name) }}</th></tr><tr>
         {% for what, most in (("closed", 4), ("open", 4), ("fouls", 3)) %}
         <td><select data-extra="{{ what }}" data-seat="{{ seat }}" aria-labelledby="extra-{{ seat }} extra-{{ what }}">{% for n in range(most + 1) %}<option>{{ n }}</option>{% endfor %}</select></td>
         {% endfor %}
         <td><label class="tick"><input type="checkbox" data-dead="{{ seat }}" aria-labelledby="extra-{{ seat }} extra-dead"></label></td></tr>{% endfor %}</tbody></table>
-    <p class="hint">{{ tr("A concealed kong gives its player 6 at once and any other kong 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win.") }}</p>
-    <p class="hint" data-mode="tiles">{{ tr("The winner's kongs are counted from the tiles.") }}</p></details>
+    <p class="hint">{{ tr("A concealed KANG gives its player 6 at once and any other KANG 3, whoever wins. They don't count toward the points of a winning hand. A penalty, such as for calling a win that isn't one, gives 5 to each of the others and makes the hand dead. Whoever has a dead hand plays on, but can't win.") }}</p>
+    <p class="hint" data-mode="tiles">{{ tr("The winner's KANG are counted from the tiles.") }}</p></details>
     <p id="noted" class="flash" aria-live="polite" hidden></p></div>
   {% endif %}
   <fieldset data-step="winner"><legend>{{ tr("Who won?") }}</legend>
@@ -25,7 +25,7 @@
       {% for name in names %}
       <label class="pick"><input type="radio" name="winner" value="{{ loop.index0 }}"><span class="seat"><small data-wind="{{ loop.index0 }}"></small> {{ player(loop.index0, name) }}</span></label>
       {% endfor %}
-      <label class="pick wide"><input type="radio" name="winner" value="none"><span>{{ tr("Nobody: the wall ran out") }}</span></label>
+      <label class="pick wide"><input type="radio" name="winner" value="none"><span>{{ tr("Nobody: a draw, the wall is empty") if orama else tr("Nobody: the wall ran out") }}</span></label>
       {% if riichi %}<label class="pick wide"><input type="radio" name="winner" value="chombo"><span>{{ tr("Nobody: a chombo") }}</span></label>{% endif %}
     </div></fieldset>
   {% if riichi %}
@@ -41,8 +41,8 @@
   {% endif %}
   <fieldset data-step="how"><legend>{{ tr("How did they win?") if orama else tr("Where did the winning tile come from?") }}</legend>
     <div class="picks">
-      <label class="pick wide"><input type="radio" name="how" value="self"><span>{{ tr("Tsumo: they drew the tile") if orama else tr("The winner drew it") }}</span></label>
-      {% if orama %}<p class="hint wide">{{ tr("Or ron: who discarded the tile?") }}</p>{% endif %}
+      <label class="pick wide"><input type="radio" name="how" value="self"><span>{{ tr("ZI-MO: they drew the tile") if orama else tr("The winner drew it") }}</span></label>
+      {% if orama %}<p class="hint wide">{{ tr("Or HU: who discarded the tile?") }}</p>{% endif %}
       {% for name in names %}
       <label class="pick" data-seat="{{ loop.index0 }}"><input type="radio" name="how" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>
       {% endfor %}
@@ -115,12 +115,12 @@
       <div id="picked" class="tiles" aria-live="polite"></div>
       <div class="picks adding">
         <label class="pick wide"><input type="radio" name="add" value="tile" checked><span>{{ tr("Tiles in the hand") }}</span></label>
-        <label class="pick"><input type="radio" name="add" value="sequence"><span>{{ tr("Open sequence") }}</span></label>
-        <label class="pick"><input type="radio" name="add" value="triplet"><span>{{ tr("Open triplet") }}</span></label>
-        <label class="pick"><input type="radio" name="add" value="kong"><span>{{ tr("Open kong") }}</span></label>
-        <label class="pick"><input type="radio" name="add" value="closed"><span>{{ tr("Concealed kong") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="sequence"><span>{{ tr("CHI: open sequence") if orama else tr("Open sequence") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="triplet"><span>{{ tr("PONG: open triplet") if orama else tr("Open triplet") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="kong"><span>{{ tr("Open KANG") if orama else tr("Open kong") }}</span></label>
+        <label class="pick"><input type="radio" name="add" value="closed"><span>{{ tr("Concealed KANG") if orama else tr("Concealed kong") }}</span></label>
       </div>
-      <p class="hint" id="lowest" hidden>{{ tr("Tap the sequence's lowest tile.") }}</p>
+      <p class="hint" id="lowest" hidden>{{ tr("Tap the lowest tile of the CHI.") if orama else tr("Tap the sequence's lowest tile.") }}</p>
       <div class="palette" id="add-tiles">
         {% for i in TILES %}<button type="button" data-tile="{{ i }}">{{ tile(i) }}</button>{% endfor %}
         {% if orama %}<button type="button" data-tile="0j">{{ tile("0j") }}</button>{% endif %}
@@ -176,7 +176,8 @@
         {% for name in names %}<label class="pick" data-seat="{{ loop.index0 }}"><input type="radio" name="liable" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}
       </div></details>
     {% endif %}
-    {% if orama %}<p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the first is for a hand with jokers. A self-drawn win, jokers and flowers are already counted. Leave kongs out: they go below.") }}</p>{% endif %}</fieldset>
+    {% if orama %}<p class="hint" id="which-dragon" hidden>{{ tr("This hand only says that it had white or green dragons, not which. Change it if they were green.") }}</p>
+    <p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the first is for a hand with jokers. ZI-MO, jokers and flowers are already counted. Leave KANG out: they go at the top.") }}</p>{% endif %}</fieldset>
   {% if mcr %}
   <details class="more" data-step="extras"><summary>{{ tr("Fouls") }}</summary>
     <p class="hint">{{ tr("Each takes 10 points for each of the others. Calling a win with fewer than 8 points is one, and calling one with a hand that isn't complete is two.") }}</p>

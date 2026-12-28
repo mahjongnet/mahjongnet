@@ -38,7 +38,7 @@ def test_the_official_examples():
     assert orama.score(result) == (10, [80, 0, 0, 0])
     assert {"self-drawn", "no-joker"} < set(result["patterns"])
     # B wins on C's tile: 3 + 1 + 1 = 5, times 6. C has a concealed kong.
-    green = {"mixed-flush": 1, "other-dragon": 1, "joker": 1}
+    green = {"mixed-flush": 1, "green-dragon": 1, "joker": 1}
     assert score(1, 2, patterns=green) == (5, [5, 30, 0, 5])
     assert score(1, 2, patterns=green, kongs=[[0, 0], [0, 0], [1, 0], [0, 0]]) == (5, [5, 30, 6, 5])
 
@@ -86,7 +86,7 @@ def test_apart(a, b):
 
 @pytest.mark.parametrize("together", [
     ["table-wind", "seat-wind", "all-triplets", "mixed-flush"], ["all-sequences", "pure-sequence", "all-flush", "no-flowers-or-honors"],
-    ["all-honors", "big-four-winds"], ["all-honors", "seven-pairs"], ["small-three-dragons", "red-dragon", "other-dragon", "all-triplets"],
+    ["all-honors", "big-four-winds"], ["all-honors", "seven-pairs"], ["small-three-dragons", "red-dragon", "green-dragon", "all-triplets"], ["white-dragon", "green-dragon"],
     ["big-three-dragons", "seat-wind", "all-triplets"], ["joker-pair", "small-three-dragons"], ["four-black-flowers", "red-flower"],
     ["mixed-flush", "all-sequences"]])
 def test_together(together):
@@ -98,6 +98,29 @@ def test_too_many_sets():
         orama.evaluate({"pure-sequence": 1, "red-dragon": 1, "seat-wind": 1}, False)
     with pytest.raises(ScoreError, match="four sets"):
         orama.evaluate({"small-four-winds": 1, "red-dragon": 1, "other-dragon": 1}, False)
+
+
+def test_white_and_green_dragons():
+    """Hands from before they were told apart still count, and so do those that phones haven't sent yet."""
+    assert score(0, 1, patterns={"other-dragon": 2})[0] == score(0, 1, patterns={"white-dragon": 1, "green-dragon": 1})[0] == 4
+    for wrong in ({"other-dragon": 1, "white-dragon": 1}, {"white-dragon": 2}, {"small-three-dragons": 1, "red-dragon": 1, "white-dragon": 1, "green-dragon": 1}):
+        with pytest.raises(ScoreError):
+            score(0, 1, patterns=wrong)
+
+
+def test_words(browser):
+    """The words of PB ORAMA, and not those of other rules."""
+    import re
+    event = Event(browser, **ORAMA)
+    b, table = event.scorer(), event.table()
+    page = b.get(table).text
+    form = page[page.index('<form id="score"'):]
+    for word in ("ZI-MO", "Or HU", "CHI", "PONG", "KANG", "Triplet of white dragons", "Triplet of green dragons"):
+        assert word in form, word
+    text = re.sub(r"<[^>]+>|\{.*", " ", form)
+    assert not re.search(r"(?i)\b(tsumo|ron|kongs?|white or green dragons <)\b", text) and "data-times" not in form
+    send(b, table, winner=1, discarder=None, points=5)
+    assert "won with ZI-MO" in b.get(table).text
 
 
 def test_minimum():
@@ -190,12 +213,12 @@ def test_a_tournament(browser):
     b, table = event.scorer(), event.table()
     page = b.get(table).text
     assert "orama.js" in page and "zung_jung.js" not in page and "orama_tiles.js" in page and 'data-extra="closed"' in page
-    assert send(b, table, winner=1, discarder=2, patterns={"mixed-flush": 1, "other-dragon": 1, "joker": 1}).json() == {"value": 5, "changes": [5, 30, 0, 5]}
+    assert send(b, table, winner=1, discarder=2, patterns={"mixed-flush": 1, "green-dragon": 1, "joker": 1}).json() == {"value": 5, "changes": [5, 30, 0, 5]}
     assert send(b, table, 2, winner=None, kongs=[[1, 0], [0, 0], [0, 0], [0, 0]], fouls=[0, 0, 1, 0]).json() == {"value": 0, "changes": [11, 5, 0, 5]}
     assert send(b, table, 3, winner=0, discarder=1, tiles={}).status_code == 400
     assert points() == [16, 35, 0, 10]
     page = b.get(table).text
-    assert "Triplet of white or green dragons · 1" in page and "Concealed kongs · 1" in page and "Penalties · 1" in page
+    assert "Triplet of green dragons · 1" in page and "Concealed KANG · 1" in page and "won with HU on a tile from" in page and "Penalties · 1" in page
     hand = hands()[0]
     fixed = b.post(f"{table}/hands/{hand[0]}", json={"revision": hand[1], "winner": 1, "discarder": None, "points": 7}, headers={"x-mahjongnet": "1"})
     assert fixed.json() == {"value": 7, "changes": [0, 56, 0, 0]}

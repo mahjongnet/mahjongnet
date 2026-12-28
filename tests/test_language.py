@@ -55,7 +55,7 @@ def test_complete(code):
 def test_patterns_have_names_of_their_own(code):
     with lang.using(code):
         assert len({lang.tr(p.name) for p in zj.PATTERNS.values()}) == 44
-        assert len({lang.tr(p.name) for p in orama.PATTERNS.values()}) == 35
+        assert len({lang.tr(p.name) for p in orama.PATTERNS.values()}) == 37
         assert len({lang.tr(p.name) for p in mcr.PATTERNS.values()}) == 82
 
 

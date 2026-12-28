@@ -6,7 +6,9 @@ const Orama = {
   fits(rules, chosen) {
     if (Object.keys(chosen).some(key => Object.entries(rules.patterns[key].beside).some(([other, n]) => chosen[other] && chosen[key] > n))) return false;
     const most = what => Math.max(0, ...Object.keys(chosen).map(key => rules.patterns[key][what]));
-    return most("sequences") + Math.max(most("dragons"), (chosen["red-dragon"] || 0) + (chosen["other-dragon"] || 0)) + most("winds") <= 4;
+    const dragons = rules.triplets.reduce((sum, key) => sum + (chosen[key] || 0), 0);
+    if (dragons > 2 && chosen["small-three-dragons"]) return false;   // the third is the pair
+    return most("sequences") + Math.max(most("dragons"), dragons) + most("winds") <= 4;
   },
   allowed(rules, chosen, key, times = 1) {
     return !Object.keys(chosen).some(other => rules.patterns[key].clashes.includes(other)) && this.fits(rules, {...chosen, [key]: times});

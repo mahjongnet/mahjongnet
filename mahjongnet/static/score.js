@@ -187,6 +187,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   let before = "", answer = null;
   function choose(patterns) {
+    const either = orama && patterns["other-dragon"] || 0;           // from before the white and green ones had buttons of their own
+    if (either) patterns = {...patterns, "white-dragon": 1, ...(either > 1 && {"green-dragon": 1})};
+    if (orama) $("which-dragon").hidden = either !== 1;
     for (const box of form.querySelectorAll('input[name="pattern"]')) box.checked = box.value in patterns;
     for (const select of form.querySelectorAll("[data-times]")) select.value = patterns[select.dataset.times] || 0;
     if (zungJung) form.plain.checked = !Object.keys(patterns).length;
@@ -612,6 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch { /* never mind */ }
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
     if (zungJung) $("which-honors").hidden = true;
+    if (orama) $("which-dragon").hidden = true;
     $("score-error").hidden = true;
     if (orama) loadNotes();
     update();

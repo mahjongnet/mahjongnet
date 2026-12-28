@@ -131,9 +131,10 @@
 
 {% macro seat_names(seats, names) %}{% for n in seats %}{{ names[n] }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
 
-{% macro hand_text(result, names) %}
+{% macro hand_text(result, names, ruleset="") %}
 {% if result.chombo is defined %}{{ tr("Chombo by {name}", name=names[result.chombo]) }}
 {%- elif result.winner is none %}{{ tr("Nobody won") }}{% if result.tenpai is defined %}. {{ tr("Tenpai: {names}", names=seat_names(result.tenpai, names)) if result.tenpai else tr("Nobody was tenpai") }}{% endif %}
+{%- elif ruleset == "orama-108" %}{{ tr("{name} won with ZI-MO", name=names[result.winner]) if result.discarder is none else tr("{name} won with HU on a tile from {other}", name=names[result.winner], other=names[result.discarder]) }}
 {%- elif result.discarder is none %}{{ tr("{name} drew the winning tile", name=names[result.winner]) }}
 {%- else %}{{ tr("{name} won on a tile from {other}", name=names[result.winner], other=names[result.discarder]) }}
 {%- if result.responsible == "nobody" %}. {{ tr("Nobody is responsible") }}{% elif result.responsible != "discarder" %}. {{ tr("{name} is responsible", name=names[result.responsible]) }}
@@ -152,8 +153,8 @@
   {% if result.more %}<p>{{ tr("The next hand was won on the same tile.") }}</p>{% endif %}
   {% if result.kongs or result.fouls or result.dead %}
   <ul>{% for name in names %}{% set closed, opened = result.kongs[loop.index0] if result.kongs else (0, 0) %}
-    {% if closed %}<li>{{ name }}: {{ tr("Concealed kongs") }} · {{ closed }}</li>{% endif %}
-    {% if opened %}<li>{{ name }}: {{ tr("Other kongs") }} · {{ opened }}</li>{% endif %}
+    {% if closed %}<li>{{ name }}: {{ tr("Concealed KANG") }} · {{ closed }}</li>{% endif %}
+    {% if opened %}<li>{{ name }}: {{ tr("Other KANG") }} · {{ opened }}</li>{% endif %}
     {% if result.fouls and result.fouls[loop.index0] %}<li>{{ name }}: {{ tr("Penalties") if ruleset == "orama-108" else tr("Fouls") }} · {{ result.fouls[loop.index0] }}</li>{% endif %}
     {% if result.dead and result.dead[loop.index0] %}<li>{{ name }}: {{ tr("Dead hand") }}</li>{% endif %}{% endfor %}</ul>
   {% endif %}

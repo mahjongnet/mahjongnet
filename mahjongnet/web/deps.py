@@ -127,7 +127,7 @@ CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors")
 
 def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
     if ruleset == "orama-108":
-        return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto]) for name, numbers in orama.GROUPS.items()]
+        return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto and not p.old]) for name, numbers in orama.GROUPS.items()]
     if ruleset in ("mcr", "riichi"):
         return list(tournaments.RULES[ruleset].GROUPS.items())
     return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]

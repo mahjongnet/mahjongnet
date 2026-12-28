@@ -21,7 +21,7 @@ from . import orama, tiles
 from .tiles import DRAGON, ENDS, HONOR, NUMBER
 
 FLOWERS = [f"{n}{color}" for color in "rb" for n in range(1, 5)]
-RED_DRAGON = 33
+TRIPLETS = {31: "white-dragon", 32: "green-dragon", 33: "red-dragon"}
 GATES = [3, 1, 1, 1, 1, 1, 1, 1, 3]
 
 Part = tuple[str, int | None]                                        # a set's kind and (lowest) tile. None: only jokers
@@ -148,10 +148,7 @@ def _regular(sets: list[Part], pair: int | None, jokers: int, seat: int, table: 
     elif not runs and not honors and winds < 4:
         found["all-triplets"] = 1
     if not honors and dragons < 3:
-        if RED_DRAGON in solid:
-            found["red-dragon"] = 1
-        if others := dragons - (RED_DRAGON in solid):
-            found["other-dragon"] = others
+        found |= {key: 1 for tile, key in TRIPLETS.items() if tile in solid}
     if not honors and winds < 4 and "small-four-winds" not in found:
         if HONOR + table in solid:
             found["table-wind"] = 1
