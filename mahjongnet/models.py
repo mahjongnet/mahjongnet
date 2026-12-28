@@ -113,6 +113,7 @@ class Club(Base):
     private_key_pem: Mapped[str | None] = mapped_column(Text)
     preset: Mapped[dict | None] = mapped_column(JSON)                # the rules its next tournament starts with
     logo: Mapped[str] = mapped_column(default="")                    # changes whenever the picture does; empty without one
+    members_public: Mapped[bool] = mapped_column(default=False)      # who's only a member; who runs it always is
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 

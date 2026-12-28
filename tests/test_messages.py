@@ -87,7 +87,7 @@ def test_to_a_club(people, browser):
     sari.submit("/c/bogor/people", username="wei", role="referee")
     sari.submit("/c/bogor/people", username="rina", role="member")
     for b in (wei, rina):
-        assert b.get("/c/bogor/message").status_code == 403 and b.submit("/c/bogor/message", text="Hi").status_code == 403 and "Message to everyone" not in b.get("/c/bogor").text
+        assert b.get("/c/bogor/message").status_code == 403 and b.submit("/c/bogor/message", text="Hi").status_code == 403 and 'href="/c/bogor/message"' not in b.get("/c/bogor").text
     assert "Send to 2 people" in sari.get("/c/bogor/message").text
     for _ in range(2):                                               # tapped twice
         assert sari.submit("/c/bogor/message", text="No games on Friday").status_code == 303

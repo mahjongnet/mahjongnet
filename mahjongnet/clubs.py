@@ -52,9 +52,12 @@ def create(db: Session, user: User, name: str, title: str, description: str = ""
     return club
 
 
-def change(db: Session, club: Club, title: str, description: str) -> None:
+def change(db: Session, club: Club, title: str, description: str, members: str = "") -> None:
+    """`members`: who can see the list of them, "everyone" or "members". Without it that stays as it is."""
     for key, value in _texts(title, description).items():
         setattr(club, key, value)
+    if members in ("everyone", "members"):
+        club.members_public = members == "everyone"
     db.commit()
 
 
@@ -93,6 +96,11 @@ def signature(user: User, theirs: object) -> str:
 def belongs(club: Club, user: User | None) -> bool:
     """Whether they're a member, or more than that."""
     return user is not None and any(r.user_id == user.id for r in club.roles)
+
+
+def shows(club: Club, whose: Role, user: User | None) -> bool:
+    """Whether `user` can see that somebody has this role. Who runs a club is public; its members are if the club wants that."""
+    return whose.role in OFFICIALS or club.members_public or belongs(club, user) or user is not None and user.powers
 
 
 def set_role(db: Session, club: Club, name: str, kind: str) -> User:

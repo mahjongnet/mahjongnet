@@ -305,8 +305,7 @@ def person(request: Request, name: str, page: int = Query(1, ge=1, le=100_000), 
         raise nothing()
     if for_software(request):
         return ap(serialize.user_actor(found))
-    shown = clubs.ROLES if user else clubs.OFFICIALS                 # who's only a member is for people with an account
-    theirs = db.scalars(select(Club).where(Club.roles.any((Role.user_id == found.id) & Role.role.in_(shown))).order_by(func.lower(Club.title))).all()
+    theirs = [r.club for r in db.scalars(select(Role).join(Club).where(Role.user_id == found.id).order_by(func.lower(Club.title))) if clubs.shows(r.club, r, user)]
     current = db.scalars(select(Tournament).where(Tournament.finished_at.is_(None), Tournament.entries.any((Entry.user_id == found.id) & (Entry.kind != "waiting")))
                          .order_by(Tournament.date.desc(), Tournament.id.desc()).limit(50)).all()
     played, more = watching.history(db, found, page)
@@ -396,7 +395,10 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
     if for_software(request):
         return ap(serialize.club_actor(club))
     role = clubs.role(club, user)
-    return render(request, "club.html", user, club=club, role=role, open_games=casual.open_in(db, club) if role else [])
+    recent = (date.today() - timedelta(days=2)).isoformat()
+    current = [t for t in club.tournaments if not t.finished_at and (t.date >= recent or any(r.started_at and not r.closed_at for r in t.rounds))]
+    return render(request, "club.html", user, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
+                  members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [])
 
 
 @router.get("/c/{name}/leaderboard")
@@ -411,8 +413,8 @@ def club_settings(request: Request, club: Club = Depends(our_club), user: User =
 
 
 @router.post("/c/{name}/settings", dependencies=FORM)
-def change_club(request: Request, title: str = Form(""), description: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
-    clubs.change(db, club, title, description)
+def change_club(request: Request, title: str = Form(""), description: str = Form(""), members: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    clubs.change(db, club, title, description, members)
     flash(request, tr("Saved."))
     return go(club.path)
 

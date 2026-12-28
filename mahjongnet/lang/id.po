@@ -3948,3 +3948,18 @@ msgstr "Permainan Anda"
 
 msgid "{name}, no warranty"
 msgstr "{name}, tanpa jaminan"
+
+msgid "Who can see the list of members"
+msgstr "Siapa yang bisa melihat daftar anggota"
+
+msgid "Only the club's members"
+msgstr "Hanya anggota klub"
+
+msgid "Everyone, also without an account"
+msgstr "Semua orang, juga tanpa akun"
+
+msgid "Everyone can always see the organizers and referees."
+msgstr "Penyelenggara dan wasit selalu bisa dilihat semua orang."
+
+msgid "Only the club's members see this list."
+msgstr "Hanya anggota klub yang melihat daftar ini."

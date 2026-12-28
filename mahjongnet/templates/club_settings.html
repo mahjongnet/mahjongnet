@@ -8,6 +8,11 @@
   <label>{{ tr("Name of the club") }} <input name="title" value="{{ club.title }}" required maxlength="80"></label>
   <label>{{ tr("About the club (optional)") }} <textarea name="description" rows="3" maxlength="2000">{{ club.description }}</textarea>
     <span class="hint">{{ tr("Website addresses in it become links.") }}</span></label>
+  <fieldset><legend>{{ tr("Who can see the list of members") }}</legend>
+    {% for value, name in (("members", tr("Only the club's members")), ("everyone", tr("Everyone, also without an account"))) %}
+    <label class="choice"><input type="radio" name="members" value="{{ value }}"{% if (value == "everyone") == club.members_public %} checked{% endif %}> <span>{{ name }}</span></label>
+    {% endfor %}
+    <p class="hint">{{ tr("Everyone can always see the organizers and referees.") }}</p></fieldset>
   <button>{{ tr("Save") }}</button>
 </form>
 <form class="card" method="post" action="{{ club.path }}/logo" enctype="multipart/form-data" data-logo>{{ token(csrf) }}

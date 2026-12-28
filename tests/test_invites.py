@@ -192,6 +192,31 @@ def test_inviting_friends(budi, admin, browser, monkeypatch):
     assert browser().get(path).status_code == 404
 
 
+def test_who_sees_the_members(budi, browser):
+    sari, wasit, eve, visitor = browser(), browser(), browser(), browser()
+    join(sari, link(budi, "/c/jakarta", kind="player"), "sari")
+    join(wasit, link(budi, "/c/jakarta", kind="referee"), "wasit")
+    join(eve, friend_link(budi), "eve")
+
+    def seen():
+        """Who sees sari on the club's page, and the club on hers."""
+        for b in (budi, wasit, sari, eve, visitor):
+            page = b.get("/c/jakarta").text
+            assert 'href="/u/budi"' in page and 'href="/u/wasit"' in page and "Klub Jakarta" in b.get("/u/budi").text and "Klub Jakarta" in b.get("/u/wasit").text
+        listed = ["Members (1)" in b.get("/c/jakarta").text for b in (budi, wasit, sari, eve, visitor)]
+        assert listed == ["Klub Jakarta" in b.get("/u/sari").text for b in (budi, wasit, sari, eve, visitor)]
+        return listed
+    assert seen() == [True, True, True, False, False]                # unless the club wants it otherwise
+    assert "Only the club&#39;s members see this list." in sari.get("/c/jakarta").text
+    assert sari.submit("/c/jakarta/settings", title="Klub Jakarta", members="everyone").status_code == 403
+    budi.submit("/c/jakarta/settings", title="Klub Jakarta", members="everyone")
+    assert seen() == [True] * 5 and "see this list" not in sari.get("/c/jakarta").text
+    budi.submit("/c/jakarta/settings", title="Klub Jakarta", members="nonsense")
+    assert seen() == [True] * 5
+    budi.submit("/c/jakarta/settings", title="Klub Jakarta", members="members")
+    assert seen() == [True, True, True, False, False]
+
+
 def test_members_invite_members(budi, browser, monkeypatch):
     sari, wei, eve = browser(), browser(), browser()
     join(sari, link(budi, "/c/jakarta", kind="player"), "sari")

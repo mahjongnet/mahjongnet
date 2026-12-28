@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 log = logging.getLogger("uvicorn.error")
 
 
@@ -180,8 +180,13 @@ def _add_admin(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
+def _add_public_members(conn) -> None:
+    conn.exec_driver_sql("ALTER TABLE clubs ADD COLUMN members_public BOOLEAN NOT NULL DEFAULT 0")
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
-                                    8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin}
+                                    8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
+                                    15: _add_public_members}
 
 
 class Base(DeclarativeBase):

@@ -1,29 +1,36 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, logo, tournament_list %}
+{% from "macros.html" import avatar, logo, tournament_list, way %}
 {% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
-<p class="address">{{ club.address }}</p></div></div>
+<div class="under"><span class="address">{{ club.address }}</span>
+  {% if role == "organizer" %}<a href="{{ club.path }}/settings">{{ way("settings") }}{{ tr("Club settings") }}</a>{% endif %}</div></div></div>
 {% if club.description %}<p class="lines">{{ club.description|linked }}</p>{% endif %}
-{% if user %}
-<p class="actions">{% if role == "organizer" %}<a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>{% endif %}
-  <a class="button{% if role == "organizer" %} quiet{% endif %}" href="/play/new?club={{ club.name }}">{{ tr("Casual play") }}</a>
-  {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>{% endif %}
-  {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/message">{{ tr("Message to everyone") }}</a>
-  <a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a>{% endif %}</p>
-{% endif %}
-<p><a class="button quiet" href="{{ club.path }}/leaderboard">{{ tr("Leaderboard") }}</a></p>
-<h2>{{ tr("Tournaments") }}</h2>
-{% if club.tournaments %}{{ tournament_list(club.tournaments, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+<nav class="ways" aria-label="{{ tr("Where to go") }}">
+  {% if role == "organizer" %}<a class="button first" href="{{ club.path }}/new">{{ way("event") }}{{ tr("New tournament") }}</a>{% endif %}
+  {% if user %}<a class="button {{ "quiet" if role == "organizer" else "first" }}" href="/play/new?club={{ club.name }}">{{ way("open") }}{{ tr("Open a table") }}</a>{% endif %}
+  <a class="button quiet" href="{{ club.path }}/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
+  {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
+  {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/message">{{ way("message") }}{{ tr("Send a message") }}</a>{% endif %}
+</nav>
 {% if open_games %}
-<h2>{{ tr("Casual tables still open") }}</h2>
+<details class="more"><summary>{{ tr("Casual tables still open") }} ({{ open_games|length }})</summary>
 <p class="hint">{{ tr("If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list.") }}</p>
 <ul class="list">
   {% for g in open_games %}
   <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
     <span class="meta">{{ RULESETS[g.ruleset] }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at.date().isoformat()|day }} · {{ tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
   {% endfor %}
-</ul>
+</ul></details>
+{% endif %}
+{% if current or not past %}
+<h2>{{ tr("Tournaments") }}</h2>
+{% if current %}{{ tournament_list(current, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% endif %}
+{% if past %}
+<h2>{{ tr("Past tournaments") }}</h2>
+{{ tournament_list(past[:3], false) }}
+{% if past|length > 3 %}<details class="more"><summary>{{ tr("Older") }} ({{ past|length - 3 }})</summary>{{ tournament_list(past[3:], false) }}</details>{% endif %}
 {% endif %}
 <h2>{{ tr("Who runs it") }}</h2>
 <ul class="list">
@@ -31,11 +38,11 @@
   <li><a class="with-logo" href="{{ r.user.path }}">{{ avatar(r.user) }}<strong>{{ r.user.label }}</strong></a> <span class="mark">{{ tr(ROLES[r.role]) }}</span></li>
   {% endfor %}
 </ul>
-{% set members = club.roles|rejectattr("role", "in", OFFICIALS)|list %}
-{% if user and members %}
-<h2>{{ tr("Members ({n})", n=members|length) }}</h2>
-<ul class="list">
-  {% for r in members %}<li><a class="with-logo" href="{{ r.user.path }}">{{ avatar(r.user) }}<span><strong>{{ r.user.label }}</strong> <span class="meta">@{{ r.user.username }}</span></span></a></li>{% endfor %}
-</ul>
+{% if members %}
+<details class="more"{% if members|length <= 12 %} open{% endif %}><summary>{{ tr("Members ({n})", n=members|length) }}</summary>
+{% if not club.members_public %}<p class="hint">{{ tr("Only the club's members see this list.") }}</p>{% endif %}
+<ul class="members">
+  {% for r in members %}<li><a class="with-logo" href="{{ r.user.path }}" title="@{{ r.user.username }}">{{ avatar(r.user) }}<span>{{ r.user.label }}</span></a></li>{% endfor %}
+</ul></details>
 {% endif %}
 {% endblock %}
