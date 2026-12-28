@@ -212,6 +212,18 @@
 </table>
 {% endmacro %}
 
+{# The time that's left in a round. static/site.js counts it down. #}
+{% macro clock(r) %}
+{% if r and not r.closed_at and r.seconds_left is not none %}
+<p class="clock{% if not r.clock_ends %} still{% endif %}" role="timer" {% if r.clock_ends %}data-ends="{{ r.clock_ends.isoformat() }}Z"{% else %}data-left="{{ r.clock_left }}"{% endif %}>
+  <strong>{{ r.seconds_left|countdown }}</strong> <span data-over{% if r.seconds_left %} hidden{% endif %}>{{ tr("Time's up") }}</span>
+  {% if not r.clock_ends and r.seconds_left %}<span class="meta">{{ tr("The clock isn't running") }}</span>{% endif %}</p>
+{% endif %}
+{% endmacro %}
+
+{# A bell when the time is up. It's hidden while there's no clock. #}
+{% macro bell() %}<button type="button" class="small quiet" data-bell aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/></svg>{{ tr("Sound when time's up") }}</button>{% endmacro %}
+
 {# Which club a casual game belongs to. `chosen`: its name, "" for none, or none if they have to say. #}
 {% macro club_choice(clubs, chosen) %}
 <fieldset><legend>{{ tr("Which club is it for?") }}</legend>

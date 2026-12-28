@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros.html" import bell, clock %}
+{# For a TV or a projector. static/screen.js shows one part after another, as large as they fit. #}
+{% block title %}{{ tr("Big screen") }} · {{ t.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("screen.js") }}" defer></script>{% endblock %}
+{% set big_screen = true %}
+{% block content %}
+{% set r = t.open_round %}
+{% set match = t.ranking.ranking in ("square-root", "table-points") %}
+<div class="stage" data-live="screen" data-stamp="{{ stamp(t) }}">
+  <div class="now">
+    <div><h1>{{ t.name }}</h1>
+      <p>{% if t.finished_at %}{{ tr("The tournament is over") }}
+        {%- elif r %}{{ tr("Round {n} of {all}", n=r.number, all=[t.rounds_planned, r.number]|max) }}
+        {%- elif t.started %}{{ tr("Round {n} is over", n=t.started[-1].number) }}
+        {%- else %}{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %}{% endif %}</p></div>
+    {{ clock(r) }}
+    <div class="follow" aria-hidden="true">{{ qr|safe }}<span>{{ tr("Follow it on your phone") }}</span></div>
+  </div>
+  {% if r %}
+  <section data-view="seats"><h2>{{ tr("Seating") }} <small data-pages></small></h2>
+    <div class="fits" data-width="15">
+      {% for table in r.tables %}{% set game = r.game_tables[loop.index0] %}
+      <div class="table"><h3>{{ tr("Table {n}", n=table[0].table) }} <span class="mark{% if game.done %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.played, all=t.hands) }}</span></h3>
+        <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span>{{ seat.entry.name }}</span></li>{% endfor %}</ol></div>
+      {% endfor %}
+    </div>
+    <p>{{ tr("The winds are for the first hand.") }}{% if r.sitting_out %} {{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}{% endif %}</p>
+  </section>
+  {% endif %}
+  {% if t.started|length > 1 or t.started and (not r or r.game_tables|selectattr("hands")|list) %}
+  <section data-view="board"><h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }} <small data-pages></small></h2>
+    <ol class="fits down" data-width="20">
+      {% for s in board %}<li><span class="rank">{{ s.rank }}</span> <span>{{ s.player.name }}</span>
+        {% if match %}<strong>{{ ranked(s.points, t.ranking.ranking) }}</strong>{% endif %}
+        <{{ "span" if match else "strong" }} class="raw">{{ (s.points if t.ranking.ranking == "uma" else s.raw)|round|int|signed }}</{{ "span" if match else "strong" }}></li>{% endfor %}
+    </ol>
+  </section>
+  {% elif not t.started %}
+  {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
+  <section data-view="players"><h2>{{ tr("Players") }} ({{ playing|length }}) <small data-pages></small></h2>
+    <ol class="fits down" data-width="14">{% for e in playing %}<li><span class="rank">{{ e.number }}</span> <span>{{ e.name }}</span></li>{% endfor %}</ol>
+  </section>
+  {% endif %}
+</div>
+<p id="cut-off" class="flash warn" role="status" hidden>{{ tr("No connection. This shows what was known last, and the clock keeps running.") }}</p>
+<div class="controls" role="group" aria-label="{{ tr("Big screen") }}">
+  <button type="button" class="small quiet" data-show="all" aria-pressed="true">{{ tr("Take turns") }}</button>
+  <button type="button" class="small quiet" data-show="seats" aria-pressed="false">{{ tr("Seating") }}</button>
+  <button type="button" class="small quiet" data-show="board" aria-pressed="false">{{ tr("Leaderboard") }}</button>
+  {{ bell() }}
+  <button type="button" class="small quiet" data-full hidden>{{ tr("Full screen") }}</button>
+  <a class="button small quiet" href="{{ t.path }}">{{ tr("Leave the big screen") }}</a>
+</div>
+{% endblock %}

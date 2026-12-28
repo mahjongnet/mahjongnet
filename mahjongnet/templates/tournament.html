@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import logo, token, status, leaderboard %}
+{% from "macros.html" import clock, logo, token, status, leaderboard %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.club.path }}">{{ logo(t.club, 28) }}{{ t.club.title }}</a></p>
@@ -34,6 +34,7 @@
 {% if role == "organizer" %}
 <p class="actions"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
   <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
+  <a class="button quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>
   <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a>
   <a class="button quiet" href="{{ t.club.path }}/new?copy={{ t.id }}">{{ tr("Make another like it") }}</a></p>
 {% if t.finished_at %}
@@ -64,10 +65,11 @@
 {% endif %}
 {% if t.started %}
 <div data-live="board" data-stamp="{{ stamp(t) }}">
+{{ clock(t.open_round) }}
 <h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
 {{ leaderboard(t, board) }}
 {% if t.open_round %}<p class="hint">{{ tr("Round {n} is being played, so these places can still change. This page updates by itself.", n=t.open_round.number) }}</p>{% endif %}
-<p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a> · <a href="{{ t.path }}/changes">{{ tr("Change log") }}</a></p>
+<p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a> · <a href="{{ t.path }}/changes">{{ tr("Change log") }}</a> · <a href="{{ t.path }}/screen">{{ tr("Big screen") }}</a></p>
 <h2>{{ tr("Rounds") }}</h2>
 <ul class="list">
   {% for r in t.started|reverse %}

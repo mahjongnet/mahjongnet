@@ -257,11 +257,18 @@ class Round(Base):
     seating: Mapped[str]                                             # how it was drawn
     started_at: Mapped[datetime | None]                              # until then only officials see it
     closed_at: Mapped[datetime | None]                               # from then on only officials change its scores
+    clock_left: Mapped[int | None]                                   # seconds, while the clock isn't running
+    clock_ends: Mapped[datetime | None]                              # when it runs out, while it's running. Without both there's no clock
 
     tournament: Mapped[Tournament] = relationship(back_populates="rounds")
     seats: Mapped[list[Seat]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="Seat.table, Seat.seat")
     game_tables: Mapped[list[GameTable]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="GameTable.number")
     penalties: Mapped[list[Penalty]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="Penalty.id")
+
+    @property
+    def seconds_left(self) -> int | None:
+        """On the clock, or none if there isn't one."""
+        return self.clock_left if self.clock_ends is None else max(0, round((self.clock_ends - utcnow()).total_seconds()))
 
     @property
     def tables(self) -> list[list[Seat]]:

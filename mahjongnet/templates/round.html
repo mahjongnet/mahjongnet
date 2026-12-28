@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import bell, clock, token %}
 {% block title %}{{ tr("Round {n}", n=r.number) }} · {{ t.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
@@ -15,6 +15,26 @@
 <form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start round {n}", n=r.number) }}</button></form>
 {% endif %}
 {% if r.started_at %}
+<div data-live="clock">
+  {% if not r.closed_at %}
+  {{ clock(r) }}
+  {% if role %}
+  {% if r.seconds_left is not none %}
+  <form method="post" action="{{ t.path }}/round/{{ r.number }}/clock" class="actions">{{ token(csrf) }}
+    {% if not r.clock_ends %}<button class="small" name="action" value="start"{% if not r.seconds_left %} disabled{% endif %}>{{ tr("Start the clock") }}</button>
+    {% elif r.seconds_left %}<button class="small" name="action" value="pause">{{ tr("Pause the clock") }}</button>{% endif %}
+    <button class="small quiet" name="action" value="less"{% if not r.seconds_left %} disabled{% endif %}>{{ tr("−{n} minutes", n=CLOCK_STEP) }}</button>
+    <button class="small quiet" name="action" value="more">{{ tr("+{n} minutes", n=CLOCK_STEP) }}</button></form>
+  {% endif %}
+  <details class="more"><summary>{{ tr("Set another time") if r.seconds_left is not none else tr("Add a clock") }}</summary>
+    <form method="post" action="{{ t.path }}/round/{{ r.number }}/clock" class="row set-clock">{{ token(csrf) }}
+      <label>{{ tr("Minutes") }} <input type="number" name="minutes" min="1" max="{{ NUMBERS.minutes[1] }}" value="{{ t.minutes or "" }}" required inputmode="numeric"></label>
+      <button class="quiet" name="action" value="set">{{ tr("Set the clock") }}</button>
+      {% if r.seconds_left is not none %}<button class="plain" name="action" value="remove" formnovalidate>{{ tr("Remove the clock") }}</button>{% endif %}</form></details>
+  {% endif %}
+  {% endif %}
+</div>
+<p class="actions">{% if not r.closed_at %}{{ bell() }}{% endif %}{% if role %}<a class="button small quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>{% endif %}</p>
 <div data-live="tables" data-stamp="{{ stamp(t) }}">
 {% endif %}
 <div class="tables">

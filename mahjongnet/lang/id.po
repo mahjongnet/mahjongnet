@@ -4321,3 +4321,69 @@ msgstr "Lima merah tidak mungkin sebanyak itu: hanya satu angka 5 dari setiap je
 
 msgid "This game is played without red fives."
 msgstr "Permainan ini tidak memakai lima merah."
+
+msgid "+{n} minutes"
+msgstr "+{n} menit"
+
+msgid "−{n} minutes"
+msgstr "−{n} menit"
+
+msgid "Add a clock"
+msgstr "Tambah jam hitung mundur"
+
+msgid "Big screen"
+msgstr "Layar besar"
+
+msgid "Follow it on your phone"
+msgstr "Ikuti di ponsel Anda"
+
+msgid "Full screen"
+msgstr "Layar penuh"
+
+msgid "Leave the big screen"
+msgstr "Keluar dari layar besar"
+
+msgid "Minutes"
+msgstr "Menit"
+
+msgid "No connection. This shows what was known last, and the clock keeps running."
+msgstr "Tidak ada koneksi. Yang tampil adalah data terakhir, dan jam tetap berjalan."
+
+msgid "Pause the clock"
+msgstr "Jeda jam"
+
+msgid "Remove the clock"
+msgstr "Hapus jam"
+
+msgid "Round {n} is over"
+msgstr "Babak {n} sudah selesai"
+
+msgid "Set another time"
+msgstr "Atur waktu lain"
+
+msgid "Set the clock"
+msgstr "Atur jam"
+
+msgid "Sound when time's up"
+msgstr "Bunyi saat waktu habis"
+
+msgid "Start the clock"
+msgstr "Jalankan jam"
+
+msgid "Take turns"
+msgstr "Bergantian"
+
+msgid "The clock isn't running"
+msgstr "Jam sedang tidak berjalan"
+
+msgid "The tournament is over"
+msgstr "Turnamen sudah selesai"
+
+msgid "This round has no clock yet. Set its time first."
+msgstr "Babak ini belum punya jam. Atur waktunya dulu."
+
+msgid "This round isn't being played any more."
+msgstr "Babak ini sudah tidak dimainkan."
+
+msgid "Time's up"
+msgstr "Waktu habis"

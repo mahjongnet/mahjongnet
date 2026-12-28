@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
+{% from "macros.html" import clock, patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -19,6 +19,7 @@
   <p>{{ tr("Hands played: {n} of {all}", n=state.deals, all=t.hands) }}
     {% if r.closed_at %}<span class="mark">{{ tr("Round closed") }}</span>{% elif table.done %}<span class="mark live">{{ tr("Finished") }}</span>{% endif %}
     {% if table.scorer %}<span class="meta">{{ tr("Scores entered by {name}", name=table.scorer.name) }}</span>{% endif %}</p>
+  {{ clock(r) }}
   {% if not table.done %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
     {% for s in seats %}

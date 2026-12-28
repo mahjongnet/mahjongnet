@@ -344,3 +344,57 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .sheet .suits div { margin: .6rem 0; }
 .sheet dd { margin: .25rem 0 0; }
 .beside summary { font-size: .875rem; }
+
+/* The time that's left in a round. */
+.clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; margin: .5rem 0; }
+.clock strong { font-size: 2.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.clock.still strong { color: var(--faint); }
+.clock [data-over] { font-weight: 700; }
+.clock:is(.low, .over) :is(strong, [data-over]) { color: var(--danger); }
+.set-clock { align-items: end; }
+.set-clock input { max-width: 8rem; }
+[data-bell][aria-pressed=true], .controls [aria-pressed=true] { background: var(--link); color: var(--link-ink); }
+
+/* The big screen: everything in one view, sized after the screen. */
+.screen { height: 100vh; overflow: hidden; font-size: clamp(.8rem, min(1.5vw, 2.6vh), 3rem); }
+.screen > :not(main) { display: none !important; }
+.screen main { max-width: none; height: 100%; padding: 1.2em 2em; }
+.screen main > .flash:not(#cut-off) { display: none; }
+.stage { display: flex; flex-direction: column; height: 100%; }
+.stage .now { display: flex; align-items: center; justify-content: space-between; gap: 2em; }
+.stage .now > :first-child { flex: 1; min-width: 0; }
+.stage h1 { font-size: 2em; margin: 0; }
+.stage .now p { margin: 0; font-size: 1.3em; }
+.stage .clock { justify-content: center; text-align: center; }
+.stage .now .clock { font-size: 1.2em; }
+.stage .clock strong { font-size: 5.5em; line-height: 1; }
+.stage .clock > span { flex-basis: 100%; font-size: 1em; }
+.stage .follow { flex: 1; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: .8em; color: var(--faint); text-align: right; }
+.stage .follow svg { width: 6em; height: 6em; flex: none; border-radius: .3em; }
+.stage section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stage h2 { font-size: 1.5em; margin: .8em 0 .5em; }
+.stage h2 small { color: var(--faint); font-weight: 400; }
+.stage section > p { margin: .8em 0 0; color: var(--faint); }
+.fits { flex: 1; min-height: 0; overflow: hidden; display: grid; gap: .6em 1em; grid-auto-rows: max-content; align-content: start; list-style: none; margin: 0; padding: 0; }
+.fits.down { gap: 0 2em; }
+.fits .table { border-radius: .5em; }
+.fits .table h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: .3em .8em; background: var(--wash); font-size: 1em; white-space: nowrap; }
+.fits .mark { font-size: .7em; }
+.fits .table ol { padding: .1em .8em; }
+.fits .table li { grid-template-columns: 4em minmax(0, 1fr); padding: .2em 0; font-size: 1em; }
+.fits .wind { font-size: .8em; }
+.fits li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fits.down > li { display: flex; align-items: baseline; gap: .8em; padding: .25em 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.fits.down > li > :nth-child(2) { flex: 1; }
+.fits .rank { min-width: 1.6em; font-weight: 700; color: var(--link); text-align: right; }
+.fits .raw:is(span) { min-width: 4em; color: var(--faint); text-align: right; }
+.controls { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .5rem; font-size: 1rem;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; transition: opacity .4s; }
+.idle { cursor: none; }
+.idle .controls:not(:has(:focus-visible)) { opacity: 0; }
+#cut-off { position: fixed; left: 1rem; bottom: 1rem; margin: 0; font-size: 1rem; }
+@media (max-width: 40rem) {
+  .stage .follow { display: none; }
+  .stage .clock strong { font-size: 3em; }
+  .stage .now { gap: 1em; }
+}

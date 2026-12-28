@@ -61,6 +61,7 @@ USUAL = {"zung-jung": {"hands": "8", "minutes": "60"}, "mcr": {"hands": "16", "m
 OPTIONAL = ("minutes", "places")
 DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
 MOST_PLAYERS = 400
+CLOCK_STEP = 5                                                      # minutes that a button adds to a round's clock, or takes off it
 
 
 # ---- the rules ------------------------------------------------------------------------------------
@@ -466,8 +467,37 @@ def start(db: Session, t: Tournament, number: int) -> Round:
     check_not_finished(t)
     r.started_at = utcnow()
     r.game_tables = [GameTable(number=n) for n in range(1, len(r.tables) + 1)]
+    r.clock_left = t.minutes and t.minutes * 60                      # it's started by itself, once everyone has found their table
     db.commit()
     return r
+
+
+def set_clock(db: Session, t: Tournament, number: int, action: str, minutes: str = "") -> None:
+    """`action`: "start", "pause", "more" or "less" (CLOCK_STEP minutes), "set" (to `minutes`), or "remove"."""
+    r = t.open_round
+    if r is None or r.number != number:
+        raise ServiceError(tr("This round isn't being played any more."), 409)
+    left, running, most = r.seconds_left, r.clock_ends is not None, NUMBERS["minutes"][1]
+    if action == "remove":
+        r.clock_left = r.clock_ends = None
+        db.commit()
+        return
+    if action == "set":
+        if not re.fullmatch(r"[0-9]{1,4}", minutes.strip()) or not 1 <= int(minutes) <= most:
+            raise ServiceError(tr("{what}: from {least} to {most}.", what=tr("Minutes"), least=1, most=most))
+        left = int(minutes) * 60
+    elif left is None:
+        raise ServiceError(tr("This round has no clock yet. Set its time first."))
+    elif action in ("more", "less"):
+        left = min(max(left + (CLOCK_STEP if action == "more" else -CLOCK_STEP) * 60, 0), most * 60)
+    elif action in ("start", "pause"):
+        if running == (action == "start"):                           # somebody else was faster, or it was tapped twice
+            return
+        running = not running
+    else:
+        raise ServiceError(tr("Nothing was changed."))
+    r.clock_left, r.clock_ends = (None, utcnow() + timedelta(seconds=left)) if running else (left, None)
+    db.commit()
 
 
 def meeting_again(t: Tournament, r: Round) -> int:
@@ -481,6 +511,7 @@ def close(db: Session, t: Tournament, who: str, number: int, sure: bool = False)
         raise ServiceError(tr("Somebody else has changed this round. Look at it again first."), 409)
     if not sure and not all(table.done for table in r.game_tables):
         raise ServiceError(tr("Some tables haven't finished. Tick the box to close the round anyway."))
+    r.clock_left, r.clock_ends = r.seconds_left, None
     r.closed_at = utcnow()
     changelog.note(t, who, "closed", r.number)
     db.commit()

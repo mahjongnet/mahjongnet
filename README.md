@@ -103,6 +103,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/watching.py` | What's being played now, and the log of finished games. Both are public |
 | `mahjongnet/static/zung_jung.js`, `mcr.js`, `riichi.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
+| `mahjongnet/templates/screen.html`, `static/screen.js` | A tournament's big screen: the clock, the seating and the leaderboard on a TV |
 | `mahjongnet/ap/` | What other servers see |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |
 

@@ -19,6 +19,7 @@ const Site = {
     let response;
     try {
       response = await fetch(location.pathname, {headers: {"X-Live": force ? "all" : stamped.dataset.stamp}, signal: Site.timeout(15000)});
+      Clock.set(response.headers.get("date"));
       if (response.status === 304 || !response.ok) return response.status < 500;
       const page = new DOMParser().parseFromString(await response.text(), "text/html");
       if (!force && parts.some(Site.busy)) return true;                // the stamp stays old, so it's tried again
@@ -28,6 +29,7 @@ const Site = {
       }
     } catch { return false; }
     Site.times();
+    Clock.tick();
     document.dispatchEvent(new Event("refreshed"));
     return true;
   },
@@ -41,6 +43,72 @@ const Site = {
       const response = await fetch(location.pathname, {signal: Site.timeout(15000)});
       if (response.ok && response.redirected) location.href = response.url;
     } catch { /* later */ }
+  },
+};
+/* What's left of a round's time. The server's clock counts, as a phone's or a TV's can be wrong. */
+const Clock = {
+  ahead: 0,                                                          // how far this device's clock is ahead of the server's, in ms
+  before: {},                                                        // what the clock showed last
+  context: null,
+  set(date) {
+    const ahead = Date.now() - Date.parse(date);
+    if (Math.abs(ahead - Clock.ahead) > 1500) Clock.ahead = ahead;     // a date has no fractions, and may have been underway for a moment
+  },
+  left(el) { return el.dataset.ends ? Math.max(0, Math.ceil((Date.parse(el.dataset.ends) + Clock.ahead - Date.now()) / 1000)) : Number(el.dataset.left); },
+  tick() {
+    const all = document.querySelectorAll(".clock"), {ends, left: last} = Clock.before;
+    for (const el of all) {
+      const left = Clock.left(el), text = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`, shown = el.querySelector("strong");
+      if (shown.textContent !== text) shown.textContent = text;
+      el.classList.toggle("low", left > 0 && left <= 300);
+      el.classList.toggle("over", !left);
+      el.querySelector("[data-over]").hidden = left > 0;
+    }
+    const [el] = all, left = el && Clock.left(el);
+    if (el?.dataset.ends && ends === el.dataset.ends && last > 0 && !left) Clock.ring();                 // not on a page that's opened later
+    Clock.before = {ends: el?.dataset.ends, left};
+    const bell = document.querySelector("[data-bell]");
+    if (bell) {
+      bell.hidden = !el;
+      bell.setAttribute("aria-pressed", Clock.context?.state === "running");
+    }
+  },
+  /* Three strokes of a bell. `strokes`: one, to hear that it's on. */
+  ring(strokes = 3) {
+    const {context} = Clock;
+    if (context?.state !== "running") return;
+    for (let n = 0; n < strokes; n++) for (const [pitch, loud] of [[660, .5], [1320, .25], [1980, .12]]) {
+      const tone = context.createOscillator(), volume = context.createGain(), start = context.currentTime + n * 1.1;
+      tone.frequency.value = pitch;
+      volume.gain.setValueAtTime(loud, start);
+      volume.gain.exponentialRampToValueAtTime(.001, start + 1.6);
+      tone.connect(volume).connect(context.destination);
+      tone.start(start);
+      tone.stop(start + 1.7);
+    }
+  },
+  /* Browsers only allow sound once somebody has tapped the page. */
+  async sound(on) {
+    if (on) { Clock.context ||= new AudioContext(); await Clock.context.resume(); } else await Clock.context?.suspend();
+    Clock.tick();
+  },
+  watch() {
+    const bell = document.querySelector("[data-bell]");
+    let wanted = false;
+    try { wanted = Boolean(bell) && localStorage.getItem("mahjongnet:bell") === "yes"; } catch { /* never mind */ }
+    bell?.addEventListener("click", async event => {
+      event.stopPropagation();
+      wanted = Clock.context?.state !== "running";
+      try { localStorage.setItem("mahjongnet:bell", wanted ? "yes" : "no"); } catch { /* only for this page */ }
+      await Clock.sound(wanted);
+      if (wanted) Clock.ring(1);
+    });
+    if (wanted) {
+      Clock.sound(true).catch(() => {});
+      document.addEventListener("click", () => wanted && Clock.sound(true));                              // it was on before the page was opened again
+    }
+    Clock.tick();
+    setInterval(Clock.tick, 250);
   },
 };
 /* Day and night mode and the colour change at once, and are saved in the background. Without this script the buttons are ordinary ones. */
@@ -243,7 +311,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-suggest]").forEach(suggest);
   looks();
   Site.times();
-  if (document.querySelector("[data-stamp]")) setInterval(() => document.hidden || Site.refresh(), 10000);
+  if (document.querySelector("[data-stamp]")) {
+    if (!document.body.classList.contains("screen")) setInterval(() => document.hidden || Site.refresh(), 10000);            // a big screen asks more often
+    if (document.querySelector(".clock")) Site.refresh();             // for the server's time
+    Clock.watch();
+  }
   if (document.querySelector("[data-wait]")) setInterval(() => document.hidden || Site.wait(), 10000);
   document.addEventListener("visibilitychange", () => document.hidden || (document.querySelector("[data-stamp]") && Site.refresh()));
 });

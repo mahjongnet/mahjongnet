@@ -103,6 +103,12 @@ def codes_page(request: Request, t: Tournament = Depends(official), user: User =
     return render(request, "codes.html", user, t=t, codes=found)
 
 
+@router.get("/tournament/{tid}/screen")
+def screen_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+    """For a TV or a projector: the clock, and in turn who sits where and the leaderboard."""
+    return unchanged(request, t) or render(request, "screen.html", user, t=t, board=tournaments.leaderboard(t) if t.started else [], qr=qr(f"{settings.base_url}{t.path}"))
+
+
 @router.get("/t/{code}")
 def scanned(request: Request, code: str, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     found = play.by_code(db, code)
@@ -250,6 +256,12 @@ def penalize(request: Request, round: int = Form(0), entry: int = Form(0), point
 def lift(pid: int, t: Tournament = Depends(official), user: User = Depends(require_user), db: Session = Depends(get_db)):
     play.lift(db, t, clubs.signature(user, clubs.own_role(t.club, user)), pid, bool(user.powers))
     return go(f"{t.path}/penalties")
+
+
+@router.post("/tournament/{tid}/round/{n}/clock", dependencies=FORM)
+def change_clock(n: int, action: str = Form(""), minutes: str = Form(""), t: Tournament = Depends(official), db: Session = Depends(get_db)):
+    tournaments.set_clock(db, t, n, action, minutes)
+    return go(f"{t.path}/round/{n}")
 
 
 @router.post("/tournament/{tid}/round/{n}/close", dependencies=FORM)
