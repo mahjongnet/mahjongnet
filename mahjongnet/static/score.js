@@ -171,6 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lucky = () => Object.entries(chosen()).filter(([key]) => rules.patterns[key].lucky).flatMap(([key, n]) => Array(n).fill(key));
   const boxes = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(box => Number(box.value));
   /* Who had declared riichi. If several win, that's asked with the first. */
+  const NEED_RIICHI = ["double-riichi", "ippatsu"];
   const declared = () => stateNow().same?.riichi || boxes("riichi");
   /* The patterns of the tiles, or null. */
   const patternsOfTiles = () => ofTiles()?.patterns || null;
@@ -640,7 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const needs = rules.patterns[key].win;
       if (needs && how !== undefined && (needs === "self-draw") !== (how === "self")) return false;
       if (key === "blessing-of-heaven" && Number(winner) !== east) return false;
-      if (riichi && won && (key === "ippatsu" || key === "double-riichi")) return declared().includes(Number(winner));
+      if (riichi && won && NEED_RIICHI.includes(key)) return declared().includes(Number(winner));
       return !(key === "blessing-of-earth" && (riichi ? Number(winner) === east : Number(how) !== east));
     };
     const patternBoxes = [...form.querySelectorAll('input[name="pattern"]')];
@@ -656,7 +657,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const have = mode === "tiles" ? {...patternsOfTiles(), ...Object.fromEntries(lucky().map(key => [key, 1]))} : chosen();
     if (riichi && mode === "patterns") Object.assign(have, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner))));
-    for (const box of patternBoxes) box.disabled = !box.checked && !(fits(box.value) && Rules.allowed(rules, have, box.value));
+    const {riichi: _, ...beside} = have;                             // a double riichi replaces the riichi that was declared
+    for (const box of patternBoxes) {
+      const may = riichi && NEED_RIICHI.includes(box.value) ? !state.same || fits(box.value) : fits(box.value);                  // ticking one declares riichi too
+      box.disabled = !box.checked && !(may && Rules.allowed(rules, box.value === "double-riichi" ? beside : have, box.value));
+    }
     if (zungJung) honorStep(mode === "patterns" ? have : chosen(), winner);
     for (const select of form.querySelectorAll("[data-times]")) {
       const times = Rules.most(rules, have, select.dataset.times);
@@ -740,6 +745,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
     if (name === "sort") try { localStorage.setItem("mahjongnet:sort", value); } catch { /* never mind */ }
+    if (riichi && name === "pattern" && on && NEED_RIICHI.includes(value) && !stateNow().same) {
+      const box = form.querySelector(`input[name="riichi"][value="${checked("winner")}"]`);
+      if (box) box.checked = true;
+    }
     if (name === "pattern" && on && checked("mode") === "patterns") {
       const before = chosen();
       delete before[value];
