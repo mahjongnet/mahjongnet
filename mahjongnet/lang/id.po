@@ -192,3 +192,595 @@ msgstr "Pemain {n}: {points}"
 # ---- The decimal point
 msgid "."
 msgstr ","
+
+# ---- Accounts
+msgid "Sign up"
+msgstr "Daftar"
+
+msgid "Log in"
+msgstr "Masuk"
+
+msgid "Log out"
+msgstr "Keluar"
+
+msgid "Your account"
+msgstr "Akun Anda"
+
+msgid "Settings"
+msgstr "Pengaturan"
+
+msgid "Username"
+msgstr "Nama pengguna"
+
+msgid "Password"
+msgstr "Kata sandi"
+
+msgid "Name people see (optional)"
+msgstr "Nama yang dilihat orang (opsional)"
+
+msgid "At least 8 characters."
+msgstr "Minimal 8 karakter."
+
+msgid "Have an account?"
+msgstr "Sudah punya akun?"
+
+msgid "No account yet?"
+msgstr "Belum punya akun?"
+
+msgid "Welcome, {name}!"
+msgstr "Selamat datang, {name}!"
+
+msgid "You need an account to run a club or its tournaments. Players don't."
+msgstr "Anda perlu akun untuk mengelola klub atau turnamennya. Pemain tidak perlu."
+
+msgid "Letters a-z, digits and _. Your address will be @name@{domain}, and it can't be changed later."
+msgstr "Huruf a-z, angka, dan _. Alamat Anda akan menjadi @nama@{domain}, dan tidak bisa diubah nanti."
+
+msgid "Change your password"
+msgstr "Ganti kata sandi"
+
+msgid "Password now"
+msgstr "Kata sandi sekarang"
+
+msgid "New password"
+msgstr "Kata sandi baru"
+
+msgid "Change it"
+msgstr "Ganti"
+
+msgid "Your password is changed, and you're logged out everywhere else."
+msgstr "Kata sandi Anda sudah diganti, dan akun Anda dikeluarkan dari semua perangkat lain."
+
+msgid "That isn't your password now."
+msgstr "Itu bukan kata sandi Anda sekarang."
+
+msgid "That username and password don't match."
+msgstr "Nama pengguna dan kata sandi tidak cocok."
+
+msgid "Too many wrong passwords. Try again in {time}."
+msgstr "Terlalu banyak kata sandi salah. Coba lagi dalam {time}."
+
+msgid "That's many new accounts in a short time. Try again in {time}."
+msgstr "Terlalu banyak akun baru dalam waktu singkat. Coba lagi dalam {time}."
+
+msgid "This server isn't taking new accounts."
+msgstr "Server ini tidak menerima akun baru."
+
+msgid "The password needs at least 8 characters."
+msgstr "Kata sandi harus minimal 8 karakter."
+
+msgid "That password is too long."
+msgstr "Kata sandi itu terlalu panjang."
+
+msgid "That password is among the first that others would guess. Pick another one."
+msgstr "Kata sandi itu mudah ditebak. Pilih yang lain."
+
+msgid "A name for an address is 2 to 32 characters: a-z, 0-9 and _."
+msgstr "Nama untuk alamat terdiri dari 2 sampai 32 karakter: a-z, 0-9, dan _."
+
+msgid "The name {name} is taken."
+msgstr "Nama {name} sudah dipakai."
+
+# ---- Clubs
+msgid "Clubs"
+msgstr "Klub"
+
+msgid "Your clubs"
+msgstr "Klub Anda"
+
+msgid "All clubs"
+msgstr "Semua klub"
+
+msgid "Start a club"
+msgstr "Buat klub"
+
+msgid "Start it"
+msgstr "Buat"
+
+msgid "Tournaments belong to a club. You can ask others to help run it."
+msgstr "Setiap turnamen milik sebuah klub. Anda bisa meminta orang lain membantu mengelolanya."
+
+msgid "Name of the club"
+msgstr "Nama klub"
+
+msgid "Short name for its address"
+msgstr "Nama pendek untuk alamatnya"
+
+msgid "Letters a-z, digits and _. Its address will be !name@{domain}, and it can't be changed later."
+msgstr "Huruf a-z, angka, dan _. Alamatnya akan menjadi !nama@{domain}, dan tidak bisa diubah nanti."
+
+msgid "About the club (optional)"
+msgstr "Tentang klub (opsional)"
+
+msgid "The club needs a name."
+msgstr "Klub harus punya nama."
+
+msgid "That's enough new clubs for one day. Try again tomorrow."
+msgstr "Sudah cukup klub baru untuk hari ini. Coba lagi besok."
+
+msgid "Club settings"
+msgstr "Pengaturan klub"
+
+msgid "Who runs it"
+msgstr "Pengelola"
+
+msgid "Organizer"
+msgstr "Penyelenggara"
+
+msgid "Referee"
+msgstr "Wasit"
+
+msgid "Organizers can change everything. Referees see each round before it starts, and will be able to correct scores."
+msgstr "Penyelenggara bisa mengubah semuanya. Wasit melihat setiap babak sebelum dimulai, dan nanti bisa memperbaiki skor."
+
+msgid "Make them: {role}"
+msgstr "Jadikan: {role}"
+
+msgid "Remove"
+msgstr "Hapus"
+
+msgid "Add"
+msgstr "Tambah"
+
+msgid "Add somebody"
+msgstr "Tambah pengelola"
+
+msgid "Their username"
+msgstr "Nama penggunanya"
+
+msgid "Role"
+msgstr "Peran"
+
+msgid "There's nobody called {name} on this server."
+msgstr "Tidak ada yang bernama {name} di server ini."
+
+msgid "A club needs at least one organizer. Make somebody else one first."
+msgstr "Klub harus punya minimal satu penyelenggara. Tunjuk orang lain dulu."
+
+msgid "Only the club's organizers can do that."
+msgstr "Hanya penyelenggara klub yang bisa melakukan itu."
+
+# ---- Tournaments
+msgid "Mahjong tournaments, run from your phone"
+msgstr "Turnamen mahjong, dikelola dari ponsel Anda"
+
+msgid "Start a club, add your players and draw the tables. It's free, and players don't need an account."
+msgstr "Buat klub, tambahkan pemain, dan undi mejanya. Gratis, dan pemain tidak perlu akun."
+
+msgid "Current and coming tournaments"
+msgstr "Turnamen saat ini dan mendatang"
+
+msgid "Past tournaments"
+msgstr "Turnamen yang sudah lewat"
+
+msgid "Tournaments"
+msgstr "Turnamen"
+
+msgid "There are none yet."
+msgstr "Belum ada."
+
+msgid "New tournament"
+msgstr "Turnamen baru"
+
+msgid "Tournament settings"
+msgstr "Pengaturan turnamen"
+
+msgid "Name of the tournament"
+msgstr "Nama turnamen"
+
+msgid "Date"
+msgstr "Tanggal"
+
+msgid "Place (optional)"
+msgstr "Tempat (opsional)"
+
+msgid "Rules: {name}"
+msgstr "Aturan: {name}"
+
+msgid "More rulesets are coming."
+msgstr "Aturan lain akan menyusul."
+
+msgid "Rules"
+msgstr "Aturan"
+
+msgid "Ruleset"
+msgstr "Jenis aturan"
+
+msgid "Rounds"
+msgstr "Babak"
+
+msgid "Hands in each round"
+msgstr "Tangan per babak"
+
+msgid "Minutes for each round"
+msgstr "Menit per babak"
+
+msgid "No limit"
+msgstr "Tanpa batas"
+
+msgid "With 4, 8, 12 or 16 hands, everyone is East equally often. Leave the minutes empty for no time limit."
+msgstr "Dengan 4, 8, 12, atau 16 tangan, semua orang sama sering menjadi Timur. Kosongkan menit jika tidak ada batas waktu."
+
+msgid "Ranking"
+msgstr "Peringkat"
+
+msgid "Square-root match points"
+msgstr "Poin pertandingan akar kuadrat"
+
+msgid "Raw points"
+msgstr "Poin mentah"
+
+msgid "Match points"
+msgstr "Poin pertandingan"
+
+msgid "Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."
+msgstr "Poin setiap babak diubah menjadi akar kuadratnya: +400 menjadi +20, dan −100 menjadi −10. Satu tangan besar tidak bisa menentukan segalanya."
+
+msgid "Everyone's points are simply added up."
+msgstr "Poin setiap orang langsung dijumlahkan."
+
+msgid "Seating"
+msgstr "Tempat duduk"
+
+msgid "Random"
+msgstr "Acak"
+
+msgid "By score"
+msgstr "Menurut skor"
+
+msgid "People meet those they haven't played yet, where that's possible."
+msgstr "Pemain bertemu lawan yang belum pernah dihadapi, jika memungkinkan."
+
+msgid "The best four play each other, then the next four, and so on."
+msgstr "Empat terbaik bermain bersama, lalu empat berikutnya, dan seterusnya."
+
+msgid "You can choose again for each round."
+msgstr "Anda bisa memilih lagi untuk setiap babak."
+
+msgid "Who enters scores"
+msgstr "Yang memasukkan skor"
+
+msgid "One player at each table"
+msgstr "Satu pemain di setiap meja"
+
+msgid "Only referees and organizers"
+msgstr "Hanya wasit dan penyelenggara"
+
+msgid "More scoring rules"
+msgstr "Aturan skor lainnya"
+
+msgid "When people tie, look at"
+msgstr "Jika nilainya sama, lihat"
+
+msgid "Total raw points, then a shared rank"
+msgstr "Total poin mentah, lalu berbagi peringkat"
+
+msgid "A shared rank straight away"
+msgstr "Langsung berbagi peringkat"
+
+msgid "Penalties come off"
+msgstr "Penalti dikurangi dari"
+
+msgid "Before the square root is taken."
+msgstr "Sebelum diambil akar kuadratnya."
+
+msgid "After the square root is taken, so they weigh more."
+msgstr "Setelah diambil akar kuadratnya, jadi lebih berat."
+
+msgid "Points a hand needs to win"
+msgstr "Poin minimal untuk menang"
+
+msgid "None"
+msgstr "Tidak ada"
+
+msgid "5 points"
+msgstr "5 poin"
+
+msgid "A hand without any pattern can't win."
+msgstr "Tangan tanpa pola tidak bisa menang."
+
+msgid "Single patterns worth more than 320"
+msgstr "Pola tunggal bernilai lebih dari 320"
+
+msgid "Pay their full value"
+msgstr "Dibayar penuh"
+
+msgid "Cap at 320"
+msgstr "Dibatasi 320"
+
+msgid "Such as Nine Gates, for 480."
+msgstr "Seperti Sembilan Gerbang, bernilai 480."
+
+msgid "Start the club's next tournaments with these rules"
+msgstr "Mulai turnamen klub berikutnya dengan aturan ini"
+
+msgid "Create it and add players"
+msgstr "Buat dan tambah pemain"
+
+msgid "Save"
+msgstr "Simpan"
+
+msgid "Saved."
+msgstr "Tersimpan."
+
+msgid "A round has started, so the rules for scoring and ranking can't change any more."
+msgstr "Babak sudah dimulai, jadi aturan skor dan peringkat tidak bisa diubah lagi."
+
+msgid "The tournament needs a name."
+msgstr "Turnamen harus punya nama."
+
+msgid "Pick a date for the tournament."
+msgstr "Pilih tanggal turnamen."
+
+msgid "{what}: from {least} to {most}."
+msgstr "{what}: dari {least} sampai {most}."
+
+msgid "Round {n} has been drawn already, so there can't be fewer rounds than that."
+msgstr "Babak {n} sudah diundi, jadi jumlah babak tidak bisa kurang dari itu."
+
+msgid "Delete the tournament"
+msgstr "Hapus turnamen"
+
+msgid "Delete it with its list of players. This can't be undone."
+msgstr "Hapus beserta daftar pemainnya. Ini tidak bisa dibatalkan."
+
+msgid "Tick the box to delete the tournament."
+msgstr "Centang kotaknya untuk menghapus turnamen."
+
+msgid "The tournament is deleted."
+msgstr "Turnamen sudah dihapus."
+
+msgid "A tournament can't be deleted once a round has started."
+msgstr "Turnamen tidak bisa dihapus setelah ada babak yang dimulai."
+
+# ---- Players
+msgid "Players"
+msgstr "Pemain"
+
+msgid "Player"
+msgstr "Pemain"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Playing"
+msgstr "Bermain"
+
+msgid "Substitute"
+msgstr "Pengganti"
+
+msgid "Withdrawn"
+msgstr "Mundur"
+
+msgid "Add players, one name on each line"
+msgstr "Tambah pemain, satu nama per baris"
+
+msgid "You can paste a list. Anyone can see the names, so use nicknames for people who'd rather not be named."
+msgstr "Anda bisa menempelkan daftar. Semua orang bisa melihat nama-nama ini, jadi pakailah nama panggilan untuk yang tidak ingin disebut namanya."
+
+msgid "On to the rounds"
+msgstr "Lanjut ke babak"
+
+msgid "Substitutes only play to fill a table, and aren't ranked."
+msgstr "Pengganti hanya bermain untuk melengkapi meja, dan tidak masuk peringkat."
+
+msgid "{n} player added."
+msgstr "{n} pemain ditambahkan."
+
+msgid "{n} players added."
+msgstr "{n} pemain ditambahkan."
+
+msgid "More than one player has this name: {names}. Their numbers tell them apart, or rename them."
+msgstr "Ada lebih dari satu pemain bernama: {names}. Nomor membedakan mereka, atau ganti namanya."
+
+msgid "One player will sit out each round, unless substitutes fill the table."
+msgstr "Satu pemain tidak bermain di setiap babak, kecuali ada pengganti yang melengkapi meja."
+
+msgid "{n} players will sit out each round, unless substitutes fill the table."
+msgstr "{n} pemain tidak bermain di setiap babak, kecuali ada pengganti yang melengkapi meja."
+
+msgid "Write at least one name."
+msgstr "Tulis minimal satu nama."
+
+msgid "A tournament can have {n} players at most."
+msgstr "Turnamen bisa punya paling banyak {n} pemain."
+
+msgid "{name} has been seated already. Mark them as withdrawn instead."
+msgstr "{name} sudah pernah mendapat tempat duduk. Tandai sebagai mundur saja."
+
+msgid "The round you were preparing has to be drawn again."
+msgstr "Babak yang sedang disiapkan harus diundi ulang."
+
+# ---- Rounds
+msgid "Round {n}"
+msgstr "Babak {n}"
+
+msgid "Round {n} of {all}"
+msgstr "Babak {n} dari {all}"
+
+msgid "Not started"
+msgstr "Belum dimulai"
+
+msgid "Round {n}, not started yet"
+msgstr "Babak {n}, belum dimulai"
+
+msgid "Continue preparing round {n}"
+msgstr "Lanjutkan menyiapkan babak {n}"
+
+msgid "Add at least four players to draw the first round."
+msgstr "Tambahkan minimal empat pemain untuk mengundi babak pertama."
+
+msgid "Draw the tables"
+msgstr "Undi meja"
+
+msgid "Draw again"
+msgstr "Undi ulang"
+
+msgid "Start round {n}"
+msgstr "Mulai babak {n}"
+
+msgid "Table {n}"
+msgstr "Meja {n}"
+
+msgid "{n} table"
+msgstr "{n} meja"
+
+msgid "{n} tables"
+msgstr "{n} meja"
+
+msgid "Only the club's organizers and referees see them until you start the round."
+msgstr "Hanya penyelenggara dan wasit klub yang melihatnya sampai Anda memulai babak."
+
+msgid "Only the club's organizers and referees can see this."
+msgstr "Hanya penyelenggara dan wasit klub yang bisa melihat ini."
+
+msgid "One pair has played each other before."
+msgstr "Satu pasang pemain sudah pernah bertemu."
+
+msgid "{n} pairs have played each other before."
+msgstr "{n} pasang pemain sudah pernah bertemu."
+
+msgid "The winds are for the first hand."
+msgstr "Angin ini untuk tangan pertama."
+
+msgid "Sitting out: {names}"
+msgstr "Tidak bermain: {names}"
+
+msgid "Change two seats"
+msgstr "Tukar dua tempat duduk"
+
+msgid "Swap them"
+msgstr "Tukar"
+
+msgid "They've changed seats."
+msgstr "Tempat duduk mereka sudah ditukar."
+
+msgid "Pick two different players."
+msgstr "Pilih dua pemain yang berbeda."
+
+msgid "Round {n} has started. Everyone can see the tables now."
+msgstr "Babak {n} sudah dimulai. Semua orang sekarang bisa melihat mejanya."
+
+msgid "A round needs at least four players."
+msgstr "Satu babak butuh minimal empat pemain."
+
+msgid "All {n} rounds have been drawn. To play more, change the number of rounds."
+msgstr "Semua {n} babak sudah diundi. Untuk bermain lagi, ubah jumlah babak."
+
+msgid "This round has started, so its seats can't change."
+msgstr "Babak ini sudah dimulai, jadi tempat duduknya tidak bisa diubah."
+
+msgid "Somebody else has changed this round. Look at it again first."
+msgstr "Orang lain sudah mengubah babak ini. Periksa lagi dulu."
+
+msgid "{n} hand"
+msgstr "{n} tangan"
+
+msgid "{n} hands"
+msgstr "{n} tangan"
+
+msgid "{n} minute"
+msgstr "{n} menit"
+
+msgid "{n} minutes"
+msgstr "{n} menit"
+
+msgid "East"
+msgstr "Timur"
+
+msgid "South"
+msgstr "Selatan"
+
+msgid "West"
+msgstr "Barat"
+
+msgid "North"
+msgstr "Utara"
+
+# ---- Dates
+msgid "{day} {month} {year}"
+msgstr "{day} {month} {year}"
+
+msgid "January"
+msgstr "Januari"
+
+msgid "February"
+msgstr "Februari"
+
+msgid "March"
+msgstr "Maret"
+
+msgid "April"
+msgstr "April"
+
+msgid "May"
+msgstr "Mei"
+
+msgid "June"
+msgstr "Juni"
+
+msgid "July"
+msgstr "Juli"
+
+msgid "August"
+msgstr "Agustus"
+
+msgid "September"
+msgstr "September"
+
+msgid "October"
+msgstr "Oktober"
+
+msgid "November"
+msgstr "November"
+
+msgid "December"
+msgstr "Desember"
+
+# ---- When something goes wrong
+msgid "That didn't work"
+msgstr "Tidak berhasil"
+
+msgid "Front page"
+msgstr "Halaman depan"
+
+msgid "Skip to the page"
+msgstr "Langsung ke isi"
+
+msgid "That can't be done."
+msgstr "Itu tidak bisa dilakukan."
+
+msgid "There's nothing at this address."
+msgstr "Tidak ada apa-apa di alamat ini."
+
+msgid "This address can't be opened like that."
+msgstr "Alamat ini tidak bisa dibuka seperti itu."
+
+msgid "This form has expired. Go back, reload the page and try again."
+msgstr "Formulir ini sudah kedaluwarsa. Kembali, muat ulang halaman, lalu coba lagi."
+
+msgid "Somebody else changed this at the same moment. Look at it again first."
+msgstr "Orang lain mengubah ini pada saat yang sama. Periksa lagi dulu."

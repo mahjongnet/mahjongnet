@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ person.label }}</h1>
+<p class="address">@{{ person.username }}@{{ person.domain }}</p>
+{% if clubs %}
+<h2>{{ tr("Clubs") }}</h2>
+<ul class="list">
+  {% for club in clubs %}
+  <li><a href="{{ club.path }}"><strong>{{ club.title }}</strong> <span class="meta">!{{ club.name }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

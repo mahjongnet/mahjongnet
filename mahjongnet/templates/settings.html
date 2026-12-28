@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Settings") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Settings") }}</h1>
+<p class="address"><a href="{{ user.path }}">@{{ user.username }}@{{ user.domain }}</a></p>
+<form class="card" method="post" action="/settings/name">{{ token(csrf) }}
+  <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ user.display_name }}" maxlength="80"></label>
+  <button>{{ tr("Save") }}</button>
+</form>
+<form class="card" method="post" action="/settings/password">{{ token(csrf) }}
+  <h2>{{ tr("Change your password") }}</h2>
+  <label>{{ tr("Password now") }} <input type="password" name="old" required autocomplete="current-password"></label>
+  <label>{{ tr("New password") }} <input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+  <button>{{ tr("Change it") }}</button>
+</form>
+{% endblock %}

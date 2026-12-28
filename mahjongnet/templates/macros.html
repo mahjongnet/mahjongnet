@@ -1,0 +1,31 @@
+{% macro token(csrf) %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+
+{% macro status(t) %}
+{% if t.started %}<span class="mark live">{{ tr("Round {n} of {all}", n=t.started|length, all=t.rounds_planned) }}</span>
+{% else %}<span class="mark">{{ tr("Not started") }}</span>{% endif %}
+{% endmacro %}
+
+{% macro tournament_list(tournaments, with_club=true) %}
+<ul class="list">
+  {% for t in tournaments %}
+  <li><a href="{{ t.path }}"><strong>{{ t.name }}</strong>
+    <span class="meta">{{ t.date|day }}{% if t.place %} · {{ t.place }}{% endif %}{% if with_club %} · {{ t.club.title }}{% endif %}</span></a>
+    {{ status(t) }}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro choice(key, legend, value, hints={}, locked=false) %}
+<fieldset{% if locked %} disabled{% endif %}>
+  <legend>{{ legend }}</legend>
+  {% for option, label in CHOICES[key].items() %}
+  <label class="choice"><input type="radio" name="{{ key }}" value="{{ option }}"{% if value == option %} checked{% endif %}>
+    <span>{{ tr(label) }}{% if option in hints %}<span class="hint">{{ hints[option] }}</span>{% endif %}</span></label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}
+
+{% macro number(key, label, value, required=true) %}
+<label>{{ label }}
+  <input type="number" inputmode="numeric" name="{{ key }}" value="{{ value }}" min="{{ NUMBERS[key][0] }}" max="{{ NUMBERS[key][1] }}"{% if required %} required{% endif %}></label>
+{% endmacro %}

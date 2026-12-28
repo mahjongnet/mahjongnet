@@ -1,0 +1,92 @@
+"""Accounts on this server, and the names that they share with clubs."""
+
+from __future__ import annotations
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from . import urls
+from .config import settings
+from .errors import ServiceError
+from .lang import tr
+from .models import Club, KeyValue, User
+from .security import generate_keypair, hash_password, valid_name, verify_password
+
+RESERVED = {"actor", "admin", "administrator", "inbox", "mahjongnet", "root", "support", "system"}
+# Among the first that programs try, of those that are long enough.
+COMMON = frozenset("""12345678 123456789 1234567890 11111111 00000000 87654321 123123123 1q2w3e4r 1qaz2wsx password password1
+    password123 passw0rd qwerty123 qwertyuiop iloveyou sunshine football baseball princess superman trustno1 welcome1 letmein1
+    admin123 abcd1234 mahjong1 mahjong123 sayangku indonesia bismillah rahasia123""".split())
+
+
+def clean_line(text: str, most: int) -> str:
+    return " ".join("".join(c if c.isprintable() else " " for c in text).split())[:most].strip()
+
+
+def check_name(db: Session, name: str) -> str:
+    """Whether someone new, or a new club, can have a name. The name as it's kept.
+
+    They share one pool, because WebFinger doesn't tell @name from !name.
+    """
+    name = name.strip().lower()
+    if not valid_name(name):
+        raise ServiceError(tr("A name for an address is 2 to 32 characters: a-z, 0-9 and _."))
+    if (name in RESERVED or db.scalar(select(User.id).where(User.local, User.username == name)) is not None
+            or db.scalar(select(Club.id).where(Club.local, Club.name == name)) is not None):
+        raise ServiceError(tr("The name {name} is taken.", name=name))
+    return name
+
+
+def check_password(password: str, name: str) -> None:
+    if len(password) < 8:
+        raise ServiceError(tr("The password needs at least 8 characters."))
+    if len(password) > 1000:
+        raise ServiceError(tr("That password is too long."))
+    low = password.casefold()
+    if low in COMMON or len(set(low)) < 3 or len(low.replace(name, "")) < 4:
+        raise ServiceError(tr("That password is among the first that others would guess. Pick another one."))
+
+
+def register(db: Session, name: str, password: str, display_name: str = "") -> User:
+    name = check_name(db, name)
+    check_password(password, name)
+    private, public = generate_keypair()
+    first = not db.scalar(select(func.count()).select_from(User).where(User.local))
+    user = User(username=name, domain=settings.domain, local=True, ap_id=urls.user(name), inbox=f"{urls.base()}/ap/u/{name}/inbox",
+                display_name=clean_line(display_name, 80), private_key_pem=private, public_key_pem=public,
+                password_hash=hash_password(password), is_admin=first)
+    db.add(user)
+    db.commit()
+    return user
+
+
+def find(db: Session, name: str) -> User | None:
+    """Someone here, by name or address."""
+    name, _, domain = name.strip().lower().lstrip("@").partition("@")
+    if domain not in ("", settings.domain):
+        return None
+    return db.scalar(select(User).where(User.local, User.username == name))
+
+
+def log_in(db: Session, name: str, password: str) -> User | None:
+    user = find(db, name)
+    return user if verify_password(password, user.password_hash if user else None) else None
+
+
+def set_password(db: Session, user: User, password: str) -> None:
+    """Logs them out everywhere else too."""
+    check_password(password, user.username)
+    user.password_hash = hash_password(password)
+    user.session_version += 1
+    db.commit()
+
+
+def instance_keys(db: Session) -> tuple[str, str]:
+    """(private, public) key of the server itself."""
+    private, public = db.get(KeyValue, "private_key"), db.get(KeyValue, "public_key")
+    if private is None or public is None:
+        a, b = generate_keypair()
+        db.add_all([KeyValue(key="private_key", value=a), KeyValue(key="public_key", value=b)])
+        db.commit()
+        return a, b
+    return private.value, public.value

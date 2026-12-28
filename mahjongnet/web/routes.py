@@ -1,0 +1,341 @@
+"""The pages."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from .. import accounts, clubs, ratelimit, tournaments
+from ..ap import serialize, wants_activitypub
+from ..ap.routes import ap
+from ..config import settings
+from ..db import get_db
+from ..errors import ServiceError
+from ..lang import catalogs, many, tr
+from ..models import Club, Entry, Round, Tournament, User
+from .deps import FORM, address, current_user, flash, render, require_user, safe_path, start_session
+
+router = APIRouter()
+
+
+def go(path: str) -> RedirectResponse:
+    return RedirectResponse(path, status_code=303)
+
+
+def nothing() -> HTTPException:
+    return HTTPException(404, "Not Found")
+
+
+def for_software(request: Request) -> bool:
+    return wants_activitypub(request.headers.get("accept"))
+
+
+# ---- the front page and accounts ------------------------------------------------------------------
+
+
+@router.get("/")
+def front(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    recent = (date.today() - timedelta(days=2)).isoformat()
+    coming = db.scalars(select(Tournament).where(Tournament.date >= recent).order_by(Tournament.date, Tournament.id).limit(30)).all()
+    past = db.scalars(select(Tournament).where(Tournament.date < recent).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
+    everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
+    mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
+    return render(request, "front.html", user, coming=coming, past=past, clubs=everyone, mine=mine)
+
+
+@router.get("/register")
+def register_page(request: Request, user: User | None = Depends(current_user)):
+    return go("/") if user else render(request, "register.html", None)
+
+
+@router.post("/register", dependencies=FORM)
+def register(request: Request, username: str = Form(""), password: str = Form(""), display_name: str = Form(""),
+             db: Session = Depends(get_db)):
+    def again(message: str, status: int = 400):
+        return render(request, "register.html", None, status=status, error=message, username=username[:100], display_name=display_name[:100])
+    # The first person can always sign up: they're the server's admin.
+    if not settings.open_signups and db.scalar(select(func.count()).select_from(User)):
+        return again(tr("This server isn't taking new accounts."), 403)
+    if wait := ratelimit.signups.wait(address(request)):
+        return again(tr("That's many new accounts in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
+    try:
+        user = accounts.register(db, username, password, display_name)
+    except ServiceError as e:
+        return again(e.message, e.status)
+    ratelimit.signups.count(address(request))
+    start_session(request, user)
+    flash(request, tr("Welcome, {name}!", name=user.label))
+    return go("/")
+
+
+@router.get("/login")
+def login_page(request: Request, next: str = "/", user: User | None = Depends(current_user)):
+    return go(safe_path(next)) if user else render(request, "login.html", None, next=safe_path(next))
+
+
+@router.post("/login", dependencies=FORM)
+def login(request: Request, username: str = Form(""), password: str = Form(""), next: str = Form("/"), db: Session = Depends(get_db)):
+    one, everyone = (username.strip().lower()[:100], address(request)), address(request)
+
+    def again(message: str, status: int):
+        return render(request, "login.html", None, status=status, error=message, username=username[:100], next=safe_path(next))
+    if wait := max(ratelimit.wrong_passwords_account.wait(one), ratelimit.wrong_passwords_address.wait(everyone)):
+        return again(tr("Too many wrong passwords. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
+    user = accounts.log_in(db, username, password)
+    if user is None:
+        ratelimit.wrong_passwords_account.count(one)
+        ratelimit.wrong_passwords_address.count(everyone)
+        return again(tr("That username and password don't match."), 403)
+    ratelimit.wrong_passwords_account.clear(one)
+    start_session(request, user)
+    return go(safe_path(next))
+
+
+@router.post("/logout", dependencies=FORM)
+def logout(request: Request):
+    request.session.pop("uid", None)
+    return go("/")
+
+
+@router.post("/language", dependencies=FORM)
+def language(request: Request, code: str = Form(""), back: str = Form("/")):
+    if code in catalogs():
+        request.session["language"] = code
+    return go(safe_path(back))
+
+
+@router.get("/settings")
+def settings_page(request: Request, user: User = Depends(require_user)):
+    return render(request, "settings.html", user)
+
+
+@router.post("/settings/name", dependencies=FORM)
+def change_name(request: Request, display_name: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    user.display_name = accounts.clean_line(display_name, 80)
+    db.commit()
+    flash(request, tr("Saved."))
+    return go("/settings")
+
+
+@router.post("/settings/password", dependencies=FORM)
+def change_password(request: Request, old: str = Form(""), new: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    key = (user.username, address(request))
+    if wait := ratelimit.wrong_passwords_account.wait(key):
+        raise ServiceError(tr("Too many wrong passwords. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
+    if accounts.log_in(db, user.username, old) is None:
+        ratelimit.wrong_passwords_account.count(key)
+        raise ServiceError(tr("That isn't your password now."), 403)
+    accounts.set_password(db, user, new)
+    start_session(request, user)
+    flash(request, tr("Your password is changed, and you're logged out everywhere else."))
+    return go("/settings")
+
+
+@router.get("/u/{name}")
+def person(request: Request, name: str, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    found = accounts.find(db, name)
+    if found is None:
+        raise nothing()
+    if for_software(request):
+        return ap(serialize.user_actor(found))
+    theirs = db.scalars(select(Club).where(Club.roles.any(user_id=found.id)).order_by(func.lower(Club.title))).all()
+    return render(request, "user.html", user, person=found, clubs=theirs)
+
+
+# ---- clubs ----------------------------------------------------------------------------------------
+
+
+@router.get("/new-club")
+def new_club_page(request: Request, user: User = Depends(require_user)):
+    return render(request, "new_club.html", user)
+
+
+@router.post("/new-club", dependencies=FORM)
+def new_club(request: Request, title: str = Form(""), name: str = Form(""), description: str = Form(""),
+             user: User = Depends(require_user), db: Session = Depends(get_db)):
+    try:
+        club = clubs.create(db, user, name, title, description)
+    except ServiceError as e:
+        return render(request, "new_club.html", user, status=e.status, error=e.message, title=title[:100], name=name[:100],
+                      description=description[:2000])
+    return go(club.path)
+
+
+def a_club(name: str, db: Session = Depends(get_db)) -> Club:
+    club = clubs.find(db, name)
+    if club is None:
+        raise nothing()
+    return club
+
+
+def our_club(club: Club = Depends(a_club), user: User = Depends(require_user)) -> Club:
+    if clubs.role(club, user) != "organizer":
+        raise ServiceError(tr("Only the club's organizers can do that."), 403)
+    return club
+
+
+@router.get("/c/{name}")
+def club_page(request: Request, club: Club = Depends(a_club), user: User | None = Depends(current_user)):
+    if for_software(request):
+        return ap(serialize.club_actor(club))
+    return render(request, "club.html", user, club=club, role=clubs.role(club, user))
+
+
+@router.get("/c/{name}/settings")
+def club_settings(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user)):
+    return render(request, "club_settings.html", user, club=club)
+
+
+@router.post("/c/{name}/settings", dependencies=FORM)
+def change_club(request: Request, title: str = Form(""), description: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    clubs.change(db, club, title, description)
+    flash(request, tr("Saved."))
+    return go(club.path)
+
+
+@router.post("/c/{name}/people", dependencies=FORM)
+def club_people(request: Request, username: str = Form(""), role: str = Form(""), club: Club = Depends(our_club),
+                user: User = Depends(require_user), db: Session = Depends(get_db)):
+    clubs.set_role(db, club, username, role)
+    flash(request, tr("Saved."))
+    return go(f"{club.path}/settings" if clubs.role(club, user) == "organizer" else club.path)
+
+
+# ---- tournaments ----------------------------------------------------------------------------------
+
+
+async def form_values(request: Request) -> dict[str, str]:
+    return {key: value[:500] for key, value in (await request.form()).items() if isinstance(value, str)}
+
+
+@router.get("/c/{name}/new")
+def new_tournament_page(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user)):
+    return render(request, "tournament_form.html", user, club=club, t=None, values=tournaments.new_values(club))
+
+
+@router.post("/c/{name}/new", dependencies=FORM)
+def new_tournament(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user),
+                   values: dict = Depends(form_values), db: Session = Depends(get_db)):
+    try:
+        t = tournaments.create(db, club, user, values, bool(values.get("keep")))
+    except ServiceError as e:
+        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=club, t=None,
+                      values={**tournaments.new_values(club), **values})
+    return go(f"{t.path}/players")
+
+
+def a_tournament(tid: int, db: Session = Depends(get_db)) -> Tournament:
+    t = db.get(Tournament, tid) if tid < 2**63 else None
+    if t is None:
+        raise nothing()
+    return t
+
+
+def our_tournament(t: Tournament = Depends(a_tournament), user: User = Depends(require_user)) -> Tournament:
+    our_club(t.club, user)
+    return t
+
+
+@router.get("/tournament/{tid}")
+def tournament_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+    if for_software(request):
+        return ap(serialize.tournament(t))
+    return render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user), values=tournaments.values_of(t))
+
+
+@router.get("/tournament/{tid}/settings")
+def tournament_settings(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user)):
+    return render(request, "tournament_form.html", user, club=t.club, t=t, values=tournaments.values_of(t))
+
+
+@router.post("/tournament/{tid}/settings", dependencies=FORM)
+def change_tournament(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user),
+                      values: dict = Depends(form_values), db: Session = Depends(get_db)):
+    try:
+        tournaments.change(db, t, values, bool(values.get("keep")))
+    except ServiceError as e:
+        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=t.club, t=t,
+                      values={**tournaments.values_of(t), **values})
+    flash(request, tr("Saved."))
+    return go(t.path)
+
+
+@router.post("/tournament/{tid}/delete", dependencies=FORM)
+def delete_tournament(request: Request, sure: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+    if not sure:
+        raise ServiceError(tr("Tick the box to delete the tournament."))
+    club = t.club.path
+    tournaments.delete(db, t)
+    flash(request, tr("The tournament is deleted."))
+    return go(club)
+
+
+@router.get("/tournament/{tid}/players")
+def players_page(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user)):
+    return render(request, "players.html", user, t=t)
+
+
+def _lost(request: Request, lost: bool) -> None:
+    if lost:
+        flash(request, tr("The round you were preparing has to be drawn again."), "warn")
+
+
+@router.post("/tournament/{tid}/players", dependencies=FORM)
+def add_players(request: Request, names: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+    n, twice, lost = tournaments.add_players(db, t, names)
+    flash(request, many("{n} player added.", "{n} players added.", n))
+    if twice:
+        flash(request, tr("More than one player has this name: {names}. Their numbers tell them apart, or rename them.",
+                          names=", ".join(twice[:10])), "warn")
+    _lost(request, lost)
+    return go(f"{t.path}/players")
+
+
+@router.post("/tournament/{tid}/players/{eid}", dependencies=FORM)
+def change_player(request: Request, eid: int, action: str = Form(""), name: str = Form(""), kind: str = Form(""),
+                  t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+    entry = next((e for e in t.entries if e.id == eid), None)
+    if entry is None:
+        raise nothing()
+    if action == "remove":
+        _lost(request, tournaments.remove(db, entry))
+    else:
+        tournaments.rename(db, entry, name)
+        _lost(request, tournaments.set_kind(db, entry, kind))
+    flash(request, tr("Saved."))
+    return go(f"{t.path}/players")
+
+
+@router.get("/tournament/{tid}/round/{n}")
+def round_page(request: Request, n: int, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+    r: Round | None = next((r for r in t.rounds if r.number == n), None)
+    role = clubs.role(t.club, user)
+    if r is None or not r.started_at and not role:
+        raise nothing()
+    everyone: list[Entry] = sorted((seat.entry for seat in r.seats), key=lambda e: e.number)
+    return render(request, "round.html", user, t=t, r=r, role=role, everyone=everyone, again=tournaments.meeting_again(t, r))
+
+
+@router.post("/tournament/{tid}/round/{n}/draw", dependencies=FORM)
+def draw_round(n: int, seating: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+    tournaments.draw(db, t, n, seating)
+    return go(f"{t.path}/round/{n}")
+
+
+@router.post("/tournament/{tid}/round/{n}/swap", dependencies=FORM)
+def swap_seats(request: Request, n: int, one: int = Form(0), other: int = Form(0), t: Tournament = Depends(our_tournament),
+               db: Session = Depends(get_db)):
+    tournaments.swap(db, t, n, one, other)
+    flash(request, tr("They've changed seats."))
+    return go(f"{t.path}/round/{n}")
+
+
+@router.post("/tournament/{tid}/round/{n}/start", dependencies=FORM)
+def start_round(request: Request, n: int, t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+    tournaments.start(db, t, n)
+    flash(request, tr("Round {n} has started. Everyone can see the tables now.", n=n))
+    return go(f"{t.path}/round/{n}")

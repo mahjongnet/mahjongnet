@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Players") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+{% set playing = t.entries|selectattr("kind", "equalto", "player")|list|length %}
+<h1>{{ tr("Players") }} ({{ playing }})</h1>
+{% if playing % 4 and playing > 4 %}
+<p class="quiet">{{ many("One player will sit out each round, unless substitutes fill the table.", "{n} players will sit out each round, unless substitutes fill the table.", playing % 4) }}</p>
+{% endif %}
+<form class="card" method="post" action="{{ t.path }}/players">{{ token(csrf) }}
+  <label>{{ tr("Add players, one name on each line") }}
+    <textarea name="names" rows="6" required placeholder="Budi&#10;Sari&#10;Wei"></textarea>
+    <span class="hint">{{ tr("You can paste a list. Anyone can see the names, so use nicknames for people who'd rather not be named.") }}</span></label>
+  <button>{{ tr("Add") }}</button>
+</form>
+{% if playing >= 4 %}<p><a class="button" href="{{ t.path }}">{{ tr("On to the rounds") }}</a></p>{% endif %}
+<ul class="list">
+  {% for e in t.entries %}
+  <li><details><summary><span class="number">{{ e.number }}</span> <strong>{{ e.name }}</strong>
+      {% if e.kind != "player" %}<span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</summary>
+    <form method="post" action="{{ t.path }}/players/{{ e.id }}">{{ token(csrf) }}
+      <label>{{ tr("Name") }} <input name="name" value="{{ e.name }}" required maxlength="60"></label>
+      <label>{{ tr("Status") }} <select name="kind">
+        {% for key, label in KINDS.items() %}<option value="{{ key }}"{% if key == e.kind %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+      </select><span class="hint">{{ tr("Substitutes only play to fill a table, and aren't ranked.") }}</span></label>
+      <div class="row"><button class="small">{{ tr("Save") }}</button>
+        <button class="small danger" name="action" value="remove">{{ tr("Remove") }}</button></div></form></details></li>
+  {% endfor %}
+</ul>
+{% endblock %}

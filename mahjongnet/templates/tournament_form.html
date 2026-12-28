@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import token, choice, number %}
+{% set heading = tr("Tournament settings") if t else tr("New tournament") %}
+{% set locked = t is not none and t.started|length > 0 %}
+{% block title %}{{ heading }} · {{ club.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path if t else club.path }}">{{ t.name if t else club.title }}</a></p>
+<h1>{{ heading }}</h1>
+<form class="card" method="post" action="{{ t.path ~ "/settings" if t else club.path ~ "/new" }}">{{ token(csrf) }}
+  <label>{{ tr("Name of the tournament") }} <input name="name" value="{{ values.name }}" required maxlength="100"></label>
+  <div class="pair">
+    <label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
+    <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
+  </div>
+  <p>{{ tr("Rules: {name}", name=RULESETS["zung-jung"]) }} <span class="hint">{{ tr("More rulesets are coming.") }}</span></p>
+  <div class="pair three">
+    {{ number("rounds_planned", tr("Rounds"), values.rounds_planned) }}
+    {{ number("hands", tr("Hands in each round"), values.hands) }}
+    {{ number("minutes", tr("Minutes for each round"), values.minutes, false) }}
+  </div>
+  <p class="hint">{{ tr("With 4, 8, 12 or 16 hands, everyone is East equally often. Leave the minutes empty for no time limit.") }}</p>
+  {% if locked %}<p class="flash warn">{{ tr("A round has started, so the rules for scoring and ranking can't change any more.") }}</p>{% endif %}
+  {{ choice("ranking", tr("Ranking"), values.ranking, {
+    "square-root": tr("Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."),
+    "raw": tr("Everyone's points are simply added up."),
+  }, locked) }}
+  {{ choice("seating", tr("Seating"), values.seating, {
+    "random": tr("People meet those they haven't played yet, where that's possible."),
+    "score": tr("The best four play each other, then the next four, and so on."),
+  }) }}
+  <p class="hint">{{ tr("You can choose again for each round.") }}</p>
+  {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
+  <details class="more"{% if error %} open{% endif %}><summary>{{ tr("More scoring rules") }}</summary>
+    {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked) }}
+    {{ choice("penalties", tr("Penalties come off"), values.penalties, {
+      "raw": tr("Before the square root is taken."),
+      "match": tr("After the square root is taken, so they weigh more."),
+    }, locked) }}
+    {{ choice("minimum", tr("Points a hand needs to win"), values.minimum, {
+      "5": tr("A hand without any pattern can't win."),
+    }, locked) }}
+    {{ choice("listed_limit", tr("Single patterns worth more than 320"), values.listed_limit, {
+      "full": tr("Such as Nine Gates, for 480."),
+    }, locked) }}
+  </details>
+  <label class="choice"><input type="checkbox" name="keep" value="1"{% if values.keep %} checked{% endif %}>
+    <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>
+  <button>{{ tr("Save") if t else tr("Create it and add players") }}</button>
+</form>
+{% if t and not locked %}
+<details class="more"><summary>{{ tr("Delete the tournament") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/delete">{{ token(csrf) }}
+    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with its list of players. This can't be undone.") }}</span></label>
+    <button class="danger">{{ tr("Delete the tournament") }}</button></form></details>
+{% endif %}
+{% endblock %}

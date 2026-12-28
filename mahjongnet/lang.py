@@ -72,6 +72,36 @@ def tr(text: str, /, **values) -> str:
     return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m[1], m[0])), text)
 
 
+def many(one: str, more: str, n: int, /, **values) -> str:
+    """Like `tr`, for a text that depends on a number, which is {n} in it. Each is a text of its own in the files, which
+    is enough for languages with one or two forms."""
+    return tr(one if n == 1 else more, n=n, **values)
+
+
+def later(text: str) -> str:
+    """Marks a text that `tr` is given later, so that the tests know it has to be translated."""
+    return text
+
+
+def current() -> str:
+    return _now.get()
+
+
+def preferred(accept: str) -> str:
+    """The best language for a browser's Accept-Language header."""
+    wishes = []
+    for i, part in enumerate(accept[:500].split(",")):
+        code, _, weight = part.strip().partition(";")
+        m = re.fullmatch(r"\s*q=([\d.]{1,5})\s*", weight)
+        try:
+            wishes.append((-float(m[1]) if m else -1.0, i, code.strip().lower().split("-")[0]))
+        except ValueError:
+            continue
+    # "in" is what old Android phones call Indonesian.
+    codes = [(weight, i, {"in": "id"}.get(code, code)) for weight, i, code in sorted(wishes)]
+    return next((code for weight, _, code in codes if weight < 0 and code in catalogs()), "en")
+
+
 def decimal(n: float, digits: int = 2) -> str:
     """A number with the language's decimal point."""
     return f"{n:.{digits}f}".replace(".", tr("."))

@@ -1,0 +1,100 @@
+"""Who sits where. Nothing here knows about the database: people are ids, and a table is four of them, East first."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Hashable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from itertools import combinations, permutations
+from random import Random
+
+Table = tuple[Hashable, ...]
+
+
+@dataclass(frozen=True)
+class Seating:
+    tables: list[Table]
+    sitting_out: list[Hashable] = field(default_factory=list)
+
+
+class _Past:
+    def __init__(self, rounds: Iterable[Seating]):
+        rounds = list(rounds)
+        tables = [table for r in rounds for table in r.tables]
+        self.met = Counter(frozenset(pair) for table in tables for pair in combinations(table, 2))
+        self.sat = Counter((player, seat) for table in tables for seat, player in enumerate(table))
+        self.out = Counter(player for r in rounds for player in r.sitting_out)
+
+    def repeats(self, table: Iterable[Hashable]) -> int:
+        """How bad a table is: a pair that met twice before counts for more than two that met once."""
+        return sum(self.met[frozenset(pair)] ** 2 for pair in combinations(table, 2))
+
+
+def _who_plays(order: list, substitutes: Sequence, past: _Past) -> tuple[list, list]:
+    """Fill the last table with substitutes if there are enough. Otherwise somebody sits out: whoever has done so least,
+    and among them the last in order."""
+    over = len(order) % 4
+    if over and len(substitutes) >= 4 - over:
+        return order + list(substitutes[:4 - over]), []
+    last_first = sorted(reversed(range(len(order))), key=lambda i: past.out[order[i]])
+    out = set(last_first[:over])
+    return [p for i, p in enumerate(order) if i not in out], [p for i, p in enumerate(order) if i in out]
+
+
+def _seats(table: Sequence, past: _Past, rng: Random) -> Table:
+    """In an order that gives each the winds they've started with least."""
+    orders = list(permutations(table))
+    rng.shuffle(orders)
+    return min(orders, key=lambda order: sum(past.sat[player, seat] ** 2 for seat, player in enumerate(order)))
+
+
+def _mix(players: list, past: _Past, rng: Random) -> list[list]:
+    """Tables at random, then swaps between them for as long as fewer people meet again."""
+    best, least = [], None
+    for _ in range(4):
+        rng.shuffle(players)
+        tables = [players[i:i + 4] for i in range(0, len(players), 4)]
+        costs = [past.repeats(table) for table in tables]
+        for _ in range(min(400 * len(players), 20_000) if len(tables) > 1 else 0):
+            if not sum(costs):
+                break
+            a = rng.choices(range(len(tables)), costs)[0]            # a table where people meet again
+            b = rng.randrange(len(tables))
+            if a == b:
+                continue
+            i, j = rng.randrange(4), rng.randrange(4)
+            tables[a][i], tables[b][j] = tables[b][j], tables[a][i]
+            now = past.repeats(tables[a]), past.repeats(tables[b])
+            if sum(now) <= costs[a] + costs[b]:
+                costs[a], costs[b] = now
+            else:
+                tables[a][i], tables[b][j] = tables[b][j], tables[a][i]
+        if least is None or sum(costs) < least:
+            best, least = [list(table) for table in tables], sum(costs)
+        if not least:
+            break
+    return best
+
+
+def draw(players: Iterable[Hashable], substitutes: Iterable[Hashable] = (), rounds: Iterable[Seating] = (),
+         ranks: Mapping[Hashable, int] | None = None, rng: Random | None = None) -> Seating:
+    """Tables for the next round.
+
+    With `ranks`, the best four play each other, then the next four, and so on; who comes first among equals is chance.
+    Without, it's random, but people meet those they haven't met yet where that's possible.
+    """
+    rng = rng or Random()
+    past = _Past(rounds)
+    order = list(players)
+    rng.shuffle(order)
+    if ranks is not None:
+        order.sort(key=lambda player: ranks[player])
+    order, out = _who_plays(order, list(substitutes), past)
+    tables = [order[i:i + 4] for i in range(0, len(order), 4)] if ranks is not None else _mix(order, past, rng)
+    return Seating([_seats(table, past, rng) for table in tables], out)
+
+
+def meeting_again(seating: Seating, rounds: Iterable[Seating]) -> list[tuple[Hashable, Hashable]]:
+    """Pairs at the same table who've played each other before."""
+    past = _Past(rounds)
+    return [pair for table in seating.tables for pair in combinations(table, 2) if past.met[frozenset(pair)]]

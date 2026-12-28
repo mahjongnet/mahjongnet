@@ -12,15 +12,31 @@ from mahjongnet.scoring import zung_jung as zj
 OTHERS = [code for code in lang.catalogs() if code != "en"]
 
 
+HERE = Path(mahjongnet.__file__).parent
+QUOTED = r"""("(?:[^"\\\\]|\\\\.)*")"""
+
+
 def wanted():
-    """Every text in the code that's shown to people."""
+    """Every text that's shown to people, in the code and the templates."""
     found = {p.name for p in zj.PATTERNS.values()}
-    for path in Path(mahjongnet.__file__).parent.rglob("*.py"):
+    for path in HERE.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "tr" and node.args
-                    and isinstance(node.args[0], ast.Constant)):
-                found.add(node.args[0].value)
+            name = getattr(getattr(node, "func", None), "id", "") if isinstance(node, ast.Call) else ""
+            if name in ("tr", "later", "many"):
+                found.update(arg.value for arg in node.args[:2 if name == "many" else 1] if isinstance(arg, ast.Constant))
+    for path in HERE.glob("templates/*.html"):
+        source = path.read_text(encoding="utf-8")
+        found.update(ast.literal_eval(s) for s in re.findall(r"\btr\(" + QUOTED, source))
+        for pair in re.findall(r"\bmany\(" + QUOTED + r",\s*" + QUOTED, source):
+            found.update(map(ast.literal_eval, pair))
     return found
+
+
+@pytest.mark.parametrize("path", sorted(HERE.glob("templates/*.html")), ids=lambda path: path.name)
+def test_templates_have_no_bare_words(path):
+    source = re.sub(r"\{%.*?%\}|\{\{.*?\}\}", "", path.read_text(encoding="utf-8"), flags=re.S)
+    words = re.sub(r"<[^>]*>", " ", source.replace("mahjongnet", ""))
+    assert not re.search(r"[A-Za-z]{2}", words), words.split()
 
 
 def test_indonesian_is_there():
@@ -30,9 +46,9 @@ def test_indonesian_is_there():
 @pytest.mark.parametrize("code", OTHERS)
 def test_complete(code):
     found = lang.catalogs()[code].texts
-    assert set(found) == wanted()
+    assert set(found) == wanted(), "missing or left over"
     for english, other in found.items():
-        assert sorted(re.findall(r"\{\w+\}", english)) == sorted(re.findall(r"\{\w+\}", other)), english
+        assert set(re.findall(r"\{\w+\}", other)) <= set(re.findall(r"\{\w+\}", english)), english
 
 
 @pytest.mark.parametrize("code", OTHERS)

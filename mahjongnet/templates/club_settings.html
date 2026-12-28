@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Club settings") }} · {{ club.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ club.path }}">{{ club.title }}</a></p>
+<h1>{{ tr("Club settings") }}</h1>
+<form class="card" method="post" action="{{ club.path }}/settings">{{ token(csrf) }}
+  <label>{{ tr("Name of the club") }} <input name="title" value="{{ club.title }}" required maxlength="80"></label>
+  <label>{{ tr("About the club (optional)") }} <textarea name="description" rows="3" maxlength="2000">{{ club.description }}</textarea></label>
+  <button>{{ tr("Save") }}</button>
+</form>
+<h2>{{ tr("Who runs it") }}</h2>
+<p>{{ tr("Organizers can change everything. Referees see each round before it starts, and will be able to correct scores.") }}</p>
+<ul class="list">
+  {% for r in club.roles %}
+  <li><details><summary><strong>{{ r.user.label }}</strong> <span class="mark">{{ tr(ROLES[r.role]) }}</span></summary>
+    <form class="row" method="post" action="{{ club.path }}/people">{{ token(csrf) }}<input type="hidden" name="username" value="{{ r.user.username }}">
+      {% for key, label in ROLES.items() if key != r.role %}
+      <button class="small" name="role" value="{{ key }}">{{ tr("Make them: {role}", role=tr(label)) }}</button>
+      {% endfor %}
+      <button class="small danger" name="role" value="">{{ tr("Remove") }}</button></form></details></li>
+  {% endfor %}
+</ul>
+<form class="card" method="post" action="{{ club.path }}/people">{{ token(csrf) }}
+  <h3>{{ tr("Add somebody") }}</h3>
+  <label>{{ tr("Their username") }} <input name="username" required autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+  <label>{{ tr("Role") }} <select name="role">
+    {% for key, label in ROLES.items()|reverse %}<option value="{{ key }}">{{ tr(label) }}</option>{% endfor %}
+  </select></label>
+  <button>{{ tr("Add") }}</button>
+</form>
+{% endblock %}

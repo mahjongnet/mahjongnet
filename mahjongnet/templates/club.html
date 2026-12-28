@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import tournament_list %}
+{% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ club.title }}</h1>
+<p class="address">{{ club.address }}</p>
+{% if club.description %}<p class="lines">{{ club.description }}</p>{% endif %}
+{% if role == "organizer" %}
+<p class="actions"><a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>
+  <a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a></p>
+{% endif %}
+<h2>{{ tr("Tournaments") }}</h2>
+{% if club.tournaments %}{{ tournament_list(club.tournaments, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+<h2>{{ tr("Who runs it") }}</h2>
+<ul class="list">
+  {% for r in club.roles %}
+  <li><a href="{{ r.user.path }}"><strong>{{ r.user.label }}</strong></a> <span class="mark">{{ tr(ROLES[r.role]) }}</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

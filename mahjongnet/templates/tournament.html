@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import token, status %}
+{% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.club.path }}">{{ t.club.title }}</a></p>
+<h1>{{ t.name }}</h1>
+<p>{{ t.date|day }}{% if t.place %} · {{ t.place }}{% endif %} {{ status(t) }}</p>
+{% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
+{% if role == "organizer" %}
+<p class="actions"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
+  <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
+{% if t.draft %}
+<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Continue preparing round {n}", n=t.draft.number) }}</a></p>
+{% elif playing|length < 4 %}
+<p class="quiet">{{ tr("Add at least four players to draw the first round.") }}</p>
+{% elif t.rounds|length < t.rounds_planned %}
+{% set next = t.rounds|length + 1 %}
+<form class="card" method="post" action="{{ t.path }}/round/{{ next }}/draw">{{ token(csrf) }}
+  <h2>{{ tr("Round {n}", n=next) }}</h2>
+  <label>{{ tr("Seating") }} <select name="seating">
+    {% for key, label in SEATINGS.items() %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  </select></label>
+  <button>{{ tr("Draw the tables") }}</button>
+  <p class="hint">{{ tr("Only the club's organizers and referees see them until you start the round.") }}</p>
+</form>
+{% endif %}
+{% elif role and t.draft %}
+<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Round {n}, not started yet", n=t.draft.number) }}</a></p>
+{% endif %}
+{% if t.started %}
+<h2>{{ tr("Rounds") }}</h2>
+<ul class="list">
+  {% for r in t.started|reverse %}
+  <li><a href="{{ t.path }}/round/{{ r.number }}"><strong>{{ tr("Round {n}", n=r.number) }}</strong>
+    <span class="meta">{{ many("{n} table", "{n} tables", r.tables|length) }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+<h2>{{ tr("Players") }} ({{ playing|length }})</h2>
+{% if t.entries %}
+<ol class="names">
+  {% for e in t.entries %}
+  <li value="{{ e.number }}">{{ e.name }}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
+  {% endfor %}
+</ol>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+<h2>{{ tr("Rules") }}</h2>
+<dl class="rules">
+  <dt>{{ tr("Ruleset") }}</dt><dd>{{ RULESETS[t.ruleset] }}</dd>
+  <dt>{{ tr("Rounds") }}</dt><dd>{{ t.rounds_planned }}</dd>
+  <dt>{{ tr("Hands in each round") }}</dt><dd>{{ t.hands }}</dd>
+  <dt>{{ tr("Minutes for each round") }}</dt><dd>{{ t.minutes or tr("No limit") }}</dd>
+  {% for key, label in {"ranking": tr("Ranking"), "ties": tr("When people tie, look at"), "penalties": tr("Penalties come off"),
+                        "minimum": tr("Points a hand needs to win"), "listed_limit": tr("Single patterns worth more than 320"),
+                        "score_entry": tr("Who enters scores")}.items() %}
+  <dt>{{ label }}</dt><dd>{{ tr(CHOICES[key][values[key]]) }}</dd>
+  {% endfor %}
+</dl>
+{% endblock %}

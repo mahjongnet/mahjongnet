@@ -1,0 +1,43 @@
+{% from "macros.html" import token %}
+<!DOCTYPE html>
+<html lang="{{ language() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ settings.name }}{% endblock %}</title>
+  <link rel="icon" href="{{ static_url("icon.svg") }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ static_url("style.css") }}">
+</head>
+<body>
+<a class="skip" href="#content">{{ tr("Skip to the page") }}</a>
+<header class="site">
+  <a class="brand" href="/"><img src="{{ static_url("icon.svg") }}" alt="" width="28" height="28">{{ settings.name }}</a>
+  <nav aria-label="{{ tr("Your account") }}">
+    {% if user %}
+    <a href="/settings">{{ user.label }}</a>
+    <form method="post" action="/logout">{{ token(csrf) }}<button class="plain">{{ tr("Log out") }}</button></form>
+    {% else %}
+    <a href="/login?next={{ here|urlencode }}">{{ tr("Log in") }}</a>
+    <a class="button small" href="/register">{{ tr("Sign up") }}</a>
+    {% endif %}
+  </nav>
+</header>
+<main id="content">
+  {% for kind, message in flashes %}
+  <p class="flash {{ kind }}" role="status">{{ message }}</p>
+  {% endfor %}
+  {% if error %}
+  <p class="flash error" role="alert">{{ error }}</p>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site">
+  <form method="post" action="/language">{{ token(csrf) }}<input type="hidden" name="back" value="{{ here }}">
+    {% for c in LANGUAGES().values() %}
+    <button class="plain" name="code" value="{{ c.code }}" lang="{{ c.code }}"{% if c.code == language() %} aria-current="true"{% endif %}>{{ c.name }}</button>
+    {% endfor %}
+  </form>
+  <p>{{ settings.domain }}{% if settings.contact %} · {{ settings.contact }}{% endif %} · <a href="https://github.com/mahjongnet/mahjongnet">mahjongnet {{ version }}</a></p>
+</footer>
+</body>
+</html>

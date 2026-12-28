@@ -1,0 +1,83 @@
+"""Clubs, and who does what in them. A club is what people on other servers follow."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from . import accounts, urls
+from .accounts import clean_line
+from .config import settings
+from .errors import ServiceError
+from .lang import later, tr
+from .models import Club, Role, User, utcnow
+from .security import generate_keypair
+
+ROLES = {"organizer": later("Organizer"), "referee": later("Referee")}
+
+
+def _texts(title: str, description: str) -> dict:
+    title = clean_line(title, 80)
+    if not title:
+        raise ServiceError(tr("The club needs a name."))
+    return {"title": title, "description": "\n".join(clean_line(line, 500) for line in description[:2000].splitlines()).strip()}
+
+
+def create(db: Session, user: User, name: str, title: str, description: str = "") -> Club:
+    texts = _texts(title, description)
+    name = accounts.check_name(db, name)
+    today = db.scalar(select(func.count()).select_from(Club)
+                      .where(Club.created_by_id == user.id, Club.created_at > utcnow() - timedelta(days=1)))
+    if today >= settings.clubs_per_day and not user.is_admin:
+        raise ServiceError(tr("That's enough new clubs for one day. Try again tomorrow."), 429)
+    private, public = generate_keypair()
+    club = Club(name=name, domain=settings.domain, local=True, ap_id=urls.club(name), inbox=f"{urls.base()}/ap/c/{name}/inbox",
+                private_key_pem=private, public_key_pem=public, created_by_id=user.id, **texts)
+    club.roles.append(Role(user=user, role="organizer"))
+    db.add(club)
+    db.commit()
+    return club
+
+
+def change(db: Session, club: Club, title: str, description: str) -> None:
+    for key, value in _texts(title, description).items():
+        setattr(club, key, value)
+    db.commit()
+
+
+def find(db: Session, name: str) -> Club | None:
+    """A club here, by name or address."""
+    name, _, domain = name.strip().lower().lstrip("!").partition("@")
+    if domain not in ("", settings.domain):
+        return None
+    return db.scalar(select(Club).where(Club.local, Club.name == name))
+
+
+def role(club: Club, user: User | None) -> str:
+    """One of ROLES, or "". Admins of the server can do what organizers can."""
+    if user is None:
+        return ""
+    return "organizer" if user.is_admin else next((r.role for r in club.roles if r.user_id == user.id), "")
+
+
+def set_role(db: Session, club: Club, name: str, kind: str) -> User:
+    """Give someone a role, or with "" take it away."""
+    if kind and kind not in ROLES:
+        raise ServiceError(tr("That can't be done."))
+    user = accounts.find(db, name)
+    if user is None:
+        raise ServiceError(tr("There's nobody called {name} on this server.", name=name.strip()[:80] or "?"))
+    has = next((r for r in club.roles if r.user_id == user.id), None)
+    others = [r for r in club.roles if r.role == "organizer" and r is not has]
+    if has and has.role == "organizer" and kind != "organizer" and not others:
+        raise ServiceError(tr("A club needs at least one organizer. Make somebody else one first."))
+    if has and kind:
+        has.role = kind
+    elif has:
+        club.roles.remove(has)
+    elif kind:
+        club.roles.append(Role(user=user, role=kind))
+    db.commit()
+    return user

@@ -1,0 +1,29 @@
+"""Addresses. The ones marked (id) are ActivityPub ids and can never change."""
+
+from __future__ import annotations
+
+from .config import settings
+
+
+def base() -> str:
+    return settings.base_url
+
+
+def user(name: str) -> str:              # (id)
+    return f"{base()}/u/{name}"
+
+
+def club(name: str) -> str:              # (id)
+    return f"{base()}/c/{name}"
+
+
+def tournament(number: int) -> str:      # (id)
+    return f"{base()}/tournament/{number}"
+
+
+def instance_actor() -> str:             # (id)
+    return f"{base()}/actor"
+
+
+def shared_inbox() -> str:
+    return f"{base()}/inbox"

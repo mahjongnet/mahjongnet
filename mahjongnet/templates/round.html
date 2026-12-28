@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Round {n}", n=r.number) }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Round {n}", n=r.number) }}</h1>
+{% set organizer = role == "organizer" and not r.started_at %}
+{% if not r.started_at %}
+<p><span class="mark warn">{{ tr("Not started") }}</span> {{ tr("Only the club's organizers and referees can see this.") }}</p>
+{% if again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
+{% else %}
+<p class="quiet">{{ many("{n} hand", "{n} hands", t.hands) }}{% if t.minutes %} · {{ many("{n} minute", "{n} minutes", t.minutes) }}{% endif %}</p>
+{% endif %}
+{% if organizer %}
+<form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start round {n}", n=r.number) }}</button></form>
+{% endif %}
+<div class="tables">
+  {% for table in r.tables %}
+  <section class="table"><h2>{{ tr("Table {n}", n=table[0].table) }}</h2>
+    <ol>
+      {% for seat in table %}
+      <li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}{% if seat.entry.kind == "substitute" %} <span class="mark">{{ tr(KINDS.substitute) }}</span>{% endif %}</span></li>
+      {% endfor %}
+    </ol></section>
+  {% endfor %}
+</div>
+<p class="hint">{{ tr("The winds are for the first hand.") }}</p>
+{% if r.sitting_out %}
+<p>{{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}</p>
+{% endif %}
+{% if organizer %}
+<form class="card" method="post" action="{{ t.path }}/round/{{ r.number }}/swap">{{ token(csrf) }}
+  <h2>{{ tr("Change two seats") }}</h2>
+  <div class="pair">
+    {% for field in ("one", "other") %}
+    <label>{{ tr("Player") }} <select name="{{ field }}" required><option value=""></option>
+      {% for e in everyone %}{% for seat in r.seats if seat.entry_id == e.id %}<option value="{{ seat.id }}">{{ e.number }} {{ e.name }}</option>{% endfor %}{% endfor %}
+    </select></label>
+    {% endfor %}
+  </div>
+  <button class="quiet">{{ tr("Swap them") }}</button>
+</form>
+<form class="card" method="post" action="{{ t.path }}/round/{{ r.number }}/draw">{{ token(csrf) }}
+  <h2>{{ tr("Draw again") }}</h2>
+  <label>{{ tr("Seating") }} <select name="seating">
+    {% for key, label in SEATINGS.items() %}<option value="{{ key }}"{% if key == r.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  </select></label>
+  <button class="quiet">{{ tr("Draw the tables") }}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Sign up") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Sign up") }}</h1>
+<p>{{ tr("You need an account to run a club or its tournaments. Players don't.") }}</p>
+<form class="card" method="post" action="/register">{{ token(csrf) }}
+  <label>{{ tr("Username") }}
+    <input name="username" value="{{ username or "" }}" required pattern="[a-zA-Z0-9_]{2,32}" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <span class="hint">{{ tr("Letters a-z, digits and _. Your address will be @name@{domain}, and it can't be changed later.", domain=settings.domain) }}</span></label>
+  <label>{{ tr("Name people see (optional)") }}
+    <input name="display_name" value="{{ display_name or "" }}" maxlength="80" autocomplete="name"></label>
+  <label>{{ tr("Password") }}
+    <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    <span class="hint">{{ tr("At least 8 characters.") }}</span></label>
+  <button>{{ tr("Sign up") }}</button>
+</form>
+<p>{{ tr("Have an account?") }} <a href="/login">{{ tr("Log in") }}</a></p>
+{% endblock %}

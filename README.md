@@ -3,30 +3,58 @@
 Software for running mahjong tournaments: seating, scoring and live leaderboards, on servers that federate over
 ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 
-**So far there's only the scoring for Zung Jung.** There's no website yet.
+**It isn't ready for a real tournament yet.** So far you can:
 
-## Try the scoring
+- sign up, start a club, and choose its organizers and referees
+- create a tournament with Zung Jung rules, and choose how it's ranked
+- paste in a list of players, who don't need accounts, and name substitutes
+- draw tables at random or by score, change seats, and start each round
+
+Entering scores and the live leaderboard come next. Other servers can look up people and clubs by their address, such as
+`!jakarta@example.com`, but can't follow them yet.
+
+## Try it
 
 You need Python 3.11 or newer. On Linux and macOS, write `.venv/bin` for `.venv/Scripts`.
 
 ```
 python -m venv .venv
 .venv/Scripts/python -m pip install -e .[dev]
+.venv/Scripts/python -m mahjongnet serve
+```
+
+Open http://localhost:8000 and sign up. The first account is the server's admin.
+
+To check scoring from the command line (put `--language id` right after `mahjongnet` for Bahasa Indonesia):
+
+```
 .venv/Scripts/python -m mahjongnet patterns
 .venv/Scripts/python -m mahjongnet score 70 --winner 1 --discarder 2
 .venv/Scripts/python -m mahjongnet score mixed-one-suit value-honor:2 --winner 1
-.venv/Scripts/python -m pytest
 ```
 
-Put `--language id` right after `mahjongnet` for Bahasa Indonesia. The translation is a draft.
+Run the tests with `.venv/Scripts/python -m pytest`.
+
+## Run it for others
+
+1. Copy `config.example.toml` to `config.toml`. Set `base_url` to your `https://` address, `secret` to a long random text,
+   and `proxy_headers` to true. **The address can't change** once other servers have seen yours.
+2. Put a web server that does HTTPS, such as Caddy or nginx, in front of it.
+3. Run one server process only, and back up the database file.
+
+Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset-password NAME`.
 
 ## How it's organized
 
-| File | What it does |
+| Where | What it does |
 |---|---|
 | `mahjongnet/scoring/zung_jung.py` | The 44 patterns, what a hand is worth, and who pays |
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
-| `mahjongnet/lang/` | Translations |
+| `mahjongnet/seating.py` | Drawing the tables |
+| `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py` | What people can do, and who may do it |
+| `mahjongnet/web/`, `templates/`, `static/` | The pages |
+| `mahjongnet/ap/` | What other servers see |
+| `mahjongnet/lang/` | Translations. The Indonesian one is a draft |
 
 The rules are [Zung Jung 3.3](https://zj-mahjong.info/zj33_rules_eng.html) by Alan Kwan. Ranking by square roots follows
 the [Zung Jung Movement's tournament rules](https://zungjungmovement.org/tournament-rules/). This project isn't
