@@ -2553,3 +2553,57 @@ msgstr "{new} menggantikan {old}"
 
 msgid "Changed seats: {names}"
 msgstr "Pindah tempat duduk: {names}"
+
+msgid "No connection"
+msgstr "Tidak ada koneksi"
+
+msgid "This page needs the internet. Try again once you're connected."
+msgstr "Halaman ini butuh internet. Coba lagi setelah tersambung."
+
+msgid "Tables on this phone"
+msgstr "Meja di ponsel ini"
+
+msgid "You can go on scoring at these. New hands are sent once the connection is back."
+msgstr "Anda bisa terus mengisi skor di sini. Tangan baru dikirim setelah koneksi kembali."
+
+msgid "Install the app"
+msgstr "Pasang aplikasi"
+
+msgid "{name} then has its own icon and opens in its own window. It's the same site, so there's nothing to update, and it needs no app store."
+msgstr "{name} akan punya ikon sendiri dan terbuka di jendelanya sendiri. Ini situs yang sama, jadi tidak perlu diperbarui dan tidak perlu toko aplikasi."
+
+msgid "Install now"
+msgstr "Pasang sekarang"
+
+msgid "It's installed. Look for it among your apps."
+msgstr "Sudah terpasang. Cari di antara aplikasi Anda."
+
+msgid "iPhone and iPad"
+msgstr "iPhone dan iPad"
+
+msgid "Open this site in Safari."
+msgstr "Buka situs ini di Safari."
+
+msgid "Tap the Share button, a square with an arrow pointing up. If you don't see it, tap the three dots first."
+msgstr "Ketuk tombol Bagikan, kotak dengan panah ke atas. Jika tidak terlihat, ketuk tiga titik dulu."
+
+msgid "Choose “Add to Home Screen”, then “Add”."
+msgstr "Pilih “Tambah ke Layar Utama”, lalu “Tambah”."
+
+msgid "You may have to log in once more in the app."
+msgstr "Anda mungkin perlu masuk sekali lagi di aplikasi."
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Open the browser's menu, the three dots."
+msgstr "Buka menu peramban, yaitu tiga titik."
+
+msgid "Choose “Install app” or “Add to Home screen”."
+msgstr "Pilih “Instal aplikasi” atau “Tambahkan ke layar utama”."
+
+msgid "Computer"
+msgstr "Komputer"
+
+msgid "In Chrome or Edge, click the install icon at the end of the address bar. In Safari on a Mac, choose “Add to Dock” in the File menu."
+msgstr "Di Chrome atau Edge, klik ikon pasang di ujung kolom alamat. Di Safari pada Mac, pilih “Tambah ke Dock” di menu File."

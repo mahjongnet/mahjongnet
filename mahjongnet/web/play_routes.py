@@ -8,12 +8,13 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import clubs, play, tournaments, urls
+from .. import clubs, lang, play, tournaments, urls
+from ..config import settings
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
 from ..models import CasualGame, GameTable, Tournament, User
-from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, unchanged
+from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, static_url, unchanged
 from .routes import a_tournament, go, nothing, our_tournament
 
 router = APIRouter()
@@ -67,6 +68,29 @@ SCRIPT = [Depends(from_script)]
 def service_worker():
     """At the top, because it only works for addresses below its own."""
     return FileResponse(HERE / "static" / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/manifest.webmanifest")
+def manifest():
+    """What phones and computers need to install the site as an app."""
+    icons = [("icon-192.png", "192x192", "any"), ("icon-512.png", "512x512", "any"), ("icon-maskable.png", "512x512", "maskable")]
+    return JSONResponse({
+        "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "name": settings.name, "short_name": settings.name, "lang": lang.current(),
+        "description": tr("Mahjong tournaments, run from your phone"), "theme_color": "#0b6b4f", "background_color": "#f3f5f1",
+        "icons": [{"src": static_url(name), "sizes": sizes, "type": "image/png", "purpose": purpose} for name, sizes, purpose in icons],
+        "shortcuts": [{"name": tr("Open a table"), "url": "/play/new"}, {"name": tr("Your casual games"), "url": "/play"}],
+    }, media_type="application/manifest+json", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/install")
+def install_page(request: Request, user: User | None = Depends(current_user)):
+    return render(request, "install.html", user)
+
+
+@router.get("/offline")
+def offline_page(request: Request):
+    """What's shown instead of a page that can't be reached. static/site.js keeps it on the phone."""
+    return render(request, "offline.html", None)
 
 
 # ---- codes ----------------------------------------------------------------------------------------

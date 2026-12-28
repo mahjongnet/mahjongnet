@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Install the app") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Install the app") }}</h1>
+<p>{{ tr("{name} then has its own icon and opens in its own window. It's the same site, so there's nothing to update, and it needs no app store.", name=settings.name) }}</p>
+<p><button type="button" data-install-now hidden>{{ tr("Install now") }}</button></p>
+<p class="flash" data-installed hidden>{{ tr("It's installed. Look for it among your apps.") }}</p>
+<section class="card"><h2>{{ tr("iPhone and iPad") }}</h2>
+  <ol><li>{{ tr("Open this site in Safari.") }}</li>
+    <li>{{ tr("Tap the Share button, a square with an arrow pointing up. If you don't see it, tap the three dots first.") }}</li>
+    <li>{{ tr("Choose “Add to Home Screen”, then “Add”.") }}</li></ol>
+  <p class="hint">{{ tr("You may have to log in once more in the app.") }}</p></section>
+<section class="card"><h2>{{ tr("Android") }}</h2>
+  <ol><li>{{ tr("Open the browser's menu, the three dots.") }}</li>
+    <li>{{ tr("Choose “Install app” or “Add to Home screen”.") }}</li></ol></section>
+<section class="card"><h2>{{ tr("Computer") }}</h2>
+  <p>{{ tr("In Chrome or Edge, click the install icon at the end of the address bar. In Safari on a Mac, choose “Add to Dock” in the File menu.") }}</p></section>
+{% endblock %}

@@ -6,6 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ settings.name }}{% endblock %}</title>
   <link rel="icon" href="{{ static_url("icon.svg") }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ static_url("icon-apple.png") }}">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19211e" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="{{ static_url("style.css") }}">
   <script src="{{ static_url("site.js") }}" defer></script>
   {% block scripts %}{% endblock %}
@@ -45,6 +49,7 @@
     <button class="plain" name="code" value="{{ c.code }}" lang="{{ c.code }}"{% if c.code == language() %} aria-current="true"{% endif %}>{{ c.name }}</button>
     {% endfor %}
   </form>
+  <p data-install><a href="/install">{{ tr("Install the app") }}</a></p>
   <p>{{ settings.domain }}{% if settings.contact %} · {{ settings.contact }}{% endif %}</p>
   {# The license requires this credit and the link to the source code: see NOTICE. #}
   <p><a href="{{ HOME }}">MahjongNet {{ version }}</a> {{ tr("by its contributors") }} ·

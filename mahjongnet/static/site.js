@@ -84,7 +84,61 @@ async function copy(button) {
   says.textContent = button.dataset.done;
   setTimeout(() => { says.textContent = before; }, 2500);
 }
+/* Installing the site as an app. Some browsers let a page ask for it; for the others /install says how. */
+let asking = null;
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function showInstall() {
+  for (const el of document.querySelectorAll("[data-install]")) el.hidden = installed();
+  for (const el of document.querySelectorAll("[data-install-now]")) el.hidden = !asking;
+}
+async function install(event) {
+  if (!asking) return;                                               // then the link leads to /install
+  event.preventDefault();
+  const ask = asking;
+  asking = null;                                                     // it only works once
+  await ask.prompt();
+  showInstall();
+}
+addEventListener("beforeinstallprompt", event => { event.preventDefault(); asking = event; showInstall(); });
+addEventListener("appinstalled", () => {
+  asking = null;
+  showInstall();
+  for (const el of document.querySelectorAll("[data-install]")) el.hidden = true;
+  for (const el of document.querySelectorAll("[data-installed]")) el.hidden = false;
+});
+/* Keeps the page that's shown without a connection, in the reader's language, and what it needs. */
+async function keepOffline() {
+  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const cache = await caches.open("mahjongnet-1"), files = [...document.querySelectorAll('link[rel="stylesheet"], link[rel="icon"], script[src*="/site.js"]')].map(el => el.href || el.src);
+  const kept = await cache.match("/offline"), text = kept ? await kept.text() : "";
+  if (text.includes(`<html lang="${document.documentElement.lang}"`) && files.every(file => text.includes(new URL(file).pathname + new URL(file).search))) return;
+  await cache.addAll(["/offline", ...files]);
+}
+/* The tables whose pages are on this phone. */
+async function listKept(el) {
+  const cache = await caches.open("mahjongnet-1"), found = [];
+  for (const {url} of await cache.keys()) {
+    const {pathname} = new URL(url);
+    if (!/^\/(tournament\/.*\/table\/|play\/)/.test(pathname)) continue;
+    const page = new DOMParser().parseFromString(await (await cache.match(url)).text(), "text/html");
+    if (!page.getElementById("state")?.dataset.can) continue;          // it's over, or somebody else's
+    const item = document.createElement("li"), link = document.createElement("a");
+    link.href = pathname;
+    link.textContent = page.title;
+    item.append(link);
+    found.unshift(item);
+  }
+  el.querySelector("ul").replaceChildren(...found.slice(0, 5));                                         // the latest
+  el.hidden = !found.length;
+}
 document.addEventListener("DOMContentLoaded", () => {
+  showInstall();
+  for (const el of document.querySelectorAll("[data-install], [data-install-now]")) el.addEventListener("click", install);
+  const kept = document.querySelector("[data-kept]");
+  if (kept && window.caches) listKept(kept).catch(() => {});
+  document.querySelector("[data-again]")?.addEventListener("click", () => location.pathname === "/offline" ? location.assign("/") : location.reload());
+  if (!kept && navigator.serviceWorker) keepOffline().catch(() => {});
   const offer = document.querySelector("[data-zones]");
   if (offer) offer.hidden = !offer.dataset.zones.split(" ").includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
   for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(button));

@@ -1,0 +1,25 @@
+{# Kept on the phone by static/site.js, so it says nothing about who's logged in. #}
+<!DOCTYPE html>
+<html lang="{{ language() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ tr("No connection") }} · {{ settings.name }}</title>
+  <link rel="icon" href="{{ static_url("icon.svg") }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ static_url("style.css") }}">
+  <script src="{{ static_url("site.js") }}" defer></script>
+</head>
+<body>
+<header class="site"><a class="brand" href="/"><img src="{{ static_url("icon.svg") }}" alt="" width="28" height="28">{{ settings.name }}</a></header>
+<main>
+  <h1>{{ tr("No connection") }}</h1>
+  <p>{{ tr("This page needs the internet. Try again once you're connected.") }}</p>
+  <p><button type="button" data-again>{{ tr("Try again") }}</button></p>
+  <div data-kept hidden>
+    <h2>{{ tr("Tables on this phone") }}</h2>
+    <p>{{ tr("You can go on scoring at these. New hands are sent once the connection is back.") }}</p>
+    <ul class="list"></ul>
+  </div>
+</main>
+</body>
+</html>
