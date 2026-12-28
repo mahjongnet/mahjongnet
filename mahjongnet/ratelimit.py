@@ -50,6 +50,9 @@ joining_account = Limiter(10, 3600)                                  # user: sig
 joining_address = Limiter(60, 3600)                                  # address: a whole club may be on the same Wi-Fi
 invitations = Limiter(20, 86400)                                     # user: links from people who only have an account
 casual_games = Limiter(20, 3600)                                     # user: opening tables
+messages = Limiter(60, 3600)                                         # user
+new_conversations = Limiter(20, 86400)                               # user: people they never wrote with
+club_messages = Limiter(5, 86400)                                    # club: messages to everyone in it
 
 
 def minutes(seconds: int) -> str:

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar, moment, token %}
+{% set here_is = "/messages/" ~ person.username %}
+{% block title %}{{ person.label }} · {{ tr("Messages") }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/messages">{{ tr("Messages") }}</a></p>
+<h1><a class="with-logo" href="{{ person.path }}">{{ avatar(person) }}<span>{{ person.label }}</span></a></h1>
+{% if thread.more %}<p><a class="button quiet small" href="{{ here_is }}?page={{ page + 1 }}">{{ tr("Older") }}</a></p>{% endif %}
+<div data-live="thread"{% if page == 1 %} data-stamp="{{ stamp(thread) }}"{% endif %}>
+{% if thread.messages %}
+<ol class="thread">
+  {% for m in thread.messages %}
+  <li{% if m.sender_id == user.id %} class="mine"{% endif %}><p class="lines">{{ m.text|linked }}</p>
+    <span class="meta">{% if m.sender_id == user.id %}{{ tr("You") }}{% else %}{{ person.label }}{% endif %} · {{ moment(m.at) }}{% if m.club %} · {{ tr("To everyone in {club}", club=thread.clubs.get(m.club, m.club)) }}{% endif %}</span></li>
+  {% endfor %}
+</ol>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+</div>
+{% if page > 1 %}<p><a class="button quiet small" href="{{ here_is }}{% if page > 2 %}?page={{ page - 1 }}{% endif %}">{{ tr("Newer") }}</a></p>{% endif %}
+{% if blocked %}
+<p>{{ tr("You blocked {name}. Unblock them to write to them.", name=person.label) }}</p>
+<form method="post" action="{{ here_is }}/block">{{ token(csrf) }}<button class="quiet" name="on" value="">{{ tr("Unblock") }}</button></form>
+{% else %}
+<form class="card" id="write" method="post" action="{{ here_is }}">{{ token(csrf) }}
+  <label>{{ tr("Your message") }} <textarea name="text" rows="3" required maxlength="{{ MOST }}">{{ text }}</textarea></label>
+  <button>{{ tr("Send") }}</button>
+</form>
+<details class="more"><summary>{{ tr("Block {name}", name=person.label) }}</summary>
+  <form method="post" action="{{ here_is }}/block">{{ token(csrf) }}
+    <p>{{ tr("They can't write to you any more, not even with a message to a whole club. You can undo this here.") }}</p>
+    <button class="danger" name="on" value="1">{{ tr("Block") }}</button></form></details>
+{% endif %}
+{% endblock %}

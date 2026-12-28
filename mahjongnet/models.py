@@ -41,9 +41,13 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     can_start_clubs: Mapped[bool] = mapped_column(default=False)     # on a server where not everyone can
     invited_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    about: Mapped[str] = mapped_column(Text, default="")             # plain text that they wrote about themselves
+    link: Mapped[str] = mapped_column(default="")                    # to them somewhere else, with https:// in front
+    avatar: Mapped[str] = mapped_column(default="")                  # changes whenever the picture does; empty without one
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     invited_by: Mapped[User | None] = relationship(remote_side=[id])
+    picture: Mapped[UserAvatar | None] = relationship(cascade="all, delete-orphan")
 
     @property
     def label(self) -> str:
@@ -52,6 +56,39 @@ class User(Base):
     @property
     def path(self) -> str:
         return f"/u/{self.username}"
+
+    @property
+    def avatar_path(self) -> str:
+        return f"{self.path}/avatar?v={self.avatar}"
+
+
+class UserAvatar(Base):
+    """Apart from the person, so that lists of people don't load the pictures."""
+    __tablename__ = "user_avatars"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)                 # a PNG made by logos.clean
+
+
+class Message(Base):
+    """From one person to another: see messages.py."""
+    __tablename__ = "messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    to_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+    read_at: Mapped[datetime | None]
+    club: Mapped[str] = mapped_column(default="", index=True)        # the name of the club if it was sent to everyone there. The club may be gone
+
+
+class Block(Base):
+    """`blocked` can't write to `user`."""
+    __tablename__ = "blocks"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    blocked_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
 
 
 class Club(Base):

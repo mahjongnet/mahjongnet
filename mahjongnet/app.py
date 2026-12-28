@@ -24,6 +24,7 @@ from .errors import ServiceError
 from .lang import tr
 from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render
+from .web.message_routes import router as message_router
 from .web.play_routes import router as play_router
 from .web.routes import router as web_router
 
@@ -74,6 +75,7 @@ def create_app() -> FastAPI:
     app.include_router(web_router)
     app.include_router(play_router)
     app.include_router(casual_router)
+    app.include_router(message_router)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, exc: LoginRequired):

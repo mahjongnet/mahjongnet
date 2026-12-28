@@ -21,7 +21,10 @@ def _actor(ap_id: str, kind: str, name: str, inbox: str, public_key: str) -> dic
 
 def user_actor(user: User) -> dict:
     return _actor(user.ap_id, "Person", user.username, user.inbox, user.public_key_pem) | {
-        "name": user.label, "outbox": f"{urls.base()}/ap/u/{user.username}/outbox", "published": f"{user.created_at:%Y-%m-%dT%H:%M:%SZ}"}
+        "name": user.label, "outbox": f"{urls.base()}/ap/u/{user.username}/outbox", "published": f"{user.created_at:%Y-%m-%dT%H:%M:%SZ}",
+        **({"summary": _html(user.about)} if user.about else {}),
+        **({"attachment": [{"type": "PropertyValue", "name": "Link", "value": _html(user.link)}]} if user.link else {}),
+        **({"icon": {"type": "Image", "mediaType": "image/png", "url": f"{urls.base()}{user.avatar_path}"}} if user.avatar else {})}
 
 
 def _html(text: str) -> str:

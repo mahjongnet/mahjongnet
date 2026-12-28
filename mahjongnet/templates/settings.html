@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import avatar, token %}
 {% block title %}{{ tr("Settings") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
@@ -7,11 +7,25 @@
 <p class="actions">{% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ tr("Invite people") }}</a>{% endif %}
   {% if user.is_admin %}<a class="button quiet" href="/invitations">{{ tr("Invitations and people") }}</a>{% endif %}
   <a class="button quiet" href="/install" data-install>{{ tr("Install the app") }}</a></p>
-<form class="card" method="post" action="/settings/name">{{ token(csrf) }}
-  <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ user.display_name }}" maxlength="80">
+{% set w = written or user %}
+<form class="card" method="post" action="/settings/profile">{{ token(csrf) }}
+  <h2>{{ tr("Your profile") }}</h2>
+  <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ w.display_name }}" maxlength="80">
     <span class="hint">{{ tr("You can change this as often as you like. Your username, @{name}, can't be changed.", name=user.username) }}</span></label>
+  <label>{{ tr("About you (optional)") }} <textarea name="about" rows="3" maxlength="500">{{ w.about }}</textarea></label>
+  <label>{{ tr("Social media link (optional)") }} <input name="link" value="{{ w.link }}" maxlength="300" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="instagram.com/budi"></label>
+  <p class="hint">{{ tr("Everyone can see your profile, also people without an account.") }}</p>
   <button>{{ tr("Save") }}</button>
 </form>
+<form class="card" method="post" action="/settings/avatar" enctype="multipart/form-data" data-logo="round">{{ token(csrf) }}
+  <h2>{{ tr("Your picture") }}</h2>
+  <div data-preview>{{ avatar(user, true) }}</div>
+  <label>{{ tr("Choose a picture") }} <input type="file" name="logo" accept="image/*" required>
+    <span class="hint">{{ tr("Everyone can see it. The middle of it is used, and it's made smaller on your device before it's sent.") }}</span></label>
+  <p class="flash error" role="alert" data-bad hidden>{{ tr("This picture can't be used. Try another one, such as a PNG or JPEG.") }}</p>
+  <button>{{ tr("Save the picture") }}</button>
+</form>
+{% if user.avatar %}<form method="post" action="/settings/avatar/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove the picture") }}</button></form>{% endif %}
 <form class="card" method="post" action="/settings/password">{{ token(csrf) }}
   <h2>{{ tr("Change your password") }}</h2>
   <label>{{ tr("Password now") }} <input type="password" name="old" required autocomplete="current-password"></label>

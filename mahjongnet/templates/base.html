@@ -1,4 +1,4 @@
-{% from "macros.html" import token %}
+{% from "macros.html" import envelope, token %}
 <!DOCTYPE html>
 <html lang="{{ language() }}">
 <head>
@@ -20,7 +20,8 @@
   <a class="brand" href="/"><img src="{{ static_url("icon.svg") }}" alt="" width="28" height="28">{{ settings.name }}</a>
   <nav aria-label="{{ tr("Your account") }}">
     {% if user %}
-    <a href="/settings">{{ user.label }}</a>
+    <a href="/messages">{{ envelope() }}{% if unread %}<span class="mark live">{{ unread }}</span><span class="hidden">{{ tr("New messages") }}</span>{% else %}<span class="hidden">{{ tr("Messages") }}</span>{% endif %}</a>
+    <a href="{{ user.path }}">{{ user.label }}</a>
     <form method="post" action="/logout">{{ token(csrf) }}<button class="plain">{{ tr("Log out") }}</button></form>
     {% else %}
     <a href="/login?next={{ here|urlencode }}">{{ tr("Log in") }}</a>

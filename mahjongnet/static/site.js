@@ -132,9 +132,10 @@ async function listKept(el) {
   el.querySelector("ul").replaceChildren(...found.slice(0, 5));                                         // the latest
   el.hidden = !found.length;
 }
-/* Makes a small PNG of the picture that's chosen, whatever its size and kind, and sends that instead. */
+/* `round`: a picture of a person, whose middle is cut out. Otherwise all of it is used.
+   Makes a small PNG of the picture that's chosen, whatever its size and kind, and sends that instead. */
 function logo(form) {
-  const input = form.elements.logo, button = form.querySelector("button"), bad = form.querySelector("[data-bad]"), side = 256;
+  const input = form.elements.logo, button = form.querySelector("button"), bad = form.querySelector("[data-bad]"), side = 256, round = form.dataset.logo === "round";
   let turn = 0;
   input.addEventListener("change", async () => {
     const [file] = input.files, now = ++turn;
@@ -150,7 +151,7 @@ function logo(form) {
         reader.readAsDataURL(file);
       });
       await picture.decode();
-      const canvas = document.createElement("canvas"), scale = side / Math.max(picture.naturalWidth, picture.naturalHeight);
+      const canvas = document.createElement("canvas"), scale = side / Math[round ? "min" : "max"](picture.naturalWidth, picture.naturalHeight);
       const width = picture.naturalWidth * scale, height = picture.naturalHeight * scale;
       canvas.width = canvas.height = side;
       const drawing = canvas.getContext("2d");
@@ -161,8 +162,8 @@ function logo(form) {
       const files = new DataTransfer();
       files.items.add(new File([small], "logo.png", {type: "image/png"}));
       input.files = files.files;
-      const shown = new Image(96, 96);
-      shown.className = "logo";
+      const shown = round ? new Image(72, 72) : new Image(96, 96);
+      shown.className = round ? "avatar big" : "logo";
       shown.alt = "";
       shown.src = canvas.toDataURL();
       form.querySelector("[data-preview]").replaceChildren(shown);

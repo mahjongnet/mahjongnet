@@ -14,9 +14,9 @@ import segno
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, clubs, invites, lang, tournaments
+from .. import __version__, clubs, invites, lang, messages, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
@@ -209,11 +209,11 @@ def qr(address: str) -> str:
     return segno.make(address, error="m").svg_inline(border=3, light="#fff", omitsize=True)
 
 
-def stamp(t: Tournament | CasualGame | Now) -> str:
+def stamp(t: Tournament | CasualGame | Now | messages.Thread) -> str:
     return f"{t.stamp}.{lang.current()}"
 
 
-def unchanged(request: Request, t: Tournament | CasualGame | Now) -> Response | None:
+def unchanged(request: Request, t: Tournament | CasualGame | Now | messages.Thread) -> Response | None:
     """The answer to a page that asks whether it's out of date, if it isn't."""
     return Response(status_code=304) if request.headers.get("x-live") == stamp(t) else None
 
@@ -233,7 +233,8 @@ templates.env.globals.update(
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):
     ctx.update(other_language=other_language(request), user=user, csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
-               here=request.url.path if request.method == "GET" else "/")
+               here=request.url.path if request.method == "GET" else "/",
+               unread=messages.unread(db, user) if user and (db := object_session(user)) else 0)
     response = templates.TemplateResponse(request, name, ctx, status_code=status)
     response.headers["Vary"] = "Accept, Accept-Language, Cookie"
     return response

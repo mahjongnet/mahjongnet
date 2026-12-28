@@ -17,6 +17,13 @@
 
 {% macro logo(club, size=40) %}{% if club.logo %}<img class="logo" src="{{ club.logo_path }}" alt="" width="{{ size }}" height="{{ size }}">{% endif %}{% endmacro %}
 
+{# Somebody's picture, or the first letter of their name. #}
+{% macro avatar(person, big=false) %}{% if person.avatar %}<img class="avatar{% if big %} big{% endif %}" src="{{ person.avatar_path }}" alt="" width="{{ 72 if big else 40 }}" height="{{ 72 if big else 40 }}">
+{%- else %}<span class="avatar{% if big %} big{% endif %}" aria-hidden="true">{{ person.label[0]|upper }}</span>{% endif %}{% endmacro %}
+
+{# A day and a time, which static/site.js puts in the reader's time zone. #}
+{% macro moment(at) %}<time data-day datetime="{{ at.isoformat() }}Z">{{ at.date().isoformat()|day }}</time>, <time datetime="{{ at.isoformat() }}Z">{{ at|clock }}</time>{% endmacro %}
+
 {% macro club_list(clubs, page="") %}
 <ul class="list">
   {% for club in clubs %}
@@ -114,6 +121,7 @@
 </div>
 {% endmacro %}
 
+{% macro envelope() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 6.5l9 7 9-7"/></svg>{% endmacro %}
 {% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5L17.5 10"/></svg>{% endmacro %}
 
 {# What each of the four gained or lost. #}

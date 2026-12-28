@@ -2730,3 +2730,159 @@ msgstr "Total"
 
 msgid "Whose points"
 msgstr "Poin siapa"
+
+msgid "About you (optional)"
+msgstr "Tentang Anda (opsional)"
+
+msgid "Block"
+msgstr "Blokir"
+
+msgid "Block {name}"
+msgstr "Blokir {name}"
+
+msgid "Edit profile and settings"
+msgstr "Ubah profil dan pengaturan"
+
+msgid "Empty this profile"
+msgstr "Kosongkan profil ini"
+
+msgid "Everyone can see it. The middle of it is used, and it's made smaller on your device before it's sent."
+msgstr "Semua orang bisa melihatnya. Bagian tengahnya yang dipakai, dan ukurannya diperkecil di perangkat Anda sebelum dikirim."
+
+msgid "Everyone can see your profile, also people without an account."
+msgstr "Semua orang bisa melihat profil Anda, juga orang tanpa akun."
+
+msgid "Everyone in the club gets it as a private message from you. They don't see who else got it, and only you see their answers."
+msgstr "Semua orang di klub menerimanya sebagai pesan pribadi dari Anda. Mereka tidak melihat siapa lagi yang menerimanya, dan hanya Anda yang melihat balasan mereka."
+
+msgid "Games played"
+msgstr "Permainan yang dimainkan"
+
+msgid "Message to everyone"
+msgstr "Pesan untuk semua"
+
+msgid "Messages"
+msgstr "Pesan"
+
+msgid "New messages"
+msgstr "Pesan baru"
+
+msgid "Only organizers see this list."
+msgstr "Hanya penyelenggara yang melihat daftar ini."
+
+msgid "Only the two of you see your messages on this site. They aren't encrypted, though: whoever runs the server could read them."
+msgstr "Di situs ini hanya kalian berdua yang melihat pesan kalian. Namun, pesan tidak dienkripsi: pengelola server bisa membacanya."
+
+msgid "Place {n} of {all}"
+msgstr "Peringkat {n} dari {all}"
+
+msgid "Remove the picture"
+msgstr "Hapus gambar"
+
+msgid "Removes the picture, description and link, for example if they break the server's rules. This can't be undone."
+msgstr "Menghapus gambar, keterangan, dan tautan, misalnya jika melanggar aturan server. Ini tidak bisa dibatalkan."
+
+msgid "Save the picture"
+msgstr "Simpan gambar"
+
+msgid "Send"
+msgstr "Kirim"
+
+msgid "Send a message"
+msgstr "Kirim pesan"
+
+msgid "Send to {n} people"
+msgstr "Kirim ke {n} orang"
+
+msgid "Send to {n} person"
+msgstr "Kirim ke {n} orang"
+
+msgid "Sent before"
+msgstr "Yang sudah dikirim"
+
+msgid "Sent to {n} people, each on their own."
+msgstr "Terkirim ke {n} orang, masing-masing secara terpisah."
+
+msgid "Sent to {n} person."
+msgstr "Terkirim ke {n} orang."
+
+msgid "Social media link (optional)"
+msgstr "Tautan media sosial (opsional)"
+
+msgid "That isn't the address of a web page. Copy it from your browser or app, such as instagram.com/yourname."
+msgstr "Itu bukan alamat halaman web. Salin dari peramban atau aplikasi Anda, misalnya instagram.com/namaanda."
+
+msgid "That's many messages in a short time. Try again in {time}."
+msgstr "Terlalu banyak pesan dalam waktu singkat. Coba lagi dalam {time}."
+
+msgid "That's too long. A message can have {n} characters."
+msgstr "Itu terlalu panjang. Pesan paling banyak {n} karakter."
+
+msgid "There's nobody else in the club yet."
+msgstr "Belum ada orang lain di klub."
+
+msgid "They can't write to you any more, not even with a message to a whole club. You can undo this here."
+msgstr "Orang ini tidak bisa lagi menulis kepada Anda, juga tidak lewat pesan untuk seluruh klub. Anda bisa membatalkannya di sini."
+
+msgid "To everyone in {club}"
+msgstr "Untuk semua di {club}"
+
+msgid "Type @ and the first letters of a name."
+msgstr "Ketik @ dan huruf-huruf pertama namanya."
+
+msgid "Unblock"
+msgstr "Buka blokir"
+
+msgid "With {names}"
+msgstr "Bersama {names}"
+
+msgid "Write something first."
+msgstr "Tulis sesuatu dulu."
+
+msgid "Write to"
+msgstr "Tulis kepada"
+
+msgid "You"
+msgstr "Anda"
+
+msgid "You blocked {name}. Unblock them to write to them."
+msgstr "Anda memblokir {name}. Buka blokirnya untuk menulis kepadanya."
+
+msgid "You can't write to yourself."
+msgstr "Anda tidak bisa menulis kepada diri sendiri."
+
+msgid "You:"
+msgstr "Anda:"
+
+msgid "Your message"
+msgstr "Pesan Anda"
+
+msgid "Your picture"
+msgstr "Gambar Anda"
+
+msgid "Your picture is removed."
+msgstr "Gambar Anda dihapus."
+
+msgid "Your picture is saved."
+msgstr "Gambar Anda disimpan."
+
+msgid "Your profile"
+msgstr "Profil Anda"
+
+msgid "{name} can write to you again."
+msgstr "{name} bisa menulis kepada Anda lagi."
+
+msgid "{name} can't write to you any more."
+msgstr "{name} tidak bisa lagi menulis kepada Anda."
+
+msgid "{name} doesn't take messages from you."
+msgstr "{name} tidak menerima pesan dari Anda."
+
+msgid "{n} new"
+msgstr "{n} baru"
+
+msgid "{n} people"
+msgstr "{n} orang"
+
+msgid "{n} person"
+msgstr "{n} orang"

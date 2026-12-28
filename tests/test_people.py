@@ -19,7 +19,7 @@ def test_suggestions(browser):
     boss = browser("budi")
     for name in ("sari", "santi", "sa_1", "wei"):
         browser(name)
-    browser("rina").submit("/settings/name", display_name="Rina Sanjaya")
+    browser("rina").submit("/settings/profile", display_name="Rina Sanjaya")
     assert names(boss, "@") == names(boss) == ["budi", "rina", "sa_1", "santi", "sari", "wei"]
     assert names(boss, "sa") == ["sa_1", "santi", "sari", "rina"]    # also by a word of their name
     assert names(boss, "SAR") == ["sari"] and names(boss, "sa_") == ["sa_1"] and names(boss, "%") == [] == names(boss, "ari")
@@ -31,7 +31,7 @@ def test_suggestions(browser):
 
 def test_adding_accounts_to_a_tournament(browser):
     boss, sari = browser("budi"), browser("sari")
-    sari.submit("/settings/name", display_name="Sari W.")
+    sari.submit("/settings/profile", display_name="Sari W.")
     a_club(boss)
     path = a_tournament(boss, 0)
     assert boss.submit(f"{path}/players", names="1. @sari\nWei\n").status_code == 303

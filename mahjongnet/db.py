@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 log = logging.getLogger("uvicorn.error")
 
 
@@ -133,8 +133,26 @@ def _add_logos(conn) -> None:
     conn.exec_driver_sql("CREATE TABLE club_logos (club_id INTEGER NOT NULL PRIMARY KEY REFERENCES clubs (id), data BLOB NOT NULL)")
 
 
+def _add_profiles(conn) -> None:
+    for sql in (
+        "ALTER TABLE users ADD COLUMN about TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN link VARCHAR NOT NULL DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN avatar VARCHAR NOT NULL DEFAULT ''",
+        "CREATE TABLE user_avatars (user_id INTEGER NOT NULL PRIMARY KEY REFERENCES users (id), data BLOB NOT NULL)",
+        """CREATE TABLE messages (
+            id INTEGER NOT NULL PRIMARY KEY, sender_id INTEGER NOT NULL REFERENCES users (id), to_id INTEGER NOT NULL REFERENCES users (id),
+            text TEXT NOT NULL, at DATETIME NOT NULL, read_at DATETIME, club VARCHAR NOT NULL)""",
+        "CREATE INDEX ix_messages_sender_id ON messages (sender_id)",
+        "CREATE INDEX ix_messages_to_id ON messages (to_id)",
+        "CREATE INDEX ix_messages_club ON messages (club)",
+        """CREATE TABLE blocks (
+            user_id INTEGER NOT NULL REFERENCES users (id), blocked_id INTEGER NOT NULL REFERENCES users (id), PRIMARY KEY (user_id, blocked_id))""",
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
-                                    8: _add_swaps, 9: _add_logos}
+                                    8: _add_swaps, 9: _add_logos, 10: _add_profiles}
 
 
 class Base(DeclarativeBase):

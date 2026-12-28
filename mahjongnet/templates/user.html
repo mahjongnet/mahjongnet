@@ -1,9 +1,15 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, tournament_list, club_list %}
+{% from "macros.html" import avatar, club_list, pencil, token, tournament_list %}
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block content %}
-<h1>{{ person.label }}</h1>
-<p class="address">@{{ person.username }}@{{ person.domain }}</p>
+<div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}</h1>
+<p class="address">@{{ person.username }}@{{ person.domain }}</p></div></div>
+{% if person.about %}<p class="lines">{{ person.about|linked }}</p>{% endif %}
+{% if person.link %}<p><a href="{{ person.link }}" rel="me nofollow ugc noopener">{{ person.link|replace("https://", "", 1) }}</a></p>{% endif %}
+{% if user %}
+<p class="actions">{% if user.id == person.id %}<a class="button quiet" href="/settings">{{ pencil() }} {{ tr("Edit profile and settings") }}</a>
+  {% else %}<a class="button" href="/messages/{{ person.username }}#write">{{ tr("Send a message") }}</a>{% endif %}</p>
+{% endif %}
 {% if user and user.is_admin %}
 {% if person.invited_by %}<p>{{ tr("Invited by {name}.", name=person.invited_by.label) }}</p>{% endif %}
 {% if not person.is_admin and not settings.open_clubs %}
@@ -11,13 +17,35 @@
   {% if person.can_start_clubs %}<button class="danger" name="allow" value="">{{ tr("Don't let them start clubs any more") }}</button>
   {% else %}<button class="quiet" name="allow" value="1">{{ tr("Let them start clubs") }}</button>{% endif %}</form>
 {% endif %}
+{% if user.id != person.id and (person.about or person.link or person.avatar) %}
+<details class="more"><summary>{{ tr("Empty this profile") }}</summary>
+  <form method="post" action="{{ person.path }}/empty">{{ token(csrf) }}
+    <p>{{ tr("Removes the picture, description and link, for example if they break the server's rules. This can't be undone.") }}</p>
+    <button class="danger">{{ tr("Empty this profile") }}</button></form></details>
+{% endif %}
 {% endif %}
 {% if clubs %}
 <h2>{{ tr("Clubs") }}</h2>
 {{ club_list(clubs) }}
 {% endif %}
+{% if current %}
+<h2>{{ tr("Current and coming tournaments") }}</h2>
+{{ tournament_list(current) }}
+{% endif %}
+<h2>{{ tr("Games played") }}</h2>
 {% if played %}
-<h2>{{ tr("Tournaments") }}</h2>
-{{ tournament_list(played) }}
+<ul class="list">
+  {% for g in played %}
+  <li><a href="{{ g.of.path }}"><strong>{% if g.casual %}{{ tr("With {names}", names=g.others|join(", ")) }}{% else %}{{ g.of.name }}{% endif %}</strong>
+    <span class="meta"><time data-day datetime="{{ g.at.isoformat() }}Z">{{ g.at.date().isoformat()|day }}</time> · {{ RULESETS[g.of.ruleset] }} ·
+      {% if g.casual %}{{ tr("Casual play") }} · {{ many("{n} hand", "{n} hands", g.hands) }}{% else %}{{ g.of.club.title }}{% endif %}</span></a>
+    <span class="result">{% if g.rank %}<strong>{{ g.points|signed }}</strong> <span class="meta">{{ tr("Place {n} of {all}", n=g.rank, all=g.all) }}</span>
+      {%- else %}<span class="meta">{{ tr("Substitute") }}</span>{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if page > 1 or more %}
+<p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ person.path }}?page={{ page - 1 }}">{{ tr("Newer") }}</a>{% endif %}
+  {% if more %}<a class="button quiet" href="{{ person.path }}?page={{ page + 1 }}">{{ tr("Older") }}</a>{% endif %}</p>
 {% endif %}
 {% endblock %}

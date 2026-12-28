@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -96,6 +98,30 @@ def suggest(db: Session, user: User, text: str, most: int = 8) -> list[User]:
                                          name.contains(" " + text, autoescape=True)]
     return list(db.scalars(select(User).where(User.local, or_(*starts))
                            .order_by((User.username == text).desc(), known.desc(), starts[0].desc(), User.username).limit(most)))
+
+
+def clean_link(text: str) -> str:
+    """An address of a website, with https:// in front if nothing is, or ""."""
+    text = text.strip()
+    if not text:
+        return ""
+    if "://" not in text:
+        text = f"https://{text}"
+    try:
+        parts = urlsplit(text)
+        good = (parts.scheme.lower() in ("https", "http") and parts.hostname and "." in parts.hostname.strip(".") and "@" not in parts.netloc
+                and parts.port is None and len(text) <= 300 and text.isprintable() and not any(c in text for c in " <>\"\\"))
+    except ValueError:
+        good = False
+    if not good:
+        raise ServiceError(tr("That isn't the address of a web page. Copy it from your browser or app, such as instagram.com/yourname."))
+    return text
+
+
+def change_profile(db: Session, user: User, display_name: str, about: str, link: str) -> None:
+    link = clean_link(link)
+    user.display_name, user.about, user.link = clean_line(display_name, 80), clean_text(about, 500), link
+    db.commit()
 
 
 def use_https(db: Session) -> None:

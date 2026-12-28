@@ -7,11 +7,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, literal, select, union_all
+from sqlalchemy import func, literal, select, true, union_all
 from sqlalchemy.orm import Session
 
 from . import casual, tournaments
-from .models import CasualGame, CasualHand, Round, Tournament, utcnow
+from .models import CasualGame, CasualHand, CasualPlayer, Entry, Round, Seat, Tournament, User, utcnow
 
 IDLE = timedelta(days=1)                                             # a table that nobody ended isn't being played any more after this
 MOST_NOW = 30
@@ -36,6 +36,19 @@ class Record:
     of: Tournament | CasualGame
     casual: bool
     best: list[tuple[int, str, float]]
+
+
+@dataclass(frozen=True)
+class Played:
+    """Something that somebody took part in. `rank` is None for substitutes, who have no place."""
+    at: datetime
+    of: Tournament | CasualGame
+    casual: bool
+    rank: int | None
+    points: int
+    all: int                                                         # how many have a place
+    hands: int                                                       # that they played, in a casual game
+    others: list[str]                                                # who else played, in a casual game
 
 
 def _recent():
@@ -72,3 +85,28 @@ def log(db: Session, page: int = 1) -> tuple[list[Record], bool]:
             t = db.get_one(Tournament, row.id)
             records.append(Record(row.at, t, False, [(s.rank, s.player.name, s.points if t.ranking["ranking"] == "uma" else s.raw) for s in tournaments.leaderboard(t)[:3]]))
     return records, len(found) > PER_PAGE
+
+
+def history(db: Session, user: User, page: int = 1) -> tuple[list[Played], bool]:
+    """What somebody played that's over, the latest first, and whether there are more."""
+    every, seats = over(), func.json_each(CasualHand.seats).table_valued("value")
+    hand = select(literal(1)).select_from(CasualHand).join(seats, true()).where(
+        CasualHand.game_id == CasualPlayer.game_id, CasualHand.removed.is_(False), seats.c.value == CasualPlayer.id).correlate(CasualPlayer).exists()
+    games = select(CasualPlayer.game_id).where(CasualPlayer.user_id == user.id, hand)
+    joined = select(Entry.tournament_id).where(Entry.user_id == user.id, Entry.seats.any((Seat.table > 0) & Seat.round.has(Round.started_at.is_not(None))))
+    found = db.execute(select(every).where((every.c.casual & every.c.id.in_(games)) | (~every.c.casual & every.c.id.in_(joined)))
+                       .order_by(every.c.at.desc(), every.c.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
+    played = []
+    for row in found[:PER_PAGE]:
+        if row.casual:
+            game = db.get_one(CasualGame, row.id)
+            board = casual.totals(game)
+            mine = next(s for s in board if s.player.user_id == user.id)
+            played.append(Played(row.at, game, True, mine.rank, mine.points, len(board), mine.hands, [s.player.label for s in board if s is not mine]))
+        else:
+            t = db.get_one(Tournament, row.id)
+            places = tournaments.leaderboard(t)
+            mine = next((s for s in places if s.player.user_id == user.id), None)
+            points = 0 if mine is None else round(mine.points if t.ranking["ranking"] == "uma" else mine.raw)
+            played.append(Played(row.at, t, False, mine and mine.rank, points, len(places), 0, []))
+    return played, len(found) > PER_PAGE

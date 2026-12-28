@@ -1,4 +1,4 @@
-"""Club logos. The browser makes a small PNG of whatever picture is chosen; here only such a PNG is accepted."""
+"""Club logos, and pictures of people. The browser makes a small PNG of whatever picture is chosen; here only such a PNG is accepted."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from .errors import ServiceError
 from .lang import tr
-from .models import Club, ClubLogo
+from .models import Club, ClubLogo, User, UserAvatar
 
 SIDE, BYTES = 512, 800_000                                           # nginx refuses more than 1 MB unless it's told otherwise
 START = b"\x89PNG\r\n\x1a\n"
@@ -48,11 +48,16 @@ def clean(data: bytes) -> bytes | None:
     return START + b"".join(kept)
 
 
-def save(db: Session, club: Club, data: bytes) -> None:
+def _checked(data: bytes) -> tuple[bytes, str]:
+    """The picture, and what tells it from others in its address."""
     picture = clean(data)
     if picture is None:
         raise ServiceError(tr("This picture can't be used. Try another one, such as a PNG or JPEG."))
-    club.logo = hashlib.sha256(picture).hexdigest()[:12]
+    return picture, hashlib.sha256(picture).hexdigest()[:12]
+
+
+def save(db: Session, club: Club, data: bytes) -> None:
+    picture, club.logo = _checked(data)
     if club.picture:
         club.picture.data = picture
     else:
@@ -60,6 +65,20 @@ def save(db: Session, club: Club, data: bytes) -> None:
     db.commit()
 
 
+def save_avatar(db: Session, user: User, data: bytes) -> None:
+    picture, user.avatar = _checked(data)
+    if user.picture:
+        user.picture.data = picture
+    else:
+        user.picture = UserAvatar(data=picture)
+    db.commit()
+
+
 def remove(db: Session, club: Club) -> None:
     club.logo, club.picture = "", None
+    db.commit()
+
+
+def remove_avatar(db: Session, user: User) -> None:
+    user.avatar, user.picture = "", None
     db.commit()

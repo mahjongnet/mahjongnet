@@ -20,6 +20,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - compare everyone's points from tournaments and casual games, on the whole server or in a club
 - open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who
   plays between hands, until whoever opened it, or somebody who runs the club it is for, ends the game
+- give each person a profile with a picture, a description, a link and the games they played
+- write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
 - install the site as an app on a phone or computer, without an app store. This needs HTTPS
 
 Other servers can look up people and clubs by their address, such as

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import moment, token %}
+{% block title %}{{ tr("Message to everyone") }} · {{ club.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ club.path }}">{{ club.title }}</a></p>
+<h1>{{ tr("Message to everyone") }}</h1>
+<p>{{ tr("Everyone in the club gets it as a private message from you. They don't see who else got it, and only you see their answers.") }}</p>
+{% if people %}
+<form class="card" method="post" action="{{ club.path }}/message">{{ token(csrf) }}
+  <label>{{ tr("Your message") }} <textarea name="text" rows="6" required maxlength="{{ MOST }}">{{ text }}</textarea></label>
+  <button>{{ many("Send to {n} person", "Send to {n} people", people) }}</button>
+</form>
+{% else %}<p class="quiet">{{ tr("There's nobody else in the club yet.") }}</p>{% endif %}
+{% if sent %}
+<h2>{{ tr("Sent before") }}</h2>
+<p class="hint">{{ tr("Only organizers see this list.") }}</p>
+<ol class="thread">
+  {% for s in sent %}
+  <li><p class="lines">{{ s.text|linked }}</p>
+    <span class="meta">{{ s.sender.label }} · {{ moment(s.at) }} · {{ many("{n} person", "{n} people", s.people) }}</span></li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

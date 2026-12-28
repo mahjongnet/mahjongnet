@@ -175,11 +175,29 @@ def settings_page(request: Request, user: User = Depends(require_user)):
     return render(request, "settings.html", user)
 
 
-@router.post("/settings/name", dependencies=FORM)
-def change_name(request: Request, display_name: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    user.display_name = accounts.clean_line(display_name, 80)
-    db.commit()
+@router.post("/settings/profile", dependencies=FORM)
+def change_profile(request: Request, display_name: str = Form(""), about: str = Form(""), link: str = Form(""),
+                   user: User = Depends(require_user), db: Session = Depends(get_db)):
+    try:
+        accounts.change_profile(db, user, display_name, about, link)
+    except ServiceError as e:
+        return render(request, "settings.html", user, status=e.status, error=e.message,
+                      written={"display_name": display_name[:80], "about": about[:500], "link": link[:300]})
     flash(request, tr("Saved."))
+    return go(user.path)
+
+
+@router.post("/settings/avatar", dependencies=FORM)
+def change_avatar(request: Request, logo: UploadFile = File(), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    logos.save_avatar(db, user, logo.file.read(logos.BYTES + 1))
+    flash(request, tr("Your picture is saved."))
+    return go(user.path)
+
+
+@router.post("/settings/avatar/remove", dependencies=FORM)
+def remove_avatar(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    logos.remove_avatar(db, user)
+    flash(request, tr("Your picture is removed."))
     return go("/settings")
 
 
@@ -206,7 +224,7 @@ def people(q: str = "", user: User | None = Depends(current_user), db: Session =
 
 
 @router.get("/u/{name}")
-def person(request: Request, name: str, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+def person(request: Request, name: str, page: int = Query(1, ge=1, le=100_000), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     found = accounts.find(db, name)
     if found is None:
         raise nothing()
@@ -214,9 +232,30 @@ def person(request: Request, name: str, user: User | None = Depends(current_user
         return ap(serialize.user_actor(found))
     shown = clubs.ROLES if user else clubs.OFFICIALS                 # who's only a member is for people with an account
     theirs = db.scalars(select(Club).where(Club.roles.any((Role.user_id == found.id) & Role.role.in_(shown))).order_by(func.lower(Club.title))).all()
-    played = db.scalars(select(Tournament).where(Tournament.entries.any((Entry.user_id == found.id) & (Entry.kind != "waiting")))
-                        .order_by(Tournament.date.desc(), Tournament.id.desc()).limit(50)).all()
-    return render(request, "user.html", user, person=found, clubs=theirs, played=played)
+    current = db.scalars(select(Tournament).where(Tournament.finished_at.is_(None), Tournament.entries.any((Entry.user_id == found.id) & (Entry.kind != "waiting")))
+                         .order_by(Tournament.date.desc(), Tournament.id.desc()).limit(50)).all()
+    played, more = watching.history(db, found, page)
+    return render(request, "user.html", user, person=found, clubs=theirs, current=current, played=played, page=page, more=more)
+
+
+@router.get("/u/{name}/avatar")
+def avatar(name: str, v: str = "", db: Session = Depends(get_db)):
+    found = accounts.find(db, name)
+    if found is None or not found.picture:
+        raise nothing()
+    return _picture(found.picture.data, v == found.avatar)
+
+
+@router.post("/u/{name}/empty", dependencies=FORM)
+def empty_profile(request: Request, name: str, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    admin(user)
+    found = accounts.find(db, name)
+    if found is None:
+        raise nothing()
+    found.about = found.link = ""
+    logos.remove_avatar(db, found)
+    flash(request, tr("Saved."))
+    return go(found.path)
 
 
 @router.post("/u/{name}/clubs", dependencies=FORM)
@@ -290,12 +329,16 @@ def change_club(request: Request, title: str = Form(""), description: str = Form
     return go(club.path)
 
 
+def _picture(data: bytes, lasting: bool) -> Response:
+    """`lasting`: a new picture gets a new address."""
+    return Response(data, media_type="image/png", headers={"Cache-Control": "public, max-age=31536000, immutable" if lasting else "no-cache"})
+
+
 @router.get("/c/{name}/logo")
 def club_logo(v: str = "", club: Club = Depends(a_club)):
     if not club.picture:
         raise nothing()
-    lasting = "public, max-age=31536000, immutable" if v == club.logo else "no-cache"                     # a new picture gets a new address
-    return Response(club.picture.data, media_type="image/png", headers={"Cache-Control": lasting})
+    return _picture(club.picture.data, v == club.logo)
 
 
 @router.post("/c/{name}/logo", dependencies=FORM)

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar, moment %}
+{% block title %}{{ tr("Messages") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
+{% block content %}
+<h1>{{ tr("Messages") }}</h1>
+<form class="card" action="/messages">
+  <label>{{ tr("Write to") }} <input name="to" value="{{ to }}" required maxlength="80"{{ suggests(user.username) }}>
+    <span class="hint">{{ tr("Type @ and the first letters of a name.") }}</span></label>
+  <button>{{ tr("Continue") }}</button>
+</form>
+{% if found %}
+<ul class="list">
+  {% for c in found %}
+  <li><a class="with-logo" href="/messages/{{ c.person.username }}#write">{{ avatar(c.person) }}<span><strong>{{ c.person.label }}</strong>
+    <span class="meta excerpt">{% if c.last.sender_id == user.id %}{{ tr("You:") }} {% endif %}{{ c.last.text }}</span>
+    <span class="meta">{{ moment(c.last.at) }}</span></span></a>
+    {% if c.unread %}<span class="mark live">{{ tr("{n} new", n=c.unread) }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if page > 1 or more %}
+<p class="actions">{% if page > 1 %}<a class="button quiet" href="/messages?page={{ page - 1 }}">{{ tr("Newer") }}</a>{% endif %}
+  {% if more %}<a class="button quiet" href="/messages?page={{ page + 1 }}">{{ tr("Older") }}</a>{% endif %}</p>
+{% endif %}
+<p class="hint">{{ tr("Only the two of you see your messages on this site. They aren't encrypted, though: whoever runs the server could read them.") }}</p>
+{% endblock %}
