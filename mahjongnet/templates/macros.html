@@ -15,6 +15,16 @@
 {% else %}<span class="mark">{{ tr("Not started") }}</span>{% endif %}
 {% endmacro %}
 
+{% macro logo(club, size=40) %}{% if club.logo %}<img class="logo" src="{{ club.logo_path }}" alt="" width="{{ size }}" height="{{ size }}">{% endif %}{% endmacro %}
+
+{% macro club_list(clubs) %}
+<ul class="list">
+  {% for club in clubs %}
+  <li><a class="with-logo" href="{{ club.path }}">{{ logo(club) }}<span><strong>{{ club.title }}</strong> <span class="meta">!{{ club.name }}</span></span></a></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
 {% macro tournament_list(tournaments, with_club=true) %}
 <ul class="list">
   {% for t in tournaments %}

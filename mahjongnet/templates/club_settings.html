@@ -1,14 +1,24 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import logo, token %}
 {% block title %}{{ tr("Club settings") }} · {{ club.title }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ club.path }}">{{ club.title }}</a></p>
 <h1>{{ tr("Club settings") }}</h1>
 <form class="card" method="post" action="{{ club.path }}/settings">{{ token(csrf) }}
   <label>{{ tr("Name of the club") }} <input name="title" value="{{ club.title }}" required maxlength="80"></label>
-  <label>{{ tr("About the club (optional)") }} <textarea name="description" rows="3" maxlength="2000">{{ club.description }}</textarea></label>
+  <label>{{ tr("About the club (optional)") }} <textarea name="description" rows="3" maxlength="2000">{{ club.description }}</textarea>
+    <span class="hint">{{ tr("Website addresses in it become links.") }}</span></label>
   <button>{{ tr("Save") }}</button>
 </form>
+<form class="card" method="post" action="{{ club.path }}/logo" enctype="multipart/form-data" data-logo>{{ token(csrf) }}
+  <h2>{{ tr("Logo") }}</h2>
+  <div data-preview>{{ logo(club, 96) }}</div>
+  <label>{{ tr("Choose a picture") }} <input type="file" name="logo" accept="image/*" required>
+    <span class="hint">{{ tr("Everyone can see it. Square ones look best. It's made smaller on your device before it's sent.") }}</span></label>
+  <p class="flash error" role="alert" data-bad hidden>{{ tr("This picture can't be used. Try another one, such as a PNG or JPEG.") }}</p>
+  <button>{{ tr("Save the logo") }}</button>
+</form>
+{% if club.logo %}<form method="post" action="{{ club.path }}/logo/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove the logo") }}</button></form>{% endif %}
 <h2>{{ tr("People in the club") }}</h2>
 <p>{{ tr("Organizers can change everything. Referees see each round before it starts, correct scores and give penalties. Members can't change anything.") }}</p>
 <ul class="list">

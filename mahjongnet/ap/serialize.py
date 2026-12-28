@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import html
-
 from .. import urls
+from ..links import linked
 from ..models import Club, Tournament, User
 
 CONTEXT = ["https://www.w3.org/ns/activitystreams", "https://w3id.org/security/v1"]
@@ -25,11 +24,16 @@ def user_actor(user: User) -> dict:
         "name": user.label, "outbox": f"{urls.base()}/ap/u/{user.username}/outbox", "published": f"{user.created_at:%Y-%m-%dT%H:%M:%SZ}"}
 
 
+def _html(text: str) -> str:
+    return str(linked(text)).replace("\n", "<br>")
+
+
 def club_actor(club: Club) -> dict:
     there = f"{urls.base()}/ap/c/{club.name}"
     return _actor(club.ap_id, "Group", club.name, club.inbox, club.public_key_pem) | {
-        "name": club.title, "summary": html.escape(club.description).replace("\n", "<br>"), "outbox": f"{there}/outbox",
-        "followers": f"{there}/followers", "published": f"{club.created_at:%Y-%m-%dT%H:%M:%SZ}"}
+        "name": club.title, "summary": _html(club.description), "outbox": f"{there}/outbox",
+        "followers": f"{there}/followers", "published": f"{club.created_at:%Y-%m-%dT%H:%M:%SZ}",
+        **({"icon": {"type": "Image", "mediaType": "image/png", "url": f"{urls.base()}{club.logo_path}"}} if club.logo else {})}
 
 
 def instance_actor(public_key: str) -> dict:
@@ -41,7 +45,7 @@ def tournament(t: Tournament) -> dict:
     """Players aren't in it: whether their results are shared with other servers is up to them."""
     return {"id": t.ap_id, "type": "Event", "name": t.name, "url": t.ap_id, "attributedTo": t.club.ap_id, "audience": t.club.ap_id,
             "startTime": f"{t.date}T00:00:00Z", "published": f"{t.created_at:%Y-%m-%dT%H:%M:%SZ}",
-            **({"summary": html.escape(t.about).replace("\n", "<br>")} if t.about else {}),
+            **({"summary": _html(t.about)} if t.about else {}),
             **({"location": {"type": "Place", "name": t.place}} if t.place else {})}
 
 

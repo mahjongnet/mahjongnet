@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, tournament_list %}
+{% from "macros.html" import token, tournament_list, club_list %}
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ person.label }}</h1>
@@ -14,11 +14,7 @@
 {% endif %}
 {% if clubs %}
 <h2>{{ tr("Clubs") }}</h2>
-<ul class="list">
-  {% for club in clubs %}
-  <li><a href="{{ club.path }}"><strong>{{ club.title }}</strong> <span class="meta">!{{ club.name }}</span></a></li>
-  {% endfor %}
-</ul>
+{{ club_list(clubs) }}
 {% endif %}
 {% if played %}
 <h2>{{ tr("Tournaments") }}</h2>

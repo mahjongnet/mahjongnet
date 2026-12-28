@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import tournament_list %}
+{% from "macros.html" import logo, tournament_list %}
 {% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
 {% block content %}
-<h1>{{ club.title }}</h1>
-<p class="address">{{ club.address }}</p>
-{% if club.description %}<p class="lines">{{ club.description }}</p>{% endif %}
+<div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
+<p class="address">{{ club.address }}</p></div></div>
+{% if club.description %}<p class="lines">{{ club.description|linked }}</p>{% endif %}
 {% if user %}
 <p class="actions">{% if role == "organizer" %}<a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>{% endif %}
   <a class="button{% if role == "organizer" %} quiet{% endif %}" href="/play/new?club={{ club.name }}">{{ tr("Casual play") }}</a>

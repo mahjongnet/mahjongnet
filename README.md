@@ -6,7 +6,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 **It isn't ready for a real tournament yet.** So far you can:
 
 - run a closed server, where clubs invite people and admins decide who can start a club, or one that's open to everyone
-- start a club, and choose its organizers and referees
+- start a club, give it a logo, and choose its organizers and referees
 - create a tournament with Zung Jung, MCR, Riichi or ORAMA 108 rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
 - make another tournament like an earlier one, with the same rules and players

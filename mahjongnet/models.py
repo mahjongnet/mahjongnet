@@ -5,7 +5,7 @@ from __future__ import annotations
 import secrets
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, ForeignKey, Text, UniqueConstraint, event
+from sqlalchemy import JSON, ForeignKey, LargeBinary, Text, UniqueConstraint, event
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from .config import settings
@@ -69,10 +69,12 @@ class Club(Base):
     public_key_pem: Mapped[str | None] = mapped_column(Text)
     private_key_pem: Mapped[str | None] = mapped_column(Text)
     preset: Mapped[dict | None] = mapped_column(JSON)                # the rules its next tournament starts with
+    logo: Mapped[str] = mapped_column(default="")                    # changes whenever the picture does; empty without one
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     roles: Mapped[list[Role]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Role.id")
+    picture: Mapped[ClubLogo | None] = relationship(cascade="all, delete-orphan")
     invites: Mapped[list[Invite]] = relationship(back_populates="club", cascade="all, delete-orphan")
     tournaments: Mapped[list[Tournament]] = relationship(back_populates="club", order_by="Tournament.date.desc(), Tournament.id.desc()")
     casual_games: Mapped[list[CasualGame]] = relationship(back_populates="club", order_by="CasualGame.id")      # they stay if it's deleted
@@ -84,6 +86,18 @@ class Club(Base):
     @property
     def path(self) -> str:
         return f"/c/{self.name}"
+
+    @property
+    def logo_path(self) -> str:
+        return f"{self.path}/logo?v={self.logo}"
+
+
+class ClubLogo(Base):
+    """Apart from the club, so that lists of clubs don't load the pictures."""
+    __tablename__ = "club_logos"
+
+    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)                 # a PNG made by logos.clean
 
 
 class Role(Base):

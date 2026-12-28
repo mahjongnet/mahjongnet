@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import accounts, casual, clubs, invites, ratelimit, tournaments, urls, watching
+from .. import accounts, casual, clubs, invites, logos, ratelimit, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -263,6 +263,28 @@ def change_club(request: Request, title: str = Form(""), description: str = Form
     clubs.change(db, club, title, description)
     flash(request, tr("Saved."))
     return go(club.path)
+
+
+@router.get("/c/{name}/logo")
+def club_logo(v: str = "", club: Club = Depends(a_club)):
+    if not club.picture:
+        raise nothing()
+    lasting = "public, max-age=31536000, immutable" if v == club.logo else "no-cache"                     # a new picture gets a new address
+    return Response(club.picture.data, media_type="image/png", headers={"Cache-Control": lasting})
+
+
+@router.post("/c/{name}/logo", dependencies=FORM)
+def change_logo(request: Request, logo: UploadFile = File(), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    logos.save(db, club, logo.file.read(logos.BYTES + 1))
+    flash(request, tr("The logo is saved."))
+    return go(club.path)
+
+
+@router.post("/c/{name}/logo/remove", dependencies=FORM)
+def remove_logo(request: Request, club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    logos.remove(db, club)
+    flash(request, tr("The logo is removed."))
+    return go(f"{club.path}/settings")
 
 
 @router.post("/c/{name}/delete", dependencies=FORM)

@@ -132,7 +132,50 @@ async function listKept(el) {
   el.querySelector("ul").replaceChildren(...found.slice(0, 5));                                         // the latest
   el.hidden = !found.length;
 }
+/* Makes a small PNG of the picture that's chosen, whatever its size and kind, and sends that instead. */
+function logo(form) {
+  const input = form.elements.logo, button = form.querySelector("button"), bad = form.querySelector("[data-bad]"), side = 256;
+  let turn = 0;
+  input.addEventListener("change", async () => {
+    const [file] = input.files, now = ++turn;
+    bad.hidden = true;
+    if (!file) return;
+    button.disabled = true;
+    try {
+      const picture = new Image();
+      picture.src = await new Promise((done, failed) => {
+        const reader = new FileReader();
+        reader.onload = () => done(reader.result);
+        reader.onerror = failed;
+        reader.readAsDataURL(file);
+      });
+      await picture.decode();
+      const canvas = document.createElement("canvas"), scale = side / Math.max(picture.naturalWidth, picture.naturalHeight);
+      const width = picture.naturalWidth * scale, height = picture.naturalHeight * scale;
+      canvas.width = canvas.height = side;
+      const drawing = canvas.getContext("2d");
+      drawing.imageSmoothingQuality = "high";
+      drawing.drawImage(picture, (side - width) / 2, (side - height) / 2, width, height);
+      const small = await new Promise(done => canvas.toBlob(done, "image/png"));
+      if (now !== turn) return;                                      // another one was chosen meanwhile
+      const files = new DataTransfer();
+      files.items.add(new File([small], "logo.png", {type: "image/png"}));
+      input.files = files.files;
+      const shown = new Image(96, 96);
+      shown.className = "logo";
+      shown.alt = "";
+      shown.src = canvas.toDataURL();
+      form.querySelector("[data-preview]").replaceChildren(shown);
+    } catch {
+      if (now !== turn) return;
+      input.value = "";
+      bad.hidden = false;
+    }
+    button.disabled = false;
+  });
+}
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-logo]").forEach(logo);
   showInstall();
   for (const el of document.querySelectorAll("[data-install], [data-install-now]")) el.addEventListener("click", install);
   const kept = document.querySelector("[data-kept]");

@@ -20,6 +20,7 @@ from .. import __version__, clubs, invites, lang, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
+from ..links import linked
 from ..models import CasualGame, Tournament, User
 from ..watching import Now
 from ..scoring import examples, mcr, orama, orama_tiles, riichi, tiles, zung_jung
@@ -219,7 +220,7 @@ def unchanged(request: Request, t: Tournament | CasualGame | Now) -> Response | 
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftime("%H:%M UTC"))
+templates.env.filters.update(day=day, linked=linked, signed=signed, clock=lambda at: at.strftime("%H:%M UTC"))
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
     HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,

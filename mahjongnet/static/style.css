@@ -70,6 +70,10 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .quiet:is(p) { color: var(--faint); }
 .address { color: var(--faint); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; }
 .lines { white-space: pre-line; }
+.with-logo { display: flex; align-items: center; gap: .8rem; }
+.with-logo > :not(img) { min-width: 0; }
+.logo { flex: none; object-fit: contain; border-radius: .5rem; background: #fff; }                   /* white, as many logos are made for paper */
+.back .logo { margin-right: .5rem; }
 .back { margin: 0; }
 .back a { display: inline-flex; align-items: center; min-height: 44px; }
 .back a::before { content: "‹"; margin-right: .4rem; }

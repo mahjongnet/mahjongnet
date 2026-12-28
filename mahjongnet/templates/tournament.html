@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, status, leaderboard %}
+{% from "macros.html" import logo, token, status, leaderboard %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
 {% block content %}
-<p class="back"><a href="{{ t.club.path }}">{{ t.club.title }}</a></p>
+<p class="back"><a href="{{ t.club.path }}">{{ logo(t.club, 28) }}{{ t.club.title }}</a></p>
 <h1>{{ t.name }}</h1>
 <p>{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %} {{ status(t) }}</p>
-{% if t.about %}<p class="lines">{{ t.about }}</p>{% endif %}
+{% if t.about %}<p class="lines">{{ t.about|linked }}</p>{% endif %}
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
 {% set waiting = t.entries|selectattr("kind", "equalto", "waiting")|list %}
 {% if me and not t.started %}

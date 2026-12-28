@@ -2607,3 +2607,30 @@ msgstr "Komputer"
 
 msgid "In Chrome or Edge, click the install icon at the end of the address bar. In Safari on a Mac, choose “Add to Dock” in the File menu."
 msgstr "Di Chrome atau Edge, klik ikon pasang di ujung kolom alamat. Di Safari pada Mac, pilih “Tambah ke Dock” di menu File."
+
+msgid "This picture can't be used. Try another one, such as a PNG or JPEG."
+msgstr "Gambar ini tidak bisa dipakai. Coba yang lain, misalnya PNG atau JPEG."
+
+msgid "The logo is saved."
+msgstr "Logo disimpan."
+
+msgid "The logo is removed."
+msgstr "Logo dihapus."
+
+msgid "Website addresses in it become links."
+msgstr "Alamat situs web di dalamnya menjadi tautan."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Choose a picture"
+msgstr "Pilih gambar"
+
+msgid "Everyone can see it. Square ones look best. It's made smaller on your device before it's sent."
+msgstr "Semua orang bisa melihatnya. Gambar persegi paling cocok. Gambar diperkecil di perangkat Anda sebelum dikirim."
+
+msgid "Save the logo"
+msgstr "Simpan logo"
+
+msgid "Remove the logo"
+msgstr "Hapus logo"
