@@ -320,6 +320,7 @@ html { overflow-anchor: none; }                                       /* site.js
 .ways .quiet { border-color: var(--rule); background: var(--sheet); min-height: 44px; }
 .ways .button { padding: .35rem .5rem; font-size: .95rem; }
 .ways .icon { flex: none; }
+.ways .tile { flex: none; width: 1.15rem; height: 1.55rem; margin: -.2rem 0; }
 .ways .quiet:only-child, .ways .first + .quiet:last-child { grid-column: 1 / -1; }
 .under { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
 .under a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
