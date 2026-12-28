@@ -48,12 +48,21 @@ def _seats(table: Sequence, past: _Past, rng: Random) -> Table:
     return min(orders, key=lambda order: sum(past.sat[player, seat] ** 2 for seat, player in enumerate(order)))
 
 
-def _mix(players: list, past: _Past, rng: Random) -> list[list]:
-    """Tables at random, then swaps between them for as long as fewer people meet again."""
+def _mix(players: list, past: _Past, rng: Random, balanced: bool = False) -> list[list]:
+    """Tables at random, then swaps between them for as long as fewer people meet again.
+
+    `balanced`: `players` are in order of rank, and each table gets one from every quarter of them."""
+    n = len(players) // 4
+    quarters = [players[i * n:(i + 1) * n] for i in range(4)]
     best, least = [], None
     for _ in range(4):
-        rng.shuffle(players)
-        tables = [players[i:i + 4] for i in range(0, len(players), 4)]
+        if balanced:
+            for quarter in quarters:
+                rng.shuffle(quarter)
+            tables = [list(table) for table in zip(*quarters)]
+        else:
+            rng.shuffle(players)
+            tables = [players[i:i + 4] for i in range(0, len(players), 4)]
         costs = [past.repeats(table) for table in tables]
         for _ in range(min(400 * len(players), 20_000) if len(tables) > 1 else 0):
             if not sum(costs):
@@ -62,7 +71,8 @@ def _mix(players: list, past: _Past, rng: Random) -> list[list]:
             b = rng.randrange(len(tables))
             if a == b:
                 continue
-            i, j = rng.randrange(4), rng.randrange(4)
+            i = rng.randrange(4)
+            j = i if balanced else rng.randrange(4)                  # the same quarter
             tables[a][i], tables[b][j] = tables[b][j], tables[a][i]
             now = past.repeats(tables[a]), past.repeats(tables[b])
             if sum(now) <= costs[a] + costs[b]:
@@ -76,11 +86,32 @@ def _mix(players: list, past: _Past, rng: Random) -> list[list]:
     return best
 
 
+def ladder(rounds: Iterable[Sequence[Sequence[Hashable]]]) -> dict[Hashable, tuple[int, int]]:
+    """Everyone's place for the next round, to draw with as `ranks`. Each round is its tables, the top one first, and a table is its players, the best first.
+
+    Whoever is first moves up a table and whoever is last moves down one. At either end they stay. Somebody who sat out keeps the place they'd earned before.
+    The second number decides who moves when a table has too many or too few because people came or left: the second at a table is the first
+    to go up, and the third is the first to go down.
+    """
+    found = {}
+    for tables in rounds:
+        for n, table in enumerate(tables):
+            for place, player in enumerate(table):
+                if place == 0:
+                    found[player] = (n - 1, 2) if n else (n, 0)
+                elif place == len(table) - 1:
+                    found[player] = (n + 1, 3) if n < len(tables) - 1 else (n, 5)
+                else:
+                    found[player] = (n, 1 if place == 1 else 4)
+    return found
+
+
 def draw(players: Iterable[Hashable], substitutes: Iterable[Hashable] = (), rounds: Iterable[Seating] = (),
-         ranks: Mapping[Hashable, int] | None = None, rng: Random | None = None) -> Seating:
+         ranks: Mapping[Hashable, object] | None = None, rng: Random | None = None, balanced: bool = False) -> Seating:
     """Tables for the next round.
 
     With `ranks`, the best four play each other, then the next four, and so on; who comes first among equals is chance.
+    If it's `balanced` too, each table gets one of the best quarter, one of the next, and so on, who haven't met yet where that's possible.
     Without, it's random, but people meet those they haven't met yet where that's possible.
     """
     rng = rng or Random()
@@ -90,7 +121,7 @@ def draw(players: Iterable[Hashable], substitutes: Iterable[Hashable] = (), roun
     if ranks is not None:
         order.sort(key=lambda player: ranks[player])
     order, out = _who_plays(order, list(substitutes), past)
-    tables = [order[i:i + 4] for i in range(0, len(order), 4)] if ranks is not None else _mix(order, past, rng)
+    tables = [order[i:i + 4] for i in range(0, len(order), 4)] if ranks is not None and not balanced else _mix(order, past, rng, balanced)
     return Seating([_seats(table, past, rng) for table in tables], out)
 
 

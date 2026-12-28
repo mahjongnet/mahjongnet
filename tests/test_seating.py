@@ -3,7 +3,7 @@ from random import Random
 
 import pytest
 
-from mahjongnet.seating import Seating, draw, meeting_again
+from mahjongnet.seating import Seating, draw, ladder, meeting_again
 
 
 def everyone(seating):
@@ -80,3 +80,42 @@ def test_a_big_tournament_is_quick():
 def test_past_is_read_from_seating():
     past = [Seating([(1, 2, 3, 4)])]
     assert len(meeting_again(Seating([(1, 2, 5, 6)]), past)) == 1
+
+
+def test_balanced():
+    """One of each quarter at every table, and still nobody meets again where there's room."""
+    ranks, rng, rounds = {p: p + 1 for p in range(32)}, Random(8), []
+    for _ in range(4):
+        found = draw(range(32), rounds=rounds, ranks=ranks, rng=rng, balanced=True)
+        assert all(sorted(p // 8 for p in table) == [0, 1, 2, 3] for table in found.tables)
+        assert not meeting_again(found, rounds)
+        rounds.append(found)
+    assert everyone(draw(range(7), [90], ranks={p: p for p in range(7)}, rng=rng, balanced=True)) == [0, 1, 2, 3, 4, 5, 6, 90]
+    assert len(draw(range(6), ranks={p: p for p in range(6)}, rng=rng, balanced=True).sitting_out) == 2
+
+
+THREE = [(1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12)]                # the best at each table first
+
+
+def climbed(rounds, players, substitutes=()):
+    places = ladder(rounds)
+    found = draw(players, substitutes, ranks={p: places.get(p, (99, 0)) for p in players}, rng=Random(9))
+    return [sorted(table) for table in found.tables], found.sitting_out
+
+
+def test_ladder():
+    assert climbed([THREE], range(1, 13)) == ([[1, 2, 3, 5], [4, 6, 7, 9], [8, 10, 11, 12]], [])
+    assert climbed([[(1, 2, 3, 4)]], range(1, 5)) == ([[1, 2, 3, 4]], [])
+
+
+def test_ladder_with_gaps():
+    """When somebody leaves the top table, the second of the next one takes the place. Newcomers start at the bottom."""
+    assert climbed([THREE], [2, *range(3, 14)]) == ([[2, 3, 5, 6], [4, 7, 9, 10], [8, 11, 12, 13]], [])
+    assert climbed([THREE], range(1, 14))[1] == [13]
+
+
+def test_ladder_after_sitting_out():
+    """They come back to the table they'd earned, and the third there goes down instead."""
+    rounds = [THREE, [(1, 2, 3, 4), (6, 7, 8, 9), (10, 11, 12, 13)]]
+    assert ladder(rounds)[5] == (0, 2)
+    assert climbed(rounds, range(1, 13))[0][0] == [1, 2, 5, 6]

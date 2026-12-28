@@ -9,6 +9,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import date, timedelta
+from random import random
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -24,7 +25,10 @@ from .scoring import mcr, orama, riichi, standings, zung_jung
 RULESETS = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
 RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama}
 KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
-SEATINGS = {"random": later("Random"), "score": later("By score")}
+SEATINGS = {"random": later("Random"), "score": later("By score"), "ladder": later("Ladder"), "balanced": later("Balanced")}
+# The same with a few words on each, for when a round is drawn.
+DRAWS = {"random": later("Random: new opponents"), "score": later("By score: the best play each other"),
+         "ladder": later("Ladder: winners move up a table"), "balanced": later("Balanced: every level at each table")}
 
 # What organizers choose between, the default first.
 CHOICES = {
@@ -413,6 +417,32 @@ def _wins(t: Tournament) -> dict[int, tuple[int, int]]:
     return {entry: (won[entry], given[entry]) for entry in {*won, *given}}
 
 
+def _finishes(t: Tournament) -> list[list[list[int]]]:
+    """For the ladder: each round's tables, with whoever did best at a table first. Between equals the leaderboard decides, and then chance."""
+    ranks, found = {s.player.id: s.rank for s in leaderboard(t)}, []
+    for r in t.started:
+        points = Counter()
+        for table in r.game_tables:
+            points.update(table_points(table))
+        for p in r.penalties:
+            if not p.removed_by and p.off == "raw":
+                points[p.entry_id] -= p.points
+            elif not p.removed_by and p.off == "others":
+                points.update({entry.id: p.points for entry in others(r, p.entry_id)})
+        found.append([sorted((seat.entry_id for seat in table), key=lambda n: (-points[n], ranks.get(n, len(ranks) + 1), random())) for table in r.tables])
+    return found
+
+
+def _ranks(t: Tournament, how: str, players: list[int]) -> dict | None:
+    """What a round is drawn by. In the first round everyone is equal, so it's chance."""
+    if how == "random":
+        return None
+    if how == "ladder":
+        places = seating.ladder(_finishes(t))
+        return {n: places.get(n, (len(players), 0)) for n in players}    # newcomers start at the bottom
+    return {s.player.id: s.rank for s in leaderboard(t)}
+
+
 def table_points(table: GameTable) -> dict[int, int]:
     """What each entry at a table has. Once it's over, the riichi bets that nobody won go to whoever is first."""
     points = {seat.entry_id: seat.points for seat in table.seats if seat.points is not None}
@@ -477,7 +507,7 @@ def _draw(db: Session, t: Tournament, number: int, how: str) -> Round:
     substitutes = [e.id for e in t.entries if e.kind == "substitute"]
     if len(players) + min(len(substitutes), 3) < 4 or not players:
         raise ServiceError(tr("A round needs at least four players."))
-    found = seating.draw(players, substitutes, [_seating(r) for r in t.started], {s.player.id: s.rank for s in leaderboard(t)} if how == "score" else None)
+    found = seating.draw(players, substitutes, [_seating(r) for r in t.started], _ranks(t, how, players), balanced=how == "balanced")
     if draft is None:
         draft = Round(number=number, seating=how)
         t.rounds.append(draft)

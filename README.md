@@ -10,7 +10,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - create a tournament with Zung Jung, MCR, Riichi or ORAMA 108 rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
 - make another tournament like an earlier one, with the same rules and players
-- draw tables at random or by score, change seats, and start each round
+- draw tables at random, by score, balanced or as a ladder, change seats, and start each round
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
 - enter hands by their patterns or total, even while the phone has no connection. Or by their tiles, which can be
   read from a photo; flowers, dora and jokers have to be added by hand

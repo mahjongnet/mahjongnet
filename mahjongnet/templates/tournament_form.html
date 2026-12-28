@@ -47,8 +47,10 @@
   {{ choice("seating", tr("Seating"), values.seating, {
     "random": tr("People meet those they haven't played yet, where that's possible."),
     "score": tr("The best four play each other, then the next four, and so on."),
+    "ladder": tr("Whoever wins a table moves up one, and whoever comes last moves down one. Table 1 is the top."),
+    "balanced": tr("Every table gets one of the best players, one of the next best, and so on."),
   }) }}
-  <p class="hint">{{ tr("You can choose again for each round.") }}</p>
+  <p class="hint">{{ tr("You can choose again for each round. The first one is always random.") }}</p>
   {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
   <details class="more"{% if error %} open{% endif %}{{ only(["zung-jung", "mcr", "orama-108"], values.ruleset) }}><summary>{{ tr("More scoring rules") }}</summary>
     {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked, values.ruleset) }}

@@ -229,6 +229,11 @@
 {% endif %}
 {% endmacro %}
 
+{# An arrow for who came from another table of the ladder. #}
+{%- macro climb(by) -%}
+{%- if by %} <span class="climb{% if by < 0 %} down{% endif %}"><span aria-hidden="true">{{ "▲" if by > 0 else "▼" }}</span><span class="hidden">{{ tr("moved up") if by > 0 else tr("moved down") }}</span></span>{% endif -%}
+{%- endmacro %}
+
 {# A bell when the time is up. It's hidden while there's no clock. #}
 {% macro bell(calls=false) %}<button type="button" class="small quiet" data-bell{% if calls %} data-always{% endif %} aria-pressed="false" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/></svg>{{ tr("Sound for calls and when time's up") if calls else tr("Sound when time's up") }}</button>{% endmacro %}
 

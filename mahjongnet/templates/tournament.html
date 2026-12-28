@@ -58,7 +58,7 @@
 <form class="card" method="post" action="{{ t.path }}/round/{{ next }}/draw">{{ token(csrf) }}
   <h2>{{ tr("Round {n}", n=next) }}</h2>
   <label>{{ tr("Seating") }} <select name="seating">
-    {% for key, label in SEATINGS.items() %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+    {% for key, label in DRAWS.items() %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
   </select></label>
   {% if absent %}<p class="flash warn">{{ many("{n} person hasn't checked in yet: {names}.", "{n} people haven't checked in yet: {names}.", absent|length, names=absent[:12]|map(attribute="name")|join(", ") ~ (" …" if absent|length > 12 else "")) }}
     <a href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a></p>{% endif %}

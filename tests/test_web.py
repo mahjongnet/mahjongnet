@@ -6,7 +6,7 @@ from conftest import PASSWORD
 from mahjongnet import tournaments
 from mahjongnet.config import settings
 from mahjongnet.db import SessionLocal
-from mahjongnet.models import Club, Entry, Seat, Tournament
+from mahjongnet.models import Club, Entry, Penalty, Seat, Tournament
 
 RULES = {"name": "Piala Jakarta", "date": "2026-12-28", "place": "Glodok", "rounds_planned": "3", "hands": "8", "minutes": "60",
          "seating": "random", "score_entry": "table", "ranking": "square-root", "ties": "raw-total", "penalties": "raw",
@@ -208,6 +208,52 @@ def test_by_score_uses_results(browser):
         t = db.scalar(select(Tournament))
         assert [sorted(s.entry.number for s in table) for table in t.draft.tables] == [[1, 2, 3, 4], [5, 6, 7, 8]]
         assert tournaments.leaderboard(t)[0].player is t.entries[0]
+
+
+def test_ladder(browser):
+    b, guest = browser("budi"), browser()
+    a_club(b)
+    path = a_tournament(b, 12, seating="ladder")
+    page = b.get(path).text
+    assert re.search(r'value="ladder" selected>Ladder: winners move up a table<', page) and "Balanced: every level at each table" in page
+    b.submit(f"{path}/round/1/draw", seating="ladder")
+    b.submit(f"{path}/round/1/start")
+    with SessionLocal() as db:
+        t = db.scalar(select(Tournament))
+        first = [[s.entry_id for s in table] for table in t.rounds[0].tables]
+        for table in t.rounds[0].tables:
+            for seat, points in zip(table, (30, 10, -10, -30)):
+                seat.points = points
+        t.rounds[0].penalties.append(Penalty(entry_id=first[1][0], points=100, off="raw", reason="", who="budi"))    # so they're last, and the second is first
+        db.commit()
+    assert "▲" not in guest.get(f"{path}/screen").text
+    b.submit(f"{path}/round/1/close", sure="1")
+    b.submit(f"{path}/round/2/draw", seating="ladder")
+    (a, second, c, d), (e, f, g, h), (i, j, k, l) = first
+    with SessionLocal() as db:
+        r = db.scalar(select(Tournament)).draft
+        assert [{s.entry_id for s in table} for table in r.tables] == [{a, second, c, f}, {d, g, h, i}, {e, j, k, l}]
+        assert {n: by for n, by in r.climbs.items() if by} == {f: 1, d: -1, i: 1, e: -1}
+    b.submit(f"{path}/round/2/start")
+    for page in (guest.get(f"{path}/screen").text, guest.get(f"{path}/round/2").text):
+        assert page.count("▲") == page.count("moved up") == page.count("▼") == 2 and "Ladder: whoever wins a table" in page
+
+
+def test_balanced_uses_results(browser):
+    b = browser("budi")
+    a_club(b)
+    path = a_tournament(b, 8)
+    b.submit(f"{path}/round/1/draw", seating="balanced")
+    b.submit(f"{path}/round/1/start")
+    with SessionLocal() as db:
+        for seat in db.scalars(select(Seat)):
+            seat.points = 90 - 20 * seat.entry.number
+        db.commit()
+    b.submit(f"{path}/round/1/close", sure="1")
+    b.submit(f"{path}/round/2/draw", seating="balanced")
+    with SessionLocal() as db:
+        r = db.scalar(select(Tournament)).draft
+        assert all(sorted((s.entry.number + 1) // 2 for s in table) == [1, 2, 3, 4] for table in r.tables) and not r.climbs
 
 
 def test_rules_are_fixed_once_a_round_starts(browser):

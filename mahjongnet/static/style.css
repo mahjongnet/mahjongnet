@@ -131,6 +131,8 @@ html { overflow-anchor: none; }                                       /* site.js
 .table li { display: grid; align-items: baseline; grid-template-columns: 4.5rem 1fr; padding: .45rem 0; font-size: 1.05rem; }
 .table li + li { border-top: 1px solid var(--rule); }
 .wind { color: var(--faint); font-size: .9rem; }
+.climb { color: var(--link); font-size: .85em; }
+.climb.down { color: var(--danger); }
 
 @media (min-width: 40rem) {
   .pair, .tables { grid-template-columns: 1fr 1fr; }
@@ -387,6 +389,8 @@ html { overflow-anchor: none; }                                       /* site.js
 .fits .mark { font-size: .7em; }
 .fits .table ol { padding: .1em .8em; }
 .fits .table li { grid-template-columns: 4em minmax(0, 1fr); padding: .2em 0; font-size: 1em; }
+.fits .table li:has(.climb) { grid-template-columns: 4em minmax(0, 1fr) auto; }
+.fits .table .climb { font-size: 1em; }
 .fits .wind { font-size: .8em; }
 .fits li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fits.down > li { display: flex; align-items: baseline; gap: .8em; padding: .25em 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }

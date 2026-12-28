@@ -310,6 +310,13 @@ class Round(Base):
     def sitting_out(self) -> list[Seat]:
         return [seat for seat in self.seats if not seat.table]
 
+    @property
+    def climbs(self) -> dict[int, int]:
+        """In a ladder, how many tables higher (or lower, below 0) people sit than in the round before."""
+        before = next((r for r in self.tournament.rounds if r.number == self.number - 1), None) if self.seating == "ladder" else None
+        was = {seat.entry_id: seat.table for seat in before.seats if seat.table} if before else {}
+        return {seat.entry_id: was[seat.entry_id] - seat.table for seat in self.seats if seat.table and seat.entry_id in was}
+
 
 class Seat(Base):
     """Where someone sits in a round."""

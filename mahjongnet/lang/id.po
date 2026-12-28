@@ -436,8 +436,41 @@ msgstr "Pemain bertemu lawan yang belum pernah dihadapi, jika memungkinkan."
 msgid "The best four play each other, then the next four, and so on."
 msgstr "Empat terbaik bermain bersama, lalu empat berikutnya, dan seterusnya."
 
-msgid "You can choose again for each round."
-msgstr "Anda bisa memilih lagi untuk setiap babak."
+msgid "You can choose again for each round. The first one is always random."
+msgstr "Anda bisa memilih lagi untuk setiap babak. Babak pertama selalu acak."
+
+msgid "Ladder"
+msgstr "Tangga"
+
+msgid "Balanced"
+msgstr "Seimbang"
+
+msgid "Whoever wins a table moves up one, and whoever comes last moves down one. Table 1 is the top."
+msgstr "Juara meja naik satu meja, dan yang terakhir turun satu meja. Meja 1 adalah yang tertinggi."
+
+msgid "Every table gets one of the best players, one of the next best, and so on."
+msgstr "Setiap meja mendapat satu pemain dari kelompok terbaik, satu dari kelompok berikutnya, dan seterusnya."
+
+msgid "Random: new opponents"
+msgstr "Acak: lawan baru"
+
+msgid "By score: the best play each other"
+msgstr "Menurut skor: yang terbaik saling bertemu"
+
+msgid "Ladder: winners move up a table"
+msgstr "Tangga: juara meja naik satu meja"
+
+msgid "Balanced: every level at each table"
+msgstr "Seimbang: semua tingkat di setiap meja"
+
+msgid "Ladder: whoever wins a table moves up one, and whoever comes last moves down one."
+msgstr "Tangga: juara meja naik satu meja, dan yang terakhir turun satu meja."
+
+msgid "moved up"
+msgstr "naik meja"
+
+msgid "moved down"
+msgstr "turun meja"
 
 msgid "Who enters scores"
 msgstr "Siapa yang mencatat skor"

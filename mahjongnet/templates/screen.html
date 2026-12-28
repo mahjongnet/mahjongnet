@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, clock %}
+{% from "macros.html" import bell, climb, clock %}
 {# For a TV or a projector. static/screen.js shows one part after another, as large as they fit. #}
 {% block title %}{{ tr("Big screen") }} · {{ t.name }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("screen.js") }}" defer></script>{% endblock %}
@@ -19,13 +19,14 @@
   </div>
   {% if r %}
   <section data-view="seats"><h2>{{ tr("Seating") }} <small data-pages></small></h2>
+    {% set climbs = r.climbs %}
     <div class="fits" data-width="15">
       {% for table in r.tables %}{% set game = r.game_tables[loop.index0] %}
       <div class="table"><h3>{{ tr("Table {n}", n=table[0].table) }} <span class="mark{% if game.done %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.played, all=t.hands) }}</span></h3>
-        <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span>{{ seat.entry.name }}</span></li>{% endfor %}</ol></div>
+        <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span>{{ seat.entry.name }}</span>{{ climb(climbs[seat.entry_id]) }}</li>{% endfor %}</ol></div>
       {% endfor %}
     </div>
-    <p>{{ tr("The winds are for the first hand.") }}{% if r.sitting_out %} {{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}{% endif %}</p>
+    <p>{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}{% if r.sitting_out %} {{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}{% endif %}</p>
   </section>
   {% endif %}
   {% if t.started|length > 1 or t.started and (not r or r.game_tables|selectattr("hands")|list) %}
