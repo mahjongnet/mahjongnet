@@ -18,14 +18,14 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, clubs, invites, lang, messages, ratelimit, tournaments
+from .. import __version__, casual, clubs, invites, lang, messages, ratelimit, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..links import linked
 from ..models import CasualGame, Tournament, User
 from ..watching import Now
-from ..scoring import examples, mcr, orama, orama_tiles, riichi, riichi_examples, tiles, zung_jung
+from ..scoring import examples, mcr, orama, orama_examples, orama_tiles, riichi, riichi_examples, tiles, zung_jung
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
@@ -133,12 +133,31 @@ def day(text: str) -> str:
     return tr("{day} {month} {year}", day=d.day, month=tr(MONTHS[d.month - 1]), year=d.year)
 
 
+def grouped(n: int) -> str:
+    """The thousands are set apart from 10,000 on, as people here write them."""
+    if abs(n) < 10_000:
+        return str(n)
+    return f"{n:,}".replace(",", "." if "," in lang.decimal(.5) else ",")
+
+
 def signed(n: float | None) -> str:
     """A gain or loss, such as +210 or −17.32."""
     if n is None:
         return "–"
-    text = str(abs(int(n))) if n == int(n) and isinstance(n, int) else lang.decimal(abs(n))
+    text = grouped(abs(n)) if isinstance(n, int) else lang.decimal(abs(n))
     return ("+" if n > 0 else "−" if n < 0 else "") + text
+
+
+def worth(n: int) -> str:
+    """What a hand is worth."""
+    return tr("{n} point", n=n) if n == 1 else tr("{n} points", n=grouped(n))
+
+
+def standing(n: int | None, t: Tournament | CasualGame) -> str:
+    """Somebody's points in a game. In Riichi that's what they have on the table, until uma and oka are counted."""
+    if t.ruleset != "riichi" or isinstance(t, CasualGame) and any(casual.end_bonus(t).values()):
+        return signed(n)
+    return grouped(riichi.START_POINTS + (n or 0))
 
 
 # The categories of the rulebook, whose numbers patterns start with.
@@ -243,7 +262,7 @@ def unchanged(request: Request, t: Tournament | CasualGame | Now | messages.Thre
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters.update(day=day, linked=linked, signed=signed, clock=lambda at: at.strftime("%H:%M UTC"))
+templates.env.filters.update(day=day, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"))
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
     HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
@@ -251,7 +270,7 @@ templates.env.globals.update(
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,
-    COMMON=examples.COMMON, NOTES=examples.NOTES, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    ABOUT={"zung-jung": examples, "orama-108": orama_examples}, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, START_POINTS=riichi.START_POINTS, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):

@@ -32,6 +32,12 @@ const ZungJung = {
   possible(rules, points) {
     return rules.listed.includes(points) || points === 1 || (points >= 5 && points <= rules.limit && points % 5 === 0);
   },
+  /* The form's pages, in order. `sets`: whether one of dragons or of the winner's wind can still be in the hand. */
+  pages({winner, mode, sets}) {
+    if (winner === undefined) return ["winner"];
+    if (winner === "none") return ["winner", "check"];
+    return ["winner", "how", "hand", ...(mode === "patterns" && sets ? ["sets"] : []), "check"];
+  },
   settle(rules, {winner, discarder, responsible}, points) {
     const payer = responsible === "discarder" ? discarder : responsible;
     return [0, 1, 2, 3].map(seat => {

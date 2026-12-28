@@ -303,3 +303,18 @@ def test_changes_are_in_the_history(people):
         db.scalar(select(CasualGame)).swaps = []
         db.commit()
     assert log()[2][2] is False and "replaced" in visitor.get(path).text
+
+
+def test_the_length_of_a_riichi_game(browser):
+    b = browser("budi")
+    browser("sari")
+    path = opened(b, ruleset="riichi", length="east")
+    assert "East game" in b.get(path).text and '"most": 4' in b.get(path).text
+    win = {"winner": 1, "discarder": 2, "han": 1, "fu": 30, "riichi": []}
+    assert send(b, path, 1, **win | {"winner": 0}).status_code == 200  # East won, so this one is repeated
+    for n in range(2, 6):
+        assert send(b, path, n, **win | {"winner": (n - 1) % 4, "discarder": n % 4}).status_code == 200, n
+    page = b.get(path).text
+    assert "All the hands of this game have been played." in page and "end the game below" in page
+    assert send(b, path, 6, **win).status_code == 400
+    assert '"most": 200' in b.get(opened(b, ruleset="riichi")).text and '"most": 200' in b.get(opened(b, ruleset="orama-108", length="east")).text

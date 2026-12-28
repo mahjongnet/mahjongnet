@@ -16,7 +16,7 @@
 <ul class="list">
   {% for g in now.games %}
   {% set has = points(g) %}
-  <li><a href="{{ g.path }}"><strong>{% for p in g.seated %}{{ p.label }} {{ has[p.id]|signed }}{% if not loop.last %} · {% endif %}{% endfor %}</strong>
+  <li><a href="{{ g.path }}"><strong>{% for p in g.seated %}{{ p.label }} {{ has[p.id]|standing(g) }}{% if not loop.last %} · {% endif %}{% endfor %}</strong>
     <span class="meta">{{ tr("Casual play") }} · {{ RULESETS[g.ruleset] }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a></li>
   {% endfor %}
 </ul>

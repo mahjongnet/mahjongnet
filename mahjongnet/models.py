@@ -433,6 +433,7 @@ class CasualGame(Base):
     club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)      # if any: those who run it can end the game
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
+    length: Mapped[int | None]                                       # hands until it's over, without those that are repeated. None: until it's ended
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     ended_at: Mapped[datetime | None]
     version: Mapped[int] = mapped_column(default=0)

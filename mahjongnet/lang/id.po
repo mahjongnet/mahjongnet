@@ -1658,8 +1658,8 @@ msgstr "Pelanggaran"
 msgid "{n} each"
 msgstr "@ {n}"
 
-msgid "Where there are two numbers, the first is for a hand with jokers. ZI-MO, jokers and flowers are already counted. Leave KANG out: they go at the top."
-msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. ZI-MO, joker, dan bunga sudah dihitung. Bonus KANG diisi di bagian atas."
+msgid "Where there are two numbers, the first is for a hand with jokers. ZI-MO, jokers and flowers are already counted. Leave KANG out: they're asked about at the end."
+msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. ZI-MO, joker, dan bunga sudah dihitung. Bonus KANG ditanyakan di akhir."
 
 msgid "Points are won from the other players."
 msgstr "Poin dimenangkan dari pemain lain."
@@ -2341,8 +2341,8 @@ msgstr "Yang membuang ubin untuk set naga ketiga atau set angin keempat, saat se
 msgid "Whose chombo was it?"
 msgstr "Siapa yang melakukan chombo?"
 
-msgid "With uma, oka and the riichi bets that were left. Uma: {uma}. Oka: {oka}."
-msgstr "Termasuk uma, oka, dan taruhan riichi yang tersisa. Uma: {uma}. Oka: {oka}."
+msgid "The result is what was won or lost, with uma, oka and the riichi bets that were left. Uma: {uma}. Oka: {oka}."
+msgstr "Hasil adalah poin yang dimenangkan atau hilang, termasuk uma, oka, dan taruhan riichi yang tersisa. Uma: {uma}. Oka: {oka}."
 
 msgid "Yakuhai: dragons"
 msgstr "Yakuhai: naga"
@@ -2400,9 +2400,6 @@ msgstr "ZI-MO: mengambil ubin sendiri"
 
 msgid "Or HU: who discarded the tile?"
 msgstr "Atau HU: siapa yang membuang ubinnya?"
-
-msgid "Jokers and flowers"
-msgstr "Joker dan bunga"
 
 msgid "Only say what the winner had. The points are worked out for you."
 msgstr "Cukup isi apa yang dimiliki pemenang. Poinnya dihitung otomatis."
@@ -3492,3 +3489,111 @@ msgstr "{han} han sejauh ini"
 
 msgid "{name} won"
 msgstr "{name} menang"
+
+msgid "1-1-1-2-3-4-5-6-7-8-9-9-9 of one suit, and one more tile of it. Without open sets or KANG."
+msgstr "1-1-1-2-3-4-5-6-7-8-9-9-9 dari satu jenis, ditambah satu ubin lagi dari jenis itu. Tanpa set terbuka atau KANG."
+
+msgid "1-2-3, 4-5-6 and 7-8-9 of the same suit."
+msgstr "1-2-3, 4-5-6, dan 7-8-9 dari jenis yang sama."
+
+msgid "A triplet or KANG of the table's wind, which changes every four hands. Here it's East."
+msgstr "Trio atau KANG dari angin meja, yang berganti setiap empat tangan. Di sini Timur."
+
+msgid "A triplet or KANG of the wind that the winner had in this hand. Here it's South."
+msgstr "Trio atau KANG dari angin pemenang di tangan ini. Di sini Selatan."
+
+msgid "Flowers {n}"
+msgstr "Bunga {n}"
+
+msgid "Four KANG, concealed or not."
+msgstr "Empat KANG, tertutup atau tidak."
+
+msgid "Four sequences. The pair can't be dragons, the table's wind or the winner's own."
+msgstr "Empat deret urut. Pasangannya tidak boleh surat, angin meja, atau angin pemenang sendiri."
+
+msgid "Four triplets or KANG."
+msgstr "Empat trio atau KANG."
+
+msgid "HU from {name}"
+msgstr "HU dari {name}"
+
+msgid "No open sets, and the winning tile with ZI-MO too."
+msgstr "Tanpa set terbuka, dan ubin kemenangannya juga dengan ZI-MO."
+
+msgid "No open sets. Only the winning tile was somebody's discard."
+msgstr "Tanpa set terbuka. Hanya ubin kemenangannya yang berasal dari buangan orang lain."
+
+msgid "Only 1s, 9s, winds and dragons."
+msgstr "Hanya angka 1, 9, angin, dan surat."
+
+msgid "Seven pairs. Four of the same tile are two of them."
+msgstr "Tujuh pasang. Empat ubin yang sama dihitung dua pasang."
+
+msgid "So far: {n}"
+msgstr "Sejauh ini: {n}"
+
+msgid "The pair is of 2s or 8s, in any suit."
+msgstr "Pasangannya angka 2 atau 8, dari jenis apa pun."
+
+msgid "Triplets of all four winds."
+msgstr "Trio dari keempat angin."
+
+msgid "Triplets of all three dragons."
+msgstr "Trio dari ketiga surat."
+
+msgid "Triplets of three winds, and a pair of the fourth."
+msgstr "Trio dari tiga angin, dan sepasang angin keempat."
+
+msgid "Triplets of two dragons, and a pair of the third."
+msgstr "Trio dari dua surat, dan sepasang surat ketiga."
+
+msgid "Length of the game"
+msgstr "Panjang permainan"
+
+msgid "East game"
+msgstr "Permainan Timur"
+
+msgid "South game"
+msgstr "Permainan Selatan"
+
+msgid "4 hands: the east round."
+msgstr "4 tangan: babak timur."
+
+msgid "8 hands: the east round and the south round."
+msgstr "8 tangan: babak timur dan babak selatan."
+
+msgid "Free (∞)"
+msgstr "Bebas (∞)"
+
+msgid "As many hands as you like, until you end the game."
+msgstr "Sebanyak yang Anda mau, sampai Anda mengakhiri permainan."
+
+msgid "Hands that are repeated because East won or was tenpai come on top."
+msgstr "Tangan yang diulang karena Timur menang atau tenpai tidak ikut dihitung."
+
+msgid "All the hands of this game have been played."
+msgstr "Semua tangan dalam permainan ini sudah dimainkan."
+
+msgid "Check the scores, then end the game below."
+msgstr "Periksa skornya, lalu akhiri permainan di bawah."
+
+msgid "Result"
+msgstr "Hasil"
+
+msgid "{n} point"
+msgstr "{n} poin"
+
+msgid "{n} points"
+msgstr "{n} poin"
+
+msgid "Jokers {n}"
+msgstr "Joker {n}"
+
+msgid "Patterns {n}"
+msgstr "Pola {n}"
+
+msgid "Special sets {n}"
+msgstr "Kelompok khusus {n}"
+
+msgid "Lucky wins {n}"
+msgstr "Kemenangan mujur {n}"

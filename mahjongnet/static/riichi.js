@@ -27,7 +27,7 @@ const Riichi = {
     if (winner === undefined) return ["winner"];
     if (winner === "chombo") return ["winner", "chombo", "check"];
     if (winner === "none") return ["winner", "riichi", "tenpai", "check"];
-    return ["winner", ...(same ? [] : ["how", "riichi"]), "yaku", ...(mode === "points" || yakuman ? [] : ["dora"]), ...fu, "check"];
+    return ["winner", ...(same ? [] : ["how", "riichi"]), "hand", ...(mode === "points" || yakuman ? [] : ["dora"]), ...fu, "check"];
   },
   /* Whether there's a yaku in it. */
   wins(all) { return Object.keys(all).some(key => key !== "dora" && key !== "open-hand"); },

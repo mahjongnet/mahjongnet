@@ -7,7 +7,7 @@
 {% if records %}
 <ul class="list">
   {% for r in records %}
-  <li><a href="{{ r.of.path }}"><strong>{% if not r.casual %}{{ r.of.name }}{% else %}{% for _, name, n in r.best %}{{ name }} {{ n|signed }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
+  <li><a href="{{ r.of.path }}"><strong>{% if not r.casual %}{{ r.of.name }}{% else %}{% for _, name, n in r.best %}{{ name }} {{ n|standing(r.of) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
     {% if not r.casual and r.best %}<span class="meta">{% for place, name, _ in r.best %}{{ place }}. {{ name }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
     <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at.date().isoformat()|day }}</time> · {{ RULESETS[r.of.ruleset] }} ·
       {% if r.casual %}{{ many("{n} hand", "{n} hands", r.of.hands|length) }}{% else %}{{ r.of.club.title }}{% endif %}</span></a>

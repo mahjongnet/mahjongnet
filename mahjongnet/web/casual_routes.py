@@ -39,8 +39,8 @@ def games_page(request: Request, user: User = Depends(require_user), db: Session
     return render(request, "casual_games.html", user, games=casual.games_of(db, user))
 
 
-def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, **ctx):
-    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
+def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, length: str = "free", **ctx):
+    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
 
 
 @router.get("/play/new")
@@ -50,15 +50,15 @@ def new_page(request: Request, club: str = "", user: User = Depends(require_user
 
 @router.post("/play/new", dependencies=FORM)
 def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"),
-        club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+        length: str = Form("free"), club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     club = chosen_club(club)
     values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka}
     values = {key: value for key, value in values.items() if value in tournaments.CHOICES[key]}
     try:
-        game = casual.create(db, user, seats, values, club)
+        game = casual.create(db, user, seats, values, club, length)
     except ServiceError as e:
         db.rollback()
-        return _new(request, user, db, [name[:60] for name in seats], values, club, status=e.status, error=e.message)
+        return _new(request, user, db, [name[:60] for name in seats], values, club, length, status=e.status, error=e.message)
     return go(game.path)
 
 
@@ -67,13 +67,13 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     if same := unchanged(request, game):
         return same
     board = casual.totals(game)
-    owner = casual.runs(game, user)
+    owner, bonus = casual.runs(game, user), casual.end_bonus(game)
     labels = {p.id: p.label for p in game.players}
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
     response = render(request, "casual.html", user, t=game, board=board, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
-                      why_not=casual.why_not(game, user), bonus=bool(casual.end_bonus(game)), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
-                      data=for_script(game, game.path, casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
+                      why_not=casual.why_not(game, user), bonus=bonus if any(bonus.values()) else {}, known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
+                      data=for_script(game, game.path, game.length or casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
     response.headers["X-Robots-Tag"] = "noindex"                     # only for those who were given the address
     return response
 

@@ -288,11 +288,11 @@ def test_only_the_pages_that_a_hand_needs(browser):
     import re
     cases = {
         "winner": {"fu": []}, "winner riichi tenpai check": {"winner": "none", "fu": []}, "winner chombo check": {"winner": "chombo", "fu": []},
-        "winner how riichi yaku dora check": {"winner": "0", "mode": "patterns", "fu": []},
-        "winner how riichi yaku dora fu-wait fu-pair check": {"winner": "0", "mode": "patterns", "fu": ["fu-wait", "fu-pair"]},
-        "winner how riichi yaku check": {"winner": "0", "mode": "patterns", "yakuman": True, "fu": []},
-        "winner how riichi yaku fu-known check": {"winner": "0", "mode": "points", "fu": ["fu-known"]},
-        "winner yaku dora check": {"winner": "0", "mode": "tiles", "same": {}, "fu": []},                # riichi was asked with the first winner
+        "winner how riichi hand dora check": {"winner": "0", "mode": "patterns", "fu": []},
+        "winner how riichi hand dora fu-wait fu-pair check": {"winner": "0", "mode": "patterns", "fu": ["fu-wait", "fu-pair"]},
+        "winner how riichi hand check": {"winner": "0", "mode": "patterns", "yakuman": True, "fu": []},
+        "winner how riichi hand fu-known check": {"winner": "0", "mode": "points", "fu": ["fu-known"]},
+        "winner hand dora check": {"winner": "0", "mode": "tiles", "same": {}, "fu": []},                # riichi was asked with the first winner
     }
     assert node("console.log(JSON.stringify(given.cases.map(now => Riichi.pages(now).join(' '))));", {"rules": {}, "cases": list(cases.values())}) == list(cases)
     event = Event(browser, **RULES)
@@ -431,4 +431,20 @@ def test_casual_play(browser):
     assert [totals()[name][1] for name in ("budi", "sari", "Pak Joko", "Dewi")] == [16000, -10000, -8000, 2000]
     b.submit(f"{path}/end", ended="1")
     assert [totals()[name][1] for name in ("budi", "sari", "Pak Joko", "Dewi")] == [36000, -30000, -18000, 12000]
-    assert "20,000 and 10,000" in b.get(path).text
+    page = b.get(path).text
+    assert "20,000 and 10,000" in page and "<td>41,000</td><td><strong>+36,000</strong>" in page and "+36,000" in b.get("/log").text
+
+
+def test_points_start_at_25000(browser):
+    from test_casual import opened, send as enter
+    b = browser("budi")
+    browser("sari")
+    path = opened(b, ruleset="riichi", uma="none", oka="none")
+    enter(b, path, 1, **win(0, 1, 2, 30))
+    page = b.get(path).text
+    assert "<strong>27,900</strong>" in page and "<strong>22,100</strong>" in page and "<strong>25,000</strong>" in page and "+2900" in page and "Hand 1 · 2900 points" in page
+    assert "budi 27,900" in b.get("/").text
+    b.submit(f"{path}/end", ended="1")
+    assert "<strong>27,900</strong>" in b.get(path).text and "27,900" in b.get("/log").text and "27,900" in b.get("/u/budi").text
+    b.submit("/language", code="id", back=path)
+    assert "<strong>27.900</strong>" in b.get(path).text

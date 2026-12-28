@@ -216,7 +216,7 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .flowers [aria-pressed="true"] { opacity: 1; outline: 3px solid var(--link); outline-offset: 1px; }
 .flowers { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; justify-items: center; }
 .flowers .tile { width: 44px; height: 62px; }
-#found { margin: .6rem 0 0; padding-left: 1.2rem; }
+#found, #counted { margin: .6rem 0 0; padding-left: 1.2rem; }
 .hand .tiles { gap: .3rem 2px; }
 .hand .meld { flex-wrap: wrap; row-gap: .3rem; min-width: 0; }
 .hand .tile { width: 24px; height: 34px; }
@@ -261,10 +261,12 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .chip.example .waits { display: flex; align-items: center; gap: .6rem; }
 .flow .gap { width: 17px; height: 24px; border: 1px dashed currentColor; border-radius: 3px; }
 
-/* Riichi, page by page */
+/* page by page */
 .off { display: none !important; }
 #so-far:not([hidden]) { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; background: var(--wash); margin: .5rem -1rem 1rem; padding: .2rem 1rem; font-size: .9rem; }
-#so-far button { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+#counted { list-style: none; padding: 0; }
+#counted li { min-height: 36px; display: flex; align-items: center; }
+#so-far button, #counted button { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
 #so-far strong { margin-left: auto; }
 #score [tabindex="-1"]:focus { outline: none; }
 .yaku .about { display: none; }

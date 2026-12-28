@@ -11,7 +11,7 @@ import pytest
 
 import mahjongnet
 from mahjongnet.errors import ScoreError
-from mahjongnet.scoring import orama, orama_tiles, tiles
+from mahjongnet.scoring import examples, orama, orama_examples, orama_tiles, tiles
 from test_orama import ORAMA
 from test_play import Event, points, send
 
@@ -231,3 +231,20 @@ def test_jokers_and_flowers_by_themselves():
         orama_tiles._count_jokers(expected, jokers, use == "joker-pair", use == "joker-triplet")
         orama_tiles._count_flowers(expected, flowers, seat)
         assert found == expected and back == [jokers, use, expected], (jokers, use, flowers, seat)
+
+
+# ---- what the form shows
+
+def test_every_pattern_is_explained():
+    shown = {p.key for numbers in orama.GROUPS.values() for p in orama.PATTERNS.values() if p.number in numbers and not p.auto and not p.old}
+    assert set(orama_examples.EXAMPLES) == shown - {"closed-hand", "all-from-wall"} and set(orama_examples.NOTES) <= shown
+    assert shown == set(orama_examples.EXAMPLES) | set(orama_examples.NOTES) and set(orama_examples.COMMON) <= shown
+
+
+@pytest.mark.parametrize("key", orama_examples.EXAMPLES)
+def test_examples_have_their_pattern(key):
+    """South wins in the first four hands."""
+    groups = [group for group, _ in examples.example(key, orama_examples.EXAMPLES)]
+    melds = [{"kind": "kong", "tile": g[0], "open": False} for g in groups if len(g) == 4 and len(set(g)) == 1]
+    given = orama_tiles.read({"hand": [t for g in groups if len(g) != 4 or len(set(g)) > 1 for t in g], "melds": melds, "jokers": 0, "flowers": []})
+    assert key in orama_tiles.patterns(given, 1, 0, True)

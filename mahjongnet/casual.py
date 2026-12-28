@@ -19,6 +19,7 @@ from .scoring import riichi, standings
 from .tournaments import read_choices, scoring_of
 
 MOST_HANDS = 200
+LENGTHS = {"free": None, "east": 4, "south": 8}                    # of a Riichi game, in hands. The first is the default
 MOST_PLAYERS = 40
 
 
@@ -201,14 +202,15 @@ def _seat(db: Session, game: CasualGame, names: Sequence[str]) -> None:
         raise ServiceError(tr("A game can have {n} players at most.", n=MOST_PLAYERS))
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None) -> CasualGame:
-    """`club`: a name, or "" for none. None if they weren't asked."""
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free") -> CasualGame:
+    """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen = read_choices(values)
     if club is None and (club := usual_club(db, user)) is None:
         raise ServiceError(tr("Choose which club this game belongs to, if any."))
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
+    game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
     game.club = _club(clubs_of(db, user), club)
     with db.no_autoflush:
         _seat(db, game, names)
@@ -300,6 +302,8 @@ def add(db: Session, game: CasualGame, user: User, client_id: str, data: Mapping
         return known
     if len(game.hands) >= MOST_HANDS:
         raise ServiceError(tr("A game can have {n} hands at most. Open another table to play on.", n=MOST_HANDS))
+    if game.length and game.states[-1]["deals"] >= game.length:
+        raise ServiceError(tr("All the hands of this game have been played."))
     seats = data.get("seats")                                        # who it was when the hand was played, as it may be sent later
     if not isinstance(seats, list) or len(seats) != 4 or not all(type(n) is int for n in seats) or len(set(seats) & {p.id for p in game.players}) != 4:
         raise ServiceError(tr("The players have changed. Reload the page and enter the hand again."), 409)

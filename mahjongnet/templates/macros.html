@@ -228,16 +228,17 @@
 {% endif %}
 {% endmacro %}
 
-{% macro pattern_row(p) %}
-<label class="chip example"><input type="checkbox" name="pattern" value="{{ p.key }}"><span><span class="name">{{ tr(p.name) }} <small>{{ p.points }}</small></span>
-  {% if p.key in NOTES %}<small class="note">{{ tr(NOTES[p.key]) }}</small>{% endif %}
-  {% if example(p.key) %}<span class="like" aria-hidden="true">{% for group, belongs in example(p.key) %}<span{% if not belongs %} class="other"{% endif %}>
-    {%- for t in group %}<svg class="tile"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg>{% endfor %}</span>{% endfor %}</span>{% endif %}</span></label>
+{# The same for Zung Jung and ORAMA 108. `ABOUT`: the module with their notes and examples. #}
+{% macro pattern_row(p, ABOUT, points) %}
+<label class="chip example yaku"><input type="checkbox" name="pattern" value="{{ p.key }}"><span><span class="name">{{ tr(p.name) }} <small>{{ points }}</small></span>
+  {% if p.key in ABOUT.NOTES %}<small class="note">{{ tr(ABOUT.NOTES[p.key]) }}</small>{% endif %}
+  {% if p.key in ABOUT.EXAMPLES %}{{ example_tiles(example(p.key, ABOUT.EXAMPLES)) }}{% endif %}</span>
+  {%- if p.key in ABOUT.NOTES or p.key in ABOUT.EXAMPLES %}<button type="button" class="about" data-about aria-expanded="false" aria-label="{{ tr("What is {name}?", name=tr(p.name)) }}">?</button>{% endif %}</label>
 {% endmacro %}
 
 {# A hand as the change log shows it: who won, its value and patterns, and what each player gained or lost. #}
 {% macro logged_hand(kept, names, ruleset) %}
-{{ hand_text(kept.result, names, ruleset)|trim }}{% if kept.value %} · {{ kept.value }}{% endif %}
+{{ hand_text(kept.result, names, ruleset)|trim }}{% if kept.value %} · {{ kept.value|worth }}{% endif %}
 {%- if kept.result.han %} · {{ limit_name(kept.result.han, kept.result.fu) or tr("{han} han, {fu} fu", han=kept.result.han, fu=kept.result.fu) }}{% endif %}
 {%- if kept.result.patterns %} ({% for name, n in pattern_points(ruleset, kept.result.patterns) %}{{ tr(name) }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}
 <span class="meta">{% for name in names %}{{ name }} {{ kept.changes[loop.index0]|signed }}{% if not loop.last %} · {% endif %}{% endfor %}</span>

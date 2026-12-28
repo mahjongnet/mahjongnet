@@ -24,6 +24,7 @@ CHOMBO = 20_000                                                      # off the t
 MOST_HAN = 13                                                        # means a yakuman
 FU = (20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140)
 MOST_DORA = 20
+START_POINTS = 25_000                                                # what everyone has at first. Only shown: the scores are kept as changes
 START = {"deals": 0, "counters": 0, "bets": 0, "same": None}
 
 

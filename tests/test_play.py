@@ -1,6 +1,13 @@
+import json
+import shutil
+import subprocess
 import re
 
+from pathlib import Path
+
 import pytest
+
+import mahjongnet
 from sqlalchemy import select
 
 from mahjongnet import play
@@ -395,3 +402,26 @@ def test_correcting_tiles(event):
     assert hands()[0][1] == 1                                        # nothing changed
     b.post(at, json={"revision": 1, "winner": 1, "discarder": 0, "tiles": TILES}, headers=JS)
     assert hands()[0][1:3] == (2, 50)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+@pytest.mark.parametrize("ruleset, script, cases", [
+    ("orama-108", "orama.js", {
+        "winner": {}, "winner check": {"winner": "none"}, "winner how hand check": {"winner": "0", "mode": "points"},
+        "winner how jokers flowers hand check": {"winner": "0", "mode": "tiles", "use": True},             # tiles show what the jokers were for
+        "winner how jokers use flowers hand sets check": {"winner": "0", "mode": "patterns", "use": True, "sets": True},
+        "winner how jokers flowers hand sets check": {"winner": "0", "mode": "patterns", "sets": True}}),
+    ("zung-jung", "zung_jung.js", {
+        "winner": {}, "winner check": {"winner": "none"}, "winner how hand check": {"winner": "0", "mode": "tiles"},
+        "winner how hand sets check": {"winner": "0", "mode": "patterns", "sets": True}}),
+])
+def test_the_form_is_asked_page_by_page(browser, ruleset, script, cases):
+    path = Path(mahjongnet.__file__).parent / "static" / script
+    run = "const R = require(process.argv[1]); console.log(JSON.stringify(JSON.parse(process.argv[2]).map(now => R.pages(now).join(' '))));"
+    done = subprocess.run([shutil.which("node"), "-e", run, str(path), json.dumps(list(cases.values()))], capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == list(cases)
+    event = Event(browser, ruleset=ruleset)
+    page = event.scorer().get(event.table()).text
+    shown = set(" ".join(re.findall(r'data-page="([^"]+)"', page)).split())
+    assert set(" ".join(cases).split()) <= shown and 'id="so-far"' in page and 'name="explain"' in page and 'id="next"' in page

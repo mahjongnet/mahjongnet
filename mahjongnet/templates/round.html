@@ -28,7 +28,7 @@
     <ol>
       {% for seat in table %}
       <li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}{% if seat.entry.kind == "substitute" %} <span class="mark">{{ tr(KINDS.substitute) }}</span>{% endif %}</span>
-        {% if game %}<strong>{{ seat.points|signed }}</strong>{% endif %}</li>
+        {% if game %}<strong>{{ seat.points|standing(t) }}</strong>{% endif %}</li>
       {% endfor %}
     </ol></section>
   {% endfor %}

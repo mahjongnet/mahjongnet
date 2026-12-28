@@ -5,10 +5,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form) return;
   const {path, ruleset, most, players, seats, rules, winds, names, texts} = JSON.parse(source.textContent);
   const zungJung = ruleset === "zung-jung", orama = ruleset === "orama-108", mcr = ruleset === "mcr", riichi = ruleset === "riichi";
+  const paged = !mcr;                                                // asked page by page
   const Rules = orama ? Orama : mcr ? Mcr : riichi ? Riichi : ZungJung;                               // the page only loads its own
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
-  const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+  const grouped = n => n < 10000 ? String(n) : n.toLocaleString(document.documentElement.lang);
+  const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + grouped(Math.abs(n));
   const checked = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
   const step = name => form.querySelector(`[data-step="${name}"]`);
   const none = () => orama ? {hand: [], melds: [], jokers: 0, flowers: []} : {hand: [], melds: []};
@@ -153,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("kongs-differ").hidden = noted[0] + noted[1] === 0 || Tiles.left(tiles) !== 0 || String(noted) === String(counted);
     $("kongs-differ").textContent = say(texts.differ, {n: noted[0] + noted[1], m: counted[0] + counted[1]});
   }
-  $("to-notes")?.addEventListener("click", () => { $("notes").open = true; step("extras").scrollIntoView(); });
+  $("to-notes")?.addEventListener("click", () => { $("notes").open = true; update(); scrollBy({top: step("extras").getBoundingClientRect().top - $("so-far").offsetHeight}); });
 
   /* Kongs, fouls and dead hands, for each seat. */
   function extras() {
@@ -412,15 +414,20 @@ document.addEventListener("DOMContentLoaded", () => {
       $("common").append(...[...$("common").children].sort((a, b) => a.dataset.common - b.dataset.common));
       for (const group of $("yaku").children) group.querySelector("small").textContent = group.querySelectorAll("[data-in]:not([hidden])").length;
       $("yaku").dataset.order = order;
-      $("yaku").dataset.page = mode === "tiles" ? "dora" : "yaku";                                      // tiles show the others
+      $("yaku").dataset.page = mode === "tiles" ? "dora" : "hand";                                      // tiles show the others
     }
     for (const group of $("yaku").children) {
       group.hidden = group.dataset.sort !== by || mode === "tiles" && !("lucky" in group.dataset) || !group.querySelector("[data-in]");
       if (group.querySelector("input:checked")) group.open = true;
     }
-    form.classList.toggle("brief", !form.explain.checked);
   }
 
+  /* What a hand of another ruleset is worth, and why it can't win if it can't. */
+  function worth(now) {
+    const found = now.tiles ? patternsOfTiles() : now.patterns, value = found ? Rules.value(rules, found, now.discarder === null) : {points: now.points};
+    const wrong = !found && !Rules.possible(rules, value.points), low = (value.counted ?? value.points) < rules.minimum;
+    return {...value, why: wrong ? say(texts.wrong, {n: value.points}) : low ? say(texts.low, {n: rules.minimum}) : ""};
+  }
   /* A Riichi hand with its han and fu, and why it can't win if it can't. */
   function valued(now) {
     const self = now.discarder === null, at = now.tiles ? ofTiles() : null;
@@ -582,7 +589,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reader.postMessage({photo: {width, height, data}, model}, [data.buffer]);
   });
 
-  for (const button of form.querySelectorAll("[data-joker]")) button.addEventListener("click", () => setJoker(button.dataset.joker));
+  for (const button of form.querySelectorAll("[data-joker]")) button.addEventListener("click", () => { setJoker(button.dataset.joker); forward(); });
   $("joker-is")?.querySelector("button").addEventListener("click", () => { choosing = true; update(); });
   $("add-tiles").addEventListener("click", event => {
     const button = event.target.closest("[data-tile]");
@@ -628,26 +635,44 @@ document.addEventListener("DOMContentLoaded", () => {
     if (checked("liable") === undefined) form.querySelector('input[name="liable"][value="none"]').checked = true;
   }
 
-  // ---- Riichi, page by page. What's entered on the others stays in the form, and on this phone
+  // ---- page by page. What's entered on the others stays in the form, and on this phone
 
-  const DRAFT = `${KEY}:draft`, ONE_ANSWER = /^(winner|how|chombo|doras|fu|fu-(?!way).+)$/;             // these go on by themselves once they're answered
+  const DRAFT = `${KEY}:draft`, ONE_ANSWER = /^(winner|how|chombo|jokers|use|doras|fu|fu-(?!way).+)$/;             // these go on by themselves once they're answered
   let page = "winner", seen = new Set(), reviewed = false, moving = 0;
 
   function fuPages() {
-    if (checked("how") === undefined || checked("mode") === "tiles" || settled()) return [];
+    if (!riichi || checked("how") === undefined || checked("mode") === "tiles" || settled()) return [];
     return checked("fu-way") === "known" ? ["fu-known"] : fuAsked().map(([name]) => `fu-${name}`);
   }
-  const pages = () => Riichi.pages({winner: checked("winner"), same: stateNow().same, mode: checked("mode"), fu: fuPages(),
-                                    yakuman: checked("mode") === "patterns" && rules.yakuman.some(key => chosen()[key])});
-  /* Whether a page has all that it needs. Some need nothing, but have to be seen once. */
+  /* Whether one of the sets on their own page is in the hand, or could be. */
+  function setsMatter() {
+    const have = chosen(), {"value-honor": n = 0, ...others} = have;
+    if (zungJung) return n > 0 || Rules.mostHonors(rules, others) > 0;
+    return [...$("sets").querySelectorAll("input")].some(({value}) => have[value] || Rules.allowed(rules, have, value));
+  }
+  function pages() {
+    const winner = checked("winner"), mode = checked("mode");
+    if (!riichi) return Rules.pages({winner, mode, use: tiles.jokers === 2 || tiles.jokers === 3, sets: mode === "patterns" && setsMatter()});
+    return Rules.pages({winner, same: stateNow().same, mode, fu: fuPages(), yakuman: mode === "patterns" && rules.yakuman.some(key => chosen()[key])});
+  }
+  const SEEN = ["riichi", "tenpai", "dora", "jokers", "use", "flowers", "hand", "sets"];                // these have to be seen, as they may need no answer
+  /* What a hand of ORAMA or Zung Jung is worth is only clear after its last page. */
+  function counts(name) {
+    if (name !== (pages().includes("sets") ? "sets" : "hand") || zungJung && checked("mode") === "patterns") return true;
+    const now = result();
+    return Boolean(now) && !worth(now).why;
+  }
+  /* Whether a page has all that it needs. */
   function ready(name) {
     if (["winner", "how", "chombo"].includes(name)) return checked(name) !== undefined;
-    if (name === "yaku") return checked("mode") === "tiles" ? Boolean(patternsOfTiles()) : settled() !== "early";
+    if (name === "jokers") return checked("mode") !== "tiles" || !jokerMissing();
+    if (!riichi && ["hand", "sets"].includes(name)) return counts(name);
+    if (name === "hand") return checked("mode") === "tiles" ? Boolean(patternsOfTiles()) : settled() !== "early";
     if (name === "fu-known") return Boolean(checked("fu"));
     if (name.startsWith("fu-")) return Boolean(fuAsked().find(([asked]) => `fu-${asked}` === name)?.[1]);
     return true;
   }
-  const finished = name => ready(name) && (!["riichi", "tenpai", "dora"].includes(name) || seen.has(name));
+  const finished = name => ready(name) && (!SEEN.includes(name) || seen.has(name));
   const missing = () => pages().find(name => name !== "check" && !finished(name));
 
   /* Shows a page from its start, so that nobody has to scroll to its question. */
@@ -684,7 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (!wanted && extraStep()) { leaving = true; history.back(); }
     });
   }
-  if (riichi) {
+  if (paged) {
     history.scrollRestoration = "manual";
     addEventListener("popstate", () => {
       if (!leaving && !extraStep()) backward();
@@ -697,7 +722,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const inDraft = () => [...form.elements].filter(el => (el.name || el.dataset.times) && !["add", "sort", "explain", "doras"].includes(el.name));
   function keepDraft() {
     if (editing || page === "resume" || checked("winner") === undefined) return;
-    const answers = inDraft().filter(el => el.matches("select") ? Number(el.value) : el.checked).map(el => [el.name || `times ${el.dataset.times}`, el.value]);
+    const answers = inDraft().filter(el => el.matches("select, [type=number]") ? Number(el.value) : el.checked).map(el => [el.name || `times ${el.dataset.times}`, el.value]);
     try { localStorage.setItem(DRAFT, JSON.stringify({number: next(), seats: String(seats || ""), same: stateNow().same, answers, tiles, seen: [...seen], page, reviewed})); }
     catch { /* only kept while the page is open */ }
   }
@@ -716,6 +741,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const el of inDraft()) {
       const name = el.name || `times ${el.dataset.times}`;
       if (el.matches("select")) el.value = kept.answers.find(([key]) => key === name)?.[1] || el.options[0].value;
+      else if (el.type === "number") el.value = kept.answers.find(([key]) => key === name)?.[1] || "";
       else el.checked = had.has(`${name} = ${el.value}`);
     }
     tiles = kept.tiles;
@@ -726,6 +752,33 @@ document.addEventListener("DOMContentLoaded", () => {
   $("resume")?.addEventListener("click", () => { const kept = draft(); if (kept) restore(kept); open(kept ? page : "winner"); });
   $("restart")?.addEventListener("click", () => { dropDraft(); open("winner"); });
 
+  /* The parts of a hand of ORAMA or Zung Jung for the summary, as [text, page], and what they come to. */
+  function partsOf() {
+    const mode = checked("mode"), self = checked("how") === "self";
+    if (mode === "points") return {parts: [], total: Number(form.points.value)};
+    let all = mode === "tiles" ? patternsOfTiles() : chosen();
+    const jokersKnown = Boolean(all) && seen.has("jokers") || tiles.joker === "none";                      // until then nobody has said that there are none
+    if (orama && !all) all = OramaTiles.bonuses(tiles.jokers, "other", tiles.flowers, windOf(checked("winner")));
+    if (!all) return {parts: [], total: 0};
+    if (orama) all = Rules.complete(rules, all, self);
+    if (!jokersKnown) delete all["no-joker"];
+    const each = orama ? Object.entries(Rules.pointsOf(rules, all)) : Object.entries(all).map(([key, n]) => [key, rules.patterns[key].points * n]);
+    const where = key => orama && key === "self-drawn" ? "how" : !orama ? (rules.patterns[key].lucky ? "check" : key === "value-honor" && mode === "patterns" ? "sets" : "hand")
+      : /joker/.test(key) ? "jokers" : /flower/.test(key) ? "flowers" : mode === "patterns" && $("sets").querySelector(`input[value="${key}"]`) ? "sets" : "hand";
+    const groups = ["jokers", "flowers", "hand", "sets", "check"].map(name => [name, each.filter(([key]) => where(key) === name)]).filter(([, some]) => some.length);
+    const long = some => some.map(([key, n]) => `${names[key]} ${n}`).join(" · "), short = groups.map(([, some]) => long(some)).join().length > 70;                 // about two lines
+    const parts = groups.map(([name, some]) => [some.length > 1 && (short || name === "flowers") ? say(texts.sums[name], {n: some.reduce((sum, [, n]) => sum + n, 0)}) : long(some), name]);
+    return {parts, each: each.map(([key, n]) => [key, n, where(key)]), total: each.length ? Rules.value(rules, all, self).points : 0};
+  }
+
+  /* A text that leads to a page. */
+  function linked(text, where) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.addEventListener("click", () => open(where));
+    return button;
+  }
   /* What's known so far, above every page. Each part leads to its page. */
   function soFar() {
     const winner = checked("winner"), how = checked("how"), mode = checked("mode"), all = pages(), found = [];
@@ -738,62 +791,71 @@ document.addEventListener("DOMContentLoaded", () => {
     const others = declared().filter(seat => !won || seat !== Number(winner) || mode === "points");
     if (winner !== "chombo" && others.length) add(`Riichi: ${others.map(name).join(", ")}`, "riichi");
     if (winner === "none" && boxes("tenpai").length) add(`Tenpai: ${boxes("tenpai").map(name).join(", ")}`, "tenpai");
-    if (won && how !== undefined && mode === "points") han = Number(form.han.value);
+    const other = !riichi && won && how !== undefined && partsOf();
+    if (other) for (const [text, where] of page === "check" ? [] : other.parts) add(text, where);                 // the last page lists them all
+    else if (won && how !== undefined && mode === "points") han = Number(form.han.value);
     else if (won && how !== undefined) {
       const patterns = mode === "tiles" ? patternsOfTiles() : allOf(), each = patterns ? hanList(patterns) : [];
       big = Boolean(patterns) && rules.yakuman.some(key => patterns[key]);
       const text = ([key, n]) => big ? names[key] : `${names[key]} ${n}`, yaku = each.filter(([key]) => key !== "riichi" && key !== "dora");
       for (const one of each) if (one[0] === "riichi") add(text(one), "riichi");
-      if (yaku.length) add(yaku.map(text).join(" · "), "yaku");
+      if (yaku.length) add(yaku.map(text).join(" · "), "hand");
       for (const one of each) if (one[0] === "dora") add(text(one), "dora");
       if (patterns) han = Riichi.hanOf(rules, patterns);
     }
-    const fu = won && how !== undefined && !settled() && mode !== "tiles" && fuNow();
+    const fu = riichi && won && how !== undefined && !settled() && mode !== "tiles" && fuNow();
     if (fu) add(say(texts.fuIs, {fu}), fuPages()[0]);
-    const total = big || han === rules.mostHan ? "Yakuman" : han ? say(texts.soFar, {han}) : "", shown = JSON.stringify([found, total, page === "check"]);
+    const total = other ? other.total ? say(texts.points, {n: other.total}) : "" : big || han === rules.mostHan ? "Yakuman" : han ? say(texts.soFar, {han}) : "", shown = JSON.stringify([found, total, page === "check"]);
     $("so-far").hidden = !found.length || page === "resume";
     if ($("so-far").dataset.shown === shown) return;
     $("so-far").dataset.shown = shown;
-    $("so-far").replaceChildren(...found.map(([what, where]) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = what;
-      button.addEventListener("click", () => open(where));
-      return button;
-    }));
+    $("so-far").replaceChildren(...found.map(([what, where]) => linked(what, where)));
     if (total && page !== "check") { const el = document.createElement("strong"); el.textContent = total; $("so-far").append(el); }
   }
 
   function showPage() {
+    const kept = page === "resume";
     if (page !== "resume") {
       const all = pages(), first = missing();
       if (!all.includes(page) || first && all.indexOf(page) > all.indexOf(first)) page = first || "check";                    // an answer before it has changed
       if (page === "check") reviewed = true;
     }
+    const end = page === "check";
     for (const el of form.querySelectorAll("[data-page]")) el.classList.toggle("off", !el.dataset.page.split(" ").some(name => name === page || page.startsWith(`${name}-`)));
-    $("fu-ways").classList.toggle("off", page !== fuPages()[0]);
+    step("modes").classList.toggle("off", page !== pages().find(name => name === "jokers" || name === "hand"));                // with the first page about the hand
+    form.classList.toggle("brief", !form.explain.checked);
+    $("notes")?.classList.toggle("off", end && !$("notes").open);                                       // the question about them is there
+    $("fu-ways")?.classList.toggle("off", page !== fuPages()[0]);
     for (const radio of form.querySelectorAll('input[name="doras"]')) {
       const select = form.querySelector('[data-times="dora"]');
       radio.checked = radio.value === select.value;
       radio.disabled = select.options[radio.value].disabled;
     }
-    const end = page === "check", kept = page === "resume";
     form.querySelector(".preview").classList.toggle("off", kept || page === "winner" && !ready(page) && !editing);
     $("back").hidden = page === "winner";
     $("next").hidden = end || page === "winner" && !ready(page);
     $("next").disabled = !ready(page);
     $("save").hidden = !end;
     if (!end) $("preview").hidden = true;
-    $("preview-value").hidden = !end && (page !== "yaku" || ready(page));
+    $("preview-value").hidden = !end && (!["hand", "sets"].includes(page) || ready(page));
     if (kept) $("resume-text").textContent = say(texts.unfinished, {n: next() + 1});
     soFar();
+    if ($("counted")) {
+      const each = end && step("value").hidden === false && partsOf().each || [];
+      $("counted").hidden = !each.length;
+      $("counted").replaceChildren(...each.map(([key, n, where]) => {
+        const item = document.createElement("li"), button = linked(`${names[key]} · ${n}`, where);
+        item.append(where === "check" ? button.textContent : button);                                    // the lucky ones are chosen there
+        return item;
+      }));
+    }
     keepDraft();
     keepStep();
   }
   $("back")?.addEventListener("click", backward);
   $("next")?.addEventListener("click", forward);
   /* A tap on an answer goes on, also on the one that was there already. With a keyboard the arrow keys choose, so that waits for Next. */
-  if (riichi) form.addEventListener("click", event => {
+  if (paged) form.addEventListener("click", event => {
     const {name, type} = event.target, about = event.target.closest("[data-about]");
     if (about) {
       event.preventDefault();
@@ -830,6 +892,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (step("responsible") && (!discard || checked("responsible") === undefined)) form.querySelector('input[name="responsible"][value="discarder"]').checked = true;
     step("value").hidden = !won || how === undefined;
+    step("modes").hidden = step("value").hidden;
     const mode = checked("mode");
     if (riichi) riichiWin(state, winner, how, discard, mode);
     for (const el of form.querySelectorAll("[data-mode]")) el.hidden = !el.dataset.mode.split(" ").includes(mode);
@@ -837,12 +900,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const fits = key => {
       const needs = rules.patterns[key].win;
       if (needs && how !== undefined && (needs === "self-draw") !== (how === "self")) return false;
+      if (zungJung && key === "win-on-kong" && mode === "tiles" && !tiles.melds.some(m => m.kind === "kong")) return false;
       if (key === "blessing-of-heaven" && Number(winner) !== east) return false;
       if (riichi && won && NEED_RIICHI.includes(key)) return declared().includes(Number(winner));
       return !(key === "blessing-of-earth" && (riichi ? Number(winner) === east : Number(how) !== east));
     };
     const patternBoxes = [...form.querySelectorAll('input[name="pattern"]')];
     for (const box of patternBoxes) if (box.checked && !fits(box.value)) box.checked = false;
+    if (orama) for (const box of patternBoxes) if (rules.patterns[box.value].win) box.closest(".chip").hidden = !fits(box.value);
     if (riichi) sortYaku(mode);
     if (riichi && won && how !== undefined) fuStep(mode, winner);
     showTiles();
@@ -880,16 +945,14 @@ document.addEventListener("DOMContentLoaded", () => {
       text = hand.why;
       if (!text) {
         const n = Riichi.sum(Riichi.payments(Riichi.base(han, fu), now.winner, now.discarder, east)), name = limitName(han, fu);
-        text = name ? `${name}: ${n}` : say(texts.han, {han, fu, n});
+        text = name ? `${name}: ${grouped(n)}` : say(texts.han, {han, fu, n: grouped(n)});
         changes = Riichi.settle(rules, hand, state);
       }
     }
     else if (now) {
-      const found = now.tiles ? patternsOfTiles() : now.patterns;
-      const value = found ? Rules.value(rules, found, now.discarder === null) : {points: now.points};
-      if (!found && !Rules.possible(rules, value.points)) text = say(texts.wrong, {n: value.points});
-      else if ((value.counted ?? value.points) < rules.minimum) text = say(texts.low, {n: rules.minimum});
-      else { text = say(value.limit ? texts.limit : texts.value, {n: value.points}); changes = Rules.settle(rules, now, value.points); }
+      const value = worth(now);
+      text = value.why;
+      if (!text) { text = say(value.limit ? texts.limit : texts.value, {n: value.points}); changes = Rules.settle(rules, now, value.points); }
     }
     else if (won && how !== undefined && mode === "tiles") {
       const left = Tiles.left(tiles), needs = ["win-on-kong", "replacement-tile", "after-a-quad"];
@@ -904,14 +967,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
     $("save").disabled = !changes;
     $("cancel").hidden = !editing;
-    if (riichi) showPage();
+    if (paged) showPage();
   }
 
   /* An empty form for the next hand. If one was left unfinished to correct another, it's back. */
   function clear() {
     const wasEditing = editing;
     editing = null;                                                  // so that what follows is about the next hand
-    const kept = riichi && draft();
+    const kept = paged && draft();
     clearTimeout(moving);
     page = kept && !wasEditing ? "resume" : "winner";
     seen = new Set();
@@ -925,7 +988,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const last = ["tiles", "patterns", "points"].includes(mode) && form.querySelector(`input[name="mode"][value="${mode}"]`);
       if (last) last.checked = true;
       if (riichi && localStorage.getItem("mahjongnet:sort") === "han") form.querySelector('input[name="sort"][value="han"]').checked = true;
-      if (riichi) form.explain.checked = localStorage.getItem("mahjongnet:explain") !== "no";
+      if (paged) form.explain.checked = localStorage.getItem("mahjongnet:explain") !== "no";
     } catch { /* never mind */ }
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
     if (zungJung) $("which-honors").hidden = true;
@@ -990,7 +1053,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (riichi && page !== "check") { forward(); return; }
+    if (paged && page !== "check") { forward(); return; }
     const now = result();
     if (!now || $("save").disabled) return;
     $("save").disabled = true;
@@ -1001,7 +1064,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     queue.push({body: {...now, id: newId(), ...(seats && {seats})}});                                    // casual play: who it was
     keep();
-    if (riichi) dropDraft();
+    if (paged) dropDraft();
     clear();
     window.scrollTo({top: 0});
     send();
@@ -1046,7 +1109,7 @@ document.addEventListener("DOMContentLoaded", () => {
         deadBoxes.forEach((box, seat) => { box.checked = Boolean(dead?.[seat]); });
         (orama ? $("notes") : step("extras")).open = Boolean(kongs || fouls || dead);
       }
-      if (riichi) { seen = new Set(["riichi", "tenpai", "dora"]); page = "check"; }
+      if (paged) { seen = new Set(SEEN); page = "check"; }
       update();
       form.scrollIntoView();
     } else if (remove && confirm(texts.remove)) {
