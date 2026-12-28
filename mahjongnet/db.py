@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 log = logging.getLogger("uvicorn.error")
 
 
@@ -124,7 +124,12 @@ def _add_club_of_games(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
-MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games}
+def _add_swaps(conn) -> None:
+    conn.exec_driver_sql("ALTER TABLE casual_games ADD COLUMN swaps JSON NOT NULL DEFAULT '[]'")
+
+
+MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
+                                    8: _add_swaps}
 
 
 class Base(DeclarativeBase):

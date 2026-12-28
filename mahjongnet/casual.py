@@ -5,6 +5,7 @@ from __future__ import annotations
 import secrets
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -201,8 +202,38 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
 def change_seats(db: Session, game: CasualGame, user: User, names: Sequence[str]) -> None:
     """Who plays from the next hand on."""
     _start(db, game, user)
+    before = [p.id for p in game.seated]
     _seat(db, game, names)
+    db.flush()                                                       # new players get their ids
+    after = [p.id for p in game.seated]
+    if after != before and game.all_hands:
+        game.swaps = [*game.swaps, {"at": utcnow().isoformat(), "hand": game.all_hands[-1].id, "seats": after}]
     _save(db, game)
+
+
+@dataclass(frozen=True)
+class Swap:
+    """What changed at the table between two hands."""
+    replaced: list[tuple[str, str]]                                  # who came, and for whom
+    moved: list[str]                                                 # who stayed, in another seat
+    at: datetime | None                                              # None: it wasn't kept yet
+
+
+def swaps(game: CasualGame) -> dict[int, Swap]:
+    """After which hand the players changed, by its number. It's worked out from who played each hand, so that a change that was
+    taken back before anybody played doesn't count, and names that were corrected later are right."""
+    labels, hands, found = {p.id: p.label for p in game.players}, game.hands, {}
+    seatings = [(hand.seats, hand.id) for hand in hands] + [([p.id for p in game.seated], None)]
+    for n, ((before, _), (after, until)) in enumerate(zip(seatings, seatings[1:]), 1):
+        if before == after:
+            continue
+        came, left = [p for p in after if p not in before], [p for p in before if p not in after]
+        pairs = [(new, old) for new, old in zip(after, before) if new in came and old in left]              # in the same seat
+        pairs += zip([p for p in came if p not in dict(pairs)], [p for p in left if p not in [old for _, old in pairs]])
+        times = [s["at"] for s in game.swaps if s["seats"] == after and (until is None or s["hand"] < until)]
+        found[n] = Swap([(labels[new], labels[old]) for new, old in pairs], [labels[p] for i, p in enumerate(after) if p in before and before[i] != p],
+                        datetime.fromisoformat(times[-1]) if times else None)
+    return found
 
 
 def rename(db: Session, game: CasualGame, user: User, player_id: int, text: str) -> None:

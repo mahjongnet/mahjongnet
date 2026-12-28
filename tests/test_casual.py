@@ -265,3 +265,39 @@ def test_somebody_in_several_clubs_has_to_say(people):
     assert 'value="bogor" required>' in budi.get("/play/new").text and "required checked" not in budi.get("/play/new").text
     r = budi.submit("/play/new", **seats(GUESTS))
     assert r.status_code == 400 and "Choose which club" in r.text and "Pak Joko" in r.text
+
+
+def test_changes_are_in_the_history(people):
+    from mahjongnet import casual
+    budi, _, visitor = people
+    path = opened(budi)
+
+    def log():
+        with SessionLocal() as db:
+            return {n: (s.replaced, s.moved, s.at is not None) for n, s in casual.swaps(db.scalar(select(CasualGame))).items()}
+    budi.submit(f"{path}/seats", **seats(["@budi", "@sari", "Pak Joko", "Rina"]))
+    assert log() == {}                                               # nobody has played yet
+    send(budi, path, 1, **WIN)
+    budi.submit(f"{path}/seats", **seats(["@budi", "@sari", "Pak Joko", "Wrong"]))
+    budi.submit(f"{path}/seats", **seats(["@budi", "@sari", "Pak Joko", "Dewi"]))
+    assert log() == {1: ([("Dewi", "Rina")], [], True)}              # only what it came to
+    send(budi, path, 2, **WIN)
+    send(budi, path, 3, **WIN)
+    budi.submit(f"{path}/seats", **seats(["@sari", "@budi", "Pak Joko", "Dewi"]))
+    budi.submit(f"{path}/seats", **seats(["@budi", "@sari", "Pak Joko", "Dewi"]))
+    assert list(log()) == [1]                                        # taken back
+    budi.submit(f"{path}/seats", **seats(["@sari", "@budi", "Rina", "Pak Joko"]))
+    assert log()[3] == ([("Rina", "Dewi")], ["sari", "budi", "Pak Joko"], True)
+    page = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", visitor.get(path).text))
+    assert "After hand 1 Dewi replaced Rina" in page and "After hand 3 Rina replaced Dewi Changed seats: sari, budi, Pak Joko" in page
+    assert page.index("After hand 3") < page.index("Hand 3 ·") < page.index("After hand 1") < page.index("Hand 1 ·")
+    with SessionLocal() as db:
+        rina = db.scalar(select(CasualPlayer.id).where(CasualPlayer.name == "Rina"))
+    budi.submit(f"{path}/name", player=rina, name="Rina S.")
+    assert log()[1][0] == [("Dewi", "Rina S.")]                      # the same person
+    assert budi.post(f"{path}/hands/1/remove", json={"revision": 1}, headers=JS).status_code == 200
+    assert list(log()) == [2]                                        # what's left was played by the same four
+    with SessionLocal() as db:                                       # as in games from before times were kept
+        db.scalar(select(CasualGame)).swaps = []
+        db.commit()
+    assert log()[2][2] is False and "replaced" in visitor.get(path).text

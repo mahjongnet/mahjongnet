@@ -208,3 +208,5 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .section { border-bottom: 1px solid var(--rule); margin: 0; }
 .section summary { min-height: 44px; display: list-item; padding: .6rem 0; }
 .section[open] { padding-bottom: .75rem; }
+.swap { display: flex; flex-wrap: wrap; gap: .2rem .75rem; border-left: 3px solid var(--link); padding: .2rem 0 .2rem .8rem; margin: 1rem 0; }
+.swap strong { width: 100%; }

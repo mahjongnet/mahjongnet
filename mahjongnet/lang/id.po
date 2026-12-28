@@ -1746,8 +1746,8 @@ msgstr "Lanjutkan bermain"
 msgid "Change players"
 msgstr "Ganti pemain"
 
-msgid "From the next hand on. Everyone keeps their points, also those who come back later."
-msgstr "Mulai tangan berikutnya. Semua tetap memiliki poinnya, juga yang nanti kembali bermain."
+msgid "From the next hand on. Everyone keeps their points, also those who come back later. The change is shown among the hands."
+msgstr "Mulai tangan berikutnya. Semua tetap memiliki poinnya, juga yang nanti kembali bermain. Pergantian terlihat di daftar tangan."
 
 msgid "Correct a name"
 msgstr "Perbaiki nama"
@@ -2544,3 +2544,12 @@ msgstr "Pilih pola tangan ini, atau tandai bahwa tidak ada."
 
 msgid "Own wind: {wind}"
 msgstr "Angin sendiri: {wind}"
+
+msgid "After hand {n}"
+msgstr "Setelah tangan {n}"
+
+msgid "{new} replaced {old}"
+msgstr "{new} menggantikan {old}"
+
+msgid "Changed seats: {names}"
+msgstr "Pindah tempat duduk: {names}"

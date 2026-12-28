@@ -383,6 +383,7 @@ class CasualGame(Base):
     ended_at: Mapped[datetime | None]
     version: Mapped[int] = mapped_column(default=0)
     stamp: Mapped[str] = mapped_column(default="")                   # another one after each change
+    swaps: Mapped[list] = mapped_column(JSON, default=list)          # when the players changed: `at`, the last `hand` before it, and the new `seats`
 
     owner: Mapped[User] = relationship()
     club: Mapped[Club | None] = relationship(back_populates="casual_games")
