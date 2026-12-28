@@ -1,7 +1,10 @@
 """ORAMA 108 patterns from the tiles themselves. static/orama_tiles.js does the same on the phone, and tests compare them.
 
-Tiles are written as in tiles.py. Jokers are only counted, whatever tile they are in this hand, and flowers are 1r to 4r for
+Tiles are written as in tiles.py. Another tile is the joker in every hand. Jokers are only counted, and flowers are 1r to 4r for
 the red ones and 1b to 4b for the black ones.
+
+A joker that's used as the tile it is remains a joker, so the hand has one. A flower that's a joker isn't a flower of the hand: it can
+still have no flowers, winds or dragons.
 
 A joker beside real tiles stands for whichever is worth the most. A pair or set of nothing but jokers fits in with every
 pattern, but isn't a pair or set of any tile in particular: three jokers are never also a triplet of dragons.
@@ -25,7 +28,9 @@ Part = tuple[str, int | None]                                        # a set's k
 
 
 def read(data: Mapping) -> dict:
-    """Checks tiles that were sent, and returns them as they're kept: {"hand": [...], "melds": [...], "jokers": 1, "flowers": ["2r"]}."""
+    """Checks tiles that were sent, and returns them as they're kept: {"hand": [...], "melds": [...], "jokers": 1, "flowers": ["2r"]}.
+
+    `joker` says which tile it was, or "r" or "b" if it was the red or black flowers. Hands from before that was asked don't have it."""
     wrong = ScoreError(tr("That can't be done."))
     if not isinstance(data, Mapping):
         raise wrong
@@ -35,7 +40,15 @@ def read(data: Mapping) -> dict:
     if not all(isinstance(f, str) and f in FLOWERS for f in flowers) or len(set(flowers)) != len(flowers):
         raise wrong
     hand, melds = tiles.read_hand(data, jokers)
-    return {"hand": hand, "melds": melds, "jokers": jokers, "flowers": sorted(flowers, key=FLOWERS.index)}
+    kept = {"hand": hand, "melds": melds, "jokers": jokers, "flowers": sorted(flowers, key=FLOWERS.index)}
+    joker = data.get("joker")
+    if joker is None:
+        return kept
+    if not isinstance(joker, str) or joker not in NUMBER and joker not in ("r", "b"):
+        raise wrong
+    if joker in hand or any(f[1] == joker for f in flowers) or any(NUMBER.get(joker) in meld.tiles for meld in tiles._melds(melds)):
+        raise ScoreError(tr("The joker is also in this hand as an ordinary tile."))
+    return kept | {"joker": joker}
 
 
 def kongs(given: Mapping) -> list[int]:

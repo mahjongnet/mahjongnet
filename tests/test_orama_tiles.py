@@ -182,6 +182,18 @@ def test_phone_and_server_agree():
     assert phone["slowest"] < 500
 
 
+def test_what_a_joker_still_is():
+    """Whatever it's used as, it's a joker. If it's a flower, it isn't one of the hand's flowers."""
+    whole = ["1m", "2m", "3m", "4m", "5m", "6m", "7m", "8m", "9m", "1p", "2p", "5s", "5s"]
+    for joker in ("3p", "b"):                                        # as the 3 of dots that it is, or in its place
+        given = orama_tiles.read({"hand": whole, "melds": [], "jokers": 1, "flowers": [], "joker": joker})
+        found = orama_tiles.patterns(given, 0, 0, True)
+        assert found["joker"] == 1 and "no-joker" not in found and found["no-flowers-or-honors"] == 1
+    for others in ({"flowers": ["1r"]}, {"hand": [*whole[:-2], "1z", "1z"]}):
+        given = orama_tiles.read({"hand": whole, "melds": [], "jokers": 1, "flowers": [], "joker": "b"} | others)
+        assert "no-flowers-or-honors" not in orama_tiles.patterns(given, 0, 0, True)
+
+
 def test_at_a_table(browser):
     event = Event(browser, **ORAMA)
     b, table = event.scorer(), event.table()
@@ -194,6 +206,11 @@ def test_at_a_table(browser):
     assert "#t0j" in page and "#t1r" in page and "Triplet of red dragons · 2" in page
     assert send(b, table, 2, winner=0, discarder=1, tiles=sent | {"jokers": 0}).status_code == 400
     assert points() == [60, 3, 9, 9]
+    known = sent | {"joker": "6p"}                                   # with the tile that was the joker, it's shown as that
+    assert send(b, table, 2, winner=0, discarder=1, tiles=known, kongs=[[0, 3], [0, 1], [0, 0], [0, 0]]).status_code == 200
+    assert '#t6p' in b.get(table).text.split("<h2>Hands</h2>")[1]
+    for wrong in ("9m", "1m", "7z", "r", "0j", 5):                   # in the hand, in a set, in the kong, a flower that's there, and no tile
+        assert send(b, table, 3, winner=0, discarder=1, tiles=sent | {"joker": wrong}).status_code == 400, wrong
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")

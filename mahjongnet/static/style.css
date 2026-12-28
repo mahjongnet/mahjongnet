@@ -159,6 +159,9 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .extras { width: 100%; border-collapse: collapse; }
 .extras th, .extras td { padding: .25rem .15rem; text-align: center; font-size: .75rem; }
 .extras tbody th { text-align: left; font-size: .85rem; overflow-wrap: anywhere; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.heading button { flex: none; gap: .4rem; }
+.icon { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tick { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 48px; }
 .tick.implied { opacity: .5; }
 .extras select { width: 100%; min-width: 3.5rem; padding-inline: .4rem; }
@@ -186,6 +189,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .tiles .meld { margin-right: .35rem; }
 .tiles .closed .tile:is(:first-child, :last-child) { opacity: .45; }
 .tiles .tile.win, .tiles button.win { outline: 3px solid var(--link); outline-offset: 1px; border-radius: 4px; }
+.tile.joker, .tiles button.joker, #add-tiles button.joker { outline: 3px solid #e6b800; outline-offset: 1px; border-radius: 4px; }
 .palette { display: grid; grid-template-columns: repeat(9, 1fr); gap: .45rem 2px; margin: .75rem -.6rem; }
 .palette button { justify-content: center; }
 .palette .tile { width: 100%; max-width: 44px; height: auto; aspect-ratio: 30 / 42; }
@@ -196,6 +200,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .flowers .tile { width: 44px; height: 62px; }
 #found { margin: .6rem 0 0; padding-left: 1.2rem; }
 .hand .tiles { gap: .3rem 2px; }
+.hand .meld { flex-wrap: wrap; row-gap: .3rem; min-width: 0; }
 .hand .tile { width: 24px; height: 34px; }
 @media print { .no-print, .actions { display: none; } }
 .copy { display: grid; gap: .2rem; width: 100%; background: var(--wash); border-color: var(--rule); text-align: left; justify-content: stretch; }

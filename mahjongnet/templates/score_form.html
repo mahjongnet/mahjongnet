@@ -65,10 +65,19 @@
   {% if orama %}
   <fieldset data-step="bonuses"><legend>{{ tr("Jokers and flowers") }}</legend>
     <p class="hint">{{ tr("Only say what the winner had. The points are worked out for you.") }}</p>
-    <p id="how-many"><strong>{{ tr("How many jokers?") }}</strong></p>
+    <div id="which-joker" hidden><p><strong>{{ tr("Which tile was the joker in this hand?") }}</strong></p>
+      <div id="joker-is" class="row" hidden><span class="tiles"></span> <strong></strong> <button type="button" class="small quiet">{{ tr("Change") }}</button></div>
+      <div id="jokers-are">
+        <p class="hint">{{ tr("The one after the indicator, such as 3 of bamboo after 2. After a red flower it's the four black ones, and after a black flower the four red ones.") }}</p>
+        <div class="palette">{% for i in TILES %}<button type="button" data-joker="{{ i }}">{{ tile(i) }}</button>{% endfor %}</div>
+        <div class="picks"><button type="button" class="small quiet" data-joker="r">{{ tr("The red flowers") }}</button>
+          <button type="button" class="small quiet" data-joker="b">{{ tr("The black flowers") }}</button>
+          <button type="button" class="small quiet wide" data-joker="none">{{ tr("The winner had no jokers") }}</button></div>
+      </div></div>
+    <div id="joker-count"><p id="how-many"><strong>{{ tr("How many jokers?") }}</strong></p>
     <div class="picks five" role="group" aria-labelledby="how-many">
       {% for n in range(5) %}<label class="pick"><input type="radio" name="jokers" value="{{ n }}"{% if not n %} checked{% endif %}><span>{{ n }}</span></label>{% endfor %}
-    </div>
+    </div></div>
     <div id="joker-use" hidden><p id="what-for"><strong>{{ tr("What were the jokers used for?") }}</strong></p>
       <div class="picks" role="group" aria-labelledby="what-for">
         <label class="pick wide"><input type="radio" name="use" value="other" checked><span>{{ tr("In place of other tiles") }}</span></label>
@@ -98,11 +107,11 @@
     <div id="picker" data-mode="tiles" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
       <label class="button quiet photo">{{ tr("Read the tiles from a photo") }}<input type="file" id="photo" accept="image/*"></label>
       <p class="hint">{{ tr("Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}
-        {% if mcr %}{{ tr("Leave the flowers out of it.") }}{% elif orama %}{{ tr("Leave the flowers out of it. Jokers are read as the tile they are: take those out of the hand and add jokers instead.") }}{% endif %}</p>
+        {% if mcr %}{{ tr("Leave the flowers out of it.") }}{% elif orama %}{{ tr("Leave the flowers out of it, and add them yourself if they are the jokers.") }}{% endif %}</p>
       <p id="photo-says" role="status" hidden></p>
       <canvas id="photo-shown" hidden></canvas>
       <p class="hint">{% if not orama %}{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}
-        {%- else %}{{ tr("Tap a tile in the hand to take it out. Add the joker tile for each joker, whatever tile is the joker in this hand.") }}{% endif %}</p>
+        {%- else %}{{ tr("Tap a tile in the hand to take it out. Jokers have a yellow frame.") }}{% endif %}</p>
       <div id="picked" class="tiles" aria-live="polite"></div>
       <div class="picks adding">
         <label class="pick wide"><input type="radio" name="add" value="tile" checked><span>{{ tr("Tiles in the hand") }}</span></label>
@@ -112,7 +121,7 @@
         <label class="pick"><input type="radio" name="add" value="closed"><span>{{ tr("Concealed kong") }}</span></label>
       </div>
       <p class="hint" id="lowest" hidden>{{ tr("Tap the sequence's lowest tile.") }}</p>
-      <div class="palette">
+      <div class="palette" id="add-tiles">
         {% for i in TILES %}<button type="button" data-tile="{{ i }}">{{ tile(i) }}</button>{% endfor %}
         {% if orama %}<button type="button" data-tile="0j">{{ tile("0j") }}</button>{% endif %}
       </div>

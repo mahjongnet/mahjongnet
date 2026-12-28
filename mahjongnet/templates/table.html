@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, on_table, scores_row, hand_text, hand_details %}
+{% from "macros.html" import pencil, token, on_table, scores_row, hand_text, hand_details %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -62,7 +62,8 @@
   {% for hand in hands|reverse %}
   {% set number = hands|length - loop.index0 %}
   <section class="hand">
-    <h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+    <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+      {% if not why_not %}<button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result}|tojson|forceescape }}" aria-label="{{ tr("Edit hand {n}", n=number) }}">{{ pencil() }}{{ tr("Edit") }}</button>{% endif %}</div>
     <p>{{ hand_text(hand.result, names) }}</p>
     {{ scores_row(names, hand.changes) }}
     <details><summary>{{ tr("More") }}</summary>
@@ -73,8 +74,7 @@
         {{ tr("Before: {what}", what=hand_text(c.before.result, names)|trim) }}{% if c.before.value %} · {{ c.before.value }}{% endif %}</p>
       {% endfor %}
       {% if not why_not %}
-      <p class="row"><button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result}|tojson|forceescape }}">{{ tr("Correct") }}</button>
-        <button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
+      <p class="row"><button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
       {% elif who.at_table and not t.finished_at %}
       <form method="post" action="{{ table.path }}/flag">{{ token(csrf) }}<input type="hidden" name="hand" value="{{ hand.id }}">
         <label>{{ tr("Is something wrong?") }} <input name="note" maxlength="200" placeholder="{{ tr("What should it be?") }}"></label>

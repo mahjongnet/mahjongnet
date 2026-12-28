@@ -218,6 +218,31 @@ def test_counting_wins(browser):
         assert tournaments._wins(db.get(Tournament, 1)) == {next(e for e, s in seats.items() if s == n): c for n, c in ((0, (1, 0)), (1, (2, 0)), (2, (0, 2)))}
 
 
+def test_a_penalty_gives_the_others_points(browser):
+    from mahjongnet import tournaments
+    event = Event(browser, players=5, **ORAMA)
+    b, table, form = event.scorer(), event.table(), dict(round=1, points=300, off="raw", reason="Late")
+    with SessionLocal() as db:
+        seats = [s for s in db.get(Tournament, 1).rounds[0].seats]
+        at_table, out = [s.entry_id for s in sorted(seats, key=lambda s: s.seat) if s.table == 1], next(s.entry_id for s in seats if s.table == 0)
+
+    def board():
+        with SessionLocal() as db:
+            found = {s.player.id: s.raw for s in tournaments.leaderboard(db.get(Tournament, 1))}
+            return [found[n] for n in (*at_table, out)]
+    assert event.boss.submit(f"{event.path}/penalties", **form, entry=at_table[0]).status_code == 303
+    assert board() == [0, 5, 5, 5, 0]                                # also before anybody has won a hand
+    send(b, table, winner=0, discarder=1, points=10)
+    assert board() == [60, 5, 15, 15, 0]
+    event.boss.submit(f"{event.path}/penalties", **form, entry=at_table[1])
+    assert board() == [65, 5, 20, 20, 0]
+    assert event.boss.submit(f"{event.path}/penalties", **form, entry=out).status_code == 400
+    page = event.boss.get(f"{event.path}/penalties").text
+    assert "5 points each for" in page and "−" not in page.split("<main")[1].split("</main>")[0]
+    event.boss.submit(f"{event.path}/penalties/1/remove")
+    assert board() == [65, 0, 15, 15, 0]
+
+
 def shown(page):
     """The text of a form that its ruleset doesn't hide."""
     page = page.split("<form class=\"card\"")[1].split("</form>")[0]
@@ -242,7 +267,7 @@ def test_settings_that_a_ruleset_has(browser):
     b.submit(f"{path}/round/1/draw", seating="random")
     b.submit(f"{path}/round/1/start")
     page = b.get(f"{path}/penalties").text
-    assert 'type="hidden" name="off" value="raw"' in page and "Match points" not in page
+    assert 'name="off"' not in page and 'name="points"' not in page and "Nothing is taken off" in page
 
 
 def test_the_ruleset_is_fixed_once_a_round_starts(browser):

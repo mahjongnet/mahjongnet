@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, on_table, scores_row, hand_text, hand_details, seat_fields, club_choice %}
+{% from "macros.html" import pencil, token, on_table, scores_row, hand_text, hand_details, seat_fields, club_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -91,7 +91,8 @@
     {% if swap.at %}<time class="meta" datetime="{{ swap.at.isoformat() }}Z">{{ swap.at|clock }}</time>{% endif %}</p>
   {% endif %}
   <section class="hand">
-    <h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+    <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+      {% if not why_not %}<button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result, "names": then}|tojson|forceescape }}" aria-label="{{ tr("Edit hand {n}", n=number) }}">{{ pencil() }}{{ tr("Edit") }}</button>{% endif %}</div>
     <p>{{ hand_text(hand.result, then) }}</p>
     {{ scores_row(then, hand.changes) }}
     <details><summary>{{ tr("More") }}</summary>
@@ -102,8 +103,7 @@
         {{ tr("Before: {what}", what=hand_text(c.result, then)|trim) }}{% if c.value %} · {{ c.value }}{% endif %}</p>
       {% endfor %}
       {% if not why_not %}
-      <p class="row"><button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result, "names": then}|tojson|forceescape }}">{{ tr("Correct") }}</button>
-        <button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
+      <p class="row"><button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
       {% endif %}
     </details>
   </section>

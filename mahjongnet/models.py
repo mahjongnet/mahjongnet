@@ -370,7 +370,7 @@ class Penalty(Base):
     round_id: Mapped[int] = mapped_column(ForeignKey("rounds.id"), index=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"))
     points: Mapped[int]
-    off: Mapped[str]                                                 # raw or match points
+    off: Mapped[str]                                                 # raw or match points, or others: in ORAMA 108 the points go to the others at the table
     reason: Mapped[str]
     at: Mapped[datetime] = mapped_column(default=utcnow)
     who: Mapped[str]

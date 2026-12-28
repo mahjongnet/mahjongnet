@@ -16,7 +16,7 @@ from .errors import ScoreError, ServiceError
 from .lang import tr
 from .models import CasualGame, CasualHand, Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
 from .scoring import mcr, orama, riichi, tiles, zung_jung
-from .tournaments import check_not_finished
+from .tournaments import check_not_finished, others
 
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
 MOST_HANDS = 200                                                     # at one table, with those that are repeated
@@ -322,7 +322,11 @@ def penalize(db: Session, t: Tournament, who: str, round_number: int, entry_id: 
     check_not_finished(t)
     r = next((r for r in t.started if r.number == round_number), None)
     entry = next((e for e in t.entries if e.id == entry_id), None)
-    if r is None or entry is None or off not in ("raw", "match"):
+    if t.ruleset == "orama-108":                                     # nobody loses points there: the others get some
+        points, off = str(orama.FOUL), "others"
+        if r is not None and entry is not None and not others(r, entry.id):
+            raise ServiceError(tr("{name} wasn't at a table in that round.", name=entry.name))
+    if r is None or entry is None or off not in ("raw", "match", "others"):
         raise ServiceError(tr("Pick a player and a round that has started."))
     most = most_penalty(t)
     if not re.fullmatch(r"[0-9]{1,6}", points.strip()) or not 1 <= int(points) <= most:

@@ -852,8 +852,8 @@ msgstr "Tangan {n}"
 msgid "Hands"
 msgstr "Daftar tangan"
 
-msgid "Correct hand {n}"
-msgstr "Perbaiki tangan {n}"
+msgid "Edit hand {n}"
+msgstr "Ubah tangan {n}"
 
 msgid "Who won?"
 msgstr "Siapa yang menang?"
@@ -975,8 +975,8 @@ msgstr "Tidak ada yang bertanggung jawab"
 msgid "More"
 msgstr "Selengkapnya"
 
-msgid "Correct"
-msgstr "Perbaiki"
+msgid "Edit"
+msgstr "Ubah"
 
 msgid "Corrected"
 msgstr "Diperbaiki"
@@ -1690,12 +1690,6 @@ msgstr "Kecuali bunga yang menjadi joker di tangan ini."
 
 msgid "The winner's kongs are counted from the tiles."
 msgstr "Kuartet pemenang dihitung dari ubinnya."
-
-msgid "Leave the flowers out of it. Jokers are read as the tile they are: take those out of the hand and add jokers instead."
-msgstr "Jangan ikutkan bunga. Joker terbaca sebagai ubin aslinya: keluarkan dari tangan, lalu tambahkan joker."
-
-msgid "Tap a tile in the hand to take it out. Add the joker tile for each joker, whatever tile is the joker in this hand."
-msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Tambahkan ubin joker untuk setiap joker, apa pun ubin yang menjadi joker di tangan ini."
 
 # ---- Casual play
 msgid "Casual play"
@@ -2446,9 +2440,6 @@ msgstr "Apa lagi yang ada di tangan?"
 msgid "Jokers and flowers: {n} points"
 msgstr "Joker dan bunga: {n} poin"
 
-msgid "The jokers are back at 0. Take them out of the hand, then add them again."
-msgstr "Jumlah joker kembali ke 0. Keluarkan joker dari tangan, lalu tambahkan lagi."
-
 msgid "Is this game over, and {name} forgot to end it? You can do that for them. The scores stay, and they can still play on."
 msgstr "Apakah permainan ini sudah selesai, tetapi {name} lupa mengakhirinya? Anda bisa mengakhirinya. Skor tetap tersimpan, dan {name} masih bisa melanjutkannya."
 
@@ -2658,3 +2649,45 @@ msgstr "Apakah ada kong, penalti, atau tangan mati? Belum ada yang dicatat."
 
 msgid "Kongs noted for the winner: {n}. In their tiles: {m}. Only those in the tiles count."
 msgstr "Kong yang dicatat untuk pemenang: {n}. Di ubinnya: {m}. Hanya yang ada di ubin yang dihitung."
+
+msgid "The joker is also in this hand as an ordinary tile."
+msgstr "Joker juga ada di tangan ini sebagai ubin biasa."
+
+msgid "Which tile was the joker in this hand?"
+msgstr "Ubin mana yang menjadi joker di permainan ini?"
+
+msgid "Change"
+msgstr "Ganti"
+
+msgid "The one after the indicator, such as 3 of bamboo after 2. After a red flower it's the four black ones, and after a black flower the four red ones."
+msgstr "Ubin setelah penanda, misalnya 3 bambu setelah 2 bambu. Setelah bunga merah, jokernya keempat bunga hitam, dan setelah bunga hitam, keempat bunga merah."
+
+msgid "The red flowers"
+msgstr "Bunga merah"
+
+msgid "The black flowers"
+msgstr "Bunga hitam"
+
+msgid "The winner had no jokers"
+msgstr "Pemenang tidak punya joker"
+
+msgid "Leave the flowers out of it, and add them yourself if they are the jokers."
+msgstr "Jangan sertakan bunga. Jika bunga menjadi joker, tambahkan sendiri."
+
+msgid "Tap a tile in the hand to take it out. Jokers have a yellow frame."
+msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Joker berbingkai kuning."
+
+msgid "Say which tile was the joker."
+msgstr "Pilih ubin yang menjadi joker."
+
+msgid "{name} wasn't at a table in that round."
+msgstr "{name} tidak duduk di meja mana pun di babak itu."
+
+msgid "A penalty gives 5 points to each of the others at the player's table. Nothing is taken off."
+msgstr "Penalti memberi 5 poin kepada setiap pemain lain di meja pemain itu. Tidak ada poin yang dikurangi."
+
+msgid "{n} points each for {names}"
+msgstr "Masing-masing {n} poin untuk {names}"
+
+msgid "Don't give it here if it was already entered with a hand at the table: it would count twice."
+msgstr "Jangan berikan di sini jika sudah dicatat bersama suatu tangan di meja, karena akan dihitung dua kali."

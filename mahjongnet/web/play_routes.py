@@ -125,7 +125,7 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
         "path": path, "ruleset": t.ruleset, "most": most, "players": names, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
         "names": {key: tr(p.name) for key, p in rules.PATTERNS.items()},
         "texts": {
-            "hand": tr("Hand {n}"), "correcting": tr("Correct hand {n}"), "value": tr("Hand value: {n}"),
+            "hand": tr("Hand {n}"), "correcting": tr("Edit hand {n}"), "value": tr("Hand value: {n}"),
             "limit": tr("Hand value: {n} (the limit)"), "draw": tr("Nobody pays anything.") if t.ruleset == "zung-jung" else tr("Nobody won"),
             "foul": tr("Whoever makes a foul can't win that hand."), "kongs": tr("Nobody can have more than four kongs."),
             "low": tr("A hand needs at least {n} points to win here."), "wrong": tr("A hand can't be worth {n} points."),
@@ -134,7 +134,8 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "left": tr("Tiles still to add: {n}"), "no": tr("These tiles aren't a winning hand."),
             "looking": tr("Looking for the tiles…"), "read": tr("Tiles found: {n}. Check them against the photo before you save."),
             "unsure": tr("The marked ones are the least certain."), "unread": tr("Couldn't be read or didn't fit: {n}."),
-            "bonus": tr("Jokers and flowers: {n} points"), "jokers": tr("The jokers are back at 0. Take them out of the hand, then add them again."),
+            "bonus": tr("Jokers and flowers: {n} points"),
+            "which": tr("Say which tile was the joker."), "jokerIs": {"r": tr("The red flowers"), "b": tr("The black flowers"), "none": tr("The winner had no jokers")}, "joker": tr("Joker"),
             "nothing": tr("No tiles were found. Try again from closer, with more light."), "photo": tr("This photo couldn't be opened."),
             "plain": tr("Choose the hand's patterns, or say that it had none."), "ownWind": tr("Own wind: {wind}"),
             "chicken": tr("No patterns: a chicken hand."), "kong": tr("{name} needs a kong.", name=tr(rules.PATTERNS[{"mcr": "replacement-tile", "riichi": "after-a-quad"}.get(t.ruleset, "win-on-kong")].name)) if t.ruleset != "orama-108" else "",
@@ -224,7 +225,7 @@ def remove_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = D
 
 @router.get("/tournament/{tid}/penalties")
 def penalties_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
-    return render(request, "penalties.html", user, t=t, most=play.most_penalty(t), role=clubs.role(t.club, user))
+    return render(request, "penalties.html", user, t=t, most=play.most_penalty(t), others=tournaments.others, role=clubs.role(t.club, user))
 
 
 @router.post("/tournament/{tid}/penalties", dependencies=FORM)

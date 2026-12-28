@@ -72,7 +72,7 @@ def test_playing(people):
 
 
 def test_changing_players(people):
-    budi, *_ = people
+    budi, sari, _ = people
     path = opened(budi)
     before = at_table()
     send(budi, path, 1, **WIN)
@@ -92,6 +92,7 @@ def test_changing_players(people):
     r = budi.post(f"{path}/hands/{hand}", json={"revision": revision, "winner": 3, "discarder": 0, "points": 70}, headers=JS)
     assert r.json()["changes"][3] == 210 and totals()["Dewi"][1] == 210 and totals()["Rina"][1] == 210
     assert budi.post(f"{path}/hands/{hand}", json={"revision": 1, **DRAW}, headers=JS).status_code == 409
+    assert 'aria-label="Edit hand 1"' in budi.get(path).text and "Edit hand" not in sari.get(path).text
     assert "Corrected" in budi.get(path).text and "Before: budi won on a tile from sari" in budi.get(path).text
 
 
