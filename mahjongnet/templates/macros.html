@@ -219,11 +219,12 @@
   {% if p.key in YAKU.NOTES %}<small class="note">{{ tr(YAKU.NOTES[p.key]) }}</small>{% endif %}
   {% if p.key in YAKU.EXAMPLES %}{{ example_tiles(example(p.key, YAKU.EXAMPLES)) }}{% endif %}{% endmacro %}
 {% macro yaku_row(p, category="", han="", at=0) %}
+{% set about %}{% if p.key in YAKU.NOTES %}<button type="button" class="about" data-about aria-expanded="false" aria-label="{{ tr("What is {name}?", name=tr(p.name)) }}">?</button>{% endif %}{% endset %}
 {% if p.most == 1 %}
-<label class="chip example" data-in="{{ category }} {{ han }}" data-at="{{ at }}"{% if not p.lucky and p.key != "dora" %} data-mode="patterns"{% endif %}><input type="checkbox" name="pattern" value="{{ p.key }}"><span>{{ yaku_text(p) }}</span></label>
+<label class="chip example yaku" data-in="{{ category }} {{ han }}" data-at="{{ at }}"{% if p.key in YAKU.COMMON %} data-common="{{ YAKU.COMMON.index(p.key) }}"{% endif %}{% if not p.lucky %} data-mode="patterns"{% endif %}><input type="checkbox" name="pattern" value="{{ p.key }}"><span>{{ yaku_text(p) }}</span>{{ about }}</label>
 {% else %}
-<label class="chip example several" data-in="{{ category }} {{ han }}" data-at="{{ at }}"{% if not p.lucky %} data-mode="patterns"{% endif %}><span>{{ yaku_text(p) }}
-  <span class="count">{{ tr("How many?") }} <select data-times="{{ p.key }}">{% for n in range(p.most + 1) %}<option>{{ n }}</option>{% endfor %}</select></span></span></label>
+<label class="chip example yaku several" data-in="{{ category }} {{ han }}" data-at="{{ at }}"{% if p.key in YAKU.COMMON %} data-common="{{ YAKU.COMMON.index(p.key) }}"{% endif %}{% if not p.lucky %} data-mode="patterns"{% endif %}><span>{{ yaku_text(p) }}
+  <span class="count"><span class="hidden">{{ tr("How many?") }}</span> <select data-times="{{ p.key }}">{% for n in range(p.most + 1) %}<option>{{ n }}</option>{% endfor %}</select></span></span>{{ about }}</label>
 {% endif %}
 {% endmacro %}
 

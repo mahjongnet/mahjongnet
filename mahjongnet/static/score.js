@@ -348,24 +348,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (why) return 30;                                              // a pinfu's and seven pairs' follow from the yaku
     return checked("fu-way") === "known" ? Number(checked("fu")) || null : guided().fu || null;
   }
-  /* The guide's question that waits for an answer, if it's in use. */
-  function nextQuestion() {
-    if ($("fu").hidden || $("fu-open").hidden || $("fu-guide").hidden) return null;
-    const item = [...$("fu-guide").children].filter(el => !el.hidden && el.dataset.fu !== "sum").at(-1);
-    const part = item && [...item.querySelectorAll("[data-part]")].filter(el => !el.hidden).at(-1);
-    return !item || (part || item).querySelector("input:checked") ? null : {item, part};
-  }
-  function askNext() {
-    if (checked("fu-way") === "count" && guided().clash) return texts.openSet;
-    const next = nextQuestion(), title = next && next.item.querySelector("h4").firstChild.textContent.trim();
-    return next ? say(texts.next, {question: next.part ? `${title} · ${next.part.querySelector("h5").textContent}` : title}) : texts.count;
-  }
-  /* So that the next question, or the sum, isn't hidden behind the bar at the bottom. */
-  function showNext() {
-    const next = nextQuestion(), sum = $("fu-guide").querySelector(".sum"), el = next ? next.part || next.item : sum.hidden ? null : sum;
-    if (!el || $("fu").hidden || $("fu-open").hidden) return;
-    const box = el.getBoundingClientRect(), under = box.bottom + 8 - (innerHeight - form.querySelector(".preview").offsetHeight);
-    if (under > 0) scrollBy({top: Math.min(under, box.top - 8), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  /* The guide's questions as [name, answer], as far as they're known. Each triplet or kong has three, of which it needs all. */
+  function fuAsked() {
+    const typed = checked("mode") === "points", now = guided(), four = !typed && Boolean(allOf()["all-triplets"]), asked = [];
+    if (typed) asked.push(["shape", answered("shape")]);
+    if (typed && answered("shape") !== "neither" || now.enough) return asked;
+    if (typed && !declared().includes(Number(checked("winner")))) asked.push(["closed", answered("closed")]);
+    asked.push(["wait", answered("wait")], ["pair", answered("pair")]);
+    if (!four) asked.push(["count", answered("count")]);
+    for (let i = 0; i < (four ? 4 : Number(answered("count") || 0)); i++) asked.push([`set-${i}`, ["tiles", "kind", "held"].every(what => answered(`${what}-${i}`))]);
+    return asked;
   }
   function knowFu(fu) {
     form.querySelector('input[name="fu-way"][value="known"]').checked = true;
@@ -388,17 +380,8 @@ document.addEventListener("DOMContentLoaded", () => {
       use.setAttribute("href", use.getAttribute("href").replace(/#.*/, `#t${n + 1}z`));
     }
     $("fu-round").parentElement.hidden = wind === round;
-    const now = guided(), all = typed ? {} : allOf(), special = typed && answered("shape") !== "neither", four = Boolean(all["all-triplets"]);
-    const count = four ? 4 : Number(answered("count") || 0), asked = [];
-    if (typed) asked.push(["shape", answered("shape")]);
-    if (!special && !now.enough) {
-      if (typed && !declared().includes(Number(winner))) asked.push(["closed", answered("closed")]);
-      asked.push(["wait", answered("wait")], ["pair", answered("pair")]);
-      if (!four) asked.push(["count", answered("count")]);
-      for (let i = 0; i < count; i++) asked.push([`set-${i}`, ["tiles", "kind", "held"].every(what => answered(`${what}-${i}`))]);
-    }
-    const missing = asked.findIndex(([, answer]) => !answer), shown = (missing < 0 ? asked : asked.slice(0, missing + 1)).map(([name]) => name);
-    for (const el of $("fu-guide").children) el.hidden = el.dataset.fu === "sum" ? !now.fu : !shown.includes(el.dataset.fu);
+    const now = guided(), count = fuAsked().filter(([name]) => name.startsWith("set-")).length;
+    for (const el of $("fu-guide").children) el.hidden = el.dataset.fu === "sum" && !now.fu;
     for (let i = 0; i < count; i++) {
       const [tiles, kind, held] = ["tiles", "kind", "held"].map(what => answered(`${what}-${i}`));
       const worth = tiles && kind && held ? Riichi.countFu({sets: [{end: tiles === "end", kong: kind === "kong", concealed: held === "concealed"}]}).parts.at(-1)[1] : 0;
@@ -419,16 +402,23 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- Riichi: the yaku, by category or by han. With tiles, only how it was won is asked
 
   function sortYaku(mode) {
-    const by = mode === "tiles" ? "category" : checked("sort");
-    if ($("yaku").dataset.by !== by) {
-      const rows = [...form.querySelectorAll("#yaku [data-in]")].sort((a, b) => a.dataset.at - b.dataset.at);
-      for (const row of rows) $("yaku").querySelector(`[data-group="${row.dataset.in.split(" ").find(group => group.startsWith(by))}"] .chips`).append(row);
-      $("yaku").dataset.by = by;
+    const by = mode === "tiles" ? "category" : checked("sort"), order = `${mode === "tiles"} ${by}`;
+    if ($("yaku").dataset.order !== order) {
+      const rows = [...form.querySelectorAll("#yaku [data-in], #common [data-in]")].sort((a, b) => a.dataset.at - b.dataset.at);
+      for (const row of rows) {
+        const group = $("yaku").querySelector(`[data-group="${row.dataset.in.split(" ").find(name => name.startsWith(by))}"] .chips`);
+        (mode !== "tiles" && "common" in row.dataset ? $("common") : group).append(row);
+      }
+      $("common").append(...[...$("common").children].sort((a, b) => a.dataset.common - b.dataset.common));
+      for (const group of $("yaku").children) group.querySelector("small").textContent = group.querySelectorAll("[data-in]:not([hidden])").length;
+      $("yaku").dataset.order = order;
+      $("yaku").dataset.page = mode === "tiles" ? "dora" : "yaku";                                      // tiles show the others
     }
     for (const group of $("yaku").children) {
-      group.hidden = group.dataset.sort !== by || mode === "tiles" && !("lucky" in group.dataset);
-      if (group.querySelector("input:checked") || [...group.querySelectorAll("select")].some(select => Number(select.value))) group.open = true;
+      group.hidden = group.dataset.sort !== by || mode === "tiles" && !("lucky" in group.dataset) || !group.querySelector("[data-in]");
+      if (group.querySelector("input:checked")) group.open = true;
     }
+    form.classList.toggle("brief", !form.explain.checked);
   }
 
   /* A Riichi hand with its han and fu, and why it can't win if it can't. */
@@ -441,12 +431,10 @@ document.addEventListener("DOMContentLoaded", () => {
     return {...now, han: Riichi.hanOf(rules, all), fu: at ? at.fu : Riichi.fuOf(all, self, now.fu), all,
             why: a ? say(texts.clash, {a: names[a], b: names[b]}) : Riichi.wins(all) ? "" : texts.yaku};
   }
-  /* What the han are made of, also those that count by themselves: "Riichi 1 · Dora 2 = 3 han". */
+  /* What the han are made of, also those that count by themselves, as [key, han]. */
   function hanList(all) {
     const first = ["riichi", "double-riichi", "ippatsu", "fully-concealed"], place = key => key === "dora" ? 9 : first.includes(key) ? first.indexOf(key) : 5;
-    const points = Object.entries(Riichi.pointsOf(rules, all)).filter(([, n]) => n).sort(([a], [b]) => place(a) - place(b));
-    if (rules.yakuman.some(key => all[key])) return `${points.map(([key]) => names[key]).join(" · ")} = Yakuman`;
-    return say(texts.hanSum, {list: points.map(([key, n]) => `${names[key]} ${n}`).join(" · "), han: Riichi.sum(points.map(([, n]) => n))});
+    return Object.entries(Riichi.pointsOf(rules, all)).filter(([, n]) => n).sort(([a], [b]) => place(a) - place(b));
   }
   const limitName = (han, fu) => ({2000: "Mangan", 3000: "Haneman", 4000: "Baiman", 6000: "Sanbaiman", 8000: "Yakuman"})[Riichi.base(han, fu)];
 
@@ -640,6 +628,183 @@ document.addEventListener("DOMContentLoaded", () => {
     if (checked("liable") === undefined) form.querySelector('input[name="liable"][value="none"]').checked = true;
   }
 
+  // ---- Riichi, page by page. What's entered on the others stays in the form, and on this phone
+
+  const DRAFT = `${KEY}:draft`, ONE_ANSWER = /^(winner|how|chombo|doras|fu|fu-(?!way).+)$/;             // these go on by themselves once they're answered
+  let page = "winner", seen = new Set(), reviewed = false, moving = 0;
+
+  function fuPages() {
+    if (checked("how") === undefined || checked("mode") === "tiles" || settled()) return [];
+    return checked("fu-way") === "known" ? ["fu-known"] : fuAsked().map(([name]) => `fu-${name}`);
+  }
+  const pages = () => Riichi.pages({winner: checked("winner"), same: stateNow().same, mode: checked("mode"), fu: fuPages(),
+                                    yakuman: checked("mode") === "patterns" && rules.yakuman.some(key => chosen()[key])});
+  /* Whether a page has all that it needs. Some need nothing, but have to be seen once. */
+  function ready(name) {
+    if (["winner", "how", "chombo"].includes(name)) return checked(name) !== undefined;
+    if (name === "yaku") return checked("mode") === "tiles" ? Boolean(patternsOfTiles()) : settled() !== "early";
+    if (name === "fu-known") return Boolean(checked("fu"));
+    if (name.startsWith("fu-")) return Boolean(fuAsked().find(([asked]) => `fu-${asked}` === name)?.[1]);
+    return true;
+  }
+  const finished = name => ready(name) && (!["riichi", "tenpai", "dora"].includes(name) || seen.has(name));
+  const missing = () => pages().find(name => name !== "check" && !finished(name));
+
+  /* Shows a page from its start, so that nobody has to scroll to its question. */
+  function open(name) {
+    clearTimeout(moving);
+    page = name;
+    update();
+    const top = form.getBoundingClientRect().top;
+    if (page !== "winner" || top < 0) scrollBy({top});
+    const title = [...form.querySelectorAll("legend, h3, h4, #preview-value")].find(el => el.offsetParent);
+    if (title) { title.tabIndex = -1; title.focus({preventScroll: true}); }
+  }
+  /* Once everything was there, a change leads back to the end. */
+  function forward() {
+    if (!ready(page)) return;
+    seen.add(page);
+    const all = pages();
+    open(reviewed ? missing() || "check" : all[all.indexOf(page) + 1]);
+  }
+  function backward() {
+    const all = pages(), i = all.indexOf(page);
+    if (i > 0) open(all[i - 1]);
+  }
+
+  /* The phone's own Back button goes back a page. For that there's one more step in the history, except on the first page. */
+  let leaving = false, stepping = 0;
+  const extraStep = () => Boolean(history.state?.score);
+  function keepStep() {                                              // once the form has settled, as going back takes a moment
+    clearTimeout(stepping);
+    stepping = setTimeout(() => {
+      if (leaving) return;
+      const wanted = page !== "winner" && page !== "resume";
+      if (wanted && !extraStep()) history.pushState({score: true}, "");
+      else if (!wanted && extraStep()) { leaving = true; history.back(); }
+    });
+  }
+  if (riichi) {
+    history.scrollRestoration = "manual";
+    addEventListener("popstate", () => {
+      if (!leaving && !extraStep()) backward();
+      leaving = false;
+      keepStep();
+    });
+  }
+
+  /* An unfinished hand, for when the page is closed or the phone locks. */
+  const inDraft = () => [...form.elements].filter(el => (el.name || el.dataset.times) && !["add", "sort", "explain", "doras"].includes(el.name));
+  function keepDraft() {
+    if (editing || page === "resume" || checked("winner") === undefined) return;
+    const answers = inDraft().filter(el => el.matches("select") ? Number(el.value) : el.checked).map(el => [el.name || `times ${el.dataset.times}`, el.value]);
+    try { localStorage.setItem(DRAFT, JSON.stringify({number: next(), seats: String(seats || ""), same: stateNow().same, answers, tiles, seen: [...seen], page, reviewed})); }
+    catch { /* only kept while the page is open */ }
+  }
+  function dropDraft() { try { localStorage.removeItem(DRAFT); } catch { /* as above */ } }
+  /* The unfinished hand, unless somebody else has entered it or the players have changed. */
+  function draft() {
+    try {
+      const kept = JSON.parse(localStorage.getItem(DRAFT));
+      if (kept && kept.number === next() && kept.seats === String(seats || "") && JSON.stringify(kept.same) === JSON.stringify(stateNow().same)) return kept;
+      dropDraft();
+    } catch { /* there's none */ }
+    return null;
+  }
+  function restore(kept) {
+    const had = new Set(kept.answers.map(answer => answer.join(" = ")));
+    for (const el of inDraft()) {
+      const name = el.name || `times ${el.dataset.times}`;
+      if (el.matches("select")) el.value = kept.answers.find(([key]) => key === name)?.[1] || el.options[0].value;
+      else el.checked = had.has(`${name} = ${el.value}`);
+    }
+    tiles = kept.tiles;
+    seen = new Set(kept.seen);
+    reviewed = kept.reviewed;
+    page = kept.page;
+  }
+  $("resume")?.addEventListener("click", () => { const kept = draft(); if (kept) restore(kept); open(kept ? page : "winner"); });
+  $("restart")?.addEventListener("click", () => { dropDraft(); open("winner"); });
+
+  /* What's known so far, above every page. Each part leads to its page. */
+  function soFar() {
+    const winner = checked("winner"), how = checked("how"), mode = checked("mode"), all = pages(), found = [];
+    const name = seat => (editing?.names || players)[seat], add = (text, where) => { if (all.includes(where)) found.push([text, where]); };
+    const won = /^\d$/.test(winner), has = won && declared().includes(Number(winner));
+    let han = 0, big = false;
+    if (winner !== undefined) add(won ? say(texts.won, {name: name(winner)}) : winner === "none" ? texts.draw : "Chombo", "winner");
+    if (winner === "chombo" && checked("chombo") !== undefined) add(name(checked("chombo")), "chombo");
+    if (won && how !== undefined) add(how === "self" ? texts.drew : say(texts.from, {name: name(how)}), "how");
+    const others = declared().filter(seat => !won || seat !== Number(winner) || mode === "points");
+    if (winner !== "chombo" && others.length) add(`Riichi: ${others.map(name).join(", ")}`, "riichi");
+    if (winner === "none" && boxes("tenpai").length) add(`Tenpai: ${boxes("tenpai").map(name).join(", ")}`, "tenpai");
+    if (won && how !== undefined && mode === "points") han = Number(form.han.value);
+    else if (won && how !== undefined) {
+      const patterns = mode === "tiles" ? patternsOfTiles() : allOf(), each = patterns ? hanList(patterns) : [];
+      big = Boolean(patterns) && rules.yakuman.some(key => patterns[key]);
+      const text = ([key, n]) => big ? names[key] : `${names[key]} ${n}`, yaku = each.filter(([key]) => key !== "riichi" && key !== "dora");
+      for (const one of each) if (one[0] === "riichi") add(text(one), "riichi");
+      if (yaku.length) add(yaku.map(text).join(" · "), "yaku");
+      for (const one of each) if (one[0] === "dora") add(text(one), "dora");
+      if (patterns) han = Riichi.hanOf(rules, patterns);
+    }
+    const fu = won && how !== undefined && !settled() && mode !== "tiles" && fuNow();
+    if (fu) add(say(texts.fuIs, {fu}), fuPages()[0]);
+    const total = big || han === rules.mostHan ? "Yakuman" : han ? say(texts.soFar, {han}) : "", shown = JSON.stringify([found, total, page === "check"]);
+    $("so-far").hidden = !found.length || page === "resume";
+    if ($("so-far").dataset.shown === shown) return;
+    $("so-far").dataset.shown = shown;
+    $("so-far").replaceChildren(...found.map(([what, where]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = what;
+      button.addEventListener("click", () => open(where));
+      return button;
+    }));
+    if (total && page !== "check") { const el = document.createElement("strong"); el.textContent = total; $("so-far").append(el); }
+  }
+
+  function showPage() {
+    if (page !== "resume") {
+      const all = pages(), first = missing();
+      if (!all.includes(page) || first && all.indexOf(page) > all.indexOf(first)) page = first || "check";                    // an answer before it has changed
+      if (page === "check") reviewed = true;
+    }
+    for (const el of form.querySelectorAll("[data-page]")) el.classList.toggle("off", !el.dataset.page.split(" ").some(name => name === page || page.startsWith(`${name}-`)));
+    $("fu-ways").classList.toggle("off", page !== fuPages()[0]);
+    for (const radio of form.querySelectorAll('input[name="doras"]')) {
+      const select = form.querySelector('[data-times="dora"]');
+      radio.checked = radio.value === select.value;
+      radio.disabled = select.options[radio.value].disabled;
+    }
+    const end = page === "check", kept = page === "resume";
+    form.querySelector(".preview").classList.toggle("off", kept || page === "winner" && !ready(page) && !editing);
+    $("back").hidden = page === "winner";
+    $("next").hidden = end || page === "winner" && !ready(page);
+    $("next").disabled = !ready(page);
+    $("save").hidden = !end;
+    if (!end) $("preview").hidden = true;
+    $("preview-value").hidden = !end && (page !== "yaku" || ready(page));
+    if (kept) $("resume-text").textContent = say(texts.unfinished, {n: next() + 1});
+    soFar();
+    keepDraft();
+    keepStep();
+  }
+  $("back")?.addEventListener("click", backward);
+  $("next")?.addEventListener("click", forward);
+  /* A tap on an answer goes on, also on the one that was there already. With a keyboard the arrow keys choose, so that waits for Next. */
+  if (riichi) form.addEventListener("click", event => {
+    const {name, type} = event.target, about = event.target.closest("[data-about]");
+    if (about) {
+      event.preventDefault();
+      about.setAttribute("aria-expanded", about.closest(".yaku").classList.toggle("explained"));
+    }
+    if (type !== "radio" || !event.detail || !ONE_ANSWER.test(name)) return;
+    const at = page;
+    clearTimeout(moving);
+    moving = setTimeout(() => { if (page === at && ready(at)) forward(); }, 220);                       // long enough to see what was chosen
+  });
+
   function update() {
     showQueue();
     if (orama) keepNotes();
@@ -702,7 +867,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // What it comes to
     const now = result();
-    let text = "", changes = null, hanOf = "";
+    let text = "", changes = null;
     if (now?.kongs?.some(([closed, open]) => closed + open > 4)) text = texts.kongs;
     else if (now?.fouls?.[now.winner]) text = orama ? texts.dead : texts.foul;
     else if (now?.dead?.[now.winner]) text = texts.dead;
@@ -717,7 +882,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const n = Riichi.sum(Riichi.payments(Riichi.base(han, fu), now.winner, now.discarder, east)), name = limitName(han, fu);
         text = name ? `${name}: ${n}` : say(texts.han, {han, fu, n});
         changes = Riichi.settle(rules, hand, state);
-        if (hand.all) hanOf = hanList(hand.all);
       }
     }
     else if (now) {
@@ -734,21 +898,24 @@ document.addEventListener("DOMContentLoaded", () => {
       text = jokerMissing() ? texts.which : left ? say(texts.left, {n: left}) : kong ? texts.kong : opened ? texts.openRiichi : texts.no;
     }
     else if (zungJung && won && how !== undefined && mode === "patterns") text = texts.plain;
-    else if (riichi && won && how !== undefined) {
-      const early = settled() === "early";
-      text = !early ? askNext() : mode === "patterns" ? texts.yaku : "";
-      if (!early && mode === "patterns") hanOf = hanList(allOf());
-    }
-    if (riichi) { $("han-list").textContent = hanOf; $("han-list").hidden = !hanOf; }
+    else if (riichi && won && how !== undefined) text = settled() === "early" ? mode === "patterns" ? texts.yaku : "" : guided().clash ? texts.openSet : "";
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
     $("save").disabled = !changes;
     $("cancel").hidden = !editing;
+    if (riichi) showPage();
   }
 
+  /* An empty form for the next hand. If one was left unfinished to correct another, it's back. */
   function clear() {
-    editing = null;
+    const wasEditing = editing;
+    editing = null;                                                  // so that what follows is about the next hand
+    const kept = riichi && draft();
+    clearTimeout(moving);
+    page = kept && !wasEditing ? "resume" : "winner";
+    seen = new Set();
+    reviewed = false;
     tiles = none();
     choosing = false;
     forgetPhoto();
@@ -758,12 +925,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const last = ["tiles", "patterns", "points"].includes(mode) && form.querySelector(`input[name="mode"][value="${mode}"]`);
       if (last) last.checked = true;
       if (riichi && localStorage.getItem("mahjongnet:sort") === "han") form.querySelector('input[name="sort"][value="han"]').checked = true;
+      if (riichi) form.explain.checked = localStorage.getItem("mahjongnet:explain") !== "no";
     } catch { /* never mind */ }
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
     if (zungJung) $("which-honors").hidden = true;
     if (orama) $("which-dragon").hidden = true;
     $("score-error").hidden = true;
     if (orama) loadNotes();
+    if (kept && wasEditing) restore(kept);
     update();
   }
 
@@ -783,6 +952,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
     if (name === "sort") try { localStorage.setItem("mahjongnet:sort", value); } catch { /* never mind */ }
+    if (name === "explain") try { localStorage.setItem("mahjongnet:explain", on ? "yes" : "no"); } catch { /* never mind */ }
+    if (name === "doras") form.querySelector('[data-times="dora"]').value = value;
+    if (name === "fu-way") page = fuPages()[0];
     if (riichi && name === "pattern" && on && NEED_RIICHI.includes(value) && !stateNow().same) {
       const box = form.querySelector(`input[name="riichi"][value="${checked("winner")}"]`);
       if (box) box.checked = true;
@@ -799,7 +971,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     $("score-error").hidden = true;
     update();
-    if (/^fu-(?!way)/.test(name)) showNext();
   });
   form.points?.addEventListener("input", update);
   $("cancel").addEventListener("click", clear);
@@ -819,6 +990,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (riichi && page !== "check") { forward(); return; }
     const now = result();
     if (!now || $("save").disabled) return;
     $("save").disabled = true;
@@ -829,6 +1001,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     queue.push({body: {...now, id: newId(), ...(seats && {seats})}});                                    // casual play: who it was
     keep();
+    if (riichi) dropDraft();
     clear();
     window.scrollTo({top: 0});
     send();
@@ -837,6 +1010,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", async event => {
     const {correct, remove} = event.target.closest("[data-correct], [data-remove]")?.dataset || {};
     if (correct) {
+      editing = null;
       clear();
       editing = JSON.parse(correct);
       const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck, kongs, fouls, dead, han, fu, chombo} = editing.result;
@@ -872,6 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
         deadBoxes.forEach((box, seat) => { box.checked = Boolean(dead?.[seat]); });
         (orama ? $("notes") : step("extras")).open = Boolean(kongs || fouls || dead);
       }
+      if (riichi) { seen = new Set(["riichi", "tenpai", "dora"]); page = "check"; }
       update();
       form.scrollIntoView();
     } else if (remove && confirm(texts.remove)) {

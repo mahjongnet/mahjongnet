@@ -1,11 +1,15 @@
 {# The form for a hand, which static/score.js runs. `t`: a tournament or a casual game, `names`: the four players', `data`: for the script. #}
-{% from "macros.html" import tile, pattern_row, yaku_row, example_tiles %}
+{% from "macros.html" import tile, pattern_row, yaku_row, yaku_text, example_tiles %}
 {% set zung_jung, orama, mcr, riichi = t.ruleset == "zung-jung", t.ruleset == "orama-108", t.ruleset == "mcr", t.ruleset == "riichi" %}
+{# Riichi is asked page by page: `data-page` says on which ones something is shown. Riichi.pages in static/riichi.js has their order. #}
 {# Another name is shown while a hand is corrected that somebody else played. #}
 {% macro player(seat, name) %}<bdi data-name="{{ seat }}">{{ name }}</bdi>{% endmacro %}
 <form id="score" class="card" hidden autocomplete="off">
   <h2 id="score-title"></h2>
-  {% if riichi %}<p id="again" class="flash" hidden>{{ tr("Somebody else won on the same tile. This is their hand.") }}</p>{% endif %}
+  {% if riichi %}<p id="again" class="flash" hidden>{{ tr("Somebody else won on the same tile. This is their hand.") }}</p>
+  <div id="so-far" role="group" aria-label="{{ tr("So far. Tap a part to change it.") }}" hidden></div>
+  <div data-page="resume" class="off"><p id="resume-text"></p>
+    <div class="row"><button type="button" class="grow" id="resume">{{ tr("Continue") }}</button><button type="button" class="quiet" id="restart">{{ tr("Start again") }}</button></div></div>{% endif %}
   {% if orama %}
   <div data-step="extras"><details class="more" id="notes"><summary>{{ tr("KANG bonuses, penalties and dead hands") }}</summary>
     <p class="hint">{{ tr("Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand.") }}</p>
@@ -20,7 +24,7 @@
     <p class="hint" data-mode="tiles">{{ tr("The winner's KANG are counted from the tiles.") }}</p></details>
     <p id="noted" class="flash" aria-live="polite" hidden></p></div>
   {% endif %}
-  <fieldset data-step="winner"><legend>{{ tr("Who won?") }}</legend>
+  <fieldset data-step="winner" data-page="winner"><legend>{{ tr("Who won?") }}</legend>
     <div class="picks">
       {% for name in names %}
       <label class="pick"><input type="radio" name="winner" value="{{ loop.index0 }}"><span class="seat"><small data-wind="{{ loop.index0 }}"></small> {{ player(loop.index0, name) }}</span></label>
@@ -29,17 +33,17 @@
       {% if riichi %}<label class="pick wide"><input type="radio" name="winner" value="chombo"><span>{{ tr("Nobody: a chombo") }}</span></label>{% endif %}
     </div></fieldset>
   {% if riichi %}
-  <fieldset data-step="chombo"><legend>{{ tr("Whose chombo was it?") }}</legend>
+  <fieldset data-step="chombo" data-page="chombo"><legend>{{ tr("Whose chombo was it?") }}</legend>
     <div class="picks">{% for name in names %}<label class="pick"><input type="radio" name="chombo" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div>
     <p class="hint">{{ tr("The hand is played again, and riichi bets are given back.") }}
       {{ tr("It costs 20,000 points of the tournament score, after the uma.") if t.scoring.chombo == "score" else tr("The others get what a self-drawn mangan would have cost them.") }}</p></fieldset>
-  <fieldset data-step="riichi"><legend>{{ tr("Who had declared riichi?") }}</legend>
+  <fieldset data-step="riichi" data-page="riichi"><legend>{{ tr("Who had declared riichi?") }}</legend>
     <div class="picks">{% for name in names %}<label class="pick"><input type="checkbox" name="riichi" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div>
     <p class="hint">{{ tr("Not if somebody won on the very tile that was discarded with it.") }}</p></fieldset>
-  <fieldset data-step="tenpai"><legend>{{ tr("Who was tenpai?") }}</legend>
+  <fieldset data-step="tenpai" data-page="tenpai"><legend>{{ tr("Who was tenpai?") }}</legend>
     <div class="picks">{% for name in names %}<label class="pick"><input type="checkbox" name="tenpai" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div></fieldset>
   {% endif %}
-  <fieldset data-step="how"><legend>{{ tr("How did they win?") if orama else tr("Where did the winning tile come from?") }}</legend>
+  <fieldset data-step="how" data-page="how"><legend>{{ tr("How did they win?") if orama else tr("Where did the winning tile come from?") }}</legend>
     <div class="picks">
       <label class="pick wide"><input type="radio" name="how" value="self"><span>{{ tr("ZI-MO: they drew the tile") if orama else tr("The winner drew it") }}</span></label>
       {% if orama %}<p class="hint wide">{{ tr("Or HU: who discarded the tile?") }}</p>{% endif %}
@@ -47,10 +51,6 @@
       <label class="pick" data-seat="{{ loop.index0 }}"><input type="radio" name="how" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>
       {% endfor %}
     </div>
-    {% if riichi %}
-    <label class="choice" data-step="more"><input type="checkbox" name="more" value="1"> <span>{{ tr("Somebody else won on this tile too") }}
-      <span class="hint">{{ tr("Enter the winner first who comes first in turn after the discarder. They get the riichi bets. The other winner's hand is next.") }}</span></span></label>
-    {% endif %}
     {% if zung_jung %}
     <details class="more" data-step="responsible"><summary>{{ tr("Did somebody discard the same tile just before?") }}</summary>
       <p class="hint">{{ tr("Since the winner's last turn. Then the first to discard it is responsible, or nobody if it was the winner.") }}</p>
@@ -90,18 +90,18 @@
     <label class="choice" id="no-honors"><input type="checkbox" name="pattern" value="no-flowers-or-honors"> <span>{{ tr("No winds or dragons in the hand either") }} <small>2</small></span></label>
     <p id="bonus" class="flash" aria-live="polite"></p></fieldset>
   {% endif %}
-  <fieldset data-step="value"><legend>{{ tr("What else was in the hand?") if orama else tr("What was the hand worth?") }}</legend>
-    <div class="picks">
+  <fieldset data-step="value" data-page="yaku dora fu check"><legend data-page="yaku">{{ tr("What else was in the hand?") if orama else tr("What was the hand worth?") }}</legend>
+    <div class="picks" data-page="yaku">
       <label class="pick wide"><input type="radio" name="mode" value="tiles"{% if zung_jung %} checked{% endif %}><span>{{ tr("Pick the tiles") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="patterns"{% if not zung_jung %} checked{% endif %}><span>{{ tr("Pick patterns") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type han and fu") if riichi else tr("Type the total") }}</span></label>
     </div>
     {% if riichi %}
-    <label data-mode="points">{{ tr("Han") }} <select name="han"><option value=""></option>{% for n in HAN %}<option value="{{ n }}">{{ n if n < 13 else tr("Yakuman") }}</option>{% endfor %}</select></label>
+    <label data-mode="points" data-page="yaku">{{ tr("Han") }} <select name="han"><option value=""></option>{% for n in HAN %}<option value="{{ n }}">{{ n if n < 13 else tr("Yakuman") }}</option>{% endfor %}</select></label>
     {% else %}
     <label data-mode="points">{{ tr("Points") }} <input type="number" inputmode="numeric" name="points" min="1" max="{{ 480 if zung_jung else MOST_POINTS if mcr else 200 }}"></label>
     {% endif %}
-    <div id="picker" data-mode="tiles" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
+    <div id="picker" data-mode="tiles" data-page="yaku" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
       <label class="button quiet photo">{{ tr("Read the tiles from a photo") }}<input type="file" id="photo" accept="image/*"></label>
       <p class="hint">{{ tr("Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}
         {% if mcr %}{{ tr("Leave the flowers out of it.") }}{% elif orama %}{{ tr("Leave the flowers out of it, and add them yourself if they are the jokers.") }}{% endif %}</p>
@@ -165,24 +165,32 @@
     {% endfor %}
     {% if mcr %}<p class="hint" data-mode="patterns">{{ tr("A self-drawn win is counted by itself. Patterns that are part of another one can't be chosen beside it.") }}</p>{% endif %}
     {% if riichi %}
-    <div class="chips" data-mode="patterns">{{ yaku_row(riichi_patterns["open-hand"]) }}</div>
-    <div class="sorting" data-mode="patterns" role="group" aria-labelledby="sort-by"><span id="sort-by">{{ tr("Sort the yaku by") }}</span>
+    <label class="choice" data-mode="patterns" data-page="yaku"><input type="checkbox" name="explain" value="1" checked> <span>{{ tr("Show explanations") }}</span></label>
+    <div class="chips" data-mode="patterns" data-page="yaku">{{ yaku_row(riichi_patterns["open-hand"]) }}</div>
+    <h3 data-mode="patterns" data-page="yaku">{{ tr("Common yaku") }}</h3>
+    <div class="chips" id="common" data-mode="patterns" data-page="yaku"></div>
+    <h3 data-mode="patterns" data-page="yaku">{{ tr("More yaku") }}</h3>
+    <div class="sorting" data-mode="patterns" data-page="yaku" role="group" aria-labelledby="sort-by"><span id="sort-by">{{ tr("Sort the yaku by") }}</span>
       <label class="pick"><input type="radio" name="sort" value="category" checked><span>{{ tr("Category") }}</span></label>
       <label class="pick"><input type="radio" name="sort" value="han"><span>{{ tr("Han") }}</span></label></div>
-    <div id="yaku" data-mode="patterns tiles">
+    <div id="yaku" data-mode="patterns tiles" data-page="yaku">
       {% set ns = namespace(at=0) %}
       {% for by, groups in SORTS.items() %}{% set outer = loop %}{% for name, patterns in groups.items() %}
       <details class="more patterns section" data-sort="{{ by }}" data-group="{{ by }}-{{ loop.index0 }}"{% if name == LUCKY_GROUP %} data-lucky{% endif %}{% if by != "category" %} hidden{% endif %}>
-        <summary>{{ tr(name) }} <small>{{ patterns|length }}</small></summary><div class="chips">
+        <summary>{{ tr(name) }} <small></small></summary><div class="chips">
         {% if by == "category" %}{% set category = "category-" ~ loop.index0 %}{% for p in patterns %}{% set ns.at = ns.at + 1 %}
         {% for others in SORTS.han.values() %}{% if p in others %}{{ yaku_row(p, category, "han-" ~ loop.index0, ns.at) }}{% endif %}{% endfor %}
         {% endfor %}{% endif %}</div></details>
       {% endfor %}{% endfor %}
     </div>
-    <p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the second is for an open hand. Riichi, and drawing the tile with a concealed hand, are counted by themselves.") }}</p>
-    <div class="chips" data-mode="patterns tiles">{{ yaku_row(riichi_patterns["dora"]) }}</div>
+    <p class="hint" data-mode="patterns" data-page="yaku">{{ tr("Where there are two numbers, the second is for an open hand. Riichi, and drawing the tile with a concealed hand, are counted by themselves.") }}</p>
+    <div id="dora" data-mode="patterns tiles" data-page="dora"><h3>{{ tr("How many dora were there?") }}</h3>
+      <div class="picks five">{% for n in range(10) %}<label class="pick"><input type="radio" name="doras" value="{{ n }}"><span>{{ n }}</span></label>{% endfor %}</div>
+      <details class="more"><summary>{{ tr("More than 9") }}</summary>
+        <select data-times="dora" aria-label="{{ tr("How many dora were there?") }}">{% for n in range(riichi_patterns["dora"].most + 1) %}<option>{{ n }}</option>{% endfor %}</select></details>
+      <div class="explains">{{ example_tiles(example("dora", YAKU.EXAMPLES)) }}<p class="hint">{{ tr(YAKU.NOTES["dora"]) }}</p></div></div>
     {% include "fu_guide.html" %}
-    <details class="more" data-step="liable"><summary>{{ tr("Did somebody feed the last set of a yakuman?") }}</summary>
+    <details class="more" data-step="liable" data-page="check"><summary>{{ tr("Did somebody feed the last set of a yakuman?") }}</summary>
       <p class="hint">{{ tr("Whoever discarded the third set of dragons or the fourth set of winds, when the others were already open, is liable. They pay for a self-drawn win alone, and share the payment with anyone else who discards the winning tile.") }}</p>
       <div class="picks">
         <label class="pick wide"><input type="radio" name="liable" value="none" checked><span>{{ tr("No") }}</span></label>
@@ -191,6 +199,10 @@
     {% endif %}
     {% if orama %}<p class="hint" id="which-dragon" hidden>{{ tr("This hand only says that it had white or green dragons, not which. Change it if they were green.") }}</p>
     <p class="hint" data-mode="patterns">{{ tr("Where there are two numbers, the first is for a hand with jokers. ZI-MO, jokers and flowers are already counted. Leave KANG out: they go at the top.") }}</p>{% endif %}</fieldset>
+  {% if riichi %}
+  <label class="choice" data-step="more" data-page="check"><input type="checkbox" name="more" value="1"> <span>{{ tr("Somebody else won on this tile too") }}
+    <span class="hint">{{ tr("Enter the winner first who comes first in turn after the discarder. They get the riichi bets. The other winner's hand is next.") }}</span></span></label>
+  {% endif %}
   {% if mcr %}
   <details class="more" data-step="extras"><summary>{{ tr("Fouls") }}</summary>
     <p class="hint">{{ tr("Each takes 10 points for each of the others. Calling a win with fewer than 8 points is one, and calling one with a hand that isn't complete is two.") }}</p>
@@ -201,11 +213,12 @@
     <button type="button" class="small quiet" id="to-notes">{{ tr("Add or change them") }}</button></div>
   {% endif %}
   <div class="preview" aria-live="polite">
-    {% if riichi %}<p id="han-list" hidden></p>{% endif %}
     <p id="preview-value"></p>
     <div id="preview" class="scores" hidden>{% for name in names %}<div><span class="who">{{ player(loop.index0, name) }}</span><strong></strong></div>{% endfor %}</div>
     <p id="score-error" class="flash error" role="alert" hidden></p>
-    <div class="row"><button class="grow" id="save" disabled>{{ tr("Save the hand") }}</button>
+    <div class="row">{% if riichi %}<button type="button" class="quiet" id="back" hidden>{{ tr("Back") }}</button>
+      <button type="button" class="grow" id="next">{{ tr("Next") }}</button>{% endif %}
+      <button class="grow" id="save" disabled>{{ tr("Save the hand") }}</button>
       <button type="button" class="quiet" id="cancel" hidden>{{ tr("Cancel") }}</button></div>
   </div>
 </form>

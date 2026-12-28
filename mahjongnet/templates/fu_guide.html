@@ -8,39 +8,39 @@
 <label class="chip example"><input type="radio" name="fu-wait" value="{{ value }}"><span><span class="name">{{ text }} <small>{{ points }}</small></span>
   <span class="waits">{{ drawn(tiles) }}<b aria-hidden="true">→</b>{{ drawn(for_) }}</span></span></label>
 {% endmacro %}
-<div id="fu"><h3>{{ tr("Fu") }}</h3>
-  <p id="fu-settled" class="flash" hidden></p>
+<div id="fu" data-page="fu check"><h3>{{ tr("Fu") }}</h3>
+  <p id="fu-settled" class="hint" data-page="check" hidden></p>
   <div id="fu-open">
-  <div class="picks">
+  <div class="picks" id="fu-ways">
     <label class="pick"><input type="radio" name="fu-way" value="count" checked><span>{{ tr("Count them step by step") }}</span></label>
     <label class="pick"><input type="radio" name="fu-way" value="known"><span>{{ tr("I know them already") }}</span></label>
   </div>
-  <div id="fu-known" class="picks five" role="group" aria-label="{{ tr("Fu") }}">{% for n in FU %}<label class="pick"><input type="radio" name="fu" value="{{ n }}"><span>{{ n }}</span></label>{% endfor %}</div>
+  <div id="fu-known" data-page="fu-known" class="picks five" role="group" aria-label="{{ tr("Fu") }}">{% for n in FU %}<label class="pick"><input type="radio" name="fu" value="{{ n }}"><span>{{ n }}</span></label>{% endfor %}</div>
   <ol id="fu-guide" class="flow">
-    <li data-fu="shape"><h4>{{ tr("Is it one of these two hands?") }}</h4><div class="chips">
+    <li data-fu="shape" data-page="fu-shape"><h4>{{ tr("Is it one of these two hands?") }}</h4><div class="chips">
       {{ answer("shape", "pinfu", tr("Pinfu: four sequences, a pair without extra fu, and a wait on both ends"), "20 / 30", [(["9p", "9p"], true), (["2m", "3m", "4m"], true), (["6m", "7m", "8m"], true), (["3p", "4p", "5p"], true), (["5s", "6s", "7s"], true)]) }}
       {{ answer("shape", "pairs", tr("Seven pairs"), "25", example("seven-pairs", YAKU.EXAMPLES)) }}
       {{ answer("shape", "neither", tr("Neither")) }}</div></li>
-    <li data-fu="closed"><h4>{{ tr("Did the winner have open sets?") }}</h4><div class="chips">
+    <li data-fu="closed" data-page="fu-closed"><h4>{{ tr("Did the winner have open sets?") }}</h4><div class="chips">
       {{ answer("closed", "closed", tr("No, the hand was concealed")) }}{{ answer("closed", "open", tr("Yes")) }}</div></li>
-    <li data-fu="wait"><h4>{{ tr("What did the winning tile finish?") }}</h4><div class="chips">
+    <li data-fu="wait" data-page="fu-wait"><h4>{{ tr("What did the winning tile finish?") }}</h4><div class="chips">
       {{ waiting("sides", tr("A sequence, waiting on both ends"), "0", [["4s", "5s"]], [["3s"], ["6s"]]) }}
       {{ waiting("middle", tr("The middle of a sequence"), "+2", [["4s", "?", "6s"]], [["5s"]]) }}
       {{ waiting("edge", tr("1-2-3 with the 3, or 7-8-9 with the 7"), "+2", [["1s", "2s"]], [["3s"]]) }}
       {{ waiting("pair", tr("The pair"), "+2", [["5s"]], [["5s"]]) }}
       {{ waiting("triplet", tr("A triplet"), "0", [["7p", "7p"], ["2m", "2m"]], [["7p"], ["2m"]]) }}</div>
       <p class="hint">{{ tr("If it could be more than one of these, take the one that gives more.") }}</p></li>
-    <li data-fu="pair"><h4>{{ tr("What was the pair?") }}</h4><div class="chips">
+    <li data-fu="pair" data-page="fu-pair"><h4>{{ tr("What was the pair?") }}</h4><div class="chips">
       <label class="chip example"><input type="radio" name="fu-pair" value="honor"><span><span class="name">{{ tr("Dragons, the winner's own wind or the round's wind") }} <small>+2</small></span>
         <span class="like" aria-hidden="true">{% for t in ("5z", "6z", "7z") %}<span><svg class="tile"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg></span>{% endfor %}
           <span><svg class="tile" id="fu-own"><use href="{{ static_url("tiles.svg") }}#t1z"/></svg></span><span><svg class="tile" id="fu-round"><use href="{{ static_url("tiles.svg") }}#t1z"/></svg></span></span></span></label>
       {{ answer("pair", "other", tr("Anything else"), "0", [(["5p"], true), (["9m"], true), (["2s"], true)]) }}</div></li>
-    <li data-fu="count"><h4>{{ tr("How many triplets and kongs were there?") }}</h4>
+    <li data-fu="count" data-page="fu-count"><h4>{{ tr("How many triplets and kongs were there?") }}</h4>
       {{ example_tiles([(["8s", "8s", "8s"], true), (["2m", "2m", "2m", "2m"], true)]) }}
       <div class="picks five">{% for n in range(5) %}<label class="pick"><input type="radio" name="fu-count" value="{{ n }}"><span>{{ n }}</span></label>{% endfor %}</div>
       <p class="hint">{{ tr("Sequences give no fu.") }}</p></li>
     {% for i in range(4) %}
-    <li data-fu="set-{{ i }}"><h4>{{ tr("Triplet or kong {n}", n=i + 1) }} <small></small></h4>
+    <li data-fu="set-{{ i }}" data-page="fu-set-{{ i }}"><h4>{{ tr("Triplet or kong {n}", n=i + 1) }} <small></small></h4>
       <div data-part="tiles"><h5>{{ tr("Which tiles was it made of?") }}</h5><div class="chips pairs">{{ answer("tiles-" ~ i, "middle", tr("From 2 to 8"), "", [(["2m"], true), (["5p"], true), (["8s"], true)]) }}
         {{ answer("tiles-" ~ i, "end", tr("1, 9, wind or dragon"), "", [(["1m"], true), (["9s"], true), (["1z"], true), (["7z"], true)]) }}</div></div>
       <div data-part="kind"><h5>{{ tr("Three or four of them?") }}</h5><div class="chips pairs">{{ answer("kind-" ~ i, "triplet", tr("Triplet"), "", [(["5p", "5p", "5p"], true)]) }}
@@ -48,5 +48,5 @@
       <div data-part="held"><h5>{{ tr("Was it concealed?") }}</h5><div class="chips pairs">{{ answer("held-" ~ i, "concealed", tr("Concealed")) }}{{ answer("held-" ~ i, "open", tr("Open")) }}</div>
       <p class="hint">{{ tr("Open: with a tile that somebody discarded, also if that was the winning tile.") }}</p></div></li>
     {% endfor %}
-    <li data-fu="sum" class="sum"><h4 id="fu-sum" aria-live="polite"></h4><ul id="fu-parts"></ul></li>
+    <li data-fu="sum" class="sum" data-page="check"><h4 id="fu-sum" aria-live="polite"></h4><ul id="fu-parts"></ul></li>
   </ol></div></div>

@@ -41,6 +41,9 @@ EXAMPLES = {
     "big-winds": "111z 222z 333z 444z | 88p",
 }
 
+# The form shows these before the others. Riichi itself is asked by itself.
+COMMON = ("all-simples", "dragon-triplet", "seat-wind", "round-wind", "pinfu", "double-sequence", "ippatsu", "fully-concealed", "half-flush", "seven-pairs")
+
 # Beside the Japanese name.
 LOCAL = {
     "double-riichi": later("Riichi on the first turn"),

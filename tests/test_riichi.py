@@ -284,6 +284,23 @@ def test_phone_finds_the_same_patterns():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_only_the_pages_that_a_hand_needs(browser):
+    import re
+    cases = {
+        "winner": {"fu": []}, "winner riichi tenpai check": {"winner": "none", "fu": []}, "winner chombo check": {"winner": "chombo", "fu": []},
+        "winner how riichi yaku dora check": {"winner": "0", "mode": "patterns", "fu": []},
+        "winner how riichi yaku dora fu-wait fu-pair check": {"winner": "0", "mode": "patterns", "fu": ["fu-wait", "fu-pair"]},
+        "winner how riichi yaku check": {"winner": "0", "mode": "patterns", "yakuman": True, "fu": []},
+        "winner how riichi yaku fu-known check": {"winner": "0", "mode": "points", "fu": ["fu-known"]},
+        "winner yaku dora check": {"winner": "0", "mode": "tiles", "same": {}, "fu": []},                # riichi was asked with the first winner
+    }
+    assert node("console.log(JSON.stringify(given.cases.map(now => Riichi.pages(now).join(' '))));", {"rules": {}, "cases": list(cases.values())}) == list(cases)
+    event = Event(browser, **RULES)
+    shown = set(" ".join(re.findall(r'data-page="([^"]+)"', event.scorer().get(event.table()).text)).split())
+    assert set(" ".join(cases).split()) | {f"fu-{name}" for name in ("shape", "closed", "count", "set-0", "set-3")} <= shown
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
 def test_the_fu_guide_counts_like_the_server():
     from mahjongnet.scoring.tiles import DRAGON, HONOR, Set
     rng, given, expected = random.Random(5), [], []

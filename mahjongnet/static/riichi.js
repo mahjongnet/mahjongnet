@@ -22,6 +22,13 @@ const Riichi = {
     const what = all["open-hand"] ? "opened" : "points";
     return Object.fromEntries(Object.entries(all).map(([key, n]) => [key, rules.patterns[key][what] * n]));
   },
+  /* The form's pages, in order. `fu`: those about fu, if they matter. The later ones follow from what's entered on the earlier ones. */
+  pages({winner, same, mode, yakuman, fu}) {
+    if (winner === undefined) return ["winner"];
+    if (winner === "chombo") return ["winner", "chombo", "check"];
+    if (winner === "none") return ["winner", "riichi", "tenpai", "check"];
+    return ["winner", ...(same ? [] : ["how", "riichi"]), "yaku", ...(mode === "points" || yakuman ? [] : ["dora"]), ...fu, "check"];
+  },
   /* Whether there's a yaku in it. */
   wins(all) { return Object.keys(all).some(key => key !== "dora" && key !== "open-hand"); },
   hanOf(rules, all) {

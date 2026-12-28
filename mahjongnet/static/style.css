@@ -186,7 +186,6 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .preview { position: sticky; bottom: 0; z-index: 2; background: var(--sheet); border-top: 1px solid var(--rule); margin: 0 -1rem -1rem !important; padding: .75rem 1rem 1rem;
   border-radius: 0 0 .8rem .8rem; }
 .preview p { margin: 0 0 .5rem; font-weight: 600; }
-.preview #han-list { font-weight: 400; font-size: .9rem; margin-bottom: .2rem; }
 .preview .scores { margin-bottom: .6rem; }
 .grow { flex: 1; }
 .codes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
@@ -249,14 +248,8 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .chip.example span.count { display: flex; align-items: center; gap: .6rem; }
 .sorting { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .8rem 0 .4rem; }
 .sorting > span { grid-column: 1 / -1; }
-/* The questions about fu, one below the other along a line */
-.flow { list-style: none; margin: .8rem 0 0; padding: 0; counter-reset: step; }
-.flow > li { position: relative; padding: 0 0 1.2rem 2.3rem; }
-.flow > li:not([hidden]) { counter-increment: step; }
-.flow > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--link); color: var(--link-ink); display: grid; place-items: center; font-size: .85rem; font-weight: 600; z-index: 1; }
-.flow > li::after { content: ""; position: absolute; left: calc(.8rem - 1px); top: 1.6rem; bottom: 0; width: 2px; background: var(--link); }
-.flow > .sum::before { content: "="; }
-.flow > .sum::after { display: none; }
+/* The questions about fu, a page each */
+.flow { list-style: none; margin: .8rem 0 0; padding: 0; }
 .flow h4 { margin: 0 0 .5rem; }
 .flow h5 { margin: .2rem 0 .4rem; font-size: .95rem; font-weight: 400; }
 .flow .hint { margin: .4rem 0 0; }
@@ -267,3 +260,19 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .flow .pairs { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: .5rem; }
 .chip.example .waits { display: flex; align-items: center; gap: .6rem; }
 .flow .gap { width: 17px; height: 24px; border: 1px dashed currentColor; border-radius: 3px; }
+
+/* Riichi, page by page */
+.off { display: none !important; }
+#so-far:not([hidden]) { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; background: var(--wash); margin: .5rem -1rem 1rem; padding: .2rem 1rem; font-size: .9rem; }
+#so-far button { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+#so-far strong { margin-left: auto; }
+#score [tabindex="-1"]:focus { outline: none; }
+.yaku .about { display: none; }
+.brief .chips:has(> .yaku) { display: grid; grid-template-columns: 1fr 1fr; }
+.brief .yaku > span { height: 100%; padding-right: 2.5rem; justify-content: center; }
+.brief .several > span { flex-flow: row wrap; justify-content: flex-start; }
+.brief .yaku .about { display: grid; place-items: center; position: absolute; right: 0; top: 0; width: 40px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; opacity: .7; }
+.brief .yaku:has(input:checked) .about { color: var(--link-ink); }
+.brief .yaku:not(.explained, .several) .about { height: 100%; }
+.brief .yaku.explained { grid-column: 1 / -1; }
+.brief .yaku:not(.explained) :is(.local, .note, .like), .brief .explains { display: none; }

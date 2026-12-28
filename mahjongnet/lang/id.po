@@ -3085,9 +3085,6 @@ msgstr "Triplet atau kong naga putih, hijau, atau merah. Masing-masing dihitung.
 msgid "All the numbers are of one suit, and there are winds or dragons too."
 msgstr "Semua angka dari satu jenis, dan ada juga angin atau naga."
 
-msgid "Say how many fu there were."
-msgstr "Isi jumlah fu."
-
 msgid "Anybody but East, if nobody has called a tile before that."
 msgstr "Siapa saja selain Timur, jika belum ada yang mengambil buangan sebelumnya."
 
@@ -3442,9 +3439,6 @@ msgstr "{fu} fu"
 msgid "{sum}, which counts as {fu} fu"
 msgstr "{sum}, dihitung sebagai {fu} fu"
 
-msgid "Still to answer: {question}"
-msgstr "Belum dijawab: {question}"
-
 msgid "Which tiles was it made of?"
 msgstr "Terdiri dari ubin apa?"
 
@@ -3457,5 +3451,44 @@ msgstr "Apakah tertutup?"
 msgid "There's an open triplet or kong, but the hand is entered as concealed. Change one of the two."
 msgstr "Ada triplet atau kong terbuka, tetapi tangannya dicatat sebagai tertutup. Ubah salah satunya."
 
-msgid "{list} = {han} han"
-msgstr "{list} = {han} han"
+msgid "Back"
+msgstr "Kembali"
+
+msgid "Common yaku"
+msgstr "Yaku yang sering"
+
+msgid "Hand {n} isn't finished yet."
+msgstr "Tangan {n} belum selesai diisi."
+
+msgid "How many dora were there?"
+msgstr "Ada berapa dora?"
+
+msgid "More than 9"
+msgstr "Lebih dari 9"
+
+msgid "More yaku"
+msgstr "Yaku lainnya"
+
+msgid "Show explanations"
+msgstr "Tampilkan penjelasan"
+
+msgid "So far. Tap a part to change it."
+msgstr "Sejauh ini. Ketuk satu bagian untuk mengubahnya."
+
+msgid "Start again"
+msgstr "Mulai lagi"
+
+msgid "What is {name}?"
+msgstr "Apa itu {name}?"
+
+msgid "from {name}"
+msgstr "dari {name}"
+
+msgid "self-drawn"
+msgstr "ambil sendiri"
+
+msgid "{han} han so far"
+msgstr "{han} han sejauh ini"
+
+msgid "{name} won"
+msgstr "{name} menang"
