@@ -1,9 +1,7 @@
 {# What score_form.html needs. `t`: a tournament or a casual game. #}
-{% if t.ruleset == "zung-jung" %}
-<script src="{{ static_url("zung_jung.js") }}" defer></script>
-{% else %}
-<script src="{{ static_url("orama.js") }}" defer></script>
-<script src="{{ static_url("orama_tiles.js") }}" defer></script>
-{% endif %}
 <script src="{{ static_url("tiles.js") }}" defer></script>
+{% for name in {"zung-jung": ["zung_jung.js"], "mcr": ["mcr.js", "mcr_tiles.js"], "riichi": ["riichi.js", "riichi_tiles.js"],
+                "orama-108": ["orama.js", "orama_tiles.js"]}[t.ruleset] %}
+<script src="{{ static_url(name) }}" defer></script>
+{% endfor %}
 <script src="{{ static_url("score.js") }}" defer></script>

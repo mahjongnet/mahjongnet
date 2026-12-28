@@ -64,5 +64,5 @@ def log(db: Session, page: int = 1) -> tuple[list[Record], bool]:
             records.append(Record(row.at, game, True, [(s.rank, s.player.label, s.points) for s in casual.totals(game)[:4]]))
         else:
             t = db.get_one(Tournament, row.id)
-            records.append(Record(row.at, t, False, [(s.rank, s.player.name, s.raw) for s in tournaments.leaderboard(t)[:3]]))
+            records.append(Record(row.at, t, False, [(s.rank, s.player.name, s.points if t.ranking["ranking"] == "uma" else s.raw) for s in tournaments.leaderboard(t)[:3]]))
     return records, len(found) > PER_PAGE

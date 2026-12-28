@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import secrets
 from datetime import date
 from functools import cache
@@ -21,7 +22,7 @@ from ..db import get_db
 from ..lang import later, tr
 from ..models import CasualGame, Tournament, User
 from ..watching import Now
-from ..scoring import orama, orama_tiles, tiles, zung_jung
+from ..scoring import mcr, orama, orama_tiles, riichi, tiles, zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
@@ -126,13 +127,58 @@ CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors")
 def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
     if ruleset == "orama-108":
         return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto]) for name, numbers in orama.GROUPS.items()]
+    if ruleset in ("mcr", "riichi"):
+        return list(tournaments.RULES[ruleset].GROUPS.items())
     return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]
 
 
 def pattern_points(ruleset: str, patterns: dict[str, int]) -> list[tuple[str, int]]:
     """The names of a hand's patterns, and what each counted for."""
-    points = orama.points_of(patterns) if ruleset == "orama-108" else {key: zung_jung.PATTERNS[key].points * n for key, n in patterns.items()}
+    if ruleset == "zung-jung":
+        points = {key: zung_jung.PATTERNS[key].points * n for key, n in patterns.items()}
+    else:
+        points = tournaments.RULES[ruleset].points_of(patterns)
+    if ruleset == "riichi":                                          # there's nothing to add to a yakuman
+        points = {key: 0 if key in riichi.YAKUMAN else n for key, n in points.items()}
     return [(tournaments.RULES[ruleset].PATTERNS[key].name, n) for key, n in points.items()]
+
+
+def pattern_label(ruleset: str, p) -> str:
+    """What's beside its name on a button. Two numbers: with jokers and without, or in a concealed hand and in an open one."""
+    if ruleset == "orama-108":
+        return f"{p.points}/{p.clean}" if p.clean else str(p.points)
+    if ruleset == "riichi":
+        return "" if p.han in (0, riichi.MOST_HAN) else f"{p.han}/{p.opened}" if p.opened not in (0, p.han) else str(p.han)
+    return str(p.points)
+
+
+TIMEZONES = {"id": "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Ujung_Pandang Asia/Jayapura"}
+
+
+def other_language(request: Request) -> dict | None:
+    """For somebody who hasn't chosen a language: another one to offer if their clock is set to where it's spoken, in that language.
+    Many phones there are set to English, so what a browser asks for doesn't always tell. static/site.js looks at the clock."""
+    if request.session.get("language"):
+        return None
+    for code, zones in TIMEZONES.items():
+        if code != lang.current():
+            with lang.using(code):
+                return {"code": code, "zones": zones, "question": tr("Would you rather read this in English?"), "yes": tr("Yes, in English")}
+    return None
+
+
+def usual(key: str) -> Markup:
+    """What a number in a form usually is with each ruleset: static/site.js fills it in when another one is chosen."""
+    return Markup(' data-usual="{}"').format(json.dumps({ruleset: values[key] for ruleset, values in tournaments.USUAL.items()}))
+
+
+def ranked(n: float | None, ranking: str) -> str:
+    """Points in a leaderboard. For places at a table they are few, and never lost: 4, 2, 1 and 0, or 1.5 after a tie."""
+    if n is None or ranking == "square-root":
+        return signed(n)
+    if ranking != "table-points":
+        return signed(round(n))
+    return ("−" if n < 0 else "") + (str(abs(int(n))) if n == int(n) else lang.decimal(abs(n)))
 
 
 WIND_TILES = [later("East wind"), later("South wind"), later("West wind"), later("North wind"),
@@ -179,12 +225,13 @@ templates.env.globals.update(
     HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, MOST_FRIENDS=invites.MOST_FRIENDS,
-    INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, suggests=suggests, pattern_points=pattern_points,
+    INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
+    HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,
     TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):
-    ctx.update(user=user, csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
+    ctx.update(other_language=other_language(request), user=user, csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
                here=request.url.path if request.method == "GET" else "/")
     response = templates.TemplateResponse(request, name, ctx, status_code=status)
     response.headers["Vary"] = "Accept, Accept-Language, Cookie"

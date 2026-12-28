@@ -247,7 +247,7 @@ def test_the_ruleset_is_fixed_once_a_round_starts(browser):
         t = db.get(Tournament, 1)
         assert (t.ruleset, t.scoring, t.ranking["ties"]) == ("orama-108", {"minimum": 5}, "wins")
     assert re.search(r'name="ruleset" value="orama-108" checked', b.get("/c/jakarta/new").text)         # the club's next one
-    assert b.submit(f"{path}/settings", **form, ruleset="mcr").status_code == 400
+    assert b.submit(f"{path}/settings", **form, ruleset="bridge").status_code == 400
     b.submit(f"{path}/round/1/draw", seating="random")
     b.submit(f"{path}/round/1/start")
     b.submit(f"{path}/settings", **form, ruleset="zung-jung")

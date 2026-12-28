@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, scores_row, hand_text, hand_details, seat_fields %}
+{% from "macros.html" import token, on_table, scores_row, hand_text, hand_details, seat_fields %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
+{% set states = t.states %}
+{% set state = states[-1] %}
 {% block title %}{{ tr("Casual play") }} · {{ names|join(", ") }}{% endblock %}
 {% block scripts %}
 {% include "score_scripts.html" %}
@@ -13,14 +15,15 @@
 <h1>{{ tr("Casual play") }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 <div data-live="top" data-stamp="{{ stamp(t) }}">
-  <div id="state" data-hands="{{ hands|length }}" data-can="{{ "" if why_not else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
+  <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ RULESETS[t.ruleset] }} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
     <span class="meta">{{ tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
   {% if not t.ended_at %}
+  {{ on_table(t, state) }}
   <div class="scores total">
     {% for p in seated %}
-    <div><span class="wind">{{ tr(WINDS[(p.seat - hands|length) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|signed }}</strong></div>
+    <div><span class="wind">{{ tr(WINDS[(p.seat - state.deals) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|signed }}</strong></div>
     {% endfor %}
   </div>
   {% endif %}
@@ -31,6 +34,7 @@
     <tbody>{% for s in board %}<tr><td class="rank">{{ s.rank }}</td><th scope="row">{% if s.player.user %}<a href="{{ s.player.user.path }}">{{ s.player.label }}</a>{% else %}{{ s.player.label }}{% endif %}
       {% if s.player.seat is none and not t.ended_at %}<span class="meta">{{ tr("Not at the table now") }}</span>{% endif %}</th><td>{{ s.hands }}</td><td><strong>{{ s.points|signed }}</strong></td></tr>{% endfor %}</tbody>
   </table>
+  {% if bonus %}<p class="hint">{{ tr("With uma, oka and the riichi bets that were left. Uma: {uma}. Oka: {oka}.", uma=tr(CHOICES.uma[t.scoring.uma]), oka=tr(CHOICES.oka[t.scoring.oka])) }}</p>{% endif %}
   {% endif %}
 </div>
 
@@ -45,7 +49,7 @@
 <details class="more"><summary>{{ tr("Change players") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/seats">{{ token(csrf) }}
     <p>{{ tr("From the next hand on. Everyone keeps their points, also those who come back later.") }}</p>
-    {{ seat_fields(seated|map(attribute="written")|list, known, user.username, hands|length) }}
+    {{ seat_fields(seated|map(attribute="written")|list, known, user.username, state.deals) }}
     <button data-when-sent>{{ tr("Change players") }}</button></form></details>
 <details class="more"><summary>{{ tr("Correct a name") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/name">{{ token(csrf) }}
@@ -81,7 +85,7 @@
         {{ tr("Before: {what}", what=hand_text(c.result, then)|trim) }}{% if c.value %} · {{ c.value }}{% endif %}</p>
       {% endfor %}
       {% if not why_not %}
-      <p class="row"><button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "result": hand.result, "names": then}|tojson|forceescape }}">{{ tr("Correct") }}</button>
+      <p class="row"><button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result, "names": then}|tojson|forceescape }}">{{ tr("Correct") }}</button>
         <button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
       {% endif %}
     </details>

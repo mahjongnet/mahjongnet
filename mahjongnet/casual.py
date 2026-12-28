@@ -11,9 +11,10 @@ from sqlalchemy.orm import Session
 
 from . import accounts, play, ratelimit
 from .accounts import clean_line
-from .errors import ScoreError, ServiceError
+from .errors import ServiceError
 from .lang import tr
 from .models import CasualGame, CasualHand, CasualPlayer, User, utcnow
+from .scoring import riichi, standings
 from .tournaments import read_choices, scoring_of
 
 MOST_HANDS = 200
@@ -53,11 +54,25 @@ def totals(game: CasualGame) -> list[Total]:
         for player, change in zip(hand.seats, hand.changes):
             points[player] += change
             hands[player] += 1
+    if bonus := end_bonus(game):
+        for player, n in bonus.items():
+            points[player] += n
     order = sorted((p for p in game.players if hands[p.id] or p.seat is not None), key=lambda p: -points[p.id])
     ranks: dict[int, int] = {}
     for n, p in enumerate(order, 1):
         ranks.setdefault(points[p.id], n)
     return [Total(ranks[points[p.id]], p, points[p.id], hands[p.id]) for p in order]
+
+
+def end_bonus(game: CasualGame) -> dict[int, int]:
+    """What players get at the end of a Riichi game: the bets that are left, uma and oka. Only if the same four played all of it."""
+    who = {n for hand in game.hands for n in hand.seats}
+    if game.ruleset != "riichi" or not game.ended_at or len(who) != 4:
+        return {}
+    points = {n: sum(change for hand in game.hands for player, change in zip(hand.seats, hand.changes) if player == n) for n in who}
+    whole = riichi.collect(points, game.states[-1])
+    places = standings.places(whole, riichi.Options(**game.scoring).bonus)
+    return {n: round(whole[n] - points[n] + places[n]) for n in who}
 
 
 # ---- who may do what ------------------------------------------------------------------------------
@@ -128,7 +143,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen = read_choices(values)
-    game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen))
+    game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
     with db.no_autoflush:
         _seat(db, game, names)
     db.add(game)
@@ -190,7 +205,7 @@ def add(db: Session, game: CasualGame, user: User, client_id: str, data: Mapping
     if not isinstance(seats, list) or len(seats) != 4 or not all(type(n) is int for n in seats) or len(set(seats) & {p.id for p in game.players}) != 4:
         raise ServiceError(tr("The players have changed. Reload the page and enter the hand again."), 409)
     result = play.read(game, data)
-    value, changes = play.score(game, result, len(game.hands))
+    value, changes = play.score(game, result, game.states[-1])
     hand = CasualHand(client_id=client_id, seats=seats, result=result, value=value, changes=changes)
     game.all_hands.append(hand)
     _save(db, game)
@@ -211,18 +226,23 @@ def _remember(hand: CasualHand) -> None:
     hand.revision += 1
 
 
-def _change(game: CasualGame, hand: CasualHand, result: dict, number: int) -> None:
-    value, changes = play.score(game, result, number)
+def _change(game: CasualGame, hand: CasualHand, result: dict, state: Mapping) -> None:
+    value, changes = play.score(game, result, state)
     if (result, value, changes) != (hand.result, hand.value, hand.changes):
         _remember(hand)
         hand.result, hand.value, hand.changes = result, value, changes
+
+
+def _rescore(game: CasualGame, start: int) -> None:
+    play.rescore(game.ruleset, game.hands[start:], game.states[start:], lambda hand, state: _change(game, hand, dict(hand.result), state))
 
 
 def correct(db: Session, game: CasualGame, user: User, hand_id: int, revision: int, data: Mapping) -> CasualHand:
     """What happened in the hand. Who played stays as it was."""
     _start(db, game, user)
     hand, number = _hand(game, hand_id, revision)
-    _change(game, hand, play.read(game, data), number)
+    _change(game, hand, play.read(game, data), game.states[number])
+    _rescore(game, number + 1)
     _save(db, game)
     return hand
 
@@ -232,12 +252,7 @@ def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: in
     hand, number = _hand(game, hand_id, revision)
     _remember(hand)
     hand.removed = True
-    for n, later in enumerate(game.hands[number:], number):          # as in play.remove: their winds were wrong
-        if "tiles" in later.result:
-            try:
-                _change(game, later, dict(later.result), n)
-            except ScoreError:
-                pass
+    _rescore(game, number)
     _save(db, game)
 
 

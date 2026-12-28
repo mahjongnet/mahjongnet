@@ -23,7 +23,7 @@
   <section class="table"><h2>
     {% if game %}<a href="{{ game.path }}">{{ tr("Table {n}", n=table[0].table) }}</a>
     <span>{% if game.open_flags and role %}<span class="mark warn">⚑ {{ game.open_flags|length }}</span> {% endif %}
-      <span class="mark{% if game.done and not r.closed_at %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.hands|length, all=t.hands) }}</span></span>
+      <span class="mark{% if game.done and not r.closed_at %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.played, all=t.hands) }}</span></span>
     {% else %}{{ tr("Table {n}", n=table[0].table) }}{% endif %}</h2>
     <ol>
       {% for seat in table %}

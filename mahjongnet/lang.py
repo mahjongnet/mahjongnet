@@ -87,6 +87,9 @@ def current() -> str:
     return _now.get()
 
 
+NEAR_INDONESIAN = {"in", "ms", "jv", "jw", "su", "min", "ban", "mad", "bug", "mak", "bjn", "ace", "btk", "bbc", "sas"}
+
+
 def preferred(accept: str) -> str:
     """The best language for a browser's Accept-Language header."""
     wishes = []
@@ -97,8 +100,8 @@ def preferred(accept: str) -> str:
             wishes.append((-float(m[1]) if m else -1.0, i, code.strip().lower().split("-")[0]))
         except ValueError:
             continue
-    # "in" is what old Android phones call Indonesian.
-    codes = [(weight, i, {"in": "id"}.get(code, code)) for weight, i, code in sorted(wishes)]
+    # Languages of Indonesia, and Malay: whoever reads them mostly reads Indonesian too. "in" is what old Android phones call it.
+    codes = [(weight, i, "id" if code in NEAR_INDONESIAN else code) for weight, i, code in sorted(wishes)]
     return next((code for weight, _, code in codes if weight < 0 and code in catalogs()), "en")
 
 

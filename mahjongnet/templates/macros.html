@@ -44,6 +44,8 @@
 {% macro ruleset_choice(values, locked=false) %}
 {{ choice("ruleset", tr("Ruleset"), values.ruleset, {
   "zung-jung": tr("Points are won from the other players."),
+  "mcr": tr("Mahjong Competition Rules, the Chinese official rules: 81 patterns, and 8 points to win."),
+  "riichi": tr("Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats, without red fives."),
   "orama-108": tr("PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."),
 }, locked) }}
 {% endmacro %}
@@ -58,9 +60,33 @@
 }, locked, values.ruleset) }}
 {% endmacro %}
 
-{% macro number(key, label, value, required=true) %}
+{# What a Riichi game ends with. #}
+{% macro after_game(values, locked=false, casual=false) %}
+{{ choice("uma", tr("Uma"), values.uma, {
+  "15-5": tr("The first gets 15,000 more and the second 5,000. The third loses 5,000 and the fourth 15,000. EMA tournaments have this."),
+  "10-5": tr("The first gets 10,000 more and the second 5,000. The third loses 5,000 and the fourth 10,000."),
+  "20-10": tr("The first gets 20,000 more and the second 10,000. The third loses 10,000 and the fourth 20,000."),
+  "30-10": tr("The first gets 30,000 more and the second 10,000. The third loses 10,000 and the fourth 30,000."),
+}, locked, values.ruleset) }}
+{{ choice("oka", tr("Oka"), values.oka, {
+  "none": tr("Everyone starts with 30,000, and that's what counts as even."),
+  "20": tr("Everyone starts with 25,000 but has to have 30,000 at the end. The first gets the 5,000 that each of the four is short of."),
+}, locked, values.ruleset) }}
+{% if casual %}<p class="hint"{{ only(["riichi"], values.ruleset) }}>{{ tr("Uma and oka are added when you end the game, if the same four have played all of it.") }}</p>{% endif %}
+{% endmacro %}
+
+{# Whose turn it is to deal, and what's on the table. `state`: for the next hand. #}
+{% macro on_table(t, state) %}
+{% if t.ruleset in ("mcr", "riichi") %}
+<p>{{ tr("{wind} round, hand {n}", wind=tr(WINDS[state.deals // 4 % 4]), n=state.deals % 4 + 1) }}
+  {%- if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}
+  {%- if state.bets %} · {{ many("{n} riichi bet on the table", "{n} riichi bets on the table", state.bets) }}{% endif %}</p>
+{% endif %}
+{% endmacro %}
+
+{% macro number(key, label, value, required=true, usually=false) %}
 <label>{{ label }}
-  <input type="number" inputmode="numeric" name="{{ key }}" value="{{ value }}" min="{{ NUMBERS[key][0] }}" max="{{ NUMBERS[key][1] }}"{% if required %} required{% endif %}></label>
+  <input type="number" inputmode="numeric" name="{{ key }}" value="{{ value }}" min="{{ NUMBERS[key][0] }}" max="{{ NUMBERS[key][1] }}"{% if required %} required{% endif %}{% if usually %}{{ usual(key) }}{% endif %}></label>
 {% endmacro %}
 
 {% macro tile(t, class="") %}<svg class="tile {{ class }}" role="img" aria-label="{{ tile_name(t) }}"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg>{% endmacro %}
@@ -83,10 +109,15 @@
 <div class="scores">{% for name in names %}<div><span class="who">{{ name }}</span><strong>{{ changes[loop.index0]|signed }}</strong></div>{% endfor %}</div>
 {% endmacro %}
 
+{% macro seat_names(seats, names) %}{% for n in seats %}{{ names[n] }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+
 {% macro hand_text(result, names) %}
-{% if result.winner is none %}{{ tr("Nobody won") }}{% elif result.discarder is none %}{{ tr("{name} drew the winning tile", name=names[result.winner]) }}
+{% if result.chombo is defined %}{{ tr("Chombo by {name}", name=names[result.chombo]) }}
+{%- elif result.winner is none %}{{ tr("Nobody won") }}{% if result.tenpai is defined %}. {{ tr("Tenpai: {names}", names=seat_names(result.tenpai, names)) if result.tenpai else tr("Nobody was tenpai") }}{% endif %}
+{%- elif result.discarder is none %}{{ tr("{name} drew the winning tile", name=names[result.winner]) }}
 {%- else %}{{ tr("{name} won on a tile from {other}", name=names[result.winner], other=names[result.discarder]) }}
-{%- if result.responsible == "nobody" %}. {{ tr("Nobody is responsible") }}{% elif result.responsible != "discarder" %}. {{ tr("{name} is responsible", name=names[result.responsible]) }}{% endif %}
+{%- if result.responsible == "nobody" %}. {{ tr("Nobody is responsible") }}{% elif result.responsible != "discarder" %}. {{ tr("{name} is responsible", name=names[result.responsible]) }}
+{%- elif result.liable is defined %}. {{ tr("{name} is liable", name=names[result.liable]) }}{% endif %}
 {%- endif %}
 {% endmacro %}
 
@@ -94,8 +125,11 @@
 {% macro hand_details(ruleset, result, names) %}
   {% if result.tiles %}{{ tiles_row(result.tiles) }}{% endif %}
   {% if result.patterns %}
-  <ul>{% for name, n in pattern_points(ruleset, result.patterns) %}<li>{{ tr(name) }} · {{ n }}</li>{% endfor %}</ul>
+  <ul>{% for name, n in pattern_points(ruleset, result.patterns) %}<li>{{ tr(name) }}{% if n %} · {{ n }}{% endif %}</li>{% endfor %}</ul>
   {% endif %}
+  {% if result.han %}<p>{{ limit_name(result.han, result.fu) or tr("{han} han, {fu} fu", han=result.han, fu=result.fu) }}</p>{% endif %}
+  {% if result.riichi %}<p>{{ tr("Declared riichi: {names}", names=seat_names(result.riichi, names)) }}</p>{% endif %}
+  {% if result.more %}<p>{{ tr("The next hand was won on the same tile.") }}</p>{% endif %}
   {% if result.kongs or result.fouls %}
   <ul>{% for name in names %}{% set closed, opened = result.kongs[loop.index0] if result.kongs else (0, 0) %}
     {% if closed %}<li>{{ name }}: {{ tr("Concealed kongs") }} · {{ closed }}</li>{% endif %}
@@ -129,14 +163,15 @@
 {% macro leaderboard(t, board) %}
 <table class="board">
   <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
-    {% if t.ranking.ranking == "square-root" %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") if t.ruleset == "zung-jung" else tr("Points") }}</th></tr></thead>
+    {% set ranking = t.ranking.ranking %}{% set match = ranking in ("square-root", "table-points") %}
+    {% if match %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") if t.ruleset == "zung-jung" else tr("Points") }}</th></tr></thead>
   <tbody>
     {% for s in board %}
     <tr><td class="rank">{{ s.rank }}</td>
       <th scope="row">{{ s.player.name }}{% if s.player.kind == "withdrawn" %} <span class="mark">{{ tr("Withdrawn") }}</span>{% endif %}
-        <span class="meta">{% for points in s.rounds %}<span class="round">{{ points|signed }}</span>{% endfor %}</span></th>
-      {% if t.ranking.ranking == "square-root" %}<td><strong>{{ s.points|signed }}</strong></td>{% endif %}
-      <td>{{ s.raw|int|signed }}</td></tr>
+        <span class="meta">{% for points in s.rounds %}<span class="round">{{ ranked(points, ranking) }}</span>{% endfor %}</span></th>
+      {% if match %}<td><strong>{{ ranked(s.points, ranking) }}</strong></td>{% endif %}
+      <td>{{ (s.points if ranking == "uma" else s.raw)|round|int|signed }}</td></tr>
     {% endfor %}
   </tbody>
 </table>

@@ -54,7 +54,13 @@ function suggest(field) {
 }
 /* Shows what the chosen ruleset has, and picks its defaults, which come first. */
 function ruleset(form) {
+  let before = form.querySelector('input[name="ruleset"]:checked')?.value;
   for (const option of form.querySelectorAll('input[name="ruleset"]')) option.addEventListener("change", () => {
+    for (const input of form.querySelectorAll("[data-usual]")) {
+      const usual = JSON.parse(input.dataset.usual);
+      if (input.value === usual[before]) input.value = usual[option.value];                               // unless somebody wrote their own
+    }
+    before = option.value;
     const found = new Set();
     for (const el of form.querySelectorAll("[data-only]")) el.hidden = !el.dataset.only.split(" ").includes(option.value);
     for (const input of form.querySelectorAll("label[data-only]:not([hidden]) input")) {
@@ -79,6 +85,8 @@ async function copy(button) {
   setTimeout(() => { says.textContent = before; }, 2500);
 }
 document.addEventListener("DOMContentLoaded", () => {
+  const offer = document.querySelector("[data-zones]");
+  if (offer) offer.hidden = !offer.dataset.zones.split(" ").includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
   for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(button));
   document.querySelectorAll('form:has(input[name="ruleset"])').forEach(ruleset);
   document.querySelectorAll("[data-suggest]").forEach(suggest);

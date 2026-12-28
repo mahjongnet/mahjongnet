@@ -117,6 +117,6 @@ const Tiles = (() => {
     for (const key of lucky) best[key] = 1;
     return Object.fromEntries(Object.keys(rules.patterns).filter(key => best[key]).map(key => [key, best[key]]));
   }
-  return {all, number, canStart, left, used, patterns};
+  return {all, number, canStart, left, used, patterns, end, inSet, count, readMelds, sets, better};           // the last ones are for the other rulesets
 })();
 if (typeof module !== "undefined") module.exports = Tiles;

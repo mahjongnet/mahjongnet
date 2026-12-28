@@ -44,9 +44,9 @@ def new_page(request: Request, user: User = Depends(require_user), db: Session =
 
 
 @router.post("/play/new", dependencies=FORM)
-def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"),
+def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"),
         user: User = Depends(require_user), db: Session = Depends(get_db)):
-    values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit}
+    values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka}
     values = {key: value for key, value in values.items() if value in tournaments.CHOICES[key]}
     try:
         game = casual.create(db, user, seats, values)
@@ -66,7 +66,7 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
     response = render(request, "casual.html", user, t=game, board=board, points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
-                      why_not=casual.why_not(game, user), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
+                      why_not=casual.why_not(game, user), bonus=bool(casual.end_bonus(game)), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
     response.headers["X-Robots-Tag"] = "noindex"                     # only for those who were given the address
     return response

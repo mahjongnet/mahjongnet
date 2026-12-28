@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules %}
+{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, after_game %}
 {% set heading = tr("Tournament settings") if t else tr("New tournament") %}
 {% set locked = t is not none and t.started|length > 0 %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
@@ -28,27 +28,31 @@
   {{ ruleset_choice(values, locked) }}
   <div class="pair three">
     {{ number("rounds_planned", tr("Rounds"), values.rounds_planned) }}
-    {{ number("hands", tr("Hands in each round"), values.hands) }}
-    {{ number("minutes", tr("Minutes for each round"), values.minutes, false) }}
+    {{ number("hands", tr("Hands in each round"), values.hands, usually=true) }}
+    {{ number("minutes", tr("Minutes for each round"), values.minutes, false, usually=true) }}
   </div>
   <p class="hint"{{ only(["orama-108"], values.ruleset) }}>{{ tr("In ORAMA 108 a round is always 8 hands, and has no time limit.") }}</p>
+  <p class="hint"{{ only(["mcr"], values.ruleset) }}>{{ tr("An MCR round is usually 16 hands: four with each prevalent wind.") }}</p>
+  <p class="hint"{{ only(["riichi"], values.ruleset) }}>{{ tr("In Riichi, 8 is an east round and a south round, and 4 is only an east round. Hands that are repeated because East won or was tenpai come on top.") }}</p>
   <p class="hint">{{ tr("With 4, 8, 12 or 16 hands, everyone is East equally often. Leave the minutes empty for no time limit.") }}</p>
   {% if locked %}<p class="flash warn">{{ tr("A round has started, so the rules for scoring and ranking can't change any more.") }}</p>{% endif %}
   {{ choice("ranking", tr("Ranking"), values.ranking, {
     "square-root": tr("Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."),
+    "table-points": tr("The first at a table gets 4, the second 2, the third 1. Those who tie share theirs. Total points decide between equals."),
     "raw": tr("Everyone's points are simply added up."),
   }, locked, values.ruleset) }}
+  {{ after_game(values, locked) }}
   {{ choice("seating", tr("Seating"), values.seating, {
     "random": tr("People meet those they haven't played yet, where that's possible."),
     "score": tr("The best four play each other, then the next four, and so on."),
   }) }}
   <p class="hint">{{ tr("You can choose again for each round.") }}</p>
   {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
-  <details class="more"{% if error %} open{% endif %}><summary>{{ tr("More scoring rules") }}</summary>
+  <details class="more"{% if error %} open{% endif %}{{ only(["zung-jung", "mcr", "orama-108"], values.ruleset) }}><summary>{{ tr("More scoring rules") }}</summary>
     {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked, values.ruleset) }}
     {{ choice("penalties", tr("Penalties come off"), values.penalties, {
-      "raw": tr("Before the square root is taken."),
-      "match": tr("After the square root is taken, so they weigh more."),
+      "raw": {"zung-jung": tr("Before the square root is taken."), "mcr": tr("Before the places at the table are decided.")},
+      "match": {"zung-jung": tr("After the square root is taken, so they weigh more."), "mcr": tr("From the 4, 2, 1 or 0 for the place at the table.")},
     }, locked, values.ruleset) }}
     {{ hand_rules(values, locked) }}
   </details>

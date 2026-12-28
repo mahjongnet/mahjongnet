@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, seat_fields, ruleset_choice, hand_rules %}
+{% from "macros.html" import token, seat_fields, ruleset_choice, hand_rules, after_game %}
 {% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
@@ -10,7 +10,8 @@
   <h2>{{ tr("Who sits where?") }}</h2>
   {{ seat_fields(seats, known, user.username) }}
   {{ ruleset_choice(values) }}
-  <details class="more"><summary>{{ tr("More scoring rules") }}</summary>
+  {{ after_game(values, casual=true) }}
+  <details class="more"{{ only(["zung-jung", "orama-108"], values.ruleset) }}><summary>{{ tr("More scoring rules") }}</summary>
     {{ hand_rules(values) }}
   </details>
   <p class="hint">{{ tr("Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named.") }}</p>

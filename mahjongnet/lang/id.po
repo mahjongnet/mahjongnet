@@ -1130,9 +1130,6 @@ msgstr "Semua orang bisa melihatnya."
 msgid "Pick a player and a round that has started."
 msgstr "Pilih pemain dan babak yang sudah dimulai."
 
-msgid "A penalty is from 1 to 1000 points."
-msgstr "Penalti bernilai 1 sampai 1000 poin."
-
 msgid "Say what the penalty is for. Everyone can see it."
 msgstr "Jelaskan alasan penaltinya. Semua orang bisa melihatnya."
 
@@ -1934,3 +1931,490 @@ msgstr "Lebih baru"
 
 msgid "Older"
 msgstr "Lebih lama"
+
+# ---- MCR, Riichi and choosing a language
+msgid "1 han"
+msgstr "1 han"
+
+msgid "1 to 4 points"
+msgstr "1 sampai 4 poin"
+
+msgid "10,000 and 5,000"
+msgstr "10.000 dan 5.000"
+
+msgid "12 and 16 points"
+msgstr "12 dan 16 poin"
+
+msgid "15,000 and 5,000"
+msgstr "15.000 dan 5.000"
+
+msgid "2 han and more"
+msgstr "2 han atau lebih"
+
+msgid "20,000 and 10,000"
+msgstr "20.000 dan 10.000"
+
+msgid "20,000 for the first"
+msgstr "20.000 untuk yang pertama"
+
+msgid "24 to 48 points"
+msgstr "24 sampai 48 poin"
+
+msgid "30,000 and 10,000"
+msgstr "30.000 dan 10.000"
+
+msgid "6 and 8 points"
+msgstr "6 dan 8 poin"
+
+msgid "64 and 88 points"
+msgstr "64 dan 88 poin"
+
+msgid "A hand can't have {han} han and {fu} fu."
+msgstr "Tangan tidak mungkin bernilai {han} han dan {fu} fu."
+
+msgid "A hand needs at least one yaku to win. Dora aren't one."
+msgstr "Tangan perlu setidaknya satu yaku untuk menang. Dora bukan yaku."
+
+msgid "A hand needs at least {n} points to win here, without its flowers."
+msgstr "Tangan perlu setidaknya {n} poin untuk menang di sini, tanpa menghitung bunga."
+
+msgid "A later hand doesn't fit any more: {why}"
+msgstr "Tangan sesudahnya tidak cocok lagi: {why}"
+
+msgid "A penalty is from 1 to {n} points."
+msgstr "Penalti antara 1 dan {n} poin."
+
+msgid "A self-drawn win is counted by itself. Patterns that are part of another one can't be chosen beside it."
+msgstr "Menang dengan mengambil sendiri dihitung otomatis. Pola yang sudah termasuk dalam pola lain tidak bisa dipilih bersamanya."
+
+msgid "All Chows"
+msgstr "Semua Chow"
+
+msgid "All Even Pungs"
+msgstr "Semua Pung Genap"
+
+msgid "All Fives"
+msgstr "Semua Mengandung Lima"
+
+msgid "All Green"
+msgstr "Semua Hijau"
+
+msgid "All Pungs"
+msgstr "Semua Pung"
+
+msgid "All Simples"
+msgstr "Semua Ubin Tengah 2–8"
+
+msgid "All Terminals"
+msgstr "Semua Terminal"
+
+msgid "All Terminals and Honors"
+msgstr "Semua Terminal dan Kehormatan"
+
+msgid "All Types"
+msgstr "Semua Golongan"
+
+msgid "An MCR round is usually 16 hands: four with each prevalent wind."
+msgstr "Satu babak MCR biasanya 16 tangan: empat untuk setiap angin babak."
+
+msgid "Before the places at the table are decided."
+msgstr "Sebelum peringkat di meja ditentukan."
+
+msgid "Chicken Hand"
+msgstr "Tangan Ayam"
+
+msgid "Chombo by {name}"
+msgstr "Chombo oleh {name}"
+
+msgid "Chombo: the hand is played again."
+msgstr "Chombo: tangan ini dimainkan ulang."
+
+msgid "Closed Wait"
+msgstr "Menunggu Tengah"
+
+msgid "Concealed Kong"
+msgstr "Kong Tertutup"
+
+msgid "Declared riichi: {names}"
+msgstr "Menyatakan riichi: {names}"
+
+msgid "Did somebody feed the last set of a yakuman?"
+msgstr "Apakah ada yang memberi set terakhir untuk yakuman?"
+
+msgid "Double Pung"
+msgstr "Pung Ganda"
+
+msgid "Dragon Pung"
+msgstr "Pung Naga"
+
+msgid "Each takes 10 points for each of the others. Calling a win with fewer than 8 points is one, and calling one with a hand that isn't complete is two."
+msgstr "Setiap pelanggaran memberi 10 poin kepada masing-masing pemain lain. Menyatakan menang dengan kurang dari 8 poin dihitung satu, dan menyatakan menang dengan tangan yang belum lengkap dihitung dua."
+
+msgid "East can't win with {name}."
+msgstr "Timur tidak bisa menang dengan {name}."
+
+msgid "Edge Wait"
+msgstr "Menunggu Tepi"
+
+msgid "Enter the winner first who comes first in turn after the discarder. They get the riichi bets. The other winner's hand is next."
+msgstr "Masukkan dulu pemenang yang gilirannya paling dekat setelah pembuang ubin. Ia mendapat taruhan riichi. Tangan pemenang lainnya menyusul."
+
+msgid "Everyone starts with 25,000 but has to have 30,000 at the end. The first gets the 5,000 that each of the four is short of."
+msgstr "Semua mulai dengan 25.000 tetapi harus punya 30.000 di akhir. Yang pertama mendapat kekurangan 5.000 dari keempat pemain."
+
+msgid "Everyone starts with 30,000, and that's what counts as even."
+msgstr "Semua mulai dengan 30.000, dan itulah titik impasnya."
+
+msgid "Flower Tiles"
+msgstr "Ubin Bunga"
+
+msgid "Four Concealed Pungs"
+msgstr "Empat Pung Tertutup"
+
+msgid "Four Kongs"
+msgstr "Empat Set Kong"
+
+msgid "Four Pure Shifted Chows"
+msgstr "Empat Chow Bergeser Sejenis"
+
+msgid "Four Pure Shifted Pungs"
+msgstr "Empat Pung Berurutan Sejenis"
+
+msgid "From the 4, 2, 1 or 0 for the place at the table."
+msgstr "Dari 4, 2, 1, atau 0 untuk peringkat di meja."
+
+msgid "Fu"
+msgstr "Fu"
+
+msgid "Full Flush"
+msgstr "Satu Jenis Penuh"
+
+msgid "Fully Concealed Hand"
+msgstr "Tangan Tertutup Penuh"
+
+msgid "Greater Honors and Knitted Tiles"
+msgstr "Kehormatan Besar dan Ubin Rajut"
+
+msgid "Half Flush"
+msgstr "Setengah Satu Jenis"
+
+msgid "Han"
+msgstr "Han"
+
+msgid "Hand {n}: another win on the same tile"
+msgstr "Tangan {n}: menang juga dengan ubin yang sama"
+
+msgid "In Riichi, 8 is an east round and a south round, and 4 is only an east round. Hands that are repeated because East won or was tenpai come on top."
+msgstr "Dalam Riichi, 8 berarti babak timur dan babak selatan, dan 4 berarti babak timur saja. Tangan yang diulang karena Timur menang atau tenpai tidak ikut dihitung."
+
+msgid "It costs 20,000 points of the tournament score, after the uma."
+msgstr "Dikurangi 20.000 poin dari skor turnamen, setelah uma."
+
+msgid "Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats, without red fives."
+msgstr "Mahjong Jepang dengan aturan European Mahjong Association: riichi, dora, dan pengulangan, tanpa lima merah."
+
+msgid "Knitted Straight"
+msgstr "Deret Rajut"
+
+msgid "Last Tile"
+msgstr "Ubin Terakhir Sejenis"
+
+msgid "Last Tile Claim"
+msgstr "Menang dari Buangan Terakhir"
+
+msgid "Last Tile Draw"
+msgstr "Menang dari Ubin Terakhir"
+
+msgid "Leave the flowers out of it."
+msgstr "Jangan ikutkan bunga."
+
+msgid "Lesser Honors and Knitted Tiles"
+msgstr "Kehormatan Kecil dan Ubin Rajut"
+
+msgid "Little Four Winds"
+msgstr "Empat Angin Kecil"
+
+msgid "Little Three Dragons"
+msgstr "Tiga Naga Kecil"
+
+msgid "Lower Four"
+msgstr "Empat Bawah"
+
+msgid "Lower Tiles"
+msgstr "Ubin Bawah"
+
+msgid "Mahjong Competition Rules, the Chinese official rules: 81 patterns, and 8 points to win."
+msgstr "Mahjong Competition Rules, aturan resmi Tiongkok: 81 pola, dan 8 poin untuk menang."
+
+msgid "Match points for places at the table"
+msgstr "Poin pertandingan untuk peringkat di meja"
+
+msgid "Melded Hand"
+msgstr "Tangan Terbuka Penuh"
+
+msgid "Melded Kong"
+msgstr "Kong Terbuka"
+
+msgid "Melded Kong and Concealed Kong"
+msgstr "Kong Terbuka dan Kong Tertutup"
+
+msgid "Middle Tiles"
+msgstr "Ubin Tengah"
+
+msgid "Mixed Double Chow"
+msgstr "Chow Ganda Campuran"
+
+msgid "Mixed Shifted Chows"
+msgstr "Tiga Chow Bergeser Campuran"
+
+msgid "Mixed Shifted Pungs"
+msgstr "Tiga Pung Berurutan Campuran"
+
+msgid "Mixed Straight"
+msgstr "Deret Lurus Campuran"
+
+msgid "Mixed Triple Chow"
+msgstr "Tiga Chow Sama Campuran"
+
+msgid "No Honors"
+msgstr "Tanpa Kehormatan"
+
+msgid "Nobody was tenpai"
+msgstr "Tidak ada yang tenpai"
+
+msgid "Nobody: a chombo"
+msgstr "Tidak ada: chombo"
+
+msgid "Not if somebody won on the very tile that was discarded with it."
+msgstr "Tidak dihitung jika ada yang menang tepat dari ubin yang dibuang saat menyatakannya."
+
+msgid "Oka"
+msgstr "Oka"
+
+msgid "One Voided Suit"
+msgstr "Tanpa Satu Jenis"
+
+msgid "Only East can win with {name}."
+msgstr "Hanya Timur yang bisa menang dengan {name}."
+
+msgid "Only a discarded tile can be won on by more than one player."
+msgstr "Hanya ubin buangan yang bisa dimenangkan oleh lebih dari satu pemain."
+
+msgid "Only for {a} and {b} can somebody be liable."
+msgstr "Tanggung jawab hanya berlaku untuk {a} dan {b}."
+
+msgid "Open hand"
+msgstr "Tangan terbuka"
+
+msgid "Out with Replacement Tile"
+msgstr "Menang dari Ubin Pengganti"
+
+msgid "Outside Hand"
+msgstr "Tangan Luar"
+
+msgid "Points with a bonus for places at the table"
+msgstr "Poin dengan bonus untuk peringkat di meja"
+
+msgid "Prevalent Wind"
+msgstr "Angin Babak"
+
+msgid "Pung of Terminals or Honors"
+msgstr "Pung Terminal atau Kehormatan"
+
+msgid "Pure Double Chow"
+msgstr "Chow Ganda Sejenis"
+
+msgid "Pure Shifted Chows"
+msgstr "Tiga Chow Bergeser Sejenis"
+
+msgid "Pure Shifted Pungs"
+msgstr "Tiga Pung Berurutan Sejenis"
+
+msgid "Pure Straight"
+msgstr "Deret Lurus Sejenis"
+
+msgid "Pure Terminal Chows"
+msgstr "Chow Terminal Sejenis"
+
+msgid "Pure Triple Chow"
+msgstr "Tiga Chow Kembar"
+
+msgid "Quadruple Chow"
+msgstr "Empat Chow Kembar"
+
+msgid "Reversible Tiles"
+msgstr "Ubin Simetris"
+
+msgid "Robbing the Kong"
+msgstr "Merebut Kong"
+
+msgid "Seat Wind"
+msgstr "Angin Kursi"
+
+msgid "Self-Drawn"
+msgstr "Mengambil Sendiri"
+
+msgid "Seven Shifted Pairs"
+msgstr "Tujuh Pasang Berurutan"
+
+msgid "Short Straight"
+msgstr "Deret Pendek"
+
+msgid "Single Wait"
+msgstr "Menunggu Pasangan"
+
+msgid "Somebody else won on the same tile. This is their hand."
+msgstr "Ada lagi yang menang dengan ubin yang sama. Ini tangannya."
+
+msgid "Somebody else won on this tile too"
+msgstr "Ada lagi yang menang dengan ubin ini"
+
+msgid "Tenpai: {names}"
+msgstr "Tenpai: {names}"
+
+msgid "The first at a table gets 4, the second 2, the third 1. Those who tie share theirs. Total points decide between equals."
+msgstr "Yang pertama di meja mendapat 4, kedua 2, ketiga 1. Yang seri berbagi. Jika sama, total poin menentukan."
+
+msgid "The first gets 10,000 more and the second 5,000. The third loses 5,000 and the fourth 10,000."
+msgstr "Yang pertama mendapat tambahan 10.000 dan kedua 5.000. Yang ketiga kehilangan 5.000 dan keempat 10.000."
+
+msgid "The first gets 15,000 more and the second 5,000. The third loses 5,000 and the fourth 15,000. EMA tournaments have this."
+msgstr "Yang pertama mendapat tambahan 15.000 dan kedua 5.000. Yang ketiga kehilangan 5.000 dan keempat 15.000. Turnamen EMA memakai ini."
+
+msgid "The first gets 20,000 more and the second 10,000. The third loses 10,000 and the fourth 20,000."
+msgstr "Yang pertama mendapat tambahan 20.000 dan kedua 10.000. Yang ketiga kehilangan 10.000 dan keempat 20.000."
+
+msgid "The first gets 30,000 more and the second 10,000. The third loses 10,000 and the fourth 30,000."
+msgstr "Yang pertama mendapat tambahan 30.000 dan kedua 10.000. Yang ketiga kehilangan 10.000 dan keempat 30.000."
+
+msgid "The hand before says that somebody else won on the same tile. Enter their hand, or correct that one."
+msgstr "Menurut tangan sebelumnya, ada lagi yang menang dengan ubin yang sama. Masukkan tangannya, atau perbaiki tangan sebelumnya."
+
+msgid "The hand is played again, and riichi bets are given back."
+msgstr "Tangan ini dimainkan ulang, dan taruhan riichi dikembalikan."
+
+msgid "The next hand was won on the same tile."
+msgstr "Tangan berikutnya menang dengan ubin yang sama."
+
+msgid "The others get what a self-drawn mangan would have cost them."
+msgstr "Pemain lain mendapat sebesar yang harus mereka bayar untuk mangan yang diambil sendiri."
+
+msgid "Thirteen Orphans"
+msgstr "Tiga Belas Yatim"
+
+msgid "Three Concealed Pungs"
+msgstr "Tiga Pung Tertutup"
+
+msgid "Three Kongs"
+msgstr "Tiga Set Kong"
+
+msgid "Three-Suited Terminal Chows"
+msgstr "Chow Terminal Tiga Jenis"
+
+msgid "Tile Hog"
+msgstr "Empat Ubin Sama tanpa Kong"
+
+msgid "Triple Pung"
+msgstr "Tiga Pung Sama"
+
+msgid "Two Concealed Kongs"
+msgstr "Dua Kong Tertutup"
+
+msgid "Two Concealed Pungs"
+msgstr "Dua Pung Tertutup"
+
+msgid "Two Dragon Pungs"
+msgstr "Dua Pung Naga"
+
+msgid "Two Melded Kongs"
+msgstr "Dua Kong Terbuka"
+
+msgid "Two Terminal Chows"
+msgstr "Dua Chow Terminal"
+
+msgid "Type han and fu"
+msgstr "Ketik han dan fu"
+
+msgid "Uma"
+msgstr "Uma"
+
+msgid "Uma and oka are added when you end the game, if the same four have played all of it."
+msgstr "Uma dan oka ditambahkan saat Anda mengakhiri permainan, jika empat pemain yang sama bermain dari awal sampai akhir."
+
+msgid "Upper Four"
+msgstr "Empat Atas"
+
+msgid "Upper Tiles"
+msgstr "Ubin Atas"
+
+msgid "When several players win on a tile, enter them in turn order after whoever discarded it."
+msgstr "Jika beberapa pemain menang dengan satu ubin, masukkan mereka menurut urutan giliran setelah pembuangnya."
+
+msgid "Where there are two numbers, the second is for an open hand. Riichi, and drawing the tile with a concealed hand, are counted by themselves."
+msgstr "Jika ada dua angka, yang kedua untuk tangan terbuka. Riichi, dan mengambil sendiri dengan tangan tertutup, dihitung otomatis."
+
+msgid "Who had declared riichi?"
+msgstr "Siapa yang menyatakan riichi?"
+
+msgid "Who was tenpai?"
+msgstr "Siapa yang tenpai?"
+
+msgid "Whoever declared riichi can't have open sets."
+msgstr "Yang menyatakan riichi tidak boleh punya set terbuka."
+
+msgid "Whoever discarded the third set of dragons or the fourth set of winds, when the others were already open, is liable. They pay for a self-drawn win alone, and share the payment with anyone else who discards the winning tile."
+msgstr "Yang membuang ubin untuk set naga ketiga atau set angin keempat, saat set lainnya sudah terbuka, ikut menanggung. Ia membayar sendirian jika pemenang mengambil sendiri, dan berbagi pembayaran dengan pemain lain yang membuang ubin kemenangan."
+
+msgid "Whose chombo was it?"
+msgstr "Siapa yang melakukan chombo?"
+
+msgid "With uma, oka and the riichi bets that were left. Uma: {uma}. Oka: {oka}."
+msgstr "Termasuk uma, oka, dan taruhan riichi yang tersisa. Uma: {uma}. Oka: {oka}."
+
+msgid "Yakuhai: dragons"
+msgstr "Yakuhai: naga"
+
+msgid "Yakuhai: round wind"
+msgstr "Yakuhai: angin babak"
+
+msgid "Yakuhai: seat wind"
+msgstr "Yakuhai: angin kursi"
+
+msgid "Yakuman"
+msgstr "Yakuman"
+
+msgid "{han} han, {fu} fu"
+msgstr "{han} han, {fu} fu"
+
+msgid "{han} han, {fu} fu: {n}"
+msgstr "{han} han, {fu} fu: {n}"
+
+msgid "{name} doesn't go with how this hand was won."
+msgstr "{name} tidak cocok dengan cara tangan ini menang."
+
+msgid "{name} is liable"
+msgstr "{name} ikut menanggung"
+
+msgid "{name} needs a winner who declared riichi."
+msgstr "{name} perlu pemenang yang menyatakan riichi."
+
+msgid "{n} counter"
+msgstr "{n} honba"
+
+msgid "{n} counters"
+msgstr "{n} honba"
+
+msgid "{n} riichi bet on the table"
+msgstr "{n} taruhan riichi di meja"
+
+msgid "{n} riichi bets on the table"
+msgstr "{n} taruhan riichi di meja"
+
+msgid "{wind} round, hand {n}"
+msgstr "Babak {wind}, tangan {n}"
+
+msgid "Would you rather read this in English?"
+msgstr "Mau membaca ini dalam Bahasa Indonesia?"
+
+msgid "Yes, in English"
+msgstr "Ya, Bahasa Indonesia"

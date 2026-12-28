@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from .config import settings
 from .db import Base
+from .scoring import deals
 
 
 def utcnow() -> datetime:
@@ -281,7 +282,17 @@ class GameTable(Base):
 
     @property
     def done(self) -> bool:
-        return self.done_at is not None or len(self.hands) >= self.round.tournament.hands
+        return self.done_at is not None or self.played >= self.round.tournament.hands
+
+    @property
+    def states(self) -> list[dict]:
+        """See scoring/deals.py."""
+        return deals.states(self.round.tournament.ruleset, [h.result for h in self.hands])
+
+    @property
+    def played(self) -> int:
+        """How many hands count towards the round's. In Riichi, those that are repeated don't."""
+        return self.states[-1]["deals"]
 
     @property
     def path(self) -> str:
@@ -386,6 +397,10 @@ class CasualGame(Base):
     @property
     def removed(self) -> list[CasualHand]:
         return [h for h in self.all_hands if h.removed]
+
+    @property
+    def states(self) -> list[dict]:
+        return deals.states(self.ruleset, [h.result for h in self.hands])
 
     @property
     def seated(self) -> list[CasualPlayer]:

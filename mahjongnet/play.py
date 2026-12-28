@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 import re
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import select, update
@@ -14,11 +14,12 @@ from sqlalchemy.orm import Session
 from .accounts import clean_line
 from .errors import ScoreError, ServiceError
 from .lang import tr
-from .models import CasualGame, Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
-from .scoring import orama, tiles, zung_jung
+from .models import CasualGame, CasualHand, Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
+from .scoring import mcr, orama, riichi, tiles, zung_jung
 from .tournaments import check_not_finished
 
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
+MOST_HANDS = 200                                                     # at one table, with those that are repeated
 MOST_FLAGS = 10                                                      # open at one table
 
 
@@ -119,7 +120,7 @@ def release(db: Session, table: GameTable, who: Who) -> None:
 
 
 def read(t: Tournament | CasualGame, data: Mapping) -> dict:
-    return orama.read(data) if t.ruleset == "orama-108" else _read(data)
+    return READ[t.ruleset](data)
 
 
 def _read(data: Mapping) -> dict:
@@ -160,12 +161,19 @@ def _read(data: Mapping) -> dict:
     raise wrong
 
 
-def score(t: Tournament | CasualGame, result: dict, number: int) -> tuple[int, list[int]]:
-    """What a table's hand is worth, and what each seat gains or loses. The first hand's number is 0.
+READ = {"zung-jung": _read, "orama-108": orama.read, "mcr": mcr.read, "riichi": riichi.read}
+
+
+def score(t: Tournament | CasualGame, result: dict, state: Mapping) -> tuple[int, list[int]]:
+    """What a table's hand is worth, and what each seat gains or loses. `state`: from scoring/deals.py.
 
     If the result has tiles, their patterns are put into it."""
-    if t.ruleset == "orama-108":
-        return orama.score(result, orama.Options(**t.scoring), number)
+    number = state["deals"]
+    if t.ruleset == "riichi":
+        return riichi.score(result, riichi.Options(**t.scoring), state)
+    if t.ruleset in ("orama-108", "mcr"):
+        rules = orama if t.ruleset == "orama-108" else mcr
+        return rules.score(result, rules.Options(**t.scoring), number)
     options = zung_jung.Options(**t.scoring)
     if result["winner"] is None:
         return 0, list(zung_jung.settle(zung_jung.Draw(), options))
@@ -195,13 +203,13 @@ def add(db: Session, table: GameTable, who: Who, client_id: str, data: Mapping) 
         db.rollback()
         return known                                                 # it was sent before, but the phone didn't hear back
     _check(table, who)
-    number, t = len(table.hands), table.round.tournament
-    if number >= t.hands:
+    state, t = table.states[-1], table.round.tournament
+    if state["deals"] >= t.hands or len(table.hands) >= MOST_HANDS:
         raise ServiceError(tr("All {n} hands have been played at this table.", n=t.hands))
     if table.done_at:
         raise ServiceError(tr("This table has finished. Open it again to add a hand."))
     result = read(t, data)
-    value, changes = score(t, result, number)
+    value, changes = score(t, result, state)
     hand = Hand(client_id=client_id, result=result, value=value, changes=changes, created_by=who.label)
     table.all_hands.append(hand)
     _add_up(table)
@@ -222,9 +230,22 @@ def _as_kept(hand: Hand) -> dict:
     return {"result": hand.result, "value": hand.value, "changes": hand.changes}
 
 
-def _change(table: GameTable, hand: Hand, who: Who, result: dict, number: int) -> None:
+def rescore(ruleset: str, hands: Sequence[Hand] | Sequence[CasualHand], states: Sequence[Mapping], change: Callable) -> None:
+    """After a hand was corrected or removed, those that follow may have other winds, or other counters and bets on the table.
+    `change` is called for each of them, with its state."""
+    for hand, state in zip(hands, states):
+        if ruleset == "riichi" or "tiles" in hand.result:
+            try:
+                change(hand, state)
+            except riichi.OrderError as e:
+                raise ScoreError(tr("A later hand doesn't fit any more: {why}", why=e.message)) from None
+            except ScoreError:
+                pass                                                 # such as a blessing. Somebody has to look at it
+
+
+def _change(table: GameTable, hand: Hand, who: Who, result: dict, state: Mapping) -> None:
     before = _as_kept(hand)
-    value, changes = score(table.round.tournament, result, number)
+    value, changes = score(table.round.tournament, result, state)
     after = {"result": result, "value": value, "changes": changes}
     if after != before:
         hand.result, hand.value, hand.changes = result, value, changes
@@ -232,11 +253,16 @@ def _change(table: GameTable, hand: Hand, who: Who, result: dict, number: int) -
         hand.history.append(HandChange(who=who.label, before=before, after=after))
 
 
+def _rescore(table: GameTable, who: Who, start: int) -> None:
+    rescore(table.round.tournament.ruleset, table.hands[start:], table.states[start:], lambda hand, state: _change(table, hand, who, dict(hand.result), state))
+
+
 def correct(db: Session, table: GameTable, who: Who, hand_id: int, revision: int, data: Mapping) -> Hand:
     _lock(db, table)
     _check(table, who)
     hand, number = _hand(table, hand_id, revision)
-    _change(table, hand, who, read(table.round.tournament, data), number)
+    _change(table, hand, who, read(table.round.tournament, data), table.states[number])
+    _rescore(table, who, number + 1)
     _add_up(table)
     db.commit()
     return hand
@@ -250,12 +276,7 @@ def remove(db: Session, table: GameTable, who: Who, hand_id: int, revision: int)
     hand.removed = True
     hand.revision += 1
     hand.history.append(HandChange(who=who.label, before=_as_kept(hand), after=None))
-    for n, later in enumerate(table.hands[number:], number):         # their winds were wrong, which matters if they have tiles
-        if "tiles" in later.result:
-            try:
-                _change(table, later, who, dict(later.result), n)
-            except ScoreError:
-                pass                                                 # such as a blessing. Somebody has to look at it
+    _rescore(table, who, number)
     _add_up(table)
     db.commit()
 
@@ -293,14 +314,19 @@ def resolve(db: Session, table: GameTable, who: Who, flag_id: int) -> None:
     db.commit()
 
 
+def most_penalty(t: Tournament) -> int:
+    return 100_000 if t.ruleset == "riichi" else 1000
+
+
 def penalize(db: Session, t: Tournament, who: str, round_number: int, entry_id: int, points: str, off: str, reason: str) -> None:
     check_not_finished(t)
     r = next((r for r in t.started if r.number == round_number), None)
     entry = next((e for e in t.entries if e.id == entry_id), None)
     if r is None or entry is None or off not in ("raw", "match"):
         raise ServiceError(tr("Pick a player and a round that has started."))
-    if not re.fullmatch(r"[0-9]{1,4}", points.strip()) or not 1 <= int(points) <= 1000:
-        raise ServiceError(tr("A penalty is from 1 to 1000 points."))
+    most = most_penalty(t)
+    if not re.fullmatch(r"[0-9]{1,6}", points.strip()) or not 1 <= int(points) <= most:
+        raise ServiceError(tr("A penalty is from 1 to {n} points.", n=most))
     reason = clean_line(reason, 200)
     if not reason:
         raise ServiceError(tr("Say what the penalty is for. Everyone can see it."))

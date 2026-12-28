@@ -18,10 +18,10 @@ from .accounts import clean_line, clean_text
 from .errors import ServiceError
 from .lang import later, tr
 from .models import Club, Entry, GameTable, Round, Seat, Tournament, User, utcnow
-from .scoring import orama, standings, zung_jung
+from .scoring import mcr, orama, riichi, standings, zung_jung
 
-RULESETS = {"zung-jung": "Zung Jung", "orama-108": "ORAMA 108"}
-RULES = {"zung-jung": zung_jung, "orama-108": orama}
+RULESETS = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
+RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama}
 KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
 SEATINGS = {"random": later("Random"), "score": later("By score")}
 
@@ -32,20 +32,31 @@ CHOICES = {
                "anyone": later("Anyone can sign up")},
     "seating": SEATINGS,
     "score_entry": {"table": later("One player at each table"), "officials": later("Only referees and organizers")},
-    "ranking": {"square-root": later("Square-root match points"), "raw": later("Raw points")},
+    "ranking": {"square-root": later("Square-root match points"), "table-points": later("Match points for places at the table"),
+                "uma": later("Points with a bonus for places at the table"), "raw": later("Raw points")},
     "ties": {"raw-total": later("Total raw points, then a shared rank"), "wins": later("Hands won, then the fewest winning tiles discarded"),
              "shared": later("A shared rank straight away")},
     "penalties": {"raw": later("Raw points"), "match": later("Match points")},
     "minimum": {"0": later("None"), "5": later("5 points")},
+    "uma": {"15-5": later("15,000 and 5,000"), "10-5": later("10,000 and 5,000"), "20-10": later("20,000 and 10,000"),
+            "30-10": later("30,000 and 10,000"), "none": later("None")},
+    "oka": {"none": later("None"), "20": later("20,000 for the first")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
 # Which of them each ruleset has, its default first. Where there's only one, it isn't shown.
 OFFERED = {
     "zung-jung": {"ranking": ("square-root", "raw"), "ties": ("raw-total", "shared"), "penalties": ("raw", "match"), "minimum": ("0", "5"),
-                  "listed_limit": ("full", "capped")},
-    "orama-108": {"ranking": ("raw",), "ties": ("wins", "shared"), "penalties": ("raw",), "minimum": ("0", "5"), "listed_limit": ()},
+                  "listed_limit": ("full", "capped"), "uma": (), "oka": ()},
+    "mcr": {"ranking": ("table-points", "raw"), "ties": ("raw-total", "shared"), "penalties": ("raw", "match"), "minimum": (), "listed_limit": (),
+            "uma": (), "oka": ()},
+    "riichi": {"ranking": ("uma",), "ties": ("shared",), "penalties": ("match",), "minimum": (), "listed_limit": (),
+               "uma": tuple(riichi.UMA), "oka": tuple(riichi.OKA)},
+    "orama-108": {"ranking": ("raw",), "ties": ("wins", "shared"), "penalties": ("raw",), "minimum": ("0", "5"), "listed_limit": (),
+                  "uma": (), "oka": ()},
 }
 NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400)}
+USUAL = {"zung-jung": {"hands": "8", "minutes": "60"}, "mcr": {"hands": "16", "minutes": "120"}, "riichi": {"hands": "8", "minutes": "90"},
+         "orama-108": {"hands": "8", "minutes": ""}}                 # what a form starts with when a ruleset is chosen
 OPTIONAL = ("minutes", "places")
 DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
 MOST_PLAYERS = 400
@@ -63,8 +74,8 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
     return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
-            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "listed_limit": DEFAULTS["listed_limit"], "seating": t.seating, "score_entry": t.score_entry,
-            **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items()}}
+            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "seating": t.seating, "score_entry": t.score_entry,
+            **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
 
 def new_values(club: Club) -> dict[str, str]:
@@ -86,10 +97,14 @@ def read_choices(values: Mapping[str, str]) -> dict[str, str]:
     return _offered(chosen)
 
 
-def scoring_of(chosen: Mapping[str, str]) -> dict:
+def scoring_of(chosen: Mapping[str, str], casual: bool = False) -> dict:
     """The ruleset's options."""
-    return asdict(orama.Options(int(chosen["minimum"])) if chosen["ruleset"] == "orama-108"
-                  else zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"]))
+    return asdict({
+        "zung-jung": lambda: zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"]),
+        "mcr": mcr.Options,
+        "riichi": lambda: riichi.Options("mangan" if casual else "score", chosen["uma"], chosen["oka"]),
+        "orama-108": lambda: orama.Options(int(chosen["minimum"])),
+    }[chosen["ruleset"]]())
 
 
 def _read(values: Mapping[str, str]) -> dict:
@@ -313,6 +328,12 @@ def _seating(r: Round) -> seating.Seating:
     return seating.Seating([tuple(seat.entry_id for seat in table) for table in r.tables], [seat.entry_id for seat in r.sitting_out])
 
 
+def _chombos(table: GameTable) -> list[int]:
+    """Whoever made one, as often as they did."""
+    seats = {seat.seat: seat.entry_id for seat in table.seats}
+    return [seats[hand.result["chombo"]] for hand in table.hands if "chombo" in hand.result]
+
+
 def _wins(t: Tournament) -> dict[int, tuple[int, int]]:
     """How many hands each entry won, and how many others won on their tiles."""
     won, given = Counter(), Counter()
@@ -327,16 +348,26 @@ def _wins(t: Tournament) -> dict[int, tuple[int, int]]:
     return {entry: (won[entry], given[entry]) for entry in {*won, *given}}
 
 
+def _scores(table: GameTable) -> dict[int, int]:
+    """What each entry at a table has. Once it's over, the riichi bets that nobody won go to whoever is first."""
+    points = {seat.entry_id: seat.points for seat in table.seats if seat.points is not None}
+    return riichi.collect(points, table.states[-1]) if points and table.round.tournament.ruleset == "riichi" and (table.done or table.round.closed_at) else points
+
+
 def leaderboard(t: Tournament) -> list[standings.Standing]:
     """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional."""
     entries = {e.id: e for e in t.entries if e.kind not in ("substitute", "waiting")}
-    scores = [{entries[seat.entry_id]: seat.points for seat in r.seats if seat.points is not None and seat.entry_id in entries}
-              for r in t.started]
+    tables = [[{entries.get(n, n): points for n, points in _scores(table).items()} for table in r.game_tables] for r in t.started]
+    scores = [{e: n for table in at for e, n in table.items() if isinstance(e, Entry)} for at in tables]
     penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(t.started) for p in r.penalties
                  if not p.removed_by and p.entry_id in entries]
+    if t.ruleset == "riichi":
+        penalties += [standings.Penalty(entries[n], at, riichi.CHOMBO, "match") for at, r in enumerate(t.started) for table in r.game_tables
+                      for n in _chombos(table) if n in entries]
     options = standings.Options(**t.ranking)
     wins = {entries[n]: counts for n, counts in _wins(t).items() if n in entries} if options.ties == "wins" else None
-    return standings.standings(entries.values(), scores, penalties, options, wins)
+    return standings.standings(entries.values(), scores, penalties, options, wins, tables,
+                               riichi.Options(**t.scoring).bonus if t.ruleset == "riichi" else (0, 0, 0, 0))
 
 
 def check_not_finished(t: Tournament) -> None:

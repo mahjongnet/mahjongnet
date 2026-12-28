@@ -7,13 +7,13 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 
 - run a closed server, where clubs invite people and admins decide who can start a club, or one that's open to everyone
 - start a club, and choose its organizers and referees
-- create a tournament with Zung Jung or ORAMA 108 rules, and choose how it's ranked
+- create a tournament with Zung Jung, MCR, Riichi or ORAMA 108 rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
 - make another tournament like an earlier one, with the same rules and players
 - draw tables at random or by score, change seats, and start each round
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
 - enter hands by their patterns or total, even while the phone has no connection. Or by their tiles, which can be
-  read from a photo; ORAMA 108's jokers and flowers have to be added by hand
+  read from a photo; flowers, dora and jokers have to be added by hand
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
 - open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who
@@ -78,15 +78,17 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 |---|---|
 | `mahjongnet/scoring/zung_jung.py` | The 44 patterns, what a hand is worth, and who pays |
 | `mahjongnet/scoring/orama.py` | The same for ORAMA 108: 35 patterns, kongs and fouls |
+| `mahjongnet/scoring/mcr.py`, `riichi.py` | MCR, and Riichi with its repeats, counters, riichi bets, uma and oka |
+| `mahjongnet/scoring/deals.py` | Whose deal it is, and what's on the table before each hand |
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
 | `mahjongnet/seating.py` | Drawing the tables |
 | `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py`, `invites.py` | What people can do, and who may do it |
-| `mahjongnet/scoring/tiles.py`, `orama_tiles.py`, `static/tiles.js`, `orama_tiles.js` | Finding the patterns of a hand from its tiles, on the server and the phone |
+| `mahjongnet/scoring/*tiles.py`, `static/*tiles.js` | Finding the patterns of a hand from its tiles, on the server and the phone |
 | `mahjongnet/static/vision.js`, `vision.bin` | Reading tiles in a photo, on the phone. See `tools/vision` |
 | `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
 | `mahjongnet/casual.py` | Casual play: one table, whose players can change |
 | `mahjongnet/watching.py` | What's being played now, and the log of finished games. Both are public |
-| `mahjongnet/static/zung_jung.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
+| `mahjongnet/static/zung_jung.js`, `mcr.js`, `riichi.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/ap/` | What other servers see |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |
@@ -94,7 +96,8 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 The rules are [Zung Jung 3.3](https://zj-mahjong.info/zj33_rules_eng.html) by Alan Kwan. Ranking by square roots follows
 the [Zung Jung Movement's tournament rules](https://zungjungmovement.org/tournament-rules/). ORAMA 108
 is PB ORAMA's "Peraturan Poin 108", championship version 2026, as summed up by
-[Mahyong.club](https://mahyong.club/wiki/Orama_108) and [majiang.id](https://majiang.id/aturan/olahraga-orama/). This project isn't connected to any of them.
+[Mahyong.club](https://mahyong.club/wiki/Orama_108) and [majiang.id](https://majiang.id/aturan/olahraga-orama/). MCR follows the [rulebook of 2006](https://mahjong.dk/hubfs/Mahjong%20documents/MCR/MCR_Rulebook_2006.pdf), and Riichi the
+[rules of the European Mahjong Association, 2025](https://mahjong.dk/hubfs/Mahjong%20documents/Riichi/Riichi_Rulebook_2025_v1.1.pdf). This project isn't connected to any of them.
 
 ## License
 

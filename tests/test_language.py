@@ -7,7 +7,7 @@ import pytest
 import mahjongnet
 from mahjongnet import lang
 from mahjongnet.cli import main
-from mahjongnet.scoring import orama, zung_jung as zj
+from mahjongnet.scoring import mcr, orama, zung_jung as zj
 
 OTHERS = [code for code in lang.catalogs() if code != "en"]
 
@@ -18,7 +18,7 @@ QUOTED = r"""("(?:[^"\\\\]|\\\\.)*")"""
 
 def wanted():
     """Every text that's shown to people, in the code and the templates."""
-    found = {p.name for rules in (zj, orama) for p in rules.PATTERNS.values()}
+    found = {p.name for rules in (zj, orama, mcr) for p in rules.PATTERNS.values()}
     for path in HERE.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             name = getattr(getattr(node, "func", None), "id", "") if isinstance(node, ast.Call) else ""
@@ -56,6 +56,7 @@ def test_patterns_have_names_of_their_own(code):
     with lang.using(code):
         assert len({lang.tr(p.name) for p in zj.PATTERNS.values()}) == 44
         assert len({lang.tr(p.name) for p in orama.PATTERNS.values()}) == 35
+        assert len({lang.tr(p.name) for p in mcr.PATTERNS.values()}) == 82
 
 
 def test_words():

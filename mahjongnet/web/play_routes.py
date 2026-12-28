@@ -98,7 +98,7 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
     """What static/score.js needs."""
     rules = tournaments.RULES[t.ruleset]
     return {
-        "path": path, "most": most, "players": names, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
+        "path": path, "ruleset": t.ruleset, "most": most, "players": names, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
         "names": {key: tr(p.name) for key, p in rules.PATTERNS.items()},
         "texts": {
             "hand": tr("Hand {n}"), "correcting": tr("Correct hand {n}"), "value": tr("Hand value: {n}"),
@@ -111,7 +111,11 @@ def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str
             "looking": tr("Looking for the tiles…"), "read": tr("Tiles found: {n}. Check them against the photo before you save."),
             "unsure": tr("The marked ones are the least certain."), "unread": tr("Couldn't be read or didn't fit: {n}."),
             "nothing": tr("No tiles were found. Try again from closer, with more light."), "photo": tr("This photo couldn't be opened."),
-            "chicken": tr("No patterns: a chicken hand."), "kong": tr("{name} needs a kong.", name=tr("Win on Kong")),
+            "chicken": tr("No patterns: a chicken hand."), "kong": tr("{name} needs a kong.", name=tr(rules.PATTERNS[{"mcr": "replacement-tile", "riichi": "after-a-quad"}.get(t.ruleset, "win-on-kong")].name)) if t.ruleset != "orama-108" else "",
+            "han": tr("{han} han, {fu} fu: {n}"), "yaku": tr("A hand needs at least one yaku to win. Dora aren't one."),
+            "openRiichi": tr("Whoever declared riichi can't have open sets."), "clash": tr("{a} and {b} can't be counted together."),
+            "chombo": tr("Chombo: the hand is played again."), "again": tr("Hand {n}: another win on the same tile"),
+            "fu": tr("A hand can't have {han} han and {fu} fu."),
             "offline": tr("Correcting a hand needs a connection. Try again in a moment."),
         },
     }
@@ -191,7 +195,7 @@ def remove_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = D
 
 @router.get("/tournament/{tid}/penalties")
 def penalties_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
-    return render(request, "penalties.html", user, t=t, role=clubs.role(t.club, user))
+    return render(request, "penalties.html", user, t=t, most=play.most_penalty(t), role=clubs.role(t.club, user))
 
 
 @router.post("/tournament/{tid}/penalties", dependencies=FORM)

@@ -3,8 +3,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("score"), source = document.getElementById("score-data");
   if (!form) return;
-  const {path, most, players, seats, rules, winds, names, texts} = JSON.parse(source.textContent);
-  const orama = typeof Orama !== "undefined", Rules = orama ? Orama : ZungJung;                     // the page only loads its own ruleset
+  const {path, ruleset, most, players, seats, rules, winds, names, texts} = JSON.parse(source.textContent);
+  const orama = ruleset === "orama-108", mcr = ruleset === "mcr", riichi = ruleset === "riichi";
+  const Rules = orama ? Orama : mcr ? Mcr : riichi ? Riichi : ZungJung;                               // the page only loads its own
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
   const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
@@ -25,11 +26,15 @@ document.addEventListener("DOMContentLoaded", () => {
     try { queue.length ? localStorage.setItem(KEY, JSON.stringify(queue)) : localStorage.removeItem(KEY); } catch { /* as above */ }
   }
   const done = () => Number($("state").dataset.hands);
+  /* What the next hand starts with: see scoring/deals.py. */
+  const after = (state, result) => riichi ? Riichi.after(state, result) : {deals: state.deals + 1};
+  const atServer = () => JSON.parse($("state").dataset.state);
+  const stateNow = () => editing ? editing.state : queue.reduce((state, item) => after(state, item.body), atServer());
   const canScore = () => Boolean($("state").dataset.can);
 
   function showQueue() {
     for (const button of document.querySelectorAll("[data-when-sent]")) button.disabled = queue.length > 0;
-    for (const el of document.querySelectorAll("[data-next-wind]")) el.textContent = winds[(Number(el.dataset.nextWind) - done() % 4 + 4) % 4];
+    for (const el of document.querySelectorAll("[data-next-wind]")) el.textContent = winds[(Number(el.dataset.nextWind) - atServer().deals % 4 + 4) % 4];
     $("pending").replaceChildren(...queue.map((item, i) => {
       const el = $("pending-item").content.firstElementChild.cloneNode(true), n = done() + i + 1;
       el.firstElementChild.textContent = item.refused ? say(texts.refused, {n, why: item.refused}) : say(texts.waiting, {n});
@@ -63,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (response.ok) {
           queue.splice(queue.indexOf(item), 1);
           $("state").dataset.hands = done() + 1;                     // in case the connection goes before the page is updated
+          $("state").dataset.state = JSON.stringify(after(atServer(), item.body));
         }
         else item.refused = String(await why(response));
         keep();
@@ -83,21 +89,35 @@ document.addEventListener("DOMContentLoaded", () => {
   /* Kongs and fouls, for each seat. */
   function extras() {
     if (!step("extras")) return {};
-    const count = what => [0, 1, 2, 3].map(seat => Number(form.querySelector(`[data-extra="${what}"][data-seat="${seat}"]`).value));
+    const count = what => [0, 1, 2, 3].map(seat => Number(form.querySelector(`[data-extra="${what}"][data-seat="${seat}"]`)?.value || 0));
     const closed = count("closed"), open = count("open"), fouls = count("fouls"), found = {};
-    if (checked("mode") === "tiles" && /^\d$/.test(checked("winner"))) [closed[checked("winner")], open[checked("winner")]] = OramaTiles.kongs(tiles);
+    if (orama && checked("mode") === "tiles" && /^\d$/.test(checked("winner"))) [closed[checked("winner")], open[checked("winner")]] = OramaTiles.kongs(tiles);
     if (closed.some(Boolean) || open.some(Boolean)) found.kongs = closed.map((n, seat) => [n, open[seat]]);
     if (fouls.some(Boolean)) found.fouls = fouls;
     return found;
   }
-  const lucky = () => Object.keys(chosen()).filter(key => rules.patterns[key].lucky);
+  /* What tiles don't show. Those that count several times are in it as often. */
+  const lucky = () => Object.entries(chosen()).filter(([key]) => rules.patterns[key].lucky).flatMap(([key, n]) => Array(n).fill(key));
+  const boxes = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(box => Number(box.value));
+  /* Who had declared riichi. If several win, that's asked with the first. */
+  const declared = () => stateNow().same?.riichi || boxes("riichi");
   /* The patterns of the tiles, or null. */
-  function patternsOfTiles() {
+  const patternsOfTiles = () => ofTiles()?.patterns || null;
+  function ofTiles() {
     if (Tiles.left(tiles)) return null;
-    const number = editing ? editing.number : done() + queue.length, wind = (Number(checked("winner")) - number % 4 + 4) % 4, self = checked("how") === "self";
-    if (!orama) return Tiles.patterns(rules, tiles, wind, self, lucky());
-    const asked = JSON.stringify([tiles, wind, number, self]);       // it's asked several times, and jokers take a while
-    if (asked !== before) [before, answer] = [asked, OramaTiles.patterns(rules, tiles, wind, Math.floor(number / 4) % 4, self)];
+    const {deals} = stateNow(), winner = Number(checked("winner")), wind = (winner - deals % 4 + 4) % 4, table = Math.floor(deals / 4) % 4, self = checked("how") === "self";
+    const luck = lucky(), has = riichi && declared().includes(winner);
+    const asked = JSON.stringify([tiles, wind, table, self, luck, has]);                                // it's asked several times, and some take a while
+    if (asked !== before) {
+      const once = luck.filter(key => key !== "dora" && key !== "flower"), more = luck.length - once.length;
+      before = asked;
+      if (riichi) answer = RiichiTiles.patterns(rules, tiles, wind, table, self, has, once, more);
+      else {
+        const patterns = orama ? OramaTiles.patterns(rules, tiles, wind, table, self) : mcr ? McrTiles.patterns(rules, tiles, wind, table, self, once, more)
+          : Tiles.patterns(rules, tiles, wind, self, luck);
+        answer = patterns && {patterns};
+      }
+    }
     return answer;
   }
   let before = "", answer = null;
@@ -110,14 +130,32 @@ document.addEventListener("DOMContentLoaded", () => {
   function result() {
     const winner = checked("winner"), how = checked("how"), responsible = checked("responsible");
     if (winner === undefined) return null;
-    if (winner === "none") return {winner: null, ...extras()};
+    if (winner === "chombo") return checked("chombo") === undefined ? null : {winner: null, chombo: Number(checked("chombo"))};
+    if (winner === "none") return {winner: null, ...extras(), ...(riichi && {riichi: boxes("riichi"), tenpai: [...new Set([...boxes("tenpai"), ...boxes("riichi")])]})};
     if (how === undefined) return null;
     const found = {winner: Number(winner), discarder: how === "self" ? null : Number(how),
                    responsible: how === "self" || !step("responsible") ? "discarder" : /^\d$/.test(responsible) ? Number(responsible) : responsible, ...extras()};
+    if (riichi) {
+      const liable = step("liable").hidden ? "none" : checked("liable");
+      Object.assign(found, {riichi: declared()}, form.more.checked && {more: true}, liable !== "none" && {liable: Number(liable)});
+    }
     if (checked("mode") === "tiles") return patternsOfTiles() && {...found, tiles, lucky: lucky()};
-    if (checked("mode") === "patterns") return {...found, patterns: chosen()};
+    if (checked("mode") === "patterns") return {...found, patterns: chosen(), ...(riichi && {fu: Number(form.fu.value)})};
+    if (riichi) return form.han.value ? {...found, han: Number(form.han.value), fu: Number(form.fu.value)} : null;
     return form.points.value ? {...found, points: Number(form.points.value)} : null;
   }
+
+  /* A Riichi hand with its han and fu, and why it can't win if it can't. */
+  function valued(now) {
+    const self = now.discarder === null, at = now.tiles ? ofTiles() : null;
+    if (now.han) return {...now, why: Riichi.possible(now.han, now.fu, self) ? "" : say(texts.fu, now)};
+    const all = at ? at.patterns : Riichi.complete(rules, now.patterns, self, declared().includes(now.winner));
+    const each = at ? all : {...now.patterns, ...all}, clash = (a, b) => rules.patterns[a].clashes.includes(b), keys = Object.keys(each);
+    const [a, b] = keys.flatMap(x => keys.filter(y => x < y && clash(x, y)).map(y => [x, y]))[0] || [];
+    return {...now, han: Riichi.hanOf(rules, all), fu: at ? at.fu : Riichi.fuOf(all, self, now.fu), all,
+            why: a ? say(texts.clash, {a: names[a], b: names[b]}) : Riichi.wins(all) ? "" : texts.yaku};
+  }
+  const limitName = (han, fu) => ({2000: "Mangan", 3000: "Haneman", 4000: "Baiman", 6000: "Sanbaiman", 8000: "Yakuman"})[Riichi.base(han, fu)];
 
   // ---- the tile picker
 
@@ -170,17 +208,18 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const button of form.querySelectorAll("[data-flower]")) button.setAttribute("aria-pressed", tiles.flowers.includes(button.dataset.flower));
     for (const button of form.querySelectorAll(".palette button")) button.disabled = !fitsIn(button.dataset.tile);
     $("lowest").hidden = checked("add") !== "sequence";
-    $("winning").hidden = !full || orama;                            // which tile won matters to Zung Jung only
+    $("winning").hidden = !full || orama;                            // which tile won doesn't matter there
     if (full && !orama) $("winning").lastElementChild.replaceChildren(...kinds.map(tile => {
       const button = tileButton([tile], tile === tiles.win ? "win" : "", () => { tiles.win = tile; });
       button.setAttribute("aria-pressed", tile === tiles.win);
       return button;
     }));
     $("found").hidden = !found;
-    const each = orama && found && Rules.pointsOf(rules, found);
+    const each = (orama || riichi) && found && Rules.pointsOf(rules, found);
     if (found) $("found").replaceChildren(...Object.entries(found).map(([key, n]) => {
       const item = document.createElement("li");
-      item.textContent = `${names[key]} · ${each ? each[key] : rules.patterns[key].points * n}`;
+      const points = each ? each[key] : rules.patterns[key].points * n;
+      item.textContent = !points || riichi && rules.yakuman.includes(key) ? names[key] : `${names[key]} · ${points}`;
       return item;
     }));
     if (found && !Object.keys(found).length) $("found").textContent = texts.chicken;
@@ -265,17 +304,48 @@ document.addEventListener("DOMContentLoaded", () => {
     if (hidden && input.checked) input.checked = false;
   }
 
+  /* What's asked before the hand itself: riichi, tenpai and chombo, and who can have won if somebody else has already. */
+  function riichiSteps({same}) {
+    const turns = seat => (Number(seat) - same.discarder + 4) % 4;
+    $("again").hidden = !same;
+    for (const input of form.querySelectorAll('input[name="winner"]'))
+      hide(input.closest(".pick"), Boolean(same) && (!/^\d$/.test(input.value) || !turns(input.value) || turns(input.value) <= turns(same.winners.at(-1))));
+    if (same && checked("winner") !== undefined) form.querySelector(`input[name="how"][value="${same.discarder}"]`).checked = true;
+    const winner = checked("winner");
+    step("chombo").hidden = winner !== "chombo";
+    step("riichi").hidden = winner === undefined || winner === "chombo" || Boolean(same);
+    step("tenpai").hidden = winner !== "none";
+    const bets = boxes("riichi");
+    for (const box of form.querySelectorAll('input[name="tenpai"]')) {
+      box.disabled = bets.includes(Number(box.value));                                                  // whoever has declared riichi is
+      box.closest(".pick").classList.toggle("sure", box.disabled);
+    }
+  }
+  function riichiWin({same}, winner, how, discard, mode) {
+    const last = discard && (Number(winner) - Number(how) + 4) % 4 === 3;                               // nobody is after them
+    step("more").hidden = !discard || last;
+    if (step("more").hidden) form.more.checked = false;
+    const have = mode === "tiles" ? patternsOfTiles() : mode === "patterns" ? chosen() : null;
+    const may = have ? rules.liable.some(key => have[key]) : mode === "points" && Number(form.han.value) === rules.mostHan;
+    step("liable").hidden = !may;
+    for (const el of step("liable").querySelectorAll("[data-seat]")) hide(el, el.dataset.seat === winner || el.dataset.seat === how);
+    if (checked("liable") === undefined) form.querySelector('input[name="liable"][value="none"]').checked = true;
+    const settled = mode === "patterns" && (have["seven-pairs"] || have.pinfu || Riichi.hanOf(rules, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner)))) >= 5);
+    $("fu").hidden = Boolean(settled) || mode === "points" && Number(form.han.value) >= 5;
+  }
+
   function update() {
     showQueue();
-    const number = editing ? editing.number : done() + queue.length, east = number % 4;
-    form.hidden = !editing && (!canScore() || number >= most);
+    const number = editing ? editing.number : done() + queue.length, state = stateNow(), east = state.deals % 4;
+    form.hidden = !editing && (!canScore() || state.deals >= most);
     for (const el of form.querySelectorAll("[data-name]")) el.textContent = (editing?.names || players)[el.dataset.name];
-    $("score-title").textContent = say(editing ? texts.correcting : texts.hand, {n: number + 1});
+    $("score-title").textContent = say(editing ? texts.correcting : state.same ? texts.again : texts.hand, {n: number + 1});
     for (const el of form.querySelectorAll("[data-wind]")) el.textContent = winds[(Number(el.dataset.wind) - east + 4) % 4];
 
-    const winner = checked("winner"), won = winner !== undefined && winner !== "none";
+    if (riichi) riichiSteps(state);
+    const winner = checked("winner"), won = /^\d$/.test(winner);
     step("how").hidden = !won;
-    for (const el of step("how").querySelectorAll(":scope > .picks > [data-seat]")) hide(el, el.dataset.seat === winner);
+    for (const el of step("how").querySelectorAll(":scope > .picks > [data-seat]")) hide(el, el.dataset.seat === winner || Boolean(state.same) && Number(el.dataset.seat) !== state.same.discarder);
     const how = checked("how"), discard = won && how !== undefined && how !== "self";
     if (step("extras")) {
       step("extras").hidden = winner === undefined;
@@ -288,19 +358,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (step("responsible") && (!discard || checked("responsible") === undefined)) form.querySelector('input[name="responsible"][value="discarder"]').checked = true;
     step("value").hidden = !won || how === undefined;
     const mode = checked("mode");
+    if (riichi) riichiWin(state, winner, how, discard, mode);
     for (const el of form.querySelectorAll("[data-mode]")) el.hidden = !el.dataset.mode.split(" ").includes(mode);
 
     const fits = key => {
       const needs = rules.patterns[key].win;
       if (needs && how !== undefined && (needs === "self-draw") !== (how === "self")) return false;
       if (key === "blessing-of-heaven" && Number(winner) !== east) return false;
-      return !(key === "blessing-of-earth" && Number(how) !== east);
+      if (riichi && won && (key === "ippatsu" || key === "double-riichi")) return declared().includes(Number(winner));
+      return !(key === "blessing-of-earth" && (riichi ? Number(winner) === east : Number(how) !== east));
     };
-    const boxes = [...form.querySelectorAll('input[name="pattern"]')];
-    for (const box of boxes) if (box.checked && !fits(box.value)) box.checked = false;
+    const patternBoxes = [...form.querySelectorAll('input[name="pattern"]')];
+    for (const box of patternBoxes) if (box.checked && !fits(box.value)) box.checked = false;
     showTiles();
     const have = mode === "tiles" ? {...patternsOfTiles(), ...Object.fromEntries(lucky().map(key => [key, 1]))} : chosen();
-    for (const box of boxes) box.disabled = !box.checked && !(fits(box.value) && Rules.allowed(rules, have, box.value));
+    if (riichi && mode === "patterns") Object.assign(have, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner))));
+    for (const box of patternBoxes) box.disabled = !box.checked && !(fits(box.value) && Rules.allowed(rules, have, box.value));
     for (const select of form.querySelectorAll("[data-times]")) {
       const times = Rules.most(rules, have, select.dataset.times);
       for (const option of select.options) option.disabled = Number(option.value) > times;
@@ -311,17 +384,31 @@ document.addEventListener("DOMContentLoaded", () => {
     let text = "", changes = null;
     if (now?.kongs?.some(([closed, open]) => closed + open > 4)) text = texts.kongs;
     else if (now?.fouls?.[now.winner]) text = texts.foul;
-    else if (now && now.winner === null) { text = texts.draw; changes = Rules.settle(rules, {...now, discarder: null}, 0); }
+    else if (now && now.winner === null) {
+      text = now.chombo === undefined ? texts.draw : texts.chombo;
+      changes = riichi ? Riichi.settle(rules, now, state) : Rules.settle(rules, {...now, discarder: null}, 0);
+    }
+    else if (now && riichi) {
+      const hand = valued(now), {han, fu} = hand;
+      text = hand.why;
+      if (!text) {
+        const n = Riichi.sum(Riichi.payments(Riichi.base(han, fu), now.winner, now.discarder, east)), name = limitName(han, fu);
+        text = name ? `${name}: ${n}` : say(texts.han, {han, fu, n});
+        changes = Riichi.settle(rules, hand, state);
+      }
+    }
     else if (now) {
       const found = now.tiles ? patternsOfTiles() : now.patterns;
       const value = found ? Rules.value(rules, found, now.discarder === null) : {points: now.points};
       if (!found && !Rules.possible(rules, value.points)) text = say(texts.wrong, {n: value.points});
-      else if (value.points < rules.minimum) text = say(texts.low, {n: rules.minimum});
+      else if ((value.counted ?? value.points) < rules.minimum) text = say(texts.low, {n: rules.minimum});
       else { text = say(value.limit ? texts.limit : texts.value, {n: value.points}); changes = Rules.settle(rules, now, value.points); }
     }
     else if (won && how !== undefined && mode === "tiles") {
-      const left = Tiles.left(tiles), kong = lucky().includes("win-on-kong") && !tiles.melds.some(m => m.kind === "kong");
-      text = left ? say(texts.left, {n: left}) : kong ? texts.kong : texts.no;
+      const left = Tiles.left(tiles), needs = ["win-on-kong", "replacement-tile", "after-a-quad"];
+      const kong = lucky().some(key => needs.includes(key)) && !tiles.melds.some(m => m.kind === "kong");
+      const opened = riichi && declared().includes(Number(winner)) && tiles.melds.some(m => m.open);
+      text = left ? say(texts.left, {n: left}) : kong ? texts.kong : opened ? texts.openRiichi : texts.no;
     }
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
@@ -363,7 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("score-error").hidden = true;
     update();
   });
-  form.points.addEventListener("input", update);
+  form.points?.addEventListener("input", update);
   $("cancel").addEventListener("click", clear);
 
   function newId() {                                                 // crypto.randomUUID needs HTTPS
@@ -401,9 +488,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (correct) {
       clear();
       editing = JSON.parse(correct);
-      const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck, kongs, fouls} = editing.result;
+      const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck, kongs, fouls, han, fu, chombo} = editing.result;
       const pick = (name, value) => { form.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
-      pick("winner", winner === null ? "none" : winner);
+      pick("winner", chombo !== undefined ? "chombo" : winner === null ? "none" : winner);
+      if (riichi) {
+        for (const name of ["riichi", "tenpai"]) for (const seat of editing.result[name] || []) pick(name, seat);
+        if (chombo !== undefined) pick("chombo", chombo);
+        form.more.checked = Boolean(editing.result.more);
+        if (editing.result.liable !== undefined) { pick("liable", editing.result.liable); step("liable").open = true; }
+        if (han) { form.han.value = han; form.fu.value = fu; }
+      }
       if (winner !== null) {
         pick("how", discarder === null ? "self" : discarder);
         if (step("responsible")) {
@@ -411,8 +505,8 @@ document.addEventListener("DOMContentLoaded", () => {
           step("responsible").open = responsible !== "discarder";
         }
         pick("mode", kept ? "tiles" : patterns ? "patterns" : "points");
-        if (kept) { tiles = structuredClone(kept); choose(Object.fromEntries((luck || []).map(key => [key, 1]))); }
-        else if (patterns) choose(patterns); else form.points.value = points;
+        if (kept) { tiles = structuredClone(kept); choose((luck || []).reduce((all, key) => ({...all, [key]: (all[key] || 0) + 1}), {})); }
+        else if (patterns) choose(patterns); else if (!riichi) form.points.value = points;
       }
       if (step("extras")) {
         for (const el of form.querySelectorAll("[data-extra]")) {

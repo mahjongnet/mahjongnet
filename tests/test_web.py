@@ -254,7 +254,12 @@ def test_languages(browser):
     a_club(b)
     path = a_tournament(b, 9)
     b.submit(f"{path}/round/1/draw", seating="random")
-    assert 'lang="id"' in b.get("/", headers={"accept-language": "in-ID,en;q=0.5"}).text
+    for asked, given in {"in-ID,en;q=0.5": "id", "en-ID,id;q=0.5": "en", "jv-ID,en;q=0.5": "id", "ms-MY": "id", "nl,fr;q=0.5": "en", "": "en"}.items():
+        assert f'<html lang="{given}">' in b.get("/", headers={"accept-language": asked}).text
+    offer = b.get("/", headers={"accept-language": "en"}).text           # shown to those whose clock is Indonesian, until they've chosen
+    assert "Asia/Makassar" in offer and "Mau membaca ini dalam Bahasa Indonesia?" in offer
+    b.submit("/language", code="en", back="/")
+    assert "Asia/Makassar" not in b.get("/", headers={"accept-language": "en"}).text
     b.submit("/language", code="id", back=path)
     for address in ("/", "/c/jakarta", "/c/jakarta/settings", "/c/jakarta/new", "/new-club", "/settings", path, f"{path}/players",
                     f"{path}/settings", f"{path}/round/1", "/u/budi", "/nothing"):
