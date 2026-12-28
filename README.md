@@ -17,7 +17,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
 - open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who
-  plays between hands, until whoever opened it ends the game
+  plays between hands, until whoever opened it, or somebody who runs the club it is for, ends the game
 
 Other servers can look up people and clubs by their address, such as
 `!jakarta@example.com`, but can't follow them yet.

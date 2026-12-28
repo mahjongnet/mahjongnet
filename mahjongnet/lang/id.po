@@ -2457,3 +2457,33 @@ msgstr "Joker dan bunga: {n} poin"
 
 msgid "The jokers are back at 0. Take them out of the hand, then add them again."
 msgstr "Jumlah joker kembali ke 0. Keluarkan joker dari tangan, lalu tambahkan lagi."
+
+msgid "Is this game over, and {name} forgot to end it? You can do that for them. The scores stay, and they can still play on."
+msgstr "Apakah permainan ini sudah selesai, tetapi {name} lupa mengakhirinya? Anda bisa mengakhirinya. Skor tetap tersimpan, dan {name} masih bisa melanjutkannya."
+
+msgid "The game is ended. {name} can still play on."
+msgstr "Permainan diakhiri. {name} masih bisa melanjutkannya."
+
+msgid "Casual tables still open"
+msgstr "Meja santai yang masih terbuka"
+
+msgid "If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list."
+msgstr "Jika permainan sudah selesai tetapi belum diakhiri, Anda bisa mengakhirinya di halamannya. Hanya penyelenggara dan wasit yang melihat daftar ini."
+
+msgid "You can only choose a club that you belong to."
+msgstr "Anda hanya bisa memilih klub yang Anda ikuti."
+
+msgid "Choose which club this game belongs to, if any."
+msgstr "Pilih klub untuk permainan ini, atau tanpa klub."
+
+msgid "Which club is it for?"
+msgstr "Untuk klub mana?"
+
+msgid "No club"
+msgstr "Tanpa klub"
+
+msgid "The club's organizers and referees can end the game if you forget to."
+msgstr "Penyelenggara dan wasit klub bisa mengakhiri permainan jika Anda lupa."
+
+msgid "Change the club"
+msgstr "Ganti klub"

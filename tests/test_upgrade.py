@@ -23,6 +23,15 @@ def layout(conn):
             for name in tables}
 
 
+def before_games_had_clubs(conn):
+    """The layout of version 6."""
+    conn.executescript("""PRAGMA foreign_keys=OFF; DROP TABLE casual_games;
+        CREATE TABLE casual_games (id INTEGER NOT NULL PRIMARY KEY, code VARCHAR NOT NULL UNIQUE, owner_id INTEGER NOT NULL REFERENCES users (id),
+            ruleset VARCHAR NOT NULL, scoring JSON NOT NULL, created_at DATETIME NOT NULL, ended_at DATETIME, version INTEGER NOT NULL, stamp VARCHAR NOT NULL);
+        INSERT INTO clubs (id, name, domain, local, ap_id, title, description, created_at) VALUES
+            (7, 'a', 'y', 1, 'c7', 'A', '', '2026-12-28'), (8, 'b', 'y', 1, 'c8', 'B', '', '2026-12-28');""")
+
+
 def test_from_version_1(tmp_path):
     old = sqlite3.connect(tmp_path / "old.db")
     old.executescript(Path(__file__).with_name("schema1.sql").read_text())
@@ -45,9 +54,7 @@ def test_from_version_1(tmp_path):
 
 def test_invited_people_become_members(tmp_path):
     conn = start(tmp_path / "x.db")
-    conn.execute("PRAGMA foreign_keys=OFF")
-    conn.execute("INSERT INTO clubs (id, name, domain, local, ap_id, title, description, created_at) VALUES "
-                 "(7, 'a', 'y', 1, 'c7', 'A', '', '2026-12-28'), (8, 'b', 'y', 1, 'c8', 'B', '', '2026-12-28')")
+    before_games_had_clubs(conn)
     user = "INSERT INTO users (id, username, domain, local, ap_id, display_name, session_version, is_admin, can_start_clubs, invited_by_id, created_at) VALUES "
     conn.execute(user + ", ".join(f"({n}, 'u{n}', 'y', 1, 'a{n}', '', 0, 0, {founder}, {by}, '2026-12-28')"
                                   for n, founder, by in ((1, 0, "NULL"), (2, 0, 1), (3, 1, 1), (4, 0, 1), (5, 0, "NULL"), (6, 0, 5))))
@@ -96,3 +103,15 @@ def test_people_stay_logged_in(tmp_path):
     assert first == second == (tmp_path / "x.secret").read_text() and len(first) == 64
     given = subprocess.run([sys.executable, "-c", run], env=env | {"MAHJONGNET_SECRET": "mine"}, check=True, capture_output=True, text=True).stdout.strip()
     assert given == "mine"
+
+
+def test_games_from_before_get_their_club(tmp_path):
+    """If whoever opened them belongs to one."""
+    conn = start(tmp_path / "x.db")
+    before_games_had_clubs(conn)
+    conn.executescript("""INSERT INTO roles (club_id, user_id, role) VALUES (7, 1, 'member'), (7, 2, 'member'), (8, 2, 'organizer');
+        INSERT INTO casual_games (id, code, owner_id, ruleset, scoring, created_at, version, stamp)
+            VALUES (1, 'a', 1, 'mcr', '{}', '2026-12-28', 0, ''), (2, 'b', 2, 'mcr', '{}', '2026-12-28', 0, ''), (3, 'c', 3, 'mcr', '{}', '2026-12-28', 0, '');
+        PRAGMA user_version=6;""")
+    conn.close()
+    assert start(tmp_path / "x.db").execute("SELECT id, club_id FROM casual_games ORDER BY id").fetchall() == [(1, 7), (2, None), (3, None)]

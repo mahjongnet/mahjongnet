@@ -246,10 +246,11 @@ def our_club(club: Club = Depends(a_club), user: User = Depends(require_user)) -
 
 
 @router.get("/c/{name}")
-def club_page(request: Request, club: Club = Depends(a_club), user: User | None = Depends(current_user)):
+def club_page(request: Request, club: Club = Depends(a_club), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     if for_software(request):
         return ap(serialize.club_actor(club))
-    return render(request, "club.html", user, club=club, role=clubs.role(club, user))
+    role = clubs.role(club, user)
+    return render(request, "club.html", user, club=club, role=role, open_games=casual.open_in(db, club) if role else [])
 
 
 @router.get("/c/{name}/settings")

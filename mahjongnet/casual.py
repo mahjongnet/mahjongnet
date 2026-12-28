@@ -6,14 +6,14 @@ import secrets
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from . import accounts, play, ratelimit
+from . import accounts, clubs, play, ratelimit
 from .accounts import clean_line
 from .errors import ServiceError
 from .lang import tr
-from .models import CasualGame, CasualHand, CasualPlayer, User, utcnow
+from .models import CasualGame, CasualHand, CasualPlayer, Club, Role, User, utcnow
 from .scoring import riichi, standings
 from .tournaments import read_choices, scoring_of
 
@@ -85,6 +85,48 @@ def why_not(game: CasualGame, user: User | None) -> str:
     return tr("This game has ended.") if game.ended_at else ""
 
 
+def can_end(game: CasualGame, user: User | None) -> bool:
+    """Whoever opened it, admins, and those who run its club: the opener may have forgotten the table."""
+    return user is not None and (user.id == game.owner_id or user.is_admin or game.club is not None and bool(clubs.role(game.club, user)))
+
+
+def open_in(db: Session, club: Club) -> Sequence[CasualGame]:
+    """The club's tables that nobody has ended, the oldest first."""
+    return db.scalars(select(CasualGame).where(CasualGame.ended_at.is_(None), CasualGame.club_id == club.id)
+                      .order_by(CasualGame.id).limit(50)).all()
+
+
+def clubs_of(db: Session, user: User) -> Sequence[Club]:
+    """The clubs that somebody can open a table for."""
+    return db.scalars(select(Club).where(Club.roles.any(Role.user_id == user.id)).order_by(func.lower(Club.title))).all()
+
+
+def usual_club(db: Session, user: User, asked: str = "") -> str | None:
+    """What a new table starts with: the club whose page they came from, their only one, or the last table's. "": none. None: they have to say."""
+    ours = [club.name for club in clubs_of(db, user)]
+    if asked in ours:
+        return asked
+    if len(ours) < 2:
+        return "".join(ours)
+    last = db.scalar(select(CasualGame).where(CasualGame.owner_id == user.id).order_by(CasualGame.id.desc()).limit(1))
+    return None if last is None else "" if last.club is None else last.club.name if last.club.name in ours else None
+
+
+def _club(db: Session, user: User, name: str) -> Club | None:
+    club = next((club for club in clubs_of(db, user) if club.name == name), None)
+    if name and club is None:
+        raise ServiceError(tr("You can only choose a club that you belong to."))
+    return club
+
+
+def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
+    """Also once the game has ended."""
+    _start(db, game, user, even_if_ended=True)
+    if game.club is None or game.club.name != name:
+        game.club = _club(db, user, name)
+    _save(db, game)
+
+
 def _start(db: Session, game: CasualGame, user: User, even_if_ended: bool = False) -> None:
     """Changes to a game happen one after another. What was read before may be out of date, so it's read again."""
     db.execute(update(CasualGame).where(CasualGame.id == game.id).values(version=CasualGame.version + 1))
@@ -139,11 +181,15 @@ def _seat(db: Session, game: CasualGame, names: Sequence[str]) -> None:
         raise ServiceError(tr("A game can have {n} players at most.", n=MOST_PLAYERS))
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str]) -> CasualGame:
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None) -> CasualGame:
+    """`club`: a name, or "" for none. None if they weren't asked."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen = read_choices(values)
+    if club is None and (club := usual_club(db, user)) is None:
+        raise ServiceError(tr("Choose which club this game belongs to, if any."))
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
+    game.club = _club(db, user, club)
     with db.no_autoflush:
         _seat(db, game, names)
     db.add(game)
@@ -260,8 +306,8 @@ def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: in
 
 
 def end(db: Session, game: CasualGame, user: User, ended: bool) -> None:
-    """The owner can also go on after all."""
-    _start(db, game, user, even_if_ended=True)
+    """See can_end. Only the owner can go on after all."""
+    _start(db, game, game.owner if ended and can_end(game, user) else user, even_if_ended=True)
     game.ended_at = (game.ended_at or utcnow()) if ended else None
     _save(db, game)
 

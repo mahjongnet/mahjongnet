@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 log = logging.getLogger("uvicorn.error")
 
 
@@ -113,7 +113,18 @@ def _add_members(conn) -> None:
         GROUP BY users.id HAVING COUNT(DISTINCT invites.club_id) = 1""")
 
 
-MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members}
+def _add_club_of_games(conn) -> None:
+    """Whoever opened a casual game chooses its club. For those from before it's only known if they belong to one club."""
+    for sql in (
+        "ALTER TABLE casual_games ADD COLUMN club_id INTEGER REFERENCES clubs (id)",
+        "CREATE INDEX ix_casual_games_club_id ON casual_games (club_id)",
+        """UPDATE casual_games SET club_id = (SELECT MIN(club_id) FROM roles WHERE user_id = casual_games.owner_id)
+            WHERE (SELECT COUNT(*) FROM roles WHERE user_id = casual_games.owner_id) = 1""",
+    ):
+        conn.exec_driver_sql(sql)
+
+
+MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games}
 
 
 class Base(DeclarativeBase):

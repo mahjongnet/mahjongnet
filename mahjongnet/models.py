@@ -75,6 +75,7 @@ class Club(Base):
     roles: Mapped[list[Role]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Role.id")
     invites: Mapped[list[Invite]] = relationship(back_populates="club", cascade="all, delete-orphan")
     tournaments: Mapped[list[Tournament]] = relationship(back_populates="club", order_by="Tournament.date.desc(), Tournament.id.desc()")
+    casual_games: Mapped[list[CasualGame]] = relationship(back_populates="club", order_by="CasualGame.id")      # they stay if it's deleted
 
     @property
     def address(self) -> str:
@@ -375,6 +376,7 @@ class CasualGame(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(unique=True)                   # its address
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)      # if any: those who run it can end the game
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
@@ -383,6 +385,7 @@ class CasualGame(Base):
     stamp: Mapped[str] = mapped_column(default="")                   # another one after each change
 
     owner: Mapped[User] = relationship()
+    club: Mapped[Club | None] = relationship(back_populates="casual_games")
     players: Mapped[list[CasualPlayer]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualPlayer.id")
     all_hands: Mapped[list[CasualHand]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualHand.id")
 

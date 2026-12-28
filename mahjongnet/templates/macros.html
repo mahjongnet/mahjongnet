@@ -176,3 +176,11 @@
   </tbody>
 </table>
 {% endmacro %}
+
+{# Which club a casual game belongs to. `chosen`: its name, "" for none, or none if they have to say. #}
+{% macro club_choice(clubs, chosen) %}
+<fieldset><legend>{{ tr("Which club is it for?") }}</legend>
+  {% for c in clubs %}<label class="choice"><input type="radio" name="club" value="{{ c.name }}" required{% if chosen == c.name %} checked{% endif %}> <span>{{ c.title }}</span></label>{% endfor %}
+  <label class="choice"><input type="radio" name="club" value="-" required{% if chosen == "" %} checked{% endif %}> <span>{{ tr("No club") }}</span></label>
+  <p class="hint">{{ tr("The club's organizers and referees can end the game if you forget to.") }}</p></fieldset>
+{% endmacro %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, seat_fields, ruleset_choice, hand_rules, after_game %}
+{% from "macros.html" import token, seat_fields, club_choice, ruleset_choice, hand_rules, after_game %}
 {% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
@@ -9,6 +9,7 @@
 <form class="card" method="post" action="/play/new">{{ token(csrf) }}
   <h2>{{ tr("Who sits where?") }}</h2>
   {{ seat_fields(seats, known, user.username) }}
+  {% if clubs %}{{ club_choice(clubs, chosen) }}{% endif %}
   {{ ruleset_choice(values) }}
   {{ after_game(values, casual=true) }}
   <details class="more"{{ only(["zung-jung", "orama-108"], values.ruleset) }}><summary>{{ tr("More scoring rules") }}</summary>

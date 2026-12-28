@@ -188,5 +188,80 @@ def test_the_way_there_from_a_club(people):
     budi, sari, visitor = people
     a_club(budi)
     organizer, member, other = (b.get("/c/jakarta").text for b in people)
-    assert 'href="/play/new"' in organizer and "New tournament" in organizer
-    assert 'href="/play/new"' in member and "New tournament" not in member and 'href="/play/new"' not in other
+    assert 'href="/play/new?club=jakarta"' in organizer and "New tournament" in organizer
+    assert 'href="/play/new?club=jakarta"' in member and "New tournament" not in member and "/play/new" not in other
+
+
+def test_a_table_that_its_opener_forgot(browser):
+    """Admins can end it, and whoever runs its club."""
+    admin, boss, referee, member, opener, stranger = (browser(n) for n in ("admin1", "budi", "wasit", "ani", "sari", "tono"))
+    a_club(boss)
+    boss.submit("/c/jakarta/people", username="wasit", role="referee")
+    path = opened(opener, ["@sari", "Budi", "Pak Joko", "Dewi"])
+    send(opener, path, **WIN)
+    end = f'action="{path}/end"'
+
+    def may(b):
+        return end in b.get(path).text, b.submit(f"{path}/end", ended="1").status_code
+    assert may(boss) == may(referee) == (False, 403) and "Casual tables still open" not in boss.get("/c/jakarta").text       # sari isn't in the club
+    for name in ("sari", "ani"):
+        boss.submit("/c/jakarta/people", username=name, role="member")
+    assert may(boss) == (False, 403)                                 # the game still isn't the club's
+    opener.submit(f"{path}/club", club="jakarta")
+    assert may(member) == may(stranger) == (False, 403) and browser().submit(f"{path}/end", ended="1").status_code != 200
+    assert path in referee.get("/c/jakarta").text and path not in member.get("/c/jakarta").text and path not in browser().get("/c/jakarta").text
+    for b in (boss, referee, admin):
+        assert may(b) == (True, 303)
+        page = b.get(path).text
+        assert "Final scores" in page and "sari can still play on" in page and end not in page and path not in b.get("/c/jakarta").text
+        assert b.submit(f"{path}/end").status_code == 403            # only sari can go on
+        assert opener.submit(f"{path}/end").status_code == 303 and end in opener.get(path).text
+    assert send(boss, path, 2, **WIN).status_code == 403 and boss.submit(f"{path}/delete", sure="1").status_code == 403
+    assert totals()["sari"][1] == 210
+
+
+def club_of_last():
+    with SessionLocal() as db:
+        club = db.scalar(select(CasualGame).order_by(CasualGame.id.desc())).club
+        return club and club.name
+
+
+def test_choosing_a_club(people):
+    budi, sari, _ = people
+    assert "Which club is it for?" not in budi.get("/play/new").text
+    path = opened(budi)
+    assert club_of_last() is None and f'action="{path}/club"' not in budi.get(path).text
+
+    def chosen(b, address="/play/new"):
+        return re.findall(r'name="club" value="([^"]*)" required checked', b.get(address).text)
+    a_club(budi)
+    assert chosen(budi) == ["jakarta"]                               # their only one
+    opened(budi, club="-")
+    assert club_of_last() is None
+    opened(budi)
+    assert club_of_last() == "jakarta"
+    budi.submit("/new-club", title="Klub Bogor", name="bogor")
+    sari.submit("/new-club", title="Klub Sari", name="sari")
+    opened(budi, club="-")
+    assert club_of_last() is None and chosen(budi) == ["-"]           # as last time
+    assert chosen(budi, "/play/new?club=bogor") == ["bogor"] and chosen(budi, "/play/new?club=sari") == ["-"]
+    path = opened(budi, club="bogor")
+    assert club_of_last() == "bogor" and chosen(budi) == ["bogor"] and "Klub Bogor" in sari.get(path).text
+    assert path in budi.get("/c/bogor").text and path not in budi.get("/c/jakarta").text
+    assert budi.submit("/play/new", **seats(GUESTS), club="sari").status_code == 400
+    assert budi.submit(f"{path}/club", club="sari").status_code == 400 and sari.submit(f"{path}/club", club="sari").status_code == 403
+    assert budi.submit(f"{path}/club", club="jakarta").status_code == 303 and club_of_last() == "jakarta"
+    budi.submit(f"{path}/club", club="-")
+    assert club_of_last() is None
+    budi.submit(f"{path}/club", club="jakarta")
+    budi.submit("/c/jakarta/delete", sure="1")
+    assert club_of_last() is None and budi.get(path).status_code == 200
+
+
+def test_somebody_in_several_clubs_has_to_say(people):
+    budi, *_ = people
+    a_club(budi)
+    budi.submit("/new-club", title="Klub Bogor", name="bogor")
+    assert 'value="bogor" required>' in budi.get("/play/new").text and "required checked" not in budi.get("/play/new").text
+    r = budi.submit("/play/new", **seats(GUESTS))
+    assert r.status_code == 400 and "Choose which club" in r.text and "Pak Joko" in r.text

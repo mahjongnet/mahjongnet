@@ -29,30 +29,36 @@ def four(seat0: str = Form(""), seat1: str = Form(""), seat2: str = Form(""), se
     return [seat0, seat1, seat2, seat3]
 
 
+def chosen_club(value: str) -> str | None:
+    """"-" is no club, because an empty field looks the same as one that wasn't sent. That's None here."""
+    return {"": None, "-": ""}.get(value, value)
+
+
 @router.get("/play")
 def games_page(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     return render(request, "casual_games.html", user, games=casual.games_of(db, user))
 
 
-def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], **ctx):
-    return render(request, "casual_new.html", user, seats=seats, values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
+def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, **ctx):
+    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
 
 
 @router.get("/play/new")
-def new_page(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
-    return _new(request, user, db, [f"@{user.username}", "", "", ""], {})
+def new_page(request: Request, club: str = "", user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return _new(request, user, db, [f"@{user.username}", "", "", ""], {}, casual.usual_club(db, user, club))
 
 
 @router.post("/play/new", dependencies=FORM)
 def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"),
-        user: User = Depends(require_user), db: Session = Depends(get_db)):
+        club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    club = chosen_club(club)
     values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka}
     values = {key: value for key, value in values.items() if value in tournaments.CHOICES[key]}
     try:
-        game = casual.create(db, user, seats, values)
+        game = casual.create(db, user, seats, values, club)
     except ServiceError as e:
         db.rollback()
-        return _new(request, user, db, [name[:60] for name in seats], values, status=e.status, error=e.message)
+        return _new(request, user, db, [name[:60] for name in seats], values, club, status=e.status, error=e.message)
     return go(game.path)
 
 
@@ -64,7 +70,7 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     owner = user is not None and user.id == game.owner_id
     labels = {p.id: p.label for p in game.players}
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
-    response = render(request, "casual.html", user, t=game, board=board, points={s.player.id: s.points for s in board}, owner=owner,
+    response = render(request, "casual.html", user, t=game, board=board, can_end=casual.can_end(game, user), clubs=casual.clubs_of(db, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
                       why_not=casual.why_not(game, user), bonus=bool(casual.end_bonus(game)), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
@@ -88,6 +94,13 @@ def rename(request: Request, player: int = Form(0), name: str = Form(""), game: 
     return go(game.path)
 
 
+@router.post("/play/{code}/club", dependencies=FORM)
+def set_club(request: Request, club: str = Form(""), game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    casual.set_club(db, game, user, chosen_club(club) or "")
+    flash(request, tr("Saved."))
+    return go(game.path)
+
+
 @router.post("/play/{code}/leave", dependencies=FORM)
 def leave(game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
     casual.leave(db, game, user)
@@ -95,8 +108,10 @@ def leave(game: CasualGame = Depends(a_game), user: User = Depends(require_user)
 
 
 @router.post("/play/{code}/end", dependencies=FORM)
-def end(ended: str = Form(""), game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
+def end(request: Request, ended: str = Form(""), game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
     casual.end(db, game, user, bool(ended))
+    if user.id != game.owner_id:
+        flash(request, tr("The game is ended. {name} can still play on.", name=game.owner.label))
     return go(game.path)
 
 

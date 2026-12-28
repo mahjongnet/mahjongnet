@@ -7,12 +7,22 @@
 {% if club.description %}<p class="lines">{{ club.description }}</p>{% endif %}
 {% if user %}
 <p class="actions">{% if role == "organizer" %}<a class="button" href="{{ club.path }}/new">{{ tr("New tournament") }}</a>{% endif %}
-  <a class="button{% if role == "organizer" %} quiet{% endif %}" href="/play/new">{{ tr("Casual play") }}</a>
+  <a class="button{% if role == "organizer" %} quiet{% endif %}" href="/play/new?club={{ club.name }}">{{ tr("Casual play") }}</a>
   {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ tr("Invite people") }}</a>{% endif %}
   {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/settings">{{ tr("Club settings") }}</a>{% endif %}</p>
 {% endif %}
 <h2>{{ tr("Tournaments") }}</h2>
 {% if club.tournaments %}{{ tournament_list(club.tournaments, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if open_games %}
+<h2>{{ tr("Casual tables still open") }}</h2>
+<p class="hint">{{ tr("If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list.") }}</p>
+<ul class="list">
+  {% for g in open_games %}
+  <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
+    <span class="meta">{{ RULESETS[g.ruleset] }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at.date().isoformat()|day }} · {{ tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endif %}
 <h2>{{ tr("Who runs it") }}</h2>
 <ul class="list">
   {% for r in club.roles if r.role in OFFICIALS %}
