@@ -3085,8 +3085,8 @@ msgstr "Triplet atau kong naga putih, hijau, atau merah. Masing-masing dihitung.
 msgid "All the numbers are of one suit, and there are winds or dragons too."
 msgstr "Semua angka dari satu jenis, dan ada juga angin atau naga."
 
-msgid "Answer the questions about the fu, or say how many there were."
-msgstr "Jawab pertanyaan tentang fu, atau isi jumlahnya."
+msgid "Say how many fu there were."
+msgstr "Isi jumlah fu."
 
 msgid "Anybody but East, if nobody has called a tile before that."
 msgstr "Siapa saja selain Timur, jika belum ada yang mengambil buangan sebelumnya."
@@ -3441,3 +3441,18 @@ msgstr "{fu} fu"
 
 msgid "{sum}, which counts as {fu} fu"
 msgstr "{sum}, dihitung sebagai {fu} fu"
+
+msgid "Still to answer: {question}"
+msgstr "Belum dijawab: {question}"
+
+msgid "Which tiles was it made of?"
+msgstr "Terdiri dari ubin apa?"
+
+msgid "Three or four of them?"
+msgstr "Tiga atau empat ubin?"
+
+msgid "Was it concealed?"
+msgstr "Apakah tertutup?"
+
+msgid "There's an open triplet or kong, but the hand is entered as concealed. Change one of the two."
+msgstr "Ada triplet atau kong terbuka, tetapi tangannya dicatat sebagai tertutup. Ubah salah satunya."

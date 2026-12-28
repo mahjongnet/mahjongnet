@@ -337,6 +337,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const count = all["all-triplets"] ? 4 : answered("count"), wait = answered("wait"), pair = answered("pair");
     const sets = [...Array(Number(count || 0)).keys()].map(i => ["tiles", "kind", "held"].map(what => answered(`${what}-${i}`)));
     if (![closed, wait, pair, count].every(value => value !== undefined) || !sets.flat().every(Boolean)) return {};
+    const open = sets.filter(([, , held]) => held === "open"), finished = !self && wait === "triplet" && open.length === 1 && open[0][1] === "triplet";
+    if (closed === "closed" && open.length && !finished) return {clash: true};                        // only the winning discard opens a set of a concealed hand
     return Riichi.countFu({closed: closed === "closed", selfDraw: self, wait, pair, sets: sets.map(([tiles, kind, held]) => ({end: tiles === "end", kong: kind === "kong", concealed: held === "concealed"}))});
   }
   /* The hand's fu, or null as long as they aren't known. */
@@ -345,6 +347,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (why === "early") return null;
     if (why) return 30;                                              // a pinfu's and seven pairs' follow from the yaku
     return checked("fu-way") === "known" ? Number(checked("fu")) || null : guided().fu || null;
+  }
+  /* The guide's question that waits for an answer, if it's in use. */
+  function nextQuestion() {
+    if ($("fu").hidden || $("fu-open").hidden || $("fu-guide").hidden) return null;
+    const item = [...$("fu-guide").children].filter(el => !el.hidden && el.dataset.fu !== "sum").at(-1);
+    const part = item && [...item.querySelectorAll("[data-part]")].filter(el => !el.hidden).at(-1);
+    return !item || (part || item).querySelector("input:checked") ? null : {item, part};
+  }
+  function askNext() {
+    if (checked("fu-way") === "count" && guided().clash) return texts.openSet;
+    const next = nextQuestion(), title = next && next.item.querySelector("h4").firstChild.textContent.trim();
+    return next ? say(texts.next, {question: next.part ? `${title} · ${next.part.querySelector("h5").textContent}` : title}) : texts.count;
+  }
+  /* So that the next question, or the sum, isn't hidden behind the bar at the bottom. */
+  function showNext() {
+    const next = nextQuestion(), sum = $("fu-guide").querySelector(".sum"), el = next ? next.part || next.item : sum.hidden ? null : sum;
+    if (!el || $("fu").hidden || $("fu-open").hidden) return;
+    const box = el.getBoundingClientRect(), under = box.bottom + 8 - (innerHeight - form.querySelector(".preview").offsetHeight);
+    if (under > 0) scrollBy({top: Math.min(under, box.top - 8), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }
   function knowFu(fu) {
     form.querySelector('input[name="fu-way"][value="known"]').checked = true;
@@ -382,6 +403,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const [tiles, kind, held] = ["tiles", "kind", "held"].map(what => answered(`${what}-${i}`));
       const worth = tiles && kind && held ? Riichi.countFu({sets: [{end: tiles === "end", kong: kind === "kong", concealed: held === "concealed"}]}).parts.at(-1)[1] : 0;
       $("fu-guide").querySelector(`[data-fu="set-${i}"] h4 small`).textContent = worth ? `+${worth}` : "";
+    }
+    for (const el of $("fu-guide").querySelectorAll("[data-part]")) {                                    // one at a time: skipping one would look like being done
+      const i = el.closest("li").dataset.fu.slice(4), parts = ["tiles", "kind", "held"];
+      el.hidden = !parts.slice(0, parts.indexOf(el.dataset.part)).every(what => answered(`${what}-${i}`));
     }
     $("fu-sum").textContent = now.enough ? texts.settled.han : now.fu ? say(now.sum && now.sum !== now.fu ? texts.rounded : texts.fuIs, now) : "";
     $("fu-parts").replaceChildren(...(now.parts || []).map(([what, n]) => {
@@ -701,7 +726,7 @@ document.addEventListener("DOMContentLoaded", () => {
       text = jokerMissing() ? texts.which : left ? say(texts.left, {n: left}) : kong ? texts.kong : opened ? texts.openRiichi : texts.no;
     }
     else if (zungJung && won && how !== undefined && mode === "patterns") text = texts.plain;
-    else if (riichi && won && how !== undefined) text = settled() !== "early" ? texts.count : mode === "patterns" ? texts.yaku : "";
+    else if (riichi && won && how !== undefined) text = settled() !== "early" ? askNext() : mode === "patterns" ? texts.yaku : "";
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
@@ -761,6 +786,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     $("score-error").hidden = true;
     update();
+    if (/^fu-(?!way)/.test(name)) showNext();
   });
   form.points?.addEventListener("input", update);
   $("cancel").addEventListener("click", clear);

@@ -41,12 +41,12 @@
       <p class="hint">{{ tr("Sequences give no fu.") }}</p></li>
     {% for i in range(4) %}
     <li data-fu="set-{{ i }}"><h4>{{ tr("Triplet or kong {n}", n=i + 1) }} <small></small></h4>
-      <div class="chips pairs">{{ answer("tiles-" ~ i, "middle", tr("From 2 to 8"), "", [(["2m"], true), (["5p"], true), (["8s"], true)]) }}
-        {{ answer("tiles-" ~ i, "end", tr("1, 9, wind or dragon"), "", [(["1m"], true), (["9s"], true), (["1z"], true), (["7z"], true)]) }}</div>
-      <div class="chips pairs">{{ answer("kind-" ~ i, "triplet", tr("Triplet"), "", [(["5p", "5p", "5p"], true)]) }}
-        {{ answer("kind-" ~ i, "kong", tr("Kong"), "", [(["5p", "5p", "5p", "5p"], true)]) }}</div>
-      <div class="chips pairs">{{ answer("held-" ~ i, "concealed", tr("Concealed")) }}{{ answer("held-" ~ i, "open", tr("Open")) }}</div>
-      <p class="hint">{{ tr("Open: with a tile that somebody discarded, also if that was the winning tile.") }}</p></li>
+      <div data-part="tiles"><h5>{{ tr("Which tiles was it made of?") }}</h5><div class="chips pairs">{{ answer("tiles-" ~ i, "middle", tr("From 2 to 8"), "", [(["2m"], true), (["5p"], true), (["8s"], true)]) }}
+        {{ answer("tiles-" ~ i, "end", tr("1, 9, wind or dragon"), "", [(["1m"], true), (["9s"], true), (["1z"], true), (["7z"], true)]) }}</div></div>
+      <div data-part="kind"><h5>{{ tr("Three or four of them?") }}</h5><div class="chips pairs">{{ answer("kind-" ~ i, "triplet", tr("Triplet"), "", [(["5p", "5p", "5p"], true)]) }}
+        {{ answer("kind-" ~ i, "kong", tr("Kong"), "", [(["5p", "5p", "5p", "5p"], true)]) }}</div></div>
+      <div data-part="held"><h5>{{ tr("Was it concealed?") }}</h5><div class="chips pairs">{{ answer("held-" ~ i, "concealed", tr("Concealed")) }}{{ answer("held-" ~ i, "open", tr("Open")) }}</div>
+      <p class="hint">{{ tr("Open: with a tile that somebody discarded, also if that was the winning tile.") }}</p></div></li>
     {% endfor %}
     <li data-fu="sum" class="sum"><h4 id="fu-sum" aria-live="polite"></h4><ul id="fu-parts"></ul></li>
   </ol></div></div>
