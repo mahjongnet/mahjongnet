@@ -3,7 +3,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("score"), source = document.getElementById("score-data");
   if (!form) return;
-  const {path, most, rules, winds, names, texts} = JSON.parse(source.textContent);
+  const {path, most, players, seats, rules, winds, names, texts} = JSON.parse(source.textContent);
   const orama = typeof Orama !== "undefined", Rules = orama ? Orama : ZungJung;                     // the page only loads its own ruleset
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
@@ -28,6 +28,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const canScore = () => Boolean($("state").dataset.can);
 
   function showQueue() {
+    for (const button of document.querySelectorAll("[data-when-sent]")) button.disabled = queue.length > 0;
+    for (const el of document.querySelectorAll("[data-next-wind]")) el.textContent = winds[(Number(el.dataset.nextWind) - done() % 4 + 4) % 4];
     $("pending").replaceChildren(...queue.map((item, i) => {
       const el = $("pending-item").content.firstElementChild.cloneNode(true), n = done() + i + 1;
       el.firstElementChild.textContent = item.refused ? say(texts.refused, {n, why: item.refused}) : say(texts.waiting, {n});
@@ -267,6 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showQueue();
     const number = editing ? editing.number : done() + queue.length, east = number % 4;
     form.hidden = !editing && (!canScore() || number >= most);
+    for (const el of form.querySelectorAll("[data-name]")) el.textContent = (editing?.names || players)[el.dataset.name];
     $("score-title").textContent = say(editing ? texts.correcting : texts.hand, {n: number + 1});
     for (const el of form.querySelectorAll("[data-wind]")) el.textContent = winds[(Number(el.dataset.wind) - east + 4) % 4];
 
@@ -386,7 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (problem) { $("score-error").textContent = problem; $("score-error").hidden = false; $("save").disabled = false; }
       return;
     }
-    queue.push({body: {...now, id: newId()}});
+    queue.push({body: {...now, id: newId(), ...(seats && {seats})}});                                    // casual play: who it was
     keep();
     clear();
     window.scrollTo({top: 0});
@@ -428,7 +431,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  document.addEventListener("refreshed", update);
+  document.addEventListener("refreshed", () => {
+    if (seats && $("state").dataset.seats !== seats.join()) location.reload();                          // the players were changed on another device
+    else update();
+  });
   window.addEventListener("online", send);
   setInterval(send, 10000);
   clear();

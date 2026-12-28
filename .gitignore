@@ -4,6 +4,8 @@ __pycache__/
 *.db
 *.db-wal
 *.db-shm
+*.secret
+*.bak
 .pytest_cache/
 dist/
 config.toml

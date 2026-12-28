@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import token, seat_fields, ruleset_choice, hand_rules %}
+{% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>
+<h1>{{ tr("New casual game") }}</h1>
+<p>{{ tr("One table, for as many hands as you like. You enter the scores, and can change who plays between hands.") }}</p>
+<form class="card" method="post" action="/play/new">{{ token(csrf) }}
+  <h2>{{ tr("Who sits where?") }}</h2>
+  {{ seat_fields(seats, known, user.username) }}
+  {{ ruleset_choice(values) }}
+  <details class="more"><summary>{{ tr("More scoring rules") }}</summary>
+    {{ hand_rules(values) }}
+  </details>
+  <button>{{ tr("Open the table") }}</button>
+</form>
+{% endblock %}

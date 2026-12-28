@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .accounts import clean_line
 from .errors import ScoreError, ServiceError
 from .lang import tr
-from .models import Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
+from .models import CasualGame, Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
 from .scoring import orama, tiles, zung_jung
 from .tournaments import check_not_finished
 
@@ -34,6 +34,10 @@ class Who:
 # ---- codes and scorers ----------------------------------------------------------------------------
 
 
+def new_code() -> str:
+    return "".join(secrets.choice(LETTERS) for _ in range(10))
+
+
 def codes(db: Session, t: Tournament) -> list[TableCode]:
     """One for each table that the tournament may need."""
     playing = sum(e.kind == "player" for e in t.entries)
@@ -41,7 +45,7 @@ def codes(db: Session, t: Tournament) -> list[TableCode]:
     have = {c.number for c in t.codes}
     for number in range(1, needed + 1):
         if number not in have:
-            t.codes.append(TableCode(number=number, code="".join(secrets.choice(LETTERS) for _ in range(10))))
+            t.codes.append(TableCode(number=number, code=new_code()))
     db.commit()
     return sorted(t.codes, key=lambda c: c.number)
 
@@ -114,7 +118,7 @@ def release(db: Session, table: GameTable, who: Who) -> None:
 # ---- hands ----------------------------------------------------------------------------------------
 
 
-def read(t: Tournament, data: Mapping) -> dict:
+def read(t: Tournament | CasualGame, data: Mapping) -> dict:
     return orama.read(data) if t.ruleset == "orama-108" else _read(data)
 
 
@@ -156,7 +160,7 @@ def _read(data: Mapping) -> dict:
     raise wrong
 
 
-def score(t: Tournament, result: dict, number: int) -> tuple[int, list[int]]:
+def score(t: Tournament | CasualGame, result: dict, number: int) -> tuple[int, list[int]]:
     """What a table's hand is worth, and what each seat gains or loses. The first hand's number is 0.
 
     If the result has tiles, their patterns are put into it."""
@@ -179,9 +183,13 @@ def _add_up(table: GameTable) -> None:
         seat.points = sum(hand.changes[seat.seat] for hand in hands) if hands else None
 
 
-def add(db: Session, table: GameTable, who: Who, client_id: str, data: Mapping) -> Hand:
+def check_client_id(client_id) -> None:
     if not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9-]{8,64}", client_id):
         raise ServiceError(tr("That can't be done."))
+
+
+def add(db: Session, table: GameTable, who: Who, client_id: str, data: Mapping) -> Hand:
+    check_client_id(client_id)
     _lock(db, table)
     if known := next((hand for hand in table.all_hands if hand.client_id == client_id), None):
         db.rollback()

@@ -1707,7 +1707,7 @@ msgid "A hand without any pattern can't win."
 msgstr "Tangan tanpa pola tidak bisa menang."
 
 msgid "In ORAMA 108 a round is always 8 hands, and has no time limit."
-msgstr "Di ORAMA 108, satu babak selalu 8 permainan, tanpa batas waktu."
+msgstr "Di ORAMA 108, satu babak selalu 8 tangan, tanpa batas waktu."
 
 msgid "Red flower {n}"
 msgstr "Bunga merah {n}"
@@ -1719,7 +1719,7 @@ msgid "The winner's flowers"
 msgstr "Bunga milik pemenang"
 
 msgid "Not those that are jokers in this hand."
-msgstr "Kecuali bunga yang menjadi joker di permainan ini."
+msgstr "Kecuali bunga yang menjadi joker di tangan ini."
 
 msgid "The winner's kongs are counted from the tiles."
 msgstr "Kuartet pemenang dihitung dari ubinnya."
@@ -1728,4 +1728,137 @@ msgid "Leave the flowers out of it. Jokers are read as the tile they are: take t
 msgstr "Jangan ikutkan bunga. Joker terbaca sebagai ubin aslinya: keluarkan dari tangan, lalu tambahkan joker."
 
 msgid "Tap a tile in the hand to take it out. Add the joker tile for each joker, whatever tile is the joker in this hand."
-msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Tambahkan ubin joker untuk setiap joker, apa pun ubin yang menjadi joker di permainan ini."
+msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Tambahkan ubin joker untuk setiap joker, apa pun ubin yang menjadi joker di tangan ini."
+
+# ---- Casual play
+msgid "Casual play"
+msgstr "Main santai"
+
+msgid "New casual game"
+msgstr "Permainan santai baru"
+
+msgid "Your casual games"
+msgstr "Permainan santai Anda"
+
+msgid "One table, for as many hands as you like. You enter the scores, and can change who plays between hands."
+msgstr "Satu meja, untuk berapa pun tangan yang Anda mau. Anda yang mencatat skor, dan pemain bisa diganti di antara tangan."
+
+msgid "Who sits where?"
+msgstr "Siapa duduk di mana?"
+
+msgid "Open the table"
+msgstr "Buka mejanya"
+
+msgid "Open a table"
+msgstr "Buka meja"
+
+msgid "Only you and the others in a game see it in a list. Whoever you give its address to can follow it."
+msgstr "Hanya Anda dan pemain lain di permainan itu yang melihatnya di daftar. Siapa pun yang Anda beri alamatnya bisa mengikutinya."
+
+msgid "Write @ and the username of somebody with an account here, such as {name}. Anything else is a guest's name."
+msgstr "Tulis @ dan nama pengguna orang yang punya akun di sini, misalnya {name}. Selain itu dianggap nama tamu."
+
+msgid "Table opened by {name}"
+msgstr "Meja dibuka oleh {name}"
+
+msgid "Everyone so far"
+msgstr "Semua pemain sejauh ini"
+
+msgid "Final scores"
+msgstr "Skor akhir"
+
+msgid "Not at the table now"
+msgstr "Sedang tidak di meja"
+
+msgid "Play on after all"
+msgstr "Lanjutkan bermain"
+
+msgid "Change players"
+msgstr "Ganti pemain"
+
+msgid "From the next hand on. Everyone keeps their points, also those who come back later."
+msgstr "Mulai tangan berikutnya. Semua tetap memiliki poinnya, juga yang nanti kembali bermain."
+
+msgid "Correct a name"
+msgstr "Perbaiki nama"
+
+msgid "New name"
+msgstr "Nama baru"
+
+msgid "For the same person, who keeps their points. With @ and a username, the game is also in their list."
+msgstr "Untuk orang yang sama, dan poinnya tetap. Dengan @ dan nama pengguna, permainan ini juga muncul di daftarnya."
+
+msgid "End the game"
+msgstr "Akhiri permainan"
+
+msgid "Take your account out of this game"
+msgstr "Keluarkan akun Anda dari permainan ini"
+
+msgid "Your name stays in the scores, like a guest's, but it no longer leads to your account."
+msgstr "Nama Anda tetap ada di skor seperti nama tamu, tetapi tidak lagi terhubung ke akun Anda."
+
+msgid "Take my account out"
+msgstr "Keluarkan akun saya"
+
+msgid "Let others follow the scores"
+msgstr "Biarkan orang lain mengikuti skornya"
+
+msgid "They scan this code or open the page's address, without an account. Only you can change anything."
+msgstr "Mereka memindai kode ini atau membuka alamat halaman ini, tanpa akun. Hanya Anda yang bisa mengubah sesuatu."
+
+msgid "They scan this code or open the page's address, without an account."
+msgstr "Mereka memindai kode ini atau membuka alamat halaman ini, tanpa akun."
+
+msgid "Delete the game"
+msgstr "Hapus permainan"
+
+msgid "Delete it with all its scores, for everyone. This can't be undone."
+msgstr "Hapus beserta semua skornya, untuk semua orang. Ini tidak bisa dibatalkan."
+
+msgid "The game is deleted."
+msgstr "Permainan sudah dihapus."
+
+msgid "Tick the box to delete it."
+msgstr "Centang kotaknya untuk menghapus."
+
+msgid "The players are changed, from the next hand on."
+msgstr "Pemain sudah diganti, mulai tangan berikutnya."
+
+msgid "You've been logged out. Log in again to send this hand."
+msgstr "Anda sudah keluar. Masuk lagi untuk mengirim tangan ini."
+
+msgid "Only {name}, who opened this table, can do that."
+msgstr "Hanya {name}, yang membuka meja ini, yang bisa melakukannya."
+
+msgid "This game has ended."
+msgstr "Permainan ini sudah berakhir."
+
+msgid "There's no account called {name} on this server. For a guest, leave out the @."
+msgstr "Tidak ada akun bernama {name} di server ini. Untuk tamu, jangan pakai @."
+
+msgid "Write a name for each of the four seats."
+msgstr "Tulis nama untuk keempat kursi."
+
+msgid "Each player can only have one seat. Add an initial if two guests have the same name."
+msgstr "Setiap pemain hanya bisa menempati satu kursi. Tambahkan inisial jika dua tamu bernama sama."
+
+msgid "A game can have {n} players at most."
+msgstr "Satu permainan paling banyak {n} pemain."
+
+msgid "That's many new tables in a short time. Try again in {time}."
+msgstr "Terlalu banyak meja baru dalam waktu singkat. Coba lagi dalam {time}."
+
+msgid "Pick a player and write their name."
+msgstr "Pilih pemain dan tulis namanya."
+
+msgid "{name} is in this game already."
+msgstr "{name} sudah ada di permainan ini."
+
+msgid "A game can have {n} hands at most. Open another table to play on."
+msgstr "Satu permainan paling banyak {n} tangan. Buka meja lain untuk melanjutkan."
+
+msgid "The players have changed. Reload the page and enter the hand again."
+msgstr "Pemainnya sudah berganti. Muat ulang halaman dan masukkan lagi tangannya."
+
+msgid "Hands played"
+msgstr "Tangan"

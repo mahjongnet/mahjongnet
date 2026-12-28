@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, choice, number %}
+{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules %}
 {% set heading = tr("Tournament settings") if t else tr("New tournament") %}
 {% set locked = t is not none and t.started|length > 0 %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
@@ -25,10 +25,7 @@
   }) }}
   <div class="pair">{{ number("places", tr("Places (optional)"), values.places, false) }}</div>
   <p class="hint">{{ tr("Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out.") }}</p>
-  {{ choice("ruleset", tr("Ruleset"), values.ruleset, {
-    "zung-jung": tr("Points are won from the other players."),
-    "orama-108": tr("PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."),
-  }, locked) }}
+  {{ ruleset_choice(values, locked) }}
   <div class="pair three">
     {{ number("rounds_planned", tr("Rounds"), values.rounds_planned) }}
     {{ number("hands", tr("Hands in each round"), values.hands) }}
@@ -53,13 +50,7 @@
       "raw": tr("Before the square root is taken."),
       "match": tr("After the square root is taken, so they weigh more."),
     }, locked, values.ruleset) }}
-    {{ choice("minimum", tr("Points a hand needs to win"), values.minimum, {
-      "0": {"orama-108": tr("For beginners.")},
-      "5": {"zung-jung": tr("A hand without any pattern can't win."), "orama-108": tr("For advanced players.")},
-    }, locked, values.ruleset) }}
-    {{ choice("listed_limit", tr("Single patterns worth more than 320"), values.listed_limit, {
-      "full": tr("Such as Nine Gates, for 480."),
-    }, locked, values.ruleset) }}
+    {{ hand_rules(values, locked) }}
   </details>
   <label class="choice"><input type="checkbox" name="keep" value="1"{% if values.keep %} checked{% endif %}>
     <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>

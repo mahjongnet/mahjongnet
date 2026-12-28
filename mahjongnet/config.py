@@ -86,9 +86,24 @@ class Settings:
             raise SystemExit(f"mahjongnet: {CONFIG_PATH} has settings it doesn't know: {', '.join(sorted(unknown))}")
         for key, default in DEFAULTS.items():
             setattr(self, key, _parse(key, os.environ.get("MAHJONGNET_" + key.upper()) or file.get(key, default), default))
-        self.secret_is_random = not self.secret
-        if not self.secret:
-            self.secret = secrets.token_hex(32)
+
+    def make_secret(self) -> None:
+        """If the settings have no secret, one is made up and kept in a file beside the database. Otherwise every restart would log
+        everyone out. It isn't in the database, so that a copy of that isn't enough to log in as somebody else."""
+        if self.secret:
+            return
+        path = Path(self.db).with_suffix(".secret")
+        try:
+            try:
+                with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="ascii") as f:
+                    f.write(secrets.token_hex(32))
+            except FileExistsError:
+                pass
+            self.secret = path.read_text(encoding="ascii").strip()
+        except (OSError, UnicodeDecodeError) as e:
+            raise SystemExit(f"mahjongnet: can't keep a secret in {path}: {e}. Set `secret` in {CONFIG_PATH} instead.") from None
+        if len(self.secret) < 32:
+            raise SystemExit(f"mahjongnet: {path} is damaged. Delete it, and everyone has to log in again.")
 
     @property
     def domain(self) -> str:

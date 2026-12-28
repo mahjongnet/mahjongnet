@@ -22,6 +22,7 @@ from .config import settings
 from .db import SessionLocal, init_db
 from .errors import ServiceError
 from .lang import tr
+from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render
 from .web.play_routes import router as play_router
 from .web.routes import router as web_router
@@ -41,8 +42,6 @@ async def lifespan(app: FastAPI):
     init_db()
     with SessionLocal() as db:
         instance_keys(db)
-    if settings.secret_is_random:
-        log.warning("No secret is set in config.toml, so everyone will be logged out when the server restarts.")
     yield
 
 
@@ -54,6 +53,7 @@ def _error(request: Request, message: str, status: int):
 
 
 def create_app() -> FastAPI:
+    settings.make_secret()
     app = FastAPI(title="mahjongnet", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(Language)                                     # inside the next one, whose session it reads
     app.add_middleware(SessionMiddleware, secret_key=settings.secret, session_cookie="mahjongnet_session", same_site="lax",
@@ -72,6 +72,7 @@ def create_app() -> FastAPI:
     app.include_router(ap_router)
     app.include_router(web_router)
     app.include_router(play_router)
+    app.include_router(casual_router)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, exc: LoginRequired):

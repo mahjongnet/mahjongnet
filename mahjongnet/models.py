@@ -354,6 +354,88 @@ class Penalty(Base):
     entry: Mapped[Entry] = relationship()
 
 
+# ---- casual play ----------------------------------------------------------------------------------
+
+
+class CasualGame(Base):
+    """One table without a tournament. Whoever has its address can follow it."""
+    __tablename__ = "casual_games"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(unique=True)                   # its address, which can't be guessed
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    ruleset: Mapped[str]
+    scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    ended_at: Mapped[datetime | None]
+    version: Mapped[int] = mapped_column(default=0)
+    stamp: Mapped[str] = mapped_column(default="")                   # another one after each change
+
+    owner: Mapped[User] = relationship()
+    players: Mapped[list[CasualPlayer]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualPlayer.id")
+    all_hands: Mapped[list[CasualHand]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualHand.id")
+
+    @property
+    def path(self) -> str:
+        return f"/play/{self.code}"
+
+    @property
+    def hands(self) -> list[CasualHand]:
+        return [h for h in self.all_hands if not h.removed]
+
+    @property
+    def removed(self) -> list[CasualHand]:
+        return [h for h in self.all_hands if h.removed]
+
+    @property
+    def seated(self) -> list[CasualPlayer]:
+        """The four at the table, East in the first hand first."""
+        return sorted((p for p in self.players if p.seat is not None), key=lambda p: p.seat)
+
+
+class CasualPlayer(Base):
+    """Somebody who plays, or played, in a casual game."""
+    __tablename__ = "casual_players"
+    __table_args__ = (UniqueConstraint("game_id", "user_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("casual_games.id"))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)          # none: a guest
+    name: Mapped[str]
+    seat: Mapped[int | None]                                         # 0 to 3. None: they aren't at the table now
+
+    game: Mapped[CasualGame] = relationship(back_populates="players")
+    user: Mapped[User | None] = relationship()
+
+    @property
+    def label(self) -> str:
+        return self.user.label if self.user else self.name
+
+    @property
+    def written(self) -> str:
+        """As it's written in forms."""
+        return f"@{self.user.username}" if self.user else self.name
+
+
+class CasualHand(Base):
+    __tablename__ = "casual_hands"
+    __table_args__ = (UniqueConstraint("game_id", "client_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("casual_games.id"))
+    client_id: Mapped[str]                                           # as in Hand, like the next columns
+    seats: Mapped[list] = mapped_column(JSON)                        # the four players' ids, as they may be others in the next hand
+    result: Mapped[dict] = mapped_column(JSON)
+    value: Mapped[int]
+    changes: Mapped[list] = mapped_column(JSON)
+    revision: Mapped[int] = mapped_column(default=1)
+    removed: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    history: Mapped[list] = mapped_column(JSON, default=list)        # corrections, each with `at` and what it was before
+
+    game: Mapped[CasualGame] = relationship(back_populates="all_hands")
+
+
 def _tournament_of(obj) -> Tournament | None:
     for step in ("hand", "table", "round", "tournament"):
         if isinstance(obj, Tournament):

@@ -1,6 +1,6 @@
 "use strict";
 /* Lets a table's page open without a connection. Browsers only allow this over HTTPS, and on localhost. */
-const CACHE = "mahjongnet-1", TABLE = /^\/tournament\/\d+\/round\/\d+\/table\/\d+$/;
+const CACHE = "mahjongnet-1", TABLE = /^\/(tournament\/\d+\/round\/\d+\/table\/\d+|play\/[a-z0-9]{10})$/;
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil((async () => {
   for (const name of await caches.keys()) if (name !== CACHE) await caches.delete(name);

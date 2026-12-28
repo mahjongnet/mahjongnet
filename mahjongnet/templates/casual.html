@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "macros.html" import token, scores_row, hand_text, hand_details, seat_fields %}
+{% set seated = t.seated %}
+{% set names = seated|map(attribute="label")|list %}
+{% set hands = t.hands %}
+{% block title %}{{ tr("Casual play") }} · {{ names|join(", ") }}{% endblock %}
+{% block scripts %}
+{% include "score_scripts.html" %}
+{% endblock %}
+{% block content %}
+{% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
+<h1>{{ tr("Casual play") }}</h1>
+<p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
+<div data-live="top" data-stamp="{{ stamp(t) }}">
+  <div id="state" data-hands="{{ hands|length }}" data-can="{{ "" if why_not else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
+  <p>{{ RULESETS[t.ruleset] }} · {{ many("{n} hand", "{n} hands", hands|length) }}
+    {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
+    <span class="meta">{{ tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
+  {% if not t.ended_at %}
+  <div class="scores total">
+    {% for p in seated %}
+    <div><span class="wind">{{ tr(WINDS[(p.seat - hands|length) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|signed }}</strong></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if t.ended_at or board|length > 4 %}
+  <h2>{{ tr("Everyone so far") if not t.ended_at else tr("Final scores") }}</h2>
+  <table class="board">
+    <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Hands played") }}</th><th scope="col">{{ tr("Points") }}</th></tr></thead>
+    <tbody>{% for s in board %}<tr><td class="rank">{{ s.rank }}</td><th scope="row">{% if s.player.user %}<a href="{{ s.player.user.path }}">{{ s.player.label }}</a>{% else %}{{ s.player.label }}{% endif %}
+      {% if s.player.seat is none and not t.ended_at %}<span class="meta">{{ tr("Not at the table now") }}</span>{% endif %}</th><td>{{ s.hands }}</td><td><strong>{{ s.points|signed }}</strong></td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</div>
+
+{% if not why_not %}
+{% include "score_form.html" %}
+{% endif %}
+
+{% if owner %}
+{% if t.ended_at %}
+<form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide">{{ tr("Play on after all") }}</button></form>
+{% else %}
+<details class="more"><summary>{{ tr("Change players") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/seats">{{ token(csrf) }}
+    <p>{{ tr("From the next hand on. Everyone keeps their points, also those who come back later.") }}</p>
+    {{ seat_fields(seated|map(attribute="written")|list, known, user.username, hands|length) }}
+    <button data-when-sent>{{ tr("Change players") }}</button></form></details>
+<details class="more"><summary>{{ tr("Correct a name") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/name">{{ token(csrf) }}
+    <label>{{ tr("Player") }} <select name="player">{% for p in t.players %}<option value="{{ p.id }}">{{ p.label }}</option>{% endfor %}</select></label>
+    <label>{{ tr("New name") }} <input name="name" required maxlength="60" autocomplete="off">
+      <span class="hint">{{ tr("For the same person, who keeps their points. With @ and a username, the game is also in their list.") }}</span></label>
+    <button data-when-sent>{{ tr("Save") }}</button></form></details>
+<form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide" name="ended" value="1" data-when-sent>{{ tr("End the game") }}</button></form>
+{% endif %}
+{% endif %}
+{% if playing %}
+<details class="more"><summary>{{ tr("Take your account out of this game") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/leave">{{ token(csrf) }}
+    <p>{{ tr("Your name stays in the scores, like a guest's, but it no longer leads to your account.") }}</p>
+    <button class="quiet">{{ tr("Take my account out") }}</button></form></details>
+{% endif %}
+
+<div data-live="hands">
+  <h2>{{ tr("Hands") }}</h2>
+  {% if not hands %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+  {% for hand in hands|reverse %}
+  {% set number = hands|length - loop.index0 %}
+  {% set then = names_in(hand) %}
+  <section class="hand">
+    <h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+    <p>{{ hand_text(hand.result, then) }}</p>
+    {{ scores_row(then, hand.changes) }}
+    <details><summary>{{ tr("More") }}</summary>
+      {{ hand_details(t.ruleset, hand.result, then) }}
+      <p class="meta"><time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
+      {% for c in hand.history|reverse %}
+      <p class="meta">{{ tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at[11:16] }}</time>.
+        {{ tr("Before: {what}", what=hand_text(c.result, then)|trim) }}{% if c.value %} · {{ c.value }}{% endif %}</p>
+      {% endfor %}
+      {% if not why_not %}
+      <p class="row"><button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "result": hand.result, "names": then}|tojson|forceescape }}">{{ tr("Correct") }}</button>
+        <button type="button" class="small danger" data-remove="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}">{{ tr("Remove") }}</button></p>
+      {% endif %}
+    </details>
+  </section>
+  {% endfor %}
+  {% if t.removed %}
+  <details class="more"><summary>{{ tr("Removed hands") }} ({{ t.removed|length }})</summary>
+    {% for hand in t.removed %}
+    <p class="meta">{{ hand_text(hand.result, names_in(hand)) }}{% if hand.value %} · {{ hand.value }}{% endif %}</p>
+    {% endfor %}</details>
+  {% endif %}
+</div>
+<details class="more"><summary>{{ tr("Let others follow the scores") }}</summary>
+  <p>{{ tr("They scan this code or open the page's address, without an account. Only you can change anything.") if owner else tr("They scan this code or open the page's address, without an account.") }}</p>
+  <div class="code">{{ qr|safe }}</div></details>
+{% if owner %}
+<details class="more"><summary>{{ tr("Delete the game") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/delete">{{ token(csrf) }}
+    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with all its scores, for everyone. This can't be undone.") }}</span></label>
+    <button class="danger">{{ tr("Delete the game") }}</button></form></details>
+{% endif %}
+{% endblock %}

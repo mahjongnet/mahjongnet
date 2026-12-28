@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import accounts, clubs, invites, ratelimit, tournaments, urls
+from .. import accounts, casual, clubs, invites, ratelimit, tournaments, urls
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -50,7 +50,7 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(10)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
-    return render(request, "front.html", user, coming=coming, past=past, clubs=everyone, mine=mine, new=accounts.nobody_yet(db))
+    return render(request, "front.html", user, coming=coming, past=past, clubs=everyone, mine=mine, games=casual.games_of(db, user, 10, only_open=True) if user else [], new=accounts.nobody_yet(db))
 
 
 @router.get("/register")

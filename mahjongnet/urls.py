@@ -25,6 +25,10 @@ def table_code(code: str) -> str:        # printed on QR codes
     return f"{base()}/t/{code}"
 
 
+def casual(code: str) -> str:
+    return f"{base()}/play/{code}"
+
+
 def invitation(code: str) -> str:
     return f"{base()}/join/{code}"
 

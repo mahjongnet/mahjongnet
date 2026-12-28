@@ -16,6 +16,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
   read from a photo; ORAMA 108's jokers and flowers have to be added by hand
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
+- open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who
+  plays between hands, until whoever opened it ends the game
 
 Other servers can look up people and clubs by their address, such as
 `!jakarta@example.com`, but can't follow them yet.
@@ -44,10 +46,13 @@ Run the tests with `.venv/Scripts/python -m pytest`.
 
 ## Run it for others
 
-1. Copy `config.example.toml` to `config.toml`. Set `base_url` to your `https://` address, `secret` to a long random text,
-   and `proxy_headers` to true. **The address can't change** once other servers have seen yours.
+1. Copy `config.example.toml` to `config.toml`. Set `base_url` to your `https://` address and `proxy_headers` to true. **The address can't change** once other servers have seen yours.
 2. Put a web server that does HTTPS, such as Caddy or nginx, in front of it.
-3. Run one server process only, and back up the database file.
+3. Run one server process only, and back up the database file regularly.
+
+When a new version changes the database, it first saves a copy beside it, such as
+`mahjongnet.db.version-4.2026-12-28-193000.bak`. To go back, stop the server, put that file in the place of `mahjongnet.db`,
+delete `mahjongnet.db-wal` and `mahjongnet.db-shm` if they're there, and run the older version.
 
 The QR codes contain `base_url`, so it has to be right before you print them, and phones have to be able to reach it.
 Without HTTPS, phones still keep new hands while the connection is gone, but can't reload the page until it's back.
@@ -78,6 +83,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/scoring/tiles.py`, `orama_tiles.py`, `static/tiles.js`, `orama_tiles.js` | Finding the patterns of a hand from its tiles, on the server and the phone |
 | `mahjongnet/static/vision.js`, `vision.bin` | Reading tiles in a photo, on the phone. See `tools/vision` |
 | `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
+| `mahjongnet/casual.py` | Casual play: one table, whose players can change |
 | `mahjongnet/static/zung_jung.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/ap/` | What other servers see |

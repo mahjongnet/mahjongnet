@@ -48,6 +48,7 @@ signups = Limiter(10, 3600)                                          # address
 
 joining_account = Limiter(10, 3600)                                  # user: signing up for tournaments
 joining_address = Limiter(60, 3600)                                  # address: a whole club may be on the same Wi-Fi
+casual_games = Limiter(20, 3600)                                     # user: opening tables
 
 
 def minutes(seconds: int) -> str:

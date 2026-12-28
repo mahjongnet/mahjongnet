@@ -12,7 +12,7 @@ from .. import clubs, play, tournaments, urls
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
-from ..models import GameTable, Tournament, User
+from ..models import CasualGame, GameTable, Tournament, User
 from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, unchanged
 from .routes import a_tournament, go, nothing, our_tournament
 
@@ -94,12 +94,11 @@ def scanned(request: Request, code: str, user: User | None = Depends(current_use
 # ---- a table --------------------------------------------------------------------------------------
 
 
-def _for_script(table: GameTable) -> dict:
+def for_script(t: Tournament | CasualGame, path: str, most: int, names: list[str]) -> dict:
     """What static/score.js needs."""
-    t = table.round.tournament
     rules = tournaments.RULES[t.ruleset]
     return {
-        "path": table.path, "most": t.hands, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
+        "path": path, "most": most, "players": names, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
         "names": {key: tr(p.name) for key, p in rules.PATTERNS.items()},
         "texts": {
             "hand": tr("Hand {n}"), "correcting": tr("Correct hand {n}"), "value": tr("Hand value: {n}"),
@@ -127,7 +126,7 @@ def table_page(request: Request, table: GameTable = Depends(a_table), who: play.
     code = next((c for c in play.codes(db, t) if c.number == table.number), None) if who.official else None
     return render(request, "table.html", user, t=t, table=table, who=who, why_not=play.why_not(table, who),
                   can_claim=play.can_claim(table, who), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
-                  data=_for_script(table))
+                  data=for_script(t, table.path, t.hands, [seat.entry.name for seat in table.seats]))
 
 
 @router.post("/tournament/{tid}/round/{n}/table/{m}/claim", dependencies=FORM)
@@ -171,19 +170,19 @@ def add_hand(table: GameTable = Depends(a_table), who: play.Who = Depends(who), 
     return JSONResponse({"value": hand.value, "changes": hand.changes})
 
 
-def _revision(data: dict) -> int:
+def revision_in(data: dict) -> int:
     return data["revision"] if type(data.get("revision")) is int else 0
 
 
 @router.post("/tournament/{tid}/round/{n}/table/{m}/hands/{hid}", dependencies=SCRIPT)
 def correct_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = Depends(who), data: dict = Depends(sent), db: Session = Depends(get_db)):
-    hand = play.correct(db, table, who, hid, _revision(data), data)
+    hand = play.correct(db, table, who, hid, revision_in(data), data)
     return JSONResponse({"value": hand.value, "changes": hand.changes})
 
 
 @router.post("/tournament/{tid}/round/{n}/table/{m}/hands/{hid}/remove", dependencies=SCRIPT)
 def remove_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = Depends(who), data: dict = Depends(sent), db: Session = Depends(get_db)):
-    play.remove(db, table, who, hid, _revision(data))
+    play.remove(db, table, who, hid, revision_in(data))
     return JSONResponse({})
 
 

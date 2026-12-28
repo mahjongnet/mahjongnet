@@ -19,7 +19,7 @@ from .. import __version__, clubs, invites, lang, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
-from ..models import Tournament, User
+from ..models import CasualGame, Tournament, User
 from ..scoring import orama, orama_tiles, tiles, zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
@@ -155,11 +155,11 @@ def qr(address: str) -> str:
     return segno.make(address, error="m").svg_inline(border=3, light="#fff", omitsize=True)
 
 
-def stamp(t: Tournament) -> str:
+def stamp(t: Tournament | CasualGame) -> str:
     return f"{t.stamp}.{lang.current()}"
 
 
-def unchanged(request: Request, t: Tournament) -> Response | None:
+def unchanged(request: Request, t: Tournament | CasualGame) -> Response | None:
     """The answer to a page that asks whether it's out of date, if it isn't."""
     return Response(status_code=304) if request.headers.get("x-live") == stamp(t) else None
 

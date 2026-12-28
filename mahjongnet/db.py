@@ -6,14 +6,22 @@ the new one.
 
 from __future__ import annotations
 
+import logging
+import os
+import shutil
+import sqlite3
 from collections.abc import Callable, Iterator
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
 
 from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
+log = logging.getLogger("uvicorn.error")
 
 
 def _add_scores(conn) -> None:
@@ -77,7 +85,26 @@ def _add_invites(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
-MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites}
+def _add_casual(conn) -> None:
+    for sql in (
+        """CREATE TABLE casual_games (
+            id INTEGER NOT NULL PRIMARY KEY, code VARCHAR NOT NULL UNIQUE, owner_id INTEGER NOT NULL REFERENCES users (id),
+            ruleset VARCHAR NOT NULL, scoring JSON NOT NULL, created_at DATETIME NOT NULL, ended_at DATETIME, version INTEGER NOT NULL,
+            stamp VARCHAR NOT NULL)""",
+        "CREATE INDEX ix_casual_games_owner_id ON casual_games (owner_id)",
+        """CREATE TABLE casual_players (
+            id INTEGER NOT NULL PRIMARY KEY, game_id INTEGER NOT NULL REFERENCES casual_games (id), user_id INTEGER REFERENCES users (id),
+            name VARCHAR NOT NULL, seat INTEGER, UNIQUE (game_id, user_id))""",
+        "CREATE INDEX ix_casual_players_user_id ON casual_players (user_id)",
+        """CREATE TABLE casual_hands (
+            id INTEGER NOT NULL PRIMARY KEY, game_id INTEGER NOT NULL REFERENCES casual_games (id), client_id VARCHAR NOT NULL,
+            seats JSON NOT NULL, result JSON NOT NULL, value INTEGER NOT NULL, changes JSON NOT NULL, revision INTEGER NOT NULL,
+            removed BOOLEAN NOT NULL, created_at DATETIME NOT NULL, history JSON NOT NULL, UNIQUE (game_id, client_id))""",
+    ):
+        conn.exec_driver_sql(sql)
+
+
+MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual}
 
 
 class Base(DeclarativeBase):
@@ -94,6 +121,27 @@ def _on_connect(connection, _record) -> None:
         connection.execute(f"PRAGMA {pragma}")
 
 
+def _back_up(version: int) -> Path:
+    """A copy of the database beside it, before an upgrade changes it. Without one there's no upgrade."""
+    source = Path(settings.db)
+    path = source.with_name(f"{source.name}.version-{version}.{datetime.now():%Y-%m-%d-%H%M%S}.bak")
+    part = path.with_name(path.name + ".part")
+    try:
+        part.unlink(missing_ok=True)
+        os.close(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))                     # it has everyone's password hashes
+        with closing(sqlite3.connect(source, timeout=15)) as old, closing(sqlite3.connect(part)) as new:
+            old.backup(new)                                          # also what's still in the -wal file
+            new.execute("PRAGMA journal_mode=DELETE")
+            if new.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise sqlite3.DatabaseError("the copy is damaged")
+        shutil.copymode(source, part)
+        part.replace(path)
+    except (OSError, sqlite3.Error) as e:
+        raise SystemExit(f"mahjongnet: the database has to be upgraded, but can't be backed up to {path}: {e}. Nothing was changed.") from None
+    log.warning("The database is being upgraded from version %s to %s. A copy of the old one is in %s", version, SCHEMA_VERSION, path)
+    return path
+
+
 def init_db() -> None:
     from . import models  # noqa: F401  (register the tables)
 
@@ -105,6 +153,8 @@ def init_db() -> None:
     if new:
         Base.metadata.create_all(engine)
         version = SCHEMA_VERSION - 1
+    elif version < SCHEMA_VERSION:
+        _back_up(version)
     for step in range(version + 1, SCHEMA_VERSION + 1):
         with engine.begin() as conn:
             if not new:

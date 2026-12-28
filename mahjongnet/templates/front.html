@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import tournament_list %}
+{% from "macros.html" import tournament_list, casual_list %}
 {% block content %}
 {% if not user %}
 <section class="hero">
@@ -21,6 +21,11 @@
   <p><a class="button" href="/register">{{ tr("Create the admin's account") }}</a></p></div>
 {% elif may_start(user) or not user and settings.open_signups and settings.open_clubs %}
 <p><a class="button" href="/new-club">{{ tr("Start a club") }}</a></p>
+{% endif %}
+{% if user %}
+<h2>{{ tr("Casual play") }}</h2>
+{% if games %}{{ casual_list(games) }}{% endif %}
+<p class="actions"><a class="button quiet" href="/play/new">{{ tr("Open a table") }}</a> <a class="button quiet" href="/play">{{ tr("Your casual games") }}</a></p>
 {% endif %}
 <h2>{{ tr("Current and coming tournaments") }}</h2>
 {% if coming %}{{ tournament_list(coming) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}

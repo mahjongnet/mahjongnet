@@ -2,8 +2,10 @@
 /* Pages that update by themselves, times in the reader's own time zone, and opening a table without a connection. */
 const Site = {
   times() {
+    const {lang} = document.documentElement;
     for (const el of document.querySelectorAll("time[datetime]"))
-      el.textContent = new Date(el.dateTime).toLocaleTimeString(document.documentElement.lang, {hour: "2-digit", minute: "2-digit"});
+      el.textContent = "day" in el.dataset ? new Date(el.dateTime).toLocaleDateString(lang === "en" ? "en-GB" : lang, {dateStyle: "long"})
+        : new Date(el.dateTime).toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"});
   },
   busy(el) {
     const at = document.activeElement;

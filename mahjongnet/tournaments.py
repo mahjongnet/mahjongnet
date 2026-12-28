@@ -78,6 +78,19 @@ def copied_values(t: Tournament) -> dict[str, str]:
     return {**_offered(values_of(t)), "date": (day + timedelta(weeks=weeks)).isoformat(), "copy": str(t.id), "players": "1"}
 
 
+def read_choices(values: Mapping[str, str]) -> dict[str, str]:
+    chosen = {key: values.get(key, DEFAULTS[key]) for key in CHOICES}
+    if any(chosen[key] not in options for key, options in CHOICES.items()):
+        raise ServiceError(tr("That can't be done."))
+    return _offered(chosen)
+
+
+def scoring_of(chosen: Mapping[str, str]) -> dict:
+    """The ruleset's options."""
+    return asdict(orama.Options(int(chosen["minimum"])) if chosen["ruleset"] == "orama-108"
+                  else zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"]))
+
+
 def _read(values: Mapping[str, str]) -> dict:
     """A form's values as they're kept."""
     name = clean_line(values.get("name", ""), 100)
@@ -103,17 +116,13 @@ def _read(values: Mapping[str, str]) -> dict:
         if not re.fullmatch(r"[0-9]{1,4}", text) or not least <= int(text) <= most:
             raise ServiceError(tr("{what}: from {least} to {most}.", what=labels[key], least=least, most=most))
         numbers[key] = int(text)
-    chosen = {key: values.get(key, DEFAULTS[key]) for key in CHOICES}
-    if any(chosen[key] not in options for key, options in CHOICES.items()):
-        raise ServiceError(tr("That can't be done."))
-    chosen = _offered(chosen)
+    chosen = read_choices(values)
     return {
         "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
         "seating": chosen["seating"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
         "ruleset": chosen["ruleset"],
-        "scoring": asdict(orama.Options(int(chosen["minimum"])) if chosen["ruleset"] == "orama-108"
-                          else zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"])),
+        "scoring": scoring_of(chosen),
     }
 
 
