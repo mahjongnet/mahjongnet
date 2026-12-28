@@ -26,7 +26,7 @@ msgid "Nine Gates"
 msgstr "Sembilan Gerbang"
 
 msgid "Value Honor"
-msgstr "Kehormatan Bernilai"
+msgstr "Pung Naga/Angin Sendiri"
 
 msgid "Small Three Dragons"
 msgstr "Tiga Naga Kecil"
@@ -529,8 +529,29 @@ msgstr "Centang kotaknya untuk menghapus turnamen."
 msgid "The tournament is deleted."
 msgstr "Turnamen sudah dihapus."
 
-msgid "A tournament can't be deleted once a round has started."
-msgstr "Turnamen tidak bisa dihapus setelah ada babak yang dimulai."
+msgid "Type the tournament's name exactly to delete it."
+msgstr "Ketik nama turnamen dengan tepat untuk menghapusnya."
+
+msgid "All its scores are deleted, for everyone. They also disappear from the players' statistics and the leaderboards. This can't be undone."
+msgstr "Semua skornya dihapus, untuk semua orang. Skor itu juga hilang dari statistik pemain dan klasemen. Ini tidak bisa dibatalkan."
+
+msgid "To delete it, type its name: {name}"
+msgstr "Untuk menghapusnya, ketik namanya: {name}"
+
+msgid "Keep it"
+msgstr "Jangan hapus"
+
+msgid "{n} player"
+msgstr "{n} pemain"
+
+msgid "{n} players"
+msgstr "{n} pemain"
+
+msgid "{n} round"
+msgstr "{n} babak"
+
+msgid "{n} rounds"
+msgstr "{n} babak"
 
 # ---- Players
 msgid "Players"
@@ -1207,8 +1228,8 @@ msgstr "{n} bambu"
 msgid "Read the tiles from a photo"
 msgstr "Baca ubin dari foto"
 
-msgid "Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone."
-msgstr "Jajarkan ubin menghadap ke atas dan tidak terbalik, lalu foto ubin di tangan itu saja. Beri sedikit jarak untuk set terbuka dan ubin kemenangan. Fotonya tetap di ponsel ini."
+msgid "Lay the tiles face up, in one row or several, and photograph them from above. Keep open sets and the winning tile a little apart. The photo stays on this phone."
+msgstr "Jajarkan ubin menghadap ke atas, dalam satu baris atau lebih, lalu foto dari atas. Beri sedikit jarak untuk set terbuka dan ubin kemenangan. Fotonya tetap di ponsel ini."
 
 msgid "Looking for the tiles…"
 msgstr "Mencari ubin…"
@@ -2083,8 +2104,8 @@ msgstr "Menang dari Buangan Terakhir"
 msgid "Last Tile Draw"
 msgstr "Menang dari Ubin Dinding Terakhir"
 
-msgid "Leave the flowers out of it."
-msgstr "Jangan ikutkan bunga."
+msgid "Flowers are left out."
+msgstr "Bunga tidak ikut dibaca."
 
 msgid "Lesser Honors and Knitted Tiles"
 msgstr "Kehormatan Kecil dan Ubin Rajut"
@@ -2485,8 +2506,11 @@ msgstr "Timur menang dengan 14 ubin pertama."
 msgid "They won on East's very first discard."
 msgstr "Menang dari buangan pertama Timur."
 
-msgid "Sets of dragons or the winner's own wind"
-msgstr "Set naga atau angin pemenang sendiri"
+msgid "Pungs (triplets) of dragons or the winner's own wind"
+msgstr "Pung (trio) naga atau angin pemenang sendiri"
+
+msgid "Kongs too. A pung of another wind gives nothing by itself."
+msgstr "Kong juga. Pung angin lain saja tidak bernilai."
 
 msgid "How many there were is kept, but not which ones. So these may be others."
 msgstr "Yang tersimpan hanya jumlahnya, bukan yang mana. Jadi ini bisa berbeda."
@@ -2650,8 +2674,8 @@ msgstr "Bunga hitam"
 msgid "The winner had no jokers"
 msgstr "Pemenang tidak punya joker"
 
-msgid "Leave the flowers out of it, and add them yourself if they are the jokers."
-msgstr "Jangan sertakan bunga. Jika bunga menjadi joker, tambahkan sendiri."
+msgid "Flowers are left out: add them yourself if they are the jokers."
+msgstr "Bunga tidak ikut dibaca. Jika bunga menjadi joker, tambahkan sendiri."
 
 msgid "Tap a tile in the hand to take it out. Jokers have a yellow frame."
 msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Joker berbingkai kuning."

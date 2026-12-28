@@ -95,8 +95,8 @@
     {% endif %}
     <div id="picker" data-mode="tiles" data-page="hand" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
       <label class="button quiet photo">{{ tr("Read the tiles from a photo") }}<input type="file" id="photo" accept="image/*"></label>
-      <p class="hint">{{ tr("Lay the tiles face up in a row, the right way up, and photograph just the hand. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}
-        {% if mcr %}{{ tr("Leave the flowers out of it.") }}{% elif orama %}{{ tr("Leave the flowers out of it, and add them yourself if they are the jokers.") }}{% endif %}</p>
+      <p class="hint">{{ tr("Lay the tiles face up, in one row or several, and photograph them from above. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}
+        {% if mcr %}{{ tr("Flowers are left out.") }}{% elif orama %}{{ tr("Flowers are left out: add them yourself if they are the jokers.") }}{% endif %}</p>
       <p id="photo-says" role="status" hidden></p>
       <canvas id="photo-shown" hidden></canvas>
       <p class="hint">{% if not orama %}{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}
@@ -125,7 +125,17 @@
       <div class="chips">{% for p in groups["How it was won"] %}{{ pattern_row(p, ABOUT, pattern_label(t.ruleset, p)) }}{% endfor %}</div>{% endif %}
       <h3>{{ tr("Common patterns") }}</h3>
       <div class="chips">{% for key in ABOUT.COMMON %}{% for patterns in groups.values() %}{% for p in patterns if p.key == key %}{{ pattern_row(p, ABOUT, pattern_label(t.ruleset, p)) }}{% endfor %}{% endfor %}{% endfor %}</div>
-      {% if zung_jung %}<h3>{{ tr("More patterns") }}</h3>{% endif %}
+      {% if zung_jung %}
+      <h3>{{ tr("Pungs (triplets) of dragons or the winner's own wind") }} <small>{{ tr("{n} each", n=10) }}</small></h3>
+      <div class="picks">
+        {% for value, t in (("red", "7z"), ("green", "6z"), ("white", "5z")) %}
+        <label class="pick"><input type="checkbox" name="honor" value="{{ value }}"><span><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg> {{ tile_name(t) }}</span></label>
+        {% endfor %}
+        <label class="pick"><input type="checkbox" name="honor" value="wind"><span id="own-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t1z"/></svg> <b></b></span></label>
+      </div>
+      <p class="hint">{{ tr("Kongs too. A pung of another wind gives nothing by itself.") }}</p>
+      <p class="hint" id="which-honors" hidden>{{ tr("How many there were is kept, but not which ones. So these may be others.") }}</p>
+      <h3>{{ tr("More patterns") }}</h3>{% endif %}
       {% for name, patterns in groups.items() if name not in ("Lucky wins", "How it was won", "Special sets") %}
       {% for p in patterns if p.key != "value-honor" and p.key not in ABOUT.COMMON %}
       {% if loop.first %}<details class="more patterns section"><summary>{{ tr(name) if zung_jung else tr("More patterns") }} <small>{{ loop.length }}</small></summary><div class="chips">{% endif %}
@@ -134,21 +144,11 @@
       {% endfor %}
       {% if orama %}<p class="hint">{{ tr("Where there are two numbers, the first is for a hand with jokers. ZI-MO, jokers and flowers are already counted. Leave KANG out: they're asked about at the end.") }}</p>{% endif %}
     </div>
-    <div id="sets" data-mode="patterns" data-page="sets">
-      {% if orama %}<h3>{{ tr("Special sets") }}</h3>
+    {% if orama %}<div id="sets" data-mode="patterns" data-page="sets">
+      <h3>{{ tr("Special sets") }}</h3>
       <div class="chips">{% for p in groups["Special sets"] %}{{ pattern_row(p, ABOUT, pattern_label(t.ruleset, p)) }}{% endfor %}</div>
       <p class="hint" id="which-dragon" hidden>{{ tr("This hand only says that it had white or green dragons, not which. Change it if they were green.") }}</p>
-      {% else %}
-      <h3>{{ tr("Sets of dragons or the winner's own wind") }} <small>{{ tr("{n} each", n=10) }}</small></h3>
-      <div class="picks">
-        {% for value, t in (("red", "7z"), ("green", "6z"), ("white", "5z")) %}
-        <label class="pick"><input type="checkbox" name="honor" value="{{ value }}"><span><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg> {{ tile_name(t) }}</span></label>
-        {% endfor %}
-        <label class="pick"><input type="checkbox" name="honor" value="wind"><span id="own-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t1z"/></svg> <b></b></span></label>
-      </div>
-      <p class="hint" id="which-honors" hidden>{{ tr("How many there were is kept, but not which ones. So these may be others.") }}</p>
-      {% endif %}
-    </div>
+    </div>{% endif %}
     <ul id="counted" data-page="check" hidden></ul>
     {% endif %}
     {% if zung_jung %}

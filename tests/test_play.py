@@ -12,7 +12,7 @@ from sqlalchemy import select
 
 from mahjongnet import play
 from mahjongnet.db import SessionLocal
-from mahjongnet.models import GameTable, Hand, Seat, TableCode, Tournament
+from mahjongnet.models import AdminNote, Entry, GameTable, Hand, Seat, TableCode, Tournament
 from test_web import a_club, a_tournament
 
 JS = {"x-mahjongnet": "1"}
@@ -412,8 +412,7 @@ def test_correcting_tiles(event):
         "winner how jokers use flowers hand sets check": {"winner": "0", "mode": "patterns", "use": True, "sets": True},
         "winner how jokers flowers hand sets check": {"winner": "0", "mode": "patterns", "sets": True}}),
     ("zung-jung", "zung_jung.js", {
-        "winner": {}, "winner check": {"winner": "none"}, "winner how hand check": {"winner": "0", "mode": "tiles"},
-        "winner how hand sets check": {"winner": "0", "mode": "patterns", "sets": True}}),
+        "winner": {}, "winner check": {"winner": "none"}, "winner how hand check": {"winner": "0", "mode": "patterns"}}),
 ])
 def test_the_form_is_asked_page_by_page(browser, ruleset, script, cases):
     path = Path(mahjongnet.__file__).parent / "static" / script
@@ -425,3 +424,19 @@ def test_the_form_is_asked_page_by_page(browser, ruleset, script, cases):
     page = event.scorer().get(event.table()).text
     shown = set(" ".join(re.findall(r'data-page="([^"]+)"', page)).split())
     assert set(" ".join(cases).split()) <= shown and 'id="so-far"' in page and 'name="explain"' in page and 'id="next"' in page
+
+
+def test_deleting_one_with_scores(event):
+    """Organizers have to type its name. It's gone from the statistics too, and admins can see who did it."""
+    b, path = event.boss, event.path
+    assert send(event.scorer(), event.table(), 1, **WIN).status_code == 200
+    with SessionLocal() as db:
+        name = db.scalar(select(Tournament.name))
+    assert name in b.get(f"{path}/delete").text and f'href="{path}/delete"' in b.get(f"{path}/settings").text and f"{path}/delete" not in b.get(path).text
+    for wrong in ({}, {"sure": "1"}, {"name": name + "x"}):
+        assert b.submit(f"{path}/delete", **wrong).status_code == 400
+    assert b.get(path).status_code == 200
+    assert b.submit(f"{path}/delete", name=f" {name.upper()} ").status_code == 303 and b.get(path).status_code == 404
+    with SessionLocal() as db:
+        assert not db.scalar(select(Hand)) and not db.scalar(select(Entry))
+        assert (note := db.scalar(select(AdminNote))).what == "deleted-tournament" and name in note.about

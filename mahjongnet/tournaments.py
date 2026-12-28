@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import date, timedelta
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import changelog, seating
@@ -17,7 +18,7 @@ from . import accounts
 from .accounts import clean_line, clean_text
 from .errors import ServiceError
 from .lang import later, tr
-from .models import Club, Entry, GameTable, Round, Seat, Tournament, User, utcnow
+from .models import AdminNote, Club, Entry, GameTable, KeyValue, Round, Seat, Tournament, User, utcnow
 from .scoring import mcr, orama, riichi, standings, zung_jung
 
 RULESETS = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
@@ -147,7 +148,10 @@ def _read(values: Mapping[str, str]) -> dict:
 def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep: bool = False, players_of: Tournament | None = None) -> Tournament:
     """`keep`: the club's next tournaments start with these rules. `players_of`: the same people play."""
     came = [e for e in players_of.entries if e.kind in ("player", "substitute")] if players_of else []
-    t = Tournament(club=club, created_by_id=user.id, **_read(values))
+    read, last = _read(values), db.get(KeyValue, LAST)
+    # SQLite would use a deleted tournament's number again, and old links would lead here.
+    number = max(int(last.value), db.scalar(select(func.max(Tournament.id))) or 0) + 1 if last else None
+    t = Tournament(id=number, club=club, created_by_id=user.id, **read)
     t.entries = [Entry(number=n, name=e.name, kind=e.kind, user_id=e.user_id) for n, e in enumerate(came, 1)]
     db.add(t)
     db.flush()
@@ -155,6 +159,9 @@ def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep:
         _keep(t)
     db.commit()
     return t
+
+
+LAST = "last-deleted-tournament"                                     # the highest number of one that's gone
 
 
 # What the change log says about the settings. The others, such as the description, don't matter for the results.
@@ -181,9 +188,19 @@ def _keep(t: Tournament) -> None:
     t.club.preset = {key: value for key, value in values_of(t).items() if key in DEFAULTS}
 
 
-def delete(db: Session, t: Tournament, even_if_started: bool = False) -> None:
-    if t.started and not even_if_started:
-        raise ServiceError(tr("A tournament can't be deleted once a round has started."))
+def delete(db: Session, t: Tournament, user: User, sure: bool = False, name: str = "") -> None:
+    """`name`: what they typed, which has to be the tournament's name once there can be scores."""
+    if t.started and " ".join(name.split()).casefold() != " ".join(t.name.split()).casefold():
+        raise ServiceError(tr("Type the tournament's name exactly to delete it."))
+    if not t.started and not sure:
+        raise ServiceError(tr("Tick the box to delete the tournament."))
+    if t.started or user.powers:
+        db.add(AdminNote(who=f"@{user.username}", what="deleted-tournament", about=f"{t.name}, {t.club.title}", data={}))
+    last = db.get(KeyValue, LAST)
+    if last is None:
+        db.add(KeyValue(key=LAST, value=str(t.id)))
+    elif t.id > int(last.value):
+        last.value = str(t.id)
     t.rounds.clear()
     db.flush()
     db.delete(t)

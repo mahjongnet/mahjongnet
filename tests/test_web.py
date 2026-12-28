@@ -222,7 +222,6 @@ def test_rules_are_fixed_once_a_round_starts(browser):
     with SessionLocal() as db:
         t = db.scalar(select(Tournament))
         assert (t.name, t.score_entry, t.ranking["ranking"]) == ("New name", "officials", "raw")
-    assert b.submit(f"{path}/delete", sure="1").status_code == 400
 
 
 def test_deleting(browser):
@@ -235,6 +234,16 @@ def test_deleting(browser):
     assert b.get(path).status_code == 404
     with SessionLocal() as db:
         assert not db.scalar(select(Seat)) and not db.scalar(select(Entry)) and db.scalar(select(Club))
+    assert a_tournament(b) != path                                   # old links don't lead to another one
+
+
+def test_only_organizers_delete(browser):
+    b = browser("budi")
+    a_club(b)
+    path = a_tournament(b)
+    other = browser("sari")
+    assert other.get(f"{path}/delete").status_code == 403 and other.submit(f"{path}/delete", sure="1").status_code == 403
+    assert b.get(path).status_code == 200
 
 
 # ---- everywhere

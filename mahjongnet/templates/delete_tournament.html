@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Delete the tournament") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
+<h1>{{ tr("Delete the tournament") }}</h1>
+<form class="card" method="post" action="{{ t.path }}/delete">{{ token(csrf) }}
+  <p><strong>{{ t.name }}</strong> · {{ t.date|day }}<br>
+    <span class="quiet">{{ many("{n} player", "{n} players", t.entries|length) }} · {{ many("{n} round", "{n} rounds", t.started|length) }} · {{ many("{n} hand", "{n} hands", hands) }}</span></p>
+  {% if t.started %}
+  <p>{{ tr("All its scores are deleted, for everyone. They also disappear from the players' statistics and the leaderboards. This can't be undone.") }}</p>
+  <label>{{ tr("To delete it, type its name: {name}", name=t.name) }} <input name="name" required maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  {% else %}
+  <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with its list of players. This can't be undone.") }}</span></label>
+  {% endif %}
+  <p class="actions"><button class="danger">{{ tr("Delete the tournament") }}</button> <a class="button quiet" href="{{ t.path }}">{{ tr("Keep it") }}</a></p>
+</form>
+{% endblock %}

@@ -672,13 +672,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   /* Whether one of the sets on their own page is in the hand, or could be. */
   function setsMatter() {
-    const have = chosen(), {"value-honor": n = 0, ...others} = have;
-    if (zungJung) return n > 0 || Rules.mostHonors(rules, others) > 0;
+    const have = chosen();
     return [...$("sets").querySelectorAll("input")].some(({value}) => have[value] || Rules.allowed(rules, have, value));
   }
   function pages() {
     const winner = checked("winner"), mode = checked("mode");
-    if (!riichi) return Rules.pages({winner, mode, use: tiles.jokers === 2 || tiles.jokers === 3, sets: mode === "patterns" && setsMatter()});
+    if (!riichi) return Rules.pages({winner, mode, use: tiles.jokers === 2 || tiles.jokers === 3, sets: orama && mode === "patterns" && setsMatter()});
     return Rules.pages({winner, same: stateNow().same, mode, fu: fuPages(), reds: rules.redFives, yakuman: mode === "patterns" && rules.yakuman.some(key => chosen()[key])});
   }
   const SEEN = ["riichi", "tenpai", "dora", "reds", "jokers", "use", "flowers", "hand", "sets"];                // these have to be seen, as they may need no answer
@@ -789,7 +788,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (orama) all = Rules.complete(rules, all, self);
     if (!jokersKnown) delete all["no-joker"];
     const each = orama ? Object.entries(Rules.pointsOf(rules, all)) : Object.entries(all).map(([key, n]) => [key, rules.patterns[key].points * n]);
-    const where = key => orama && key === "self-drawn" ? "how" : !orama ? (rules.patterns[key].lucky ? "check" : key === "value-honor" && mode === "patterns" ? "sets" : "hand")
+    const where = key => orama && key === "self-drawn" ? "how" : !orama ? (rules.patterns[key].lucky ? "check" : "hand")
       : /joker/.test(key) ? "jokers" : /flower/.test(key) ? "flowers" : mode === "patterns" && $("sets").querySelector(`input[value="${key}"]`) ? "sets" : "hand";
     const groups = ["jokers", "flowers", "hand", "sets", "check"].map(name => [name, each.filter(([key]) => where(key) === name)]).filter(([, some]) => some.length);
     const long = some => some.map(([key, n]) => `${names[key]} ${n}`).join(" · "), short = groups.map(([, some]) => long(some)).join().length > 70;                 // about two lines

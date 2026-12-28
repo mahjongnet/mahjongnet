@@ -675,14 +675,16 @@ def change_tournament(request: Request, t: Tournament = Depends(our_tournament),
     return go(t.path)
 
 
+@router.get("/tournament/{tid}/delete")
+def delete_page(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user)):
+    return render(request, "delete_tournament.html", user, t=t, hands=sum(len(table.hands) for r in t.started for table in r.game_tables))
+
+
 @router.post("/tournament/{tid}/delete", dependencies=FORM)
-def delete_tournament(request: Request, sure: str = Form(""), t: Tournament = Depends(our_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    if not sure:
-        raise ServiceError(tr("Tick the box to delete the tournament."))
+def delete_tournament(request: Request, sure: str = Form(""), name: str = Form(""), t: Tournament = Depends(our_tournament), user: User = Depends(require_user),
+                      db: Session = Depends(get_db)):
     club = t.club.path
-    if user.powers:
-        admins.note(db, user, "deleted-tournament", f"{t.name}, {t.club.title}")
-    tournaments.delete(db, t, even_if_started=bool(user.powers))
+    tournaments.delete(db, t, user, bool(sure), name)
     flash(request, tr("The tournament is deleted."))
     return go(club)
 

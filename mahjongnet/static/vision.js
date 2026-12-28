@@ -119,18 +119,24 @@ const Vision = (() => {
 
   const middle = numbers => [...numbers].sort((a, b) => a - b)[numbers.length >> 1];
 
-  /* Where the tiles are. The first looks only show how big they are, and where. */
-  function find(model, photo) {
+  const clearly = t => t.tile && t.sure > .5;
+  const worth = tiles => tiles.reduce((sum, t) => sum + (clearly(t) ? t.sure * t.found : 0), 0);
+
+  /* Where the tiles are. The first looks only show how big they are, and where: `best` is what they found. */
+  function glance(model, photo) {
     const look = (area, scale) => peaks(run(model.find, resize(photo, area, scale)), scale).map(b => ({...b, x: b.x + area.left, y: b.y + area.top}));
     const all = {left: 0, top: 0, width: photo.width, height: photo.height}, longest = Math.max(photo.width, photo.height);
-    let best = [], most = 0;
+    let best = [], seen = 0;                                         // how many things look like tiles, whichever way up
     for (const side of [SIDE, 320, 176]) {
       const found = look(all, longest / side).map(place => name(model, photo, place));
-      const worth = found.reduce((sum, t) => sum + (t.tile && t.sure > .5 ? t.sure * t.found : 0), 0);              // half a tile can't be read
-      if (worth > most) { best = found; most = worth; }
+      seen = Math.max(seen, found.length);
+      if (worth(found) > worth(best)) best = found;                  // half a tile can't be read
     }
+    return {best, look, seen};
+  }
+  function find(photo, {best, look}) {
     if (!best.length) return best;
-    const clear = best.filter(t => t.tile && t.sure > .5), w = middle(clear.map(b => b.w)), h = middle(clear.map(b => b.h)), near = best.filter(b => b.w > .6 * w && b.w < 1.7 * w);
+    const clear = best.filter(clearly), w = middle(clear.map(b => b.w)), h = middle(clear.map(b => b.h)), near = best.filter(b => b.w > .6 * w && b.w < 1.7 * w);
     const left = Math.max(0, Math.min(...near.map(b => b.x)) - 2.5 * w), top = Math.max(0, Math.min(...near.map(b => b.y)) - 1.5 * h);
     const width = Math.min(photo.width, Math.max(...near.map(b => b.x)) + 2.5 * w) - left, height = Math.min(photo.height, Math.max(...near.map(b => b.y)) + 1.5 * h) - top;
     const again = look({left, top, width, height}, Math.max(w / BEST, Math.max(width, height) / 900));
@@ -152,9 +158,62 @@ const Vision = (() => {
     return {...place, tile: TILES[best] || null, sure: 1 / scores.reduce((sum, v) => sum + Math.exp(v - most), 0)};
   }
 
-  /* Every tile in the photo: where it is, what it is (null: a flower or something else), and how sure that is, up to 1. */
+  /* Tiles that touch, side by side or one row under another. */
+  const apart = (a, b) => {                                          // how many tiles would fit between two
+    const tilt = (a.tilt + b.tilt) / 2, x = b.x - a.x, y = b.y - a.y, cos = Math.cos(tilt), sin = Math.sin(tilt);
+    return Math.max(Math.abs(x * cos + y * sin) / ((a.w + b.w) / 2), Math.abs(y * cos - x * sin) / ((a.h + b.h) / 2)) - 1;
+  };
+  function blocks(tiles) {
+    const found = [];
+    for (const t of tiles) {
+      const near = found.filter(block => block.some(b => apart(b, t) < .4));
+      for (const block of near) found.splice(found.indexOf(block), 1);
+      found.push([t, ...near.flat()]);
+    }
+    return found;
+  }
+
+  /* The tiles of the hand, without the wall and what's been discarded: the largest block, and those near it until there are enough. */
+  function together(tiles) {
+    const others = blocks(tiles).filter(block => block.some(clearly)).sort((a, b) => worth(a) - worth(b)), hand = others.pop() || [];
+    const jokers = hand.filter(t => !t.tile).length;                 // flowers beside its tiles, which may be the jokers
+    const enough = () => {                                           // 14, and one more for each kong
+      const count = {};
+      for (const {tile} of hand) if (tile) count[tile] = (count[tile] || 0) + 1;
+      return Object.values(count).reduce((sum, n) => sum + Math.min(n, 3), jokers) >= 14;
+    };
+    while (others.length && !enough()) {
+      const far = others.map(block => Math.min(...block.flatMap(a => hand.map(b => apart(a, b))))), least = Math.min(...far);
+      if (least > 2.5) break;
+      hand.push(...others.splice(far.indexOf(least), 1)[0]);
+    }
+    return hand;
+  }
+
+  /* The photo with its left side at the top, and a place in it as it was before. */
+  function turned({width, height, data}) {
+    const from = new Uint32Array(data.buffer.slice(data.byteOffset, data.byteOffset + 4 * width * height)), to = new Uint32Array(from.length);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) to[x * height + height - 1 - y] = from[y * width + x];
+    return {width: height, height: width, data: new Uint8ClampedArray(to.buffer)};
+  }
+  const back = (t, {height}) => ({...t, x: t.y, y: height - t.x, tilt: t.tilt - Math.PI / 2, turn: (t.turn || 0) + 1});
+
+  /* Every tile of the hand in the photo: where it is, what it is (null: a flower or something else), how sure that is, up to 1,
+     and how many quarters the photo had to be turned to read it. */
   function read(model, photo) {
-    const tiles = find(model, photo).map(place => name(model, photo, place));
+    let best = glance(model, photo), sides = [photo], turns = 0;
+    const clear = best.best.filter(t => t.tile && t.sure > .6).length;
+    if (best.seen && clear < 10 && (clear < 5 || clear < .6 * best.best.length)) for (let k = 1; k < 4; k++) {                 // from the side, or upside down?
+      sides.push(turned(sides[k - 1]));
+      const other = glance(model, sides[k]);
+      if (worth(other.best) > 1.3 * worth(best.best)) { best = other; turns = k; }
+    }
+    let tiles = upright(model, sides[turns], best);
+    for (let k = turns; k > 0; k--) tiles = tiles.map(t => back(t, sides[k - 1]));
+    return tiles;
+  }
+  function upright(model, photo, best) {
+    const tiles = find(photo, best).map(place => name(model, photo, place));
     for (const row of rows(tiles)) for (let i = 1; i < row.length; i++) {                    // a hole in a row may be a tile that was missed
       const [a, b] = [row[i - 1], row[i]], step = (a.w + b.w) / 2 * 1.03, holes = Math.round((b.x - a.x) / step) - 1;
       if (holes < 1 || holes > 3) continue;
@@ -162,10 +221,10 @@ const Vision = (() => {
         const place = {found: 0};
         for (const key of ["x", "y", "w", "h", "tilt"]) place[key] = a[key] + (b[key] - a[key]) * k / (holes + 1);
         const tile = name(model, photo, place);
-        if (tile.tile && tile.sure > .5) tiles.push(tile);
+        if (clearly(tile)) tiles.push(tile);
       }
     }
-    return tiles;
+    return together(tiles);
   }
 
   function meld(group) {
@@ -174,25 +233,28 @@ const Vision = (() => {
     return group.length === 3 && first < 27 && first % 9 < 7 && all[1] === first + 1 && all[2] === first + 2 ? "sequence" : null;
   }
 
-  /* What the tile picker needs. Tiles that lie apart are an open set, or the winning tile if there's just one. */
+  /* What the tile picker needs. Tiles that lie apart are an open set, or the winning tile if there's just one. When a whole
+     hand lies in rows that touch, nobody can see which sets were open, so only kongs are. */
   function arrange(tiles) {
-    const known = tiles.filter(t => t.tile), wide = middle(known.map(t => t.w));
+    const level = tiles.map(t => { let {x, y, tilt} = t; for (let k = t.turn || 0; k > 0; k--) [x, y, tilt] = [-y, x, tilt + Math.PI / 2]; return {...t, x, y, tilt}; });
+    const known = level.filter(t => t.tile), wide = middle(known.map(t => t.w));
     const groups = rows(known).flatMap(row => {
       const found = [[row[0]]];
       for (let i = 1; i < row.length; i++) (row[i].x - row[i - 1].x > 1.45 * wide ? found.push([row[i]]) : found.at(-1).push(row[i]));
       return found;
     });
     const main = groups.reduce((a, b) => b.length > a.length ? b : a, []), melds = [], hand = [];
+    const block = blocks(known).find(b => b.includes(main[0])) || [];
     let win = null;
     for (const group of groups) {
-      const kind = group !== main && meld(group);
-      if (kind) melds.push({kind, tile: TILES[Math.min(...group.map(t => TILES.indexOf(t.tile)))], open: true});
+      const kind = (group !== main || (group.length === 4 && groups.length > 1)) && meld(group), loose = !block.includes(group[0]);
+      if (kind && (loose || kind === "kong")) melds.push({kind, tile: TILES[Math.min(...group.map(t => TILES.indexOf(t.tile)))], open: true});
       else hand.push(...group.map(t => t.tile));
-      if (group !== main && group.length === 1) win = group[0].tile;
+      if (loose && group.length === 1) win = group[0].tile;
     }
     return {hand, melds, win: win || hand.at(-1), unsure: [...new Set(known.filter(t => t.sure < .6).map(t => t.tile))], unread: tiles.length - known.length};
   }
-  return {load, run, resize, read, arrange};
+  return {load, run, resize, read, together, arrange};
 })();
 if (typeof module !== "undefined") module.exports = Vision;
 else if (typeof WorkerGlobalScope !== "undefined") {

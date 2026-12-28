@@ -173,7 +173,7 @@ def test_finished_tournaments(browser):
     given = {"round": "1", "entry": entry, "points": "5", "off": "raw", "reason": "Late"}
     assert event.boss.submit(f"{event.path}/penalties", **given).status_code == 403 and admin.submit(f"{event.path}/penalties", **given).status_code == 303
     assert event.boss.submit(f"{event.path}/delete", sure="1").status_code == 400
-    assert admin.submit(f"{event.path}/delete", sure="1").status_code == 303 and admin.get(event.path).status_code == 404
+    assert admin.submit(f"{event.path}/delete", name="Piala Jakarta").status_code == 303 and admin.get(event.path).status_code == 404
 
 
 PAGES = ("overview", "people", "people/budi", "clubs", "settings", "log")
