@@ -48,12 +48,17 @@ class User(Base):
     suspended: Mapped[bool] = mapped_column(default=False)           # by an admin: they can't log in
     seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
+    followable: Mapped[bool] = mapped_column(default=True)           # others can follow them, and see their name in results on other servers
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     invited_by: Mapped[User | None] = relationship(remote_side=[id])
     picture: Mapped[UserAvatar | None] = relationship(cascade="all, delete-orphan")
 
     powers = 0                                                       # not kept: for how many seconds an admin still uses their powers. See current_user
+
+    @property
+    def can_be_followed(self) -> bool:
+        return self.followable and not self.suspended
 
     @property
     def label(self) -> str:
@@ -587,3 +592,123 @@ def _stamp(session: Session, _context, _instances) -> None:
     for t in changed - {None}:
         if t not in session.deleted:
             t.stamp = secrets.token_hex(4)
+
+
+# ---- other servers --------------------------------------------------------------------------------
+
+
+class RemoteActor(Base):
+    """A person or club on another server, that somebody here follows or that follows somebody here. They aren't in the tables of people
+    and clubs, so that nothing on this server takes them for somebody with an account."""
+    __tablename__ = "remote_actors"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ap_id: Mapped[str] = mapped_column(unique=True)
+    kind: Mapped[str]                                                # "club", "person" or "other"
+    name: Mapped[str]
+    domain: Mapped[str] = mapped_column(index=True)
+    title: Mapped[str]
+    about: Mapped[str] = mapped_column(Text, default="")
+    url: Mapped[str]
+    inbox: Mapped[str]
+    shared_inbox: Mapped[str] = mapped_column(default="")            # one for everybody on that server
+    outbox: Mapped[str] = mapped_column(default="")
+    public_key_pem: Mapped[str] = mapped_column(Text, default="")
+    shares: Mapped[bool] = mapped_column(default=False)              # results, as MahjongNet does
+    fetched_at: Mapped[datetime]
+    looked_at: Mapped[datetime | None]                               # when what they shared was last fetched
+
+    @property
+    def address(self) -> str:
+        return f"{'!' if self.kind == 'club' else '@'}{self.name}@{self.domain}"
+
+    @property
+    def path(self) -> str:
+        return f"/remote/{self.id}"
+
+
+class Follow(Base):
+    """Somebody here follows one of the three: somebody elsewhere, or a person or club here."""
+    __tablename__ = "follows"
+    __table_args__ = (UniqueConstraint("follower_id", "actor_id"), UniqueConstraint("follower_id", "user_id"), UniqueConstraint("follower_id", "club_id"))
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    follower_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("remote_actors.id"), index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)
+    code: Mapped[str] = mapped_column(unique=True)                   # in its id
+    state: Mapped[str]                                               # "sent", "accepted" or "refused"
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    actor: Mapped[RemoteActor | None] = relationship()
+    user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+    club: Mapped[Club | None] = relationship()
+
+
+class Follower(Base):
+    """Somebody elsewhere follows a person or a club here."""
+    __tablename__ = "followers"
+    __table_args__ = (UniqueConstraint("actor_id", "user_id"), UniqueConstraint("actor_id", "club_id"))
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    actor_id: Mapped[int] = mapped_column(ForeignKey("remote_actors.id"))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)
+    code: Mapped[str]                                                # the id of their request
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    def is_of(self, followee: User | Club) -> bool:
+        return (self.user_id if isinstance(followee, User) else self.club_id) == followee.id
+
+
+class RemoteResult(Base):
+    """A finished game or tournament elsewhere, as somebody shared it. If several did, there are several."""
+    __tablename__ = "remote_results"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ap_id: Mapped[str] = mapped_column(unique=True)
+    actor_id: Mapped[int] = mapped_column(ForeignKey("remote_actors.id"), index=True)
+    at: Mapped[datetime]
+    url: Mapped[str]
+    data: Mapped[dict] = mapped_column(JSON)                         # see ap.remote._read
+
+    actor: Mapped[RemoteActor] = relationship()
+
+
+class Shared(Base):
+    """What followers elsewhere were told, to find out what changed since: see ap.outbound.share."""
+    __tablename__ = "shared"
+    __table_args__ = (UniqueConstraint("user_id", "key"), UniqueConstraint("club_id", "key"))
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"))
+    key: Mapped[str]                                                 # see ap.serialize.key, or "actor" for the profile
+    digest: Mapped[str]
+    stamp: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+class Delivery(Base):
+    """Something that another server has yet to get."""
+    __tablename__ = "deliveries"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    inbox: Mapped[str] = mapped_column(index=True)
+    signer: Mapped[str]                                              # the id of a person or club here
+    key: Mapped[str] = mapped_column(Text, default="")               # their private one, only if they were deleted
+    payload: Mapped[str] = mapped_column(Text)
+    attempts: Mapped[int] = mapped_column(default=0)
+    error: Mapped[str] = mapped_column(default="")
+    failed: Mapped[bool] = mapped_column(default=False)              # it isn't tried any more
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    next_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+class BlockedServer(Base):
+    __tablename__ = "blocked_servers"
+
+    domain: Mapped[str] = mapped_column(primary_key=True)            # and those below it
+    why: Mapped[str] = mapped_column(default="")
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)

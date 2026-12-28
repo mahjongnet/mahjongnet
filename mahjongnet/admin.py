@@ -21,7 +21,7 @@ from .errors import ServiceError
 from .lang import later, tr
 from .models import AdminNote, CasualGame, Club, KeyValue, Role, Tournament, User, utcnow
 
-SWITCHES = ("open_signups", "open_invites", "open_clubs")
+SWITCHES = ("open_signups", "open_invites", "open_clubs", "federation")
 SETTINGS = ("name", "contact", "source_url", *SWITCHES, "clubs_per_day")
 FROM_FILE = {key: getattr(settings, key) for key in SETTINGS}        # config.toml's, or the usual ones
 PER_PAGE = 50
@@ -35,6 +35,7 @@ WHAT = {
     "password": later("reset the password of {name}"), "logged-out": later("logged {name} out everywhere"),
     "profile": later("changed the profile of {name}"), "emptied": later("emptied the profile of {name}"),
     "deleted-club": later("deleted the club {name}"), "deleted-tournament": later("deleted the tournament {name}"),
+    "blocked-server": later("blocked the server {name}"), "unblocked-server": later("no longer blocks the server {name}"),
     "deleted-game": later("deleted the casual game of {name}"),
 }
 

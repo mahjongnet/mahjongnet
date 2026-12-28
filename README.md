@@ -24,8 +24,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
 - install the site as an app on a phone or computer, without an app store. This needs HTTPS
 
-Other servers can look up people and clubs by their address, such as
-`!jakarta@example.com`, but can't follow them yet.
+People on other servers, also on Mastodon, can follow clubs and players by their address, such as
+`!jakarta@example.com`, and get their results: see [docs/federation.md](docs/federation.md).
 
 ## Try it
 
@@ -108,7 +108,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/web/sharing.py`, `static/share.js` | The picture of a game's results |
 | `mahjongnet/templates/screen.html`, `static/screen.js` | A tournament's big screen: the clock, the seating and the leaderboard on a TV |
 | `mahjongnet/apikeys.py`, `web/api_routes.py` | The API for other programs: see [docs/api.md](docs/api.md) |
-| `mahjongnet/ap/` | What other servers see |
+| `mahjongnet/ap/`, `following.py` | Talking with other servers: see [docs/federation.md](docs/federation.md) |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |
 
 The rules are [Zung Jung 3.3](https://zj-mahjong.info/zj33_rules_eng.html) by Alan Kwan. Ranking by square roots follows

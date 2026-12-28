@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18
 log = logging.getLogger("uvicorn.error")
 
 
@@ -196,9 +196,39 @@ def _add_api_keys(conn) -> None:
     conn.exec_driver_sql("CREATE INDEX ix_api_keys_user_id ON api_keys (user_id)")
 
 
+def _add_following(conn) -> None:
+    for sql in (
+        "ALTER TABLE users ADD COLUMN followable BOOLEAN NOT NULL DEFAULT 1",
+        """CREATE TABLE remote_actors (
+            id INTEGER NOT NULL PRIMARY KEY, ap_id VARCHAR NOT NULL UNIQUE, kind VARCHAR NOT NULL, name VARCHAR NOT NULL, domain VARCHAR NOT NULL, title VARCHAR NOT NULL,
+            about TEXT NOT NULL, url VARCHAR NOT NULL, inbox VARCHAR NOT NULL, shared_inbox VARCHAR NOT NULL, outbox VARCHAR NOT NULL, public_key_pem TEXT NOT NULL,
+            shares BOOLEAN NOT NULL, fetched_at DATETIME NOT NULL, looked_at DATETIME)""",
+        "CREATE INDEX ix_remote_actors_domain ON remote_actors (domain)",
+        """CREATE TABLE follows (
+            id INTEGER NOT NULL PRIMARY KEY, follower_id INTEGER NOT NULL REFERENCES users (id), actor_id INTEGER REFERENCES remote_actors (id), user_id INTEGER REFERENCES users (id),
+            club_id INTEGER REFERENCES clubs (id), code VARCHAR NOT NULL UNIQUE, state VARCHAR NOT NULL, created_at DATETIME NOT NULL,
+            UNIQUE (follower_id, actor_id), UNIQUE (follower_id, user_id), UNIQUE (follower_id, club_id))""",
+        """CREATE TABLE followers (
+            id INTEGER NOT NULL PRIMARY KEY, actor_id INTEGER NOT NULL REFERENCES remote_actors (id), user_id INTEGER REFERENCES users (id), club_id INTEGER REFERENCES clubs (id),
+            code VARCHAR NOT NULL, created_at DATETIME NOT NULL, UNIQUE (actor_id, user_id), UNIQUE (actor_id, club_id))""",
+        """CREATE TABLE remote_results (
+            id INTEGER NOT NULL PRIMARY KEY, ap_id VARCHAR NOT NULL UNIQUE, actor_id INTEGER NOT NULL REFERENCES remote_actors (id), at DATETIME NOT NULL, url VARCHAR NOT NULL, data JSON NOT NULL)""",
+        """CREATE TABLE shared (
+            id INTEGER NOT NULL PRIMARY KEY, user_id INTEGER REFERENCES users (id), club_id INTEGER REFERENCES clubs (id), "key" VARCHAR NOT NULL, digest VARCHAR NOT NULL, stamp VARCHAR NOT NULL,
+            created_at DATETIME NOT NULL, UNIQUE (user_id, "key"), UNIQUE (club_id, "key"))""",
+        """CREATE TABLE deliveries (
+            id INTEGER NOT NULL PRIMARY KEY, inbox VARCHAR NOT NULL, signer VARCHAR NOT NULL, "key" TEXT NOT NULL, payload TEXT NOT NULL, attempts INTEGER NOT NULL, error VARCHAR NOT NULL,
+            failed BOOLEAN NOT NULL, created_at DATETIME NOT NULL, next_at DATETIME NOT NULL)""",
+        "CREATE TABLE blocked_servers (domain VARCHAR NOT NULL PRIMARY KEY, why VARCHAR NOT NULL, created_at DATETIME NOT NULL)",
+        *(f"CREATE INDEX ix_{table}_{column} ON {table} ({column})" for table, column in (
+            ("follows", "actor_id"), ("follows", "user_id"), ("follows", "club_id"), ("followers", "user_id"), ("followers", "club_id"), ("remote_results", "actor_id"), ("deliveries", "inbox"))),
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following}
 
 
 class Base(DeclarativeBase):

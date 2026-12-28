@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, logo, tournament_list, way %}
+{% from "macros.html" import avatar, follow_button, logo, tournament_list, way %}
 {% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
 <div class="under"><span class="address">{{ club.address }}</span>
-  {% if role == "organizer" %}<a href="{{ club.path }}/settings">{{ way("settings") }}{{ tr("Club settings") }}</a>{% endif %}</div></div></div>
+  {% if role == "organizer" %}<a href="{{ club.path }}/settings">{{ way("settings") }}{{ tr("Club settings") }}</a>{% endif %}
+  {% if followers %}<span>{{ many("{n} follower", "{n} followers", followers) }}</span>{% endif %}</div>
+{% if user %}{{ follow_button(club.path, follow, csrf) }}{% endif %}</div></div>
 {% if club.description %}<p class="lines">{{ club.description|linked }}</p>{% endif %}
 <nav class="ways" aria-label="{{ tr("Where to go") }}">
   {% if role == "organizer" %}<a class="button first" href="{{ club.path }}/new">{{ way("event") }}{{ tr("New tournament") }}</a>{% endif %}

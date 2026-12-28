@@ -29,6 +29,7 @@ DEFAULTS: dict[str, Any] = {
     "open_signups": False,        # otherwise people need an invitation from a club
     "open_invites": True,         # everyone with an account can invite others. Otherwise only admins and clubs' organizers
     "open_clubs": False,          # otherwise only admins, and the people they allow, can start clubs
+    "federation": True,           # people here and on other servers can follow each other
     "clubs_per_day": 3,           # that one person can start
     # the server
     "base_url": "http://localhost:8000",
@@ -37,6 +38,7 @@ DEFAULTS: dict[str, Any] = {
     "db": "mahjongnet.db",
     "secret": "",
     "proxy_headers": False,
+    "allow_private": False,       # only for trying out several servers on one computer: other servers can be anywhere, also without HTTPS
 }
 
 
@@ -83,6 +85,7 @@ class Settings:
     open_signups: bool
     open_invites: bool
     open_clubs: bool
+    federation: bool
     clubs_per_day: int
     base_url: str
     host: str
@@ -90,6 +93,7 @@ class Settings:
     db: str
     secret: str
     proxy_headers: bool
+    allow_private: bool
 
     def __init__(self) -> None:
         try:
@@ -126,6 +130,15 @@ class Settings:
     def domain(self) -> str:
         """The part of addresses after the @, with the port if it isn't the usual one."""
         return urlsplit(self.base_url).netloc.lower()
+
+    @property
+    def reachable(self) -> bool:
+        """Whether other servers can find this one."""
+        return self.allow_private or self.base_url.startswith("https://") and _public(self.domain)
+
+    @property
+    def federates(self) -> bool:
+        return self.federation and self.reachable
 
     @property
     def secure_cookies(self) -> bool:

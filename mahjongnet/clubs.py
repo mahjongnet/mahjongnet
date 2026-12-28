@@ -63,8 +63,10 @@ def change(db: Session, club: Club, title: str, description: str, members: str =
 
 def delete(db: Session, club: Club) -> None:
     """Its name stays taken: to other servers, a new club with the same address would be the old one with the wrong key."""
+    from . import following                                          # which needs this file
     if club.tournaments:
         raise ServiceError(tr("A club that has tournaments can't be deleted."))
+    following.club_is_gone(db, club)
     db.add(KeyValue(key=f"gone:{club.name}", value=utcnow().isoformat()))
     db.delete(club)
     db.commit()

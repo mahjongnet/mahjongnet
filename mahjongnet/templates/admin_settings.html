@@ -8,7 +8,8 @@
   <fieldset><legend>{{ tr("Who can do what") }}</legend>
     {% for key, label, hint in (("open_signups", tr("Anyone can make an account"), tr("Otherwise people need an invitation.")),
                                 ("open_invites", tr("Everyone with an account can invite others"), tr("Otherwise only admins and clubs' organizers can.")),
-                                ("open_clubs", tr("Everyone with an account can start clubs"), tr("Otherwise only admins can, and the people they allow."))) %}
+                                ("open_clubs", tr("Everyone with an account can start clubs"), tr("Otherwise only admins can, and the people they allow.")),
+                                ("federation", tr("Connect with other servers"), tr("People here can follow clubs and players there, and the other way round."))) %}
     <label class="choice"><input type="checkbox" name="{{ key }}" value="1"{% if values[key] %} checked{% endif %}> <span>{{ label }}<span class="hint">{{ hint }}</span></span></label>
     {% endfor %}</fieldset>
   <label>{{ tr("Clubs that one person can start in a day") }} <input type="number" inputmode="numeric" name="clubs_per_day" value="{{ values.clubs_per_day }}" min="0" max="999" required></label>

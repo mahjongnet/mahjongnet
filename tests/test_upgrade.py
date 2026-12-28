@@ -28,6 +28,8 @@ def before_games_had_clubs(conn):
     conn.executescript("""PRAGMA foreign_keys=OFF; DROP TABLE casual_games; DROP TABLE edits; DROP TABLE club_logos; ALTER TABLE clubs DROP COLUMN logo;
         ALTER TABLE clubs DROP COLUMN members_public; ALTER TABLE rounds DROP COLUMN clock_left; ALTER TABLE rounds DROP COLUMN clock_ends;
         DROP TABLE messages; DROP TABLE blocks; DROP TABLE user_avatars; DROP TABLE api_keys;
+        DROP TABLE follows; DROP TABLE followers; DROP TABLE remote_results; DROP TABLE remote_actors; DROP TABLE shared; DROP TABLE deliveries; DROP TABLE blocked_servers;
+        ALTER TABLE users DROP COLUMN followable;
         ALTER TABLE users DROP COLUMN about; ALTER TABLE users DROP COLUMN link; ALTER TABLE users DROP COLUMN avatar;
         ALTER TABLE users DROP COLUMN mode; ALTER TABLE users DROP COLUMN color;
         DROP TABLE admin_notes; ALTER TABLE users DROP COLUMN suspended; ALTER TABLE users DROP COLUMN seen_at;

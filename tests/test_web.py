@@ -105,7 +105,7 @@ def test_other_servers(browser):
     assert "PRIVATE" not in club.text + person.text and "Player 1" not in event.text
     for address in (club.json()["outbox"], club.json()["followers"], person.json()["outbox"]):
         assert b.get(address).json()["totalItems"] == 0
-    assert b.post(club.json()["inbox"], json={}).status_code == 501
+    assert b.post(club.json()["inbox"], json={}).status_code == 403          # it has no address that others could reach
     assert b.get(b.get("/.well-known/nodeinfo").json()["links"][0]["href"]).json()["software"]["name"] == "mahjongnet"
 
 

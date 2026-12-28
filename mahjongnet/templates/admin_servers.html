@@ -1,0 +1,27 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import token %}
+{% block tab %}
+{% if not settings.reachable %}<p class="hint">{{ tr("Other servers can't reach this one, because its address isn't a domain name with HTTPS.") }}</p>
+{% elif not settings.federation %}<p class="hint">{{ tr("Connecting with other servers is turned off in the site settings.") }}</p>{% endif %}
+{% for s in servers %}
+<section class="card">
+  <h2>{{ s.domain }}</h2>
+  <p class="meta">{{ tr("Followed from here: {n}", n=s.following) }} · {{ tr("Followers there: {n}", n=s.followers) }}{% if s.waiting %} · {{ tr("Waiting to be sent: {n}", n=s.waiting) }}{% endif %}</p>
+  {% if s.error %}<p class="hint">{{ tr("Last problem: {what}", what=s.error) }}</p>{% endif %}
+  <form method="post" action="/admin/servers">{{ token(csrf) }}<input type="hidden" name="domain" value="{{ s.domain }}"><button class="small danger" name="on" value="1">{{ tr("Block") }}</button></form>
+</section>
+{% else %}<p class="quiet">{{ tr("Nobody here follows anybody on another server yet, or the other way round.") }}</p>{% endfor %}
+<form class="card" method="post" action="/admin/servers">{{ token(csrf) }}
+  <h2>{{ tr("Block a server") }}</h2>
+  <p class="hint">{{ tr("Nothing is sent to it or taken from it any more, and what came from it is deleted. That also ends all following in both directions.") }}</p>
+  <label>{{ tr("Address") }} <input name="domain" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="mahjong.example"></label>
+  <label>{{ tr("Reason, only for admins (optional)") }} <input name="why" maxlength="200"></label>
+  <button class="danger" name="on" value="1">{{ tr("Block") }}</button></form>
+{% if blocked %}
+<h2>{{ tr("Blocked servers") }}</h2>
+<ul class="list">{% for b in blocked %}
+  <li><div><strong>{{ b.domain }}</strong> <span class="meta">{{ b.created_at.date().isoformat()|day }}{% if b.why %} · {{ b.why }}{% endif %}</span></div>
+    <form method="post" action="/admin/servers">{{ token(csrf) }}<input type="hidden" name="domain" value="{{ b.domain }}"><button class="small quiet" name="on" value="">{{ tr("Unblock") }}</button></form></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

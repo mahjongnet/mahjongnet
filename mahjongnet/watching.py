@@ -11,7 +11,7 @@ from sqlalchemy import func, literal, select, true, union_all
 from sqlalchemy.orm import Session
 
 from . import casual, tournaments
-from .models import CasualGame, CasualHand, CasualPlayer, Entry, Round, Seat, Tournament, User, utcnow
+from .models import CasualGame, CasualHand, CasualPlayer, Club, Entry, Round, Seat, Tournament, User, utcnow
 
 IDLE = timedelta(days=1)                                             # a table that nobody ended isn't being played any more after this
 MOST_NOW = 30
@@ -78,13 +78,14 @@ def log(db: Session, page: int = 1) -> tuple[list[Record], bool]:
     found = db.execute(select(every).order_by(every.c.at.desc(), every.c.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
     records = []
     for row in found[:PER_PAGE]:
-        if row.casual:
-            game = db.get_one(CasualGame, row.id)
-            records.append(Record(row.at, game, True, [(s.rank, s.player.label, s.points) for s in casual.totals(game)[:4]]))
-        else:
-            t = db.get_one(Tournament, row.id)
-            records.append(Record(row.at, t, False, [(s.rank, s.player.name, s.points if t.ranking["ranking"] == "uma" else s.raw) for s in tournaments.leaderboard(t)[:3]]))
+        records.append(record(db.get_one(CasualGame if row.casual else Tournament, row.id), row.at))
     return records, len(found) > PER_PAGE
+
+
+def record(of: Tournament | CasualGame, at: datetime) -> Record:
+    if isinstance(of, CasualGame):
+        return Record(at, of, True, [(s.rank, s.player.label, s.points) for s in casual.totals(of)[:4]])
+    return Record(at, of, False, [(s.rank, s.player.name, s.points if of.ranking["ranking"] == "uma" else s.raw) for s in tournaments.leaderboard(of)[:3]])
 
 
 def played_by(user: User):
@@ -95,6 +96,19 @@ def played_by(user: User):
     games = select(CasualPlayer.game_id).where(CasualPlayer.user_id == user.id, hand)
     joined = select(Entry.tournament_id).where(Entry.user_id == user.id, Entry.seats.any((Seat.table > 0) & Seat.round.has(Round.started_at.is_not(None))))
     return select(every).where((every.c.casual & every.c.id.in_(games)) | (~every.c.casual & every.c.id.in_(joined))).order_by(every.c.at.desc(), every.c.id.desc())
+
+
+def held_by(club: Club):
+    """The same for what's over in a club."""
+    every = over()
+    return select(every).where((every.c.casual & every.c.id.in_(select(CasualGame.id).where(CasualGame.club_id == club.id)))
+                               | (~every.c.casual & every.c.id.in_(select(Tournament.id).where(Tournament.club_id == club.id)))).order_by(every.c.at.desc(), every.c.id.desc())
+
+
+def finished(db: Session, of: User | Club, most: int = 500, since: datetime = datetime.min) -> list[tuple[Tournament | CasualGame, datetime]]:
+    """What somebody played, or a club held, and when it was over. The latest first."""
+    rows = db.execute((played_by(of) if isinstance(of, User) else held_by(of)).limit(most)).all()
+    return [(db.get_one(CasualGame if row.casual else Tournament, row.id), row.at) for row in rows if row.at > since]
 
 
 def history(db: Session, user: User, page: int = 1) -> tuple[list[Played], bool]:

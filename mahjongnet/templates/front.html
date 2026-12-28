@@ -15,7 +15,8 @@
 {% endif %}
 <nav class="ways" aria-label="{{ tr("Where to go") }}">
   {% if user %}<a class="button first" href="/play/new">{{ way("open") }}{{ tr("Open a table") }}</a>
-  <a class="button quiet" href="/play">{{ way("yours") }}{{ tr("Your games") }}</a>{% endif %}
+  <a class="button quiet" href="/play">{{ way("yours") }}{{ tr("Your games") }}</a>
+  <a class="button quiet" href="/following">{{ way("follow") }}{{ tr("Following") }}</a>{% endif %}
   <a class="button quiet" href="/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
   <a class="button quiet" href="/log">{{ way("over") }}{{ tr("Finished games") }}</a>
   <a class="button quiet" href="/patterns">{{ way("list") }}{{ tr("Patterns") }}</a>

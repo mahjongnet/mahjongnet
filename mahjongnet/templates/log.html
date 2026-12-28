@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import logged %}
 {% block title %}{{ tr("Log of finished games") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="/">{{ tr("Front page") }}</a></p>
@@ -6,13 +7,7 @@
 <p>{{ tr("Every tournament and casual game that's over, with all its hands.") }}</p>
 {% if records %}
 <ul class="list">
-  {% for r in records %}
-  <li><a href="{{ r.of.path }}"><strong>{% if not r.casual %}{{ r.of.name }}{% else %}{% for _, name, n in r.best %}{{ name }} {{ n|standing(r.of) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
-    {% if not r.casual and r.best %}<span class="meta">{% for place, name, _ in r.best %}{{ place }}. {{ name }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
-    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at.date().isoformat()|day }}</time> · {{ ruleset_name(r.of.ruleset) }} ·
-      {% if r.casual %}{{ many("{n} hand", "{n} hands", r.of.hands|length) }}{% else %}{{ r.of.club.title }}{% endif %}</span></a>
-    <span class="mark">{{ tr("Casual play") if r.casual else tr("Tournament") }}</span></li>
-  {% endfor %}
+  {% for r in records %}{{ logged(r) }}{% endfor %}
 </ul>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% if page > 1 or more %}

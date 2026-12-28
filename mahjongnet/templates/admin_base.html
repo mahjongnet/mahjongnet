@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{{ tr("Admin page") }}</h1>
 <nav class="tabs" aria-label="{{ tr("Admin page") }}">
-  {% for key, label in (("overview", tr("Overview")), ("people", tr("People")), ("clubs", tr("Clubs")), ("settings", tr("Site settings")), ("log", tr("Admin log"))) %}
+  {% for key, label in (("overview", tr("Overview")), ("people", tr("People")), ("clubs", tr("Clubs")), ("servers", tr("Other servers")), ("settings", tr("Site settings")), ("log", tr("Admin log"))) %}
   <a href="/admin/{{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
 </nav>
 {% block tab %}{% endblock %}

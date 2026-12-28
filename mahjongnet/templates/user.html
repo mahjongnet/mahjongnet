@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, club_list, pencil, token, tournament_list %}
+{% from "macros.html" import avatar, club_list, follow_button, pencil, token, tournament_list %}
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}</h1>
-<p class="address">@{{ person.username }}@{{ person.domain }}</p></div></div>
+<p class="address">@{{ person.username }}@{{ person.domain }}{% if followers %} · {{ many("{n} follower", "{n} followers", followers) }}{% endif %}</p>
+{% if user and user.id != person.id and (follow or person.can_be_followed) %}{{ follow_button(person.path, follow, csrf) }}{% endif %}</div></div>
 {% if person.about %}<p class="lines">{{ person.about|linked }}</p>{% endif %}
 {% if person.link %}<p><a href="{{ person.link }}" rel="me nofollow ugc noopener">{{ person.link|replace("https://", "", 1) }}</a></p>{% endif %}
 {% if user %}

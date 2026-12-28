@@ -27,6 +27,12 @@
   <button>{{ tr("Save the picture") }}</button>
 </form>
 {% if user.avatar %}<form method="post" action="/settings/avatar/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove the picture") }}</button></form>{% endif %}
+<form class="card" method="post" action="/settings/following">{{ token(csrf) }}
+  <h2>{{ tr("Followers") }}</h2>
+  <label class="choice"><input type="checkbox" name="followable" value="1"{% if user.followable %} checked{% endif %}> <span>{{ tr("Others can follow me") }}
+    <span class="hint">{{ tr("They see your finished games in their list, also on other MahjongNet servers and on Mastodon. If you turn it off, your followers are removed, and results that other servers get don't have your name.") }}</span></span></label>
+  <button>{{ tr("Save") }}</button>
+</form>
 <form class="card" method="post" action="/settings/password">{{ token(csrf) }}
   <h2>{{ tr("Change your password") }}</h2>
   <label>{{ tr("Password now") }} <input type="password" name="old" required autocomplete="current-password"></label>

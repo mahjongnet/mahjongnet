@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, apikeys, casual, changelog, clubs, invites, logos, rankings, ratelimit, statistics, theme, tournaments, urls, watching
+from .. import accounts, apikeys, casual, changelog, clubs, following, invites, logos, rankings, ratelimit, statistics, theme, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -352,7 +352,8 @@ def person(request: Request, name: str, page: int = Query(1, ge=1, le=100_000), 
     current = db.scalars(select(Tournament).where(Tournament.finished_at.is_(None), Tournament.entries.any((Entry.user_id == found.id) & (Entry.kind != "waiting")))
                          .order_by(Tournament.date.desc(), Tournament.id.desc()).limit(50)).all()
     played, more = watching.history(db, found, page)
-    return render(request, "user.html", user, person=found, clubs=theirs, current=current, played=played, page=page, more=more)
+    return render(request, "user.html", user, person=found, clubs=theirs, current=current, played=played, page=page, more=more,
+                  followers=following.count(db, found), follow=following.find(db, user, found))
 
 
 @router.get("/u/{name}/statistics")
@@ -450,7 +451,8 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
     recent = (date.today() - timedelta(days=2)).isoformat()
     current = [t for t in club.tournaments if not t.finished_at and (t.date >= recent or any(r.started_at and not r.closed_at for r in t.rounds))]
     return render(request, "club.html", user, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
-                  members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [])
+                  members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [],
+                  followers=following.count(db, club), follow=following.find(db, user, club))
 
 
 @router.get("/c/{name}/leaderboard")

@@ -129,7 +129,7 @@
 {# For the ways on the front page and those of clubs. #}
 {% set WAYS = {"open": "M12 5v14M5 12h14", "yours": "M6 3h12v18H6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "board": "M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10M2 20h20",
   "list": "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01", "over": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6", "invite": "M10 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M19 7v6M16 10h6",
-  "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",
+  "follow": "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z", "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",
   "settings": "M4 8h9M17 8h3M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 16h3M11 16h9M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"} %}
 {% macro way(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ WAYS[name] }}"/></svg>{% endmacro %}
 {% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5L17.5 10"/></svg>{% endmacro %}
@@ -342,4 +342,30 @@
 <p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ path }}page={{ page - 1 }}">{{ tr("Previous") }}</a>{% endif %}
   {% if more %}<a class="button quiet" href="{{ path }}page={{ page + 1 }}">{{ tr("Next") }}</a>{% endif %}</p>
 {% endif %}
+{% endmacro %}
+
+{# Something that's over, in a list. `r`: a watching.Record. #}
+{% macro logged(r) %}
+  <li><a href="{{ r.of.path }}"><strong>{% if not r.casual %}{{ r.of.name }}{% else %}{% for _, name, n in r.best %}{{ name }} {{ n|standing(r.of) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
+    {% if not r.casual and r.best %}<span class="meta">{% for place, name, _ in r.best %}{{ place }}. {{ name }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
+    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at.date().isoformat()|day }}</time> · {{ ruleset_name(r.of.ruleset) }} ·
+      {% if r.casual %}{{ many("{n} hand", "{n} hands", r.of.hands|length) }}{% else %}{{ r.of.club.title }}{% endif %}</span></a>
+    <span class="mark">{{ tr("Casual play") if r.casual else tr("Tournament") }}</span></li>
+{% endmacro %}
+
+{# The same from another server: a following.Elsewhere. #}
+{% macro elsewhere(r, by=true) %}
+{% set d = r.data %}
+  <li><a href="{{ r.url }}" rel="nofollow ugc noopener"><strong>{% if d.kind == "tournament" %}{{ d.name }}{% else %}{% for p in d.places[:4] %}{{ p.name or tr("Somebody") }} {{ (d.start + p.points)|grouped if d.start else p.points|signed }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
+    {% if d.kind == "tournament" %}<span class="meta">{% for p in d.places[:3] %}{{ p.rank }}. {{ p.name or tr("Somebody") }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
+    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at.date().isoformat()|day }}</time> · {{ ruleset_name(d.ruleset) if d.ruleset in RULESETS else d.ruleset }}{% if d.kind == "game" and d.hands %} · {{ many("{n} hand", "{n} hands", d.hands) }}{% endif %}</span>
+    <span class="meta">{% if by %}{{ r.by|map(attribute="title")|join(", ") }} · {% endif %}{{ r.by[0].domain }}</span></a>
+    {% if d.own and d.own.rank and r.by|length == 1 %}<span class="result"><span class="meta">{{ tr("Place {n} of {all}", n=d.own.rank, all=d.own.of) }}</span></span>
+    {%- else %}<span class="mark">{{ tr("Casual play") if d.kind == "game" else tr("Tournament") }}</span>{% endif %}</li>
+{% endmacro %}
+
+{# `follow`: the Follow, if they do already. #}
+{% macro follow_button(path, follow, csrf, quiet=true) %}
+<form class="follow" method="post" action="{{ path }}/follow">{{ token(csrf) }}{% if follow and follow.state != "refused" %}<button class="small quiet" name="on" value="">{{ tr("Stop following") }}</button>
+  {%- else %}<button class="small{% if quiet %} quiet{% endif %}" name="on" value="1">{{ tr("Follow") }}</button>{% endif %}</form>
 {% endmacro %}

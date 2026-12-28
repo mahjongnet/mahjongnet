@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import elsewhere, follow_button %}
+{% block title %}{{ actor.title }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/following">{{ tr("Following") }}</a></p>
+<h1>{{ actor.title }}</h1>
+<p class="address">{{ actor.address }}</p>
+<p class="hint">{{ tr("A club on another server") if actor.kind == "club" else tr("Somebody on another server") }}</p>
+{% if actor.about %}<p class="lines">{{ actor.about|linked }}</p>{% endif %}
+{{ follow_button(actor.path, follow, csrf, quiet=false) }}
+{% if follow and follow.state == "sent" %}<p class="hint">{{ tr("Their server hasn't answered yet. That's usually a matter of seconds, unless it can't be reached.") }}</p>
+{% elif follow and follow.state == "refused" %}<p class="hint">{{ tr("Their server didn't accept that you follow them.") }}</p>{% endif %}
+<p><a href="{{ actor.url }}" rel="nofollow ugc noopener">{{ tr("Open their page on {server}", server=actor.domain) }}</a></p>
+<h2>{{ tr("Finished games") }}</h2>
+{% if found %}<ul class="list">{% for r in found %}{{ elsewhere(r, false) }}{% endfor %}</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% endblock %}

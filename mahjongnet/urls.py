@@ -21,6 +21,11 @@ def tournament(number: int) -> str:      # (id)
     return f"{base()}/tournament/{number}"
 
 
+def result(key: str, of: str) -> str:    # (id)
+    """A game as somebody shares it. `of`: u/name or c/name."""
+    return f"{base()}/ap/results/{key}/{of}"
+
+
 def table_code(code: str) -> str:        # printed on QR codes
     return f"{base()}/t/{code}"
 

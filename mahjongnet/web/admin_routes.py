@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import accounts, admin, urls
+from .. import accounts, admin, following, urls
 from ..config import settings
 from ..db import get_db
 from ..lang import tr
@@ -80,6 +80,18 @@ def clubs_page(request: Request, page: int = PAGE, user: User = Depends(an_admin
     return render(request, "admin_clubs.html", user, tab="clubs", found=found[:admin.PER_PAGE], more=len(found) > admin.PER_PAGE, page=page)
 
 
+@router.get("/servers")
+def servers_page(request: Request, user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    return render(request, "admin_servers.html", user, tab="servers", servers=following.servers(db), blocked=following.blocked(db))
+
+
+@router.post("/servers", dependencies=FORM)
+def block_server(request: Request, domain: str = Form(""), why: str = Form(""), on: str = Form(""), user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    following.block(db, user, domain, why, bool(on))
+    flash(request, tr("Saved."))
+    return go("/admin/servers")
+
+
 @router.get("/settings")
 def settings_page(request: Request, user: User = Depends(an_admin), db: Session = Depends(get_db)):
     return render(request, "admin_settings.html", user, tab="settings", values={key: getattr(settings, key) for key in admin.SETTINGS}, changed=admin.changed(db))
@@ -87,9 +99,9 @@ def settings_page(request: Request, user: User = Depends(an_admin), db: Session 
 
 @router.post("/settings", dependencies=FORM)
 def change_settings(request: Request, name: str = Form(""), contact: str = Form(""), source_url: str = Form(""), open_signups: str = Form(""),
-                    open_invites: str = Form(""), open_clubs: str = Form(""), clubs_per_day: str = Form(""), user: User = Depends(an_admin), db: Session = Depends(get_db)):
+                    open_invites: str = Form(""), open_clubs: str = Form(""), federation: str = Form(""), clubs_per_day: str = Form(""), user: User = Depends(an_admin), db: Session = Depends(get_db)):
     admin.change_settings(db, user, {"name": name, "contact": contact, "source_url": source_url, "open_signups": open_signups, "open_invites": open_invites,
-                                     "open_clubs": open_clubs, "clubs_per_day": clubs_per_day})
+                                     "open_clubs": open_clubs, "federation": federation, "clubs_per_day": clubs_per_day})
     flash(request, tr("Saved."))
     return go("/admin/settings")
 

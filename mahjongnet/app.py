@@ -18,6 +18,7 @@ from . import __version__, admin, theme
 from .accounts import instance_keys, use_https
 from .ap import wants_activitypub
 from .ap.routes import router as ap_router
+from .ap.worker import worker
 from .config import settings
 from .db import SessionLocal, init_db
 from .errors import NotAllowed, ServiceError
@@ -26,6 +27,7 @@ from .web.api_routes import router as api_router
 from .web.admin_routes import router as admin_router
 from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
+from .web.following_routes import router as following_router
 from .web.guest_routes import router as guest_router
 from .web.message_routes import router as message_router
 from .web.play_routes import router as play_router
@@ -51,7 +53,9 @@ async def lifespan(app: FastAPI):
         instance_keys(db)
         use_https(db)
         admin.load(db)
+    worker.start()
     yield
+    worker.stop()
 
 
 def _error(request: Request, message: str, status: int, headers: dict | None = None):
@@ -113,6 +117,7 @@ def create_app() -> FastAPI:
     app.include_router(guest_router)                                 # before /play/{code}
     app.include_router(casual_router)
     app.include_router(message_router)
+    app.include_router(following_router)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, exc: LoginRequired):

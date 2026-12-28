@@ -4687,3 +4687,153 @@ msgstr "Aturan ini atau salah satu pilihannya tidak ada."
 
 msgid "No round is being played at this table now."
 msgstr "Tidak ada babak yang sedang dimainkan di meja ini."
+
+msgid "A club on another server"
+msgstr "Klub di server lain"
+
+msgid "Address"
+msgstr "Alamat"
+
+msgid "Asked"
+msgstr "Diminta"
+
+msgid "Block a server"
+msgstr "Blokir server"
+
+msgid "Blocked servers"
+msgstr "Server yang diblokir"
+
+msgid "Connect with other servers"
+msgstr "Terhubung dengan server lain"
+
+msgid "Connecting with other servers is turned off in the site settings."
+msgstr "Hubungan dengan server lain dimatikan di pengaturan situs."
+
+msgid "Find"
+msgstr "Cari"
+
+msgid "Find a club or player"
+msgstr "Cari klub atau pemain"
+
+msgid "Follow"
+msgstr "Ikuti"
+
+msgid "Follow clubs and players to see here what they finished. Their pages have a button for it."
+msgstr "Ikuti klub dan pemain untuk melihat di sini permainan yang mereka selesaikan. Tombolnya ada di halaman mereka."
+
+msgid "Followed from here: {n}"
+msgstr "Diikuti dari sini: {n}"
+
+msgid "Followers"
+msgstr "Pengikut"
+
+msgid "Followers there: {n}"
+msgstr "Pengikut di sana: {n}"
+
+msgid "Following"
+msgstr "Mengikuti"
+
+msgid "It's at the top of their page, also on other MahjongNet servers. You can paste the page's web address, too."
+msgstr "Alamatnya ada di bagian atas halaman mereka, juga di server MahjongNet lain. Alamat web halamannya juga bisa ditempel di sini."
+
+msgid "It's at the top of their page."
+msgstr "Alamatnya ada di bagian atas halaman mereka."
+
+msgid "Last problem: {what}"
+msgstr "Masalah terakhir: {what}"
+
+msgid "Nobody here follows anybody on another server yet, or the other way round."
+msgstr "Belum ada yang mengikuti atau diikuti oleh siapa pun di server lain."
+
+msgid "Nobody was found at this address. Check how it's written, or try again later."
+msgstr "Tidak ada yang ditemukan di alamat ini. Periksa penulisannya, atau coba lagi nanti."
+
+msgid "Not accepted"
+msgstr "Tidak diterima"
+
+msgid "Nothing is sent to it or taken from it any more, and what came from it is deleted. That also ends all following in both directions."
+msgstr "Tidak ada lagi yang dikirim ke sana atau diterima dari sana, dan semua yang berasal dari sana dihapus. Semua hubungan mengikuti di kedua arah juga berakhir."
+
+msgid "Open their page on {server}"
+msgstr "Buka halaman mereka di {server}"
+
+msgid "Other servers"
+msgstr "Server lain"
+
+msgid "Other servers can't reach this one, because its address isn't a domain name with HTTPS."
+msgstr "Server lain tidak bisa menjangkau server ini karena alamatnya bukan nama domain dengan HTTPS."
+
+msgid "Others can follow me"
+msgstr "Orang lain bisa mengikuti saya"
+
+msgid "People here can follow clubs and players there, and the other way round."
+msgstr "Orang di sini bisa mengikuti klub dan pemain di sana, dan sebaliknya."
+
+msgid "Reason, only for admins (optional)"
+msgstr "Alasan, hanya untuk admin (opsional)"
+
+msgid "Somebody"
+msgstr "Seseorang"
+
+msgid "Somebody on another server"
+msgstr "Seseorang di server lain"
+
+msgid "Stop following"
+msgstr "Berhenti mengikuti"
+
+msgid "That's this server."
+msgstr "Itu server ini sendiri."
+
+msgid "Their server didn't accept that you follow them."
+msgstr "Server mereka tidak menerima permintaan Anda untuk mengikuti."
+
+msgid "Their server hasn't answered yet. That's usually a matter of seconds, unless it can't be reached."
+msgstr "Server mereka belum menjawab. Biasanya hanya beberapa detik, kecuali server itu tidak bisa dijangkau."
+
+msgid "They see your finished games in their list, also on other MahjongNet servers and on Mastodon. If you turn it off, your followers are removed, and results that other servers get don't have your name."
+msgstr "Mereka melihat permainan Anda yang sudah selesai di daftar mereka, juga di server MahjongNet lain dan di Mastodon. Jika dimatikan, pengikut Anda dihapus, dan hasil yang diterima server lain tidak memuat nama Anda."
+
+msgid "This address can't be used: it isn't on another MahjongNet server, or that server is blocked here."
+msgstr "Alamat ini tidak bisa dipakai: bukan di server MahjongNet lain, atau server itu diblokir di sini."
+
+msgid "This server doesn't connect with others."
+msgstr "Server ini tidak terhubung dengan server lain."
+
+msgid "Those you follow haven't finished any games yet."
+msgstr "Yang Anda ikuti belum menyelesaikan permainan apa pun."
+
+msgid "Too many searches. Try again in {time}."
+msgstr "Terlalu banyak pencarian. Coba lagi dalam {time}."
+
+msgid "Waiting to be sent: {n}"
+msgstr "Menunggu dikirim: {n}"
+
+msgid "Write the server's address, such as mahjong.example.com."
+msgstr "Tulis alamat servernya, misalnya mahjong.example.com."
+
+msgid "You can follow {n} people and clubs at most."
+msgstr "Anda bisa mengikuti paling banyak {n} orang dan klub."
+
+msgid "You don't follow {name} any more."
+msgstr "Anda tidak lagi mengikuti {name}."
+
+msgid "You follow ({n})"
+msgstr "Anda mengikuti ({n})"
+
+msgid "blocked the server {name}"
+msgstr "memblokir server {name}"
+
+msgid "no longer blocks the server {name}"
+msgstr "tidak lagi memblokir server {name}"
+
+msgid "{name} can't be followed."
+msgstr "{name} tidak bisa diikuti."
+
+msgid "{name} isn't on a MahjongNet server, or on an older one, so there would be nothing to see here."
+msgstr "{name} tidak berada di server MahjongNet, atau servernya versi lama, sehingga tidak ada yang bisa dilihat di sini."
+
+msgid "{n} follower"
+msgstr "{n} pengikut"
+
+msgid "{n} followers"
+msgstr "{n} pengikut"

@@ -54,6 +54,9 @@ messages = Limiter(60, 3600)                                         # user
 new_conversations = Limiter(20, 86400)                               # user: people they never wrote with
 club_messages = Limiter(5, 86400)                                    # club: messages to everyone in it
 
+look_ups = Limiter(30, 3600)                                         # user: people and clubs on other servers
+inbox = Limiter(600, 60)                                             # address: what another server sends
+
 api_key = Limiter(300, 60)                                           # key
 api_address = Limiter(300, 60)                                       # address: requests to the API without a key
 
