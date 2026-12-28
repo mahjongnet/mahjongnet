@@ -10,6 +10,7 @@ const ZungJung = {
   mostHonors(rules, chosen) {
     return Math.min(4, ...Object.keys(chosen).filter(key => key !== "value-honor").map(key => rules.patterns[key].honors));
   },
+  most(rules, chosen, key) { return this.mostHonors(rules, chosen); },
   /* Adds a pattern, and those that such a hand always has. */
   add(rules, chosen, key) {
     const next = {...chosen, [key]: 1}, p = rules.patterns[key];

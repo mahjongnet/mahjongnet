@@ -50,7 +50,23 @@ function suggest(field) {
     if (!own) field.value = from.value.normalize("NFD").toLowerCase().replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").slice(0, 32).replace(/^_+|_+$/g, "");
   });
 }
+/* Choosing a ruleset also picks how it's usually ranked, and hides what only others have. */
+function ruleset(form) {
+  const options = [...form.querySelectorAll("[data-usual]")];
+  const show = () => {
+    const chosen = options.find(option => option.checked)?.value;
+    for (const el of form.querySelectorAll("[data-only]")) el.hidden = el.dataset.only !== chosen;
+  };
+  for (const option of options) option.addEventListener("change", () => {
+    const all = Object.assign({}, ...options.map(other => Object.fromEntries(Object.keys(JSON.parse(other.dataset.usual)).map(name => [name, null]))));
+    for (const [name, value] of Object.entries({...all, ...JSON.parse(option.dataset.usual)}))
+      form.querySelector(value ? `input[name="${name}"][value="${value}"]` : `input[name="${name}"]`).checked = true;
+    show();
+  });
+  show();
+}
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("form:has([data-usual])").forEach(ruleset);
   document.querySelectorAll("[data-suggest]").forEach(suggest);
   Site.times();
   if (document.querySelector("[data-stamp]")) setInterval(() => document.hidden || Site.refresh(), 10000);

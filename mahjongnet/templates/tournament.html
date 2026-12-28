@@ -94,7 +94,7 @@
   <dt>{{ tr("Minutes for each round") }}</dt><dd>{{ t.minutes or tr("No limit") }}</dd>
   {% for key, label in {"ranking": tr("Ranking"), "ties": tr("When people tie, look at"), "penalties": tr("Penalties come off"),
                         "minimum": tr("Points a hand needs to win"), "listed_limit": tr("Single patterns worth more than 320"),
-                        "score_entry": tr("Who enters scores")}.items() %}
+                        "score_entry": tr("Who enters scores")}.items() if key != "listed_limit" or t.ruleset == "zung-jung" %}
   <dt>{{ label }}</dt><dd>{{ tr(CHOICES[key][values[key]]) }}</dd>
   {% endfor %}
 </dl>

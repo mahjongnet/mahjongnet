@@ -15,7 +15,7 @@ from .accounts import clean_line
 from .errors import ScoreError, ServiceError
 from .lang import tr
 from .models import Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
-from .scoring import tiles, zung_jung
+from .scoring import orama, tiles, zung_jung
 from .tournaments import check_not_finished
 
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
@@ -114,8 +114,12 @@ def release(db: Session, table: GameTable, who: Who) -> None:
 # ---- hands ----------------------------------------------------------------------------------------
 
 
-def read(data: Mapping) -> dict:
-    """A result as it's kept: {"winner": None} if nobody won. Otherwise with the discarder (None: the winner drew the tile),
+def read(t: Tournament, data: Mapping) -> dict:
+    return orama.read(data) if t.ruleset == "orama-108" else _read(data)
+
+
+def _read(data: Mapping) -> dict:
+    """A Zung Jung result as it's kept: {"winner": None} if nobody won. Otherwise with the discarder (None: the winner drew the tile),
     who's responsible (a seat, "discarder" or "nobody"), and either the patterns or the points.
 
     With tiles, there's also a list of lucky patterns, and `score` adds the patterns."""
@@ -156,6 +160,8 @@ def score(t: Tournament, result: dict, number: int) -> tuple[int, list[int]]:
     """What a table's hand is worth, and what each seat gains or loses. The first hand's number is 0.
 
     If the result has tiles, their patterns are put into it."""
+    if t.ruleset == "orama-108":
+        return orama.score(result, orama.Options(**t.scoring))
     options = zung_jung.Options(**t.scoring)
     if result["winner"] is None:
         return 0, list(zung_jung.settle(zung_jung.Draw(), options))
@@ -186,7 +192,7 @@ def add(db: Session, table: GameTable, who: Who, client_id: str, data: Mapping) 
         raise ServiceError(tr("All {n} hands have been played at this table.", n=t.hands))
     if table.done_at:
         raise ServiceError(tr("This table has finished. Open it again to add a hand."))
-    result = read(data)
+    result = read(t, data)
     value, changes = score(t, result, number)
     hand = Hand(client_id=client_id, result=result, value=value, changes=changes, created_by=who.label)
     table.all_hands.append(hand)
@@ -222,7 +228,7 @@ def correct(db: Session, table: GameTable, who: Who, hand_id: int, revision: int
     _lock(db, table)
     _check(table, who)
     hand, number = _hand(table, hand_id, revision)
-    _change(table, hand, who, read(data), number)
+    _change(table, hand, who, read(table.round.tournament, data), number)
     _add_up(table)
     db.commit()
     return hand

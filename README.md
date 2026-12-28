@@ -7,12 +7,13 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 
 - run a closed server, where clubs invite people and admins decide who can start a club, or one that's open to everyone
 - start a club, and choose its organizers and referees
-- create a tournament with Zung Jung rules, and choose how it's ranked
+- create a tournament with Zung Jung or ORAMA 108 rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
 - make another tournament like an earlier one, with the same rules and players
 - draw tables at random or by score, change seats, and start each round
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
-- enter hands by their tiles, patterns or total, or read the tiles from a photo, even while the phone has no connection
+- enter hands by their patterns or total, even while the phone has no connection. With Zung Jung rules, also by their
+  tiles, or by reading the tiles from a photo
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
 
@@ -70,20 +71,22 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | Where | What it does |
 |---|---|
 | `mahjongnet/scoring/zung_jung.py` | The 44 patterns, what a hand is worth, and who pays |
+| `mahjongnet/scoring/orama.py` | The same for ORAMA 108: 35 patterns, kongs and fouls |
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
 | `mahjongnet/seating.py` | Drawing the tables |
 | `mahjongnet/tournaments.py`, `clubs.py`, `accounts.py`, `invites.py` | What people can do, and who may do it |
 | `mahjongnet/scoring/tiles.py`, `static/tiles.js` | Finding the patterns of a hand from its tiles, on the server and the phone |
 | `mahjongnet/static/vision.js`, `vision.bin` | Reading tiles in a photo, on the phone. See `tools/vision` |
 | `mahjongnet/play.py` | Codes, scorers, hands, corrections, flags and penalties |
-| `mahjongnet/static/zung_jung.js` | The same scoring for the phone. A test compares both, if Node.js is there |
+| `mahjongnet/static/zung_jung.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/ap/` | What other servers see |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |
 
 The rules are [Zung Jung 3.3](https://zj-mahjong.info/zj33_rules_eng.html) by Alan Kwan. Ranking by square roots follows
-the [Zung Jung Movement's tournament rules](https://zungjungmovement.org/tournament-rules/). This project isn't
-connected to either.
+the [Zung Jung Movement's tournament rules](https://zungjungmovement.org/tournament-rules/). ORAMA 108
+is PB ORAMA's "Peraturan Poin 108", championship version 2026, as summed up by
+[Mahyong.club](https://mahyong.club/wiki/Orama_108) and [majiang.id](https://majiang.id/aturan/olahraga-orama/). This project isn't connected to any of them.
 
 ## License
 

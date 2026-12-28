@@ -24,11 +24,11 @@
 </ul>
 {% endmacro %}
 
-{% macro choice(key, legend, value, hints={}, locked=false) %}
+{% macro choice(key, legend, value, hints={}, locked=false, usual={}) %}
 <fieldset{% if locked %} disabled{% endif %}>
   <legend>{{ legend }}</legend>
   {% for option, label in CHOICES[key].items() %}
-  <label class="choice"><input type="radio" name="{{ key }}" value="{{ option }}"{% if value == option %} checked{% endif %}>
+  <label class="choice"><input type="radio" name="{{ key }}" value="{{ option }}"{% if value == option %} checked{% endif %}{% if option in usual %} data-usual="{{ usual[option]|tojson|forceescape }}"{% endif %}>
     <span>{{ tr(label) }}{% if option in hints %}<span class="hint">{{ hints[option] }}</span>{% endif %}</span></label>
   {% endfor %}
 </fieldset>

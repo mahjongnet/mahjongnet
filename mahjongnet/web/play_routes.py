@@ -13,7 +13,6 @@ from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
 from ..models import GameTable, Tournament, User
-from ..scoring import zung_jung
 from .deps import FORM, HERE, WINDS, current_user, flash, qr, render, require_user, unchanged
 from .routes import a_tournament, go, nothing, our_tournament
 
@@ -98,12 +97,14 @@ def scanned(request: Request, code: str, user: User | None = Depends(current_use
 def _for_script(table: GameTable) -> dict:
     """What static/score.js needs."""
     t = table.round.tournament
+    rules = tournaments.RULES[t.ruleset]
     return {
-        "path": table.path, "most": t.hands, "rules": zung_jung.for_page(zung_jung.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
-        "names": {key: tr(p.name) for key, p in zung_jung.PATTERNS.items()},
+        "path": table.path, "most": t.hands, "rules": rules.for_page(rules.Options(**t.scoring)), "winds": [tr(w) for w in WINDS],
+        "names": {key: tr(p.name) for key, p in rules.PATTERNS.items()},
         "texts": {
             "hand": tr("Hand {n}"), "correcting": tr("Correct hand {n}"), "value": tr("Hand value: {n}"),
-            "limit": tr("Hand value: {n} (the limit)"), "draw": tr("Nobody pays anything."),
+            "limit": tr("Hand value: {n} (the limit)"), "draw": tr("Nobody pays anything.") if t.ruleset == "zung-jung" else tr("Nobody won"),
+            "foul": tr("Whoever makes a foul can't win that hand."), "kongs": tr("Nobody can have more than four kongs."),
             "low": tr("A hand needs at least {n} points to win here."), "wrong": tr("A hand can't be worth {n} points."),
             "waiting": tr("Hand {n}: waiting to be sent"), "refused": tr("Hand {n} wasn't taken: {why}"),
             "remove": tr("Remove this hand? It stays in the history."), "drop": tr("Throw this hand away? It was never sent."),

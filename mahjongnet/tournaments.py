@@ -17,25 +17,30 @@ from .accounts import clean_line, clean_text
 from .errors import ServiceError
 from .lang import later, tr
 from .models import Club, Entry, GameTable, Round, Seat, Tournament, User, utcnow
-from .scoring import standings, zung_jung
+from .scoring import orama, standings, zung_jung
 
-RULESETS = {"zung-jung": "Zung Jung"}
+RULESETS = {"zung-jung": "Zung Jung", "orama-108": "ORAMA 108"}
+RULES = {"zung-jung": zung_jung, "orama-108": orama}
+# What a tournament with other rules starts with, where that isn't the first choice.
+USUAL = {"zung-jung": {}, "orama-108": {"ranking": "raw", "ties": "wins"}}
 KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
 SEATINGS = {"random": later("Random"), "score": later("By score")}
 
 # What organizers choose between, the default first.
 CHOICES = {
+    "ruleset": RULESETS,
     "signup": {"closed": later("The organizers add everyone"), "accounts": later("People with an account can sign up"),
                "anyone": later("Anyone can sign up")},
     "seating": SEATINGS,
     "score_entry": {"table": later("One player at each table"), "officials": later("Only referees and organizers")},
     "ranking": {"square-root": later("Square-root match points"), "raw": later("Raw points")},
-    "ties": {"raw-total": later("Total raw points, then a shared rank"), "shared": later("A shared rank straight away")},
+    "ties": {"raw-total": later("Total raw points, then a shared rank"), "wins": later("Hands won, then the fewest winning tiles discarded"),
+             "shared": later("A shared rank straight away")},
     "penalties": {"raw": later("Raw points"), "match": later("Match points")},
     "minimum": {"0": later("None"), "5": later("5 points")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
-SCORING = ("ranking", "ties", "penalties", "minimum", "listed_limit")    # these can't change once a round has started
+SCORING = ("ruleset", "ranking", "ties", "penalties", "minimum", "listed_limit")    # these can't change once a round has started
 NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400)}
 OPTIONAL = ("minutes", "places")
 DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
@@ -48,7 +53,7 @@ MOST_PLAYERS = 400
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
     return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
-            "minutes": str(t.minutes or ""), "seating": t.seating, "score_entry": t.score_entry,
+            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "listed_limit": DEFAULTS["listed_limit"], "seating": t.seating, "score_entry": t.score_entry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items()}}
 
 
@@ -98,7 +103,9 @@ def _read(values: Mapping[str, str]) -> dict:
         "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
         "seating": chosen["seating"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
-        "scoring": asdict(zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"])),
+        "ruleset": chosen["ruleset"],
+        "scoring": asdict(orama.Options(int(chosen["minimum"])) if chosen["ruleset"] == "orama-108"
+                          else zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"])),
     }
 
 
@@ -281,6 +288,20 @@ def _seating(r: Round) -> seating.Seating:
     return seating.Seating([tuple(seat.entry_id for seat in table) for table in r.tables], [seat.entry_id for seat in r.sitting_out])
 
 
+def _wins(t: Tournament) -> dict[int, tuple[int, int]]:
+    """How many hands each entry won, and how many others won on their tiles."""
+    won, given = Counter(), Counter()
+    for r in t.started:
+        for table in r.game_tables:
+            seats = {seat.seat: seat.entry_id for seat in table.seats}
+            for hand in table.hands:
+                if hand.result["winner"] is not None:
+                    won[seats[hand.result["winner"]]] += 1
+                    if hand.result["discarder"] is not None:
+                        given[seats[hand.result["discarder"]]] += 1
+    return {entry: (won[entry], given[entry]) for entry in {*won, *given}}
+
+
 def leaderboard(t: Tournament) -> list[standings.Standing]:
     """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional."""
     entries = {e.id: e for e in t.entries if e.kind not in ("substitute", "waiting")}
@@ -288,7 +309,9 @@ def leaderboard(t: Tournament) -> list[standings.Standing]:
               for r in t.started]
     penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(t.started) for p in r.penalties
                  if not p.removed_by and p.entry_id in entries]
-    return standings.standings(entries.values(), scores, penalties, standings.Options(**t.ranking))
+    options = standings.Options(**t.ranking)
+    wins = {entries[n]: counts for n, counts in _wins(t).items() if n in entries} if options.ties == "wins" else None
+    return standings.standings(entries.values(), scores, penalties, options, wins)
 
 
 def check_not_finished(t: Tournament) -> None:

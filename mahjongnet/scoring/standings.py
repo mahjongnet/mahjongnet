@@ -16,11 +16,11 @@ class Options:
     """What organizers choose. The first choice is the default."""
 
     ranking: Literal["square-root", "raw"] = "square-root"
-    ties: Literal["raw-total", "shared"] = "raw-total"               # what's looked at before a rank is shared
+    ties: Literal["raw-total", "wins", "shared"] = "raw-total"               # what's looked at before a rank is shared
     penalties: Literal["raw", "match"] = "raw"                       # what they come off, unless a penalty says otherwise
 
     def __post_init__(self):
-        if (self.ranking not in ("square-root", "raw") or self.ties not in ("raw-total", "shared")
+        if (self.ranking not in ("square-root", "raw") or self.ties not in ("raw-total", "wins", "shared")
                 or self.penalties not in ("raw", "match")):
             raise ValueError("unknown ranking option")
 
@@ -54,11 +54,12 @@ def match_points(raw: float) -> float:
 
 
 def standings(players: Iterable[Hashable], rounds: Sequence[Mapping[Hashable, int]], penalties: Iterable[Penalty] = (),
-              options: Options = Options()) -> list[Standing]:
+              options: Options = Options(), wins: Mapping[Hashable, tuple[int, int]] | None = None) -> list[Standing]:
     """Everyone in order. People who tie have the same rank, and the ranks after it are skipped: 1, 2, 2, 4.
 
     `rounds` has each player's total for a round, and leaves out those who didn't play it. A round that isn't over can be
-    included, which makes the result provisional.
+    included, which makes the result provisional. `wins` has how many hands each player won, and how many others won on their
+    tiles: with that option, more of the first and then fewer of the second go before.
     """
     players = list(dict.fromkeys(players))
     penalties = list(penalties)
@@ -82,6 +83,9 @@ def standings(players: Iterable[Hashable], rounds: Sequence[Mapping[Hashable, in
         found.append((round(fsum(p for p in points if p is not None), 9), round(fsum(raws), 9), player, tuple(points)))
 
     def order(entry) -> tuple:
+        if options.ties == "wins":
+            won, given = (wins or {}).get(entry[2], (0, 0))
+            return -entry[0], -won, given
         return (-entry[0], -entry[1]) if options.ties == "raw-total" else (-entry[0],)
 
     found.sort(key=order)

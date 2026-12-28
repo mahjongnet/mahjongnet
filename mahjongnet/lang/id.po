@@ -391,12 +391,6 @@ msgstr "Tanggal"
 msgid "Place (optional)"
 msgstr "Tempat (opsional)"
 
-msgid "Rules: {name}"
-msgstr "Aturan: {name}"
-
-msgid "More rulesets are coming."
-msgstr "Aturan lain akan menyusul."
-
 msgid "Rules"
 msgstr "Aturan"
 
@@ -492,9 +486,6 @@ msgstr "Tidak ada"
 
 msgid "5 points"
 msgstr "5 poin"
-
-msgid "A hand without any pattern can't win."
-msgstr "Tangan tanpa pola tidak bisa menang."
 
 msgid "Single patterns worth more than 320"
 msgstr "Pola tunggal bernilai lebih dari 320"
@@ -1545,3 +1536,166 @@ msgstr "Kode sumber"
 
 msgid "Free software under the {name}, without warranty"
 msgstr "Perangkat lunak bebas berlisensi {name}, tanpa jaminan"
+
+# ---- ORAMA 108. The patterns have PB ORAMA's own names
+msgid "All sequences"
+msgstr "4 Deret Urut"
+
+msgid "All triplets"
+msgstr "4 Trio"
+
+msgid "Mixed flush"
+msgstr "Setengah Seragam"
+
+msgid "1 to 9 in one suit"
+msgstr "Urutan Lengkap"
+
+msgid "Mixed terminals"
+msgstr "Campuran Terminal"
+
+msgid "Small three dragons"
+msgstr "Tiga Surat Kecil"
+
+msgid "Seven pairs"
+msgstr "Tujuh Pasangan"
+
+msgid "Full flush"
+msgstr "Seragam Lengkap"
+
+msgid "Big three dragons"
+msgstr "Tiga Surat Besar"
+
+msgid "All honors"
+msgstr "Semua Angin/Surat"
+
+msgid "All terminals"
+msgstr "Semua Terminal"
+
+msgid "Small four winds"
+msgstr "Empat Angin Kecil"
+
+msgid "Big four winds"
+msgstr "Empat Angin Besar"
+
+msgid "Thirteen orphans"
+msgstr "13 Pusaka"
+
+msgid "Nine gates"
+msgstr "9 Pintu"
+
+msgid "All kongs"
+msgstr "Semua Kuartet"
+
+msgid "Self-drawn"
+msgstr "Menang Sendiri (Zi-Mo)"
+
+msgid "Closed hand"
+msgstr "Tangan Tertutup (selain ubin kemenangan)"
+
+msgid "Every tile from the wall"
+msgstr "Menang dari Dinding Seluruhnya"
+
+msgid "Triplet of red dragons"
+msgstr "Trio Surat Merah"
+
+msgid "Triplet of white or green dragons"
+msgstr "Trio Surat Putih atau Hijau"
+
+msgid "Triplet of the table's wind"
+msgstr "Trio Angin Meja"
+
+msgid "Triplet of the winner's wind"
+msgstr "Trio Angin Duduk"
+
+msgid "Pair of 2s or 8s"
+msgstr "Pasangan Angka 2 atau 8"
+
+msgid "Joker"
+msgstr "Joker"
+
+msgid "No jokers"
+msgstr "Tanpa Joker"
+
+msgid "Two jokers as the pair"
+msgstr "Pasangan Joker"
+
+msgid "Three jokers as a triplet"
+msgstr "Trio Joker"
+
+msgid "Four jokers"
+msgstr "4 Joker"
+
+msgid "Red flower"
+msgstr "Bunga Merah"
+
+msgid "Flower with the winner's number"
+msgstr "Bunga Nomor Sesuai Tempat Duduk"
+
+msgid "Four black flowers"
+msgstr "4 Bunga Hitam"
+
+msgid "Four red flowers"
+msgstr "4 Bunga Merah"
+
+msgid "All eight flowers"
+msgstr "8 Bunga Lengkap"
+
+msgid "No flowers, winds or dragons"
+msgstr "Tanpa Bunga, Surat, dan Angin"
+
+msgid "Structure"
+msgstr "Struktur"
+
+msgid "How it was won"
+msgstr "Cara menang"
+
+msgid "Special sets"
+msgstr "Kelompok khusus"
+
+msgid "Jokers"
+msgstr "Joker"
+
+msgid "Flowers"
+msgstr "Bunga"
+
+msgid "These patterns need more than four sets."
+msgstr "Pola-pola ini membutuhkan lebih dari empat kelompok."
+
+msgid "Nobody can have more than four kongs."
+msgstr "Tidak ada yang bisa punya lebih dari empat kuartet."
+
+msgid "Whoever makes a foul can't win that hand."
+msgstr "Pemain yang melanggar tidak bisa memenangkan permainan itu."
+
+msgid "Hands won, then the fewest winning tiles discarded"
+msgstr "Jumlah kemenangan, lalu yang paling sedikit membuang ubin kemenangan"
+
+msgid "Kongs and fouls"
+msgstr "Kuartet dan pelanggaran"
+
+msgid "Concealed kongs"
+msgstr "Kuartet tertutup"
+
+msgid "Other kongs"
+msgstr "Kuartet lainnya"
+
+msgid "Fouls"
+msgstr "Pelanggaran"
+
+msgid "{n} each"
+msgstr "@ {n}"
+
+msgid "Whoever has a kong gets 6 for a concealed one and 3 for any other, whoever wins. A foul, such as calling a win that isn't one, gives 5 to each of the others."
+msgstr "Pemilik kuartet mendapat 6 untuk kuartet tertutup dan 3 untuk kuartet lainnya, siapa pun yang menang. Pelanggaran, seperti HU palsu, memberi 5 kepada setiap pemain lain."
+
+msgid "Where there are two numbers, the first is for a hand with jokers. A self-drawn win and having no jokers are counted by themselves. Leave kongs out: they go below."
+msgstr "Jika ada dua angka, yang pertama untuk tangan dengan joker. Menang sendiri dan tanpa joker dihitung otomatis. Kuartet diisi di bawah."
+
+msgid "Points are won from the other players."
+msgstr "Poin dimenangkan dari pemain lain."
+
+msgid "PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."
+msgstr "Peraturan PB ORAMA untuk majiang olahraga, dengan joker dan bunga. Tidak ada yang kehilangan poin."
+
+msgid "So that not every hand can win. ORAMA has this for advanced players."
+msgstr "Supaya tidak semua tangan bisa menang. Di ORAMA, ini untuk tingkat lanjutan."

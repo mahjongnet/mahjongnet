@@ -19,7 +19,7 @@ from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..models import Tournament, User
-from ..scoring import tiles, zung_jung
+from ..scoring import orama, tiles, zung_jung
 
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
@@ -121,8 +121,16 @@ CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors")
               "6": later("Three suits alike"), "7": later("Runs"), "8": later("Terminals"), "9": later("Lucky wins"), "10": later("Special hands")}
 
 
-def pattern_groups() -> list[tuple[str, list]]:
+def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
+    if ruleset == "orama-108":
+        return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto]) for name, numbers in orama.GROUPS.items()]
     return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]
+
+
+def pattern_points(ruleset: str, patterns: dict[str, int]) -> list[tuple[str, int]]:
+    """The names of a hand's patterns, and what each counted for."""
+    points = orama.points_of(patterns) if ruleset == "orama-108" else {key: zung_jung.PATTERNS[key].points * n for key, n in patterns.items()}
+    return [(tournaments.RULES[ruleset].PATTERNS[key].name, n) for key, n in points.items()]
 
 
 WIND_TILES = [later("East wind"), later("South wind"), later("West wind"), later("North wind"),
@@ -155,7 +163,7 @@ templates.env.filters.update(day=day, signed=signed, clock=lambda at: at.strftim
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings,
     version=__version__, HOME=HOME, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, SEATINGS=tournaments.SEATINGS, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, PATTERNS=zung_jung.PATTERNS, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    NUMBERS=tournaments.NUMBERS, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, USUAL=tournaments.USUAL, pattern_points=pattern_points, TILES=tiles.TILES, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):
