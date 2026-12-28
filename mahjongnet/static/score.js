@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("score"), source = document.getElementById("score-data");
   if (!form) return;
   const {path, ruleset, most, players, seats, rules, winds, names, texts} = JSON.parse(source.textContent);
-  const orama = ruleset === "orama-108", mcr = ruleset === "mcr", riichi = ruleset === "riichi";
+  const zungJung = ruleset === "zung-jung", orama = ruleset === "orama-108", mcr = ruleset === "mcr", riichi = ruleset === "riichi";
   const Rules = orama ? Orama : mcr ? Mcr : riichi ? Riichi : ZungJung;                               // the page only loads its own
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
@@ -87,6 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const found = orama ? OramaTiles.bonuses(tiles.jokers, checked("use"), tiles.flowers, windOf(checked("winner"))) : {};
     for (const box of form.querySelectorAll('input[name="pattern"]:checked')) found[box.value] = 1;
     for (const select of form.querySelectorAll("[data-times]")) if (Number(select.value)) found[select.dataset.times] = Number(select.value);
+    const honors = zungJung ? form.querySelectorAll('input[name="honor"]:checked').length : 0;
+    if (honors) found["value-honor"] = honors;
     return found;
   }
   /* Kongs and fouls, for each seat. */
@@ -127,7 +129,43 @@ document.addEventListener("DOMContentLoaded", () => {
   function choose(patterns) {
     for (const box of form.querySelectorAll('input[name="pattern"]')) box.checked = box.value in patterns;
     for (const select of form.querySelectorAll("[data-times]")) select.value = patterns[select.dataset.times] || 0;
+    if (zungJung) form.plain.checked = !Object.keys(patterns).length;
     if (orama) form.querySelector(`input[name="use"][value="${OramaTiles.fromBonuses(patterns, 0).use}"]`).checked = true;
+  }
+
+  // ---- Zung Jung: each set of dragons, and of the winner's own wind, has a button
+
+  const HONORS = {red: "7z", green: "6z", white: "5z"}, honorBox = value => form.querySelector(`input[name="honor"][value="${value}"]`);
+  const dragonsIn = () => Object.keys(HONORS).filter(value => honorBox(value).checked).length;
+  function tickDragons(n) { for (const value in HONORS) if (dragonsIn() < n) honorBox(value).checked = true; }
+  /* Those in the picked tiles. */
+  function honorsOfTiles() {
+    const has = tile => tiles.hand.filter(t => t === tile).length >= 3 || tiles.melds.some(m => m.kind !== "sequence" && m.tile === tile);
+    for (const value in HONORS) honorBox(value).checked = has(HONORS[value]);
+    honorBox("wind").checked = has(`${windOf(checked("winner")) + 1}z`);
+  }
+  /* A hand that's corrected only says how many there were. */
+  function someHonors(patterns) {
+    const n = patterns["value-honor"] || 0, dragons = Math.min(n, patterns["small-three-dragons"] ? 2 : 3);
+    for (const value of [...Object.keys(HONORS), "wind"]) honorBox(value).checked = false;
+    tickDragons(dragons);
+    honorBox("wind").checked = n > dragons;
+    $("which-honors").hidden = !n || n === 4;
+  }
+  function honorStep(have, winner) {
+    const {"value-honor": n = 0, ...others} = have, room = Rules.mostHonors(rules, others) - n;
+    for (const value of [...Object.keys(HONORS), "wind"]) {
+      const box = honorBox(value), dragon = value in HONORS;
+      box.disabled = box.checked ? dragon && Boolean(have["big-three-dragons"]) : room < 1 || dragon && Boolean(have["small-three-dragons"]) && dragonsIn() > 1;
+    }
+    if (/^\d$/.test(winner)) {
+      const wind = windOf(winner), use = $("own-wind").querySelector("use");
+      use.setAttribute("href", use.getAttribute("href").replace(/#.*/, `#t${wind + 1}z`));
+      $("own-wind").querySelector("b").textContent = say(texts.ownWind, {wind: winds[wind]});
+    }
+    $("no-patterns").hidden = checked("mode") !== "patterns" || Object.keys(have).length > 0;
+    if (Object.keys(have).length) form.plain.checked = false;
+    for (const more of form.querySelectorAll("details.patterns")) if (more.querySelector("input:checked")) more.open = true;
   }
 
   /* ORAMA: jokers and flowers are asked for as they are, and what they count for is shown. */
@@ -163,6 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
       Object.assign(found, {riichi: declared()}, form.more.checked && {more: true}, liable !== "none" && {liable: Number(liable)});
     }
     if (checked("mode") === "tiles") return patternsOfTiles() && {...found, tiles, lucky: lucky()};
+    if (zungJung && checked("mode") === "patterns" && !form.plain.checked && !Object.keys(chosen()).length) return null;
     if (checked("mode") === "patterns") return {...found, patterns: chosen(), ...(riichi && {fu: Number(form.fu.value)})};
     if (riichi) return form.han.value ? {...found, han: Number(form.han.value), fu: Number(form.fu.value)} : null;
     return form.points.value ? {...found, points: Number(form.points.value)} : null;
@@ -403,6 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const have = mode === "tiles" ? {...patternsOfTiles(), ...Object.fromEntries(lucky().map(key => [key, 1]))} : chosen();
     if (riichi && mode === "patterns") Object.assign(have, Riichi.complete(rules, have, how === "self", declared().includes(Number(winner))));
     for (const box of patternBoxes) box.disabled = !box.checked && !(fits(box.value) && Rules.allowed(rules, have, box.value));
+    if (zungJung) honorStep(mode === "patterns" ? have : chosen(), winner);
     for (const select of form.querySelectorAll("[data-times]")) {
       const times = Rules.most(rules, have, select.dataset.times);
       for (const option of select.options) option.disabled = Number(option.value) > times;
@@ -439,6 +479,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const opened = riichi && declared().includes(Number(winner)) && tiles.melds.some(m => m.open);
       text = left ? say(texts.left, {n: left}) : kong ? texts.kong : opened ? texts.openRiichi : texts.no;
     }
+    else if (zungJung && won && how !== undefined && mode === "patterns") text = texts.plain;
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
@@ -457,6 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (last) last.checked = true;
     } catch { /* never mind */ }
     for (const el of form.querySelectorAll("details[open]")) el.open = false;
+    if (zungJung) $("which-honors").hidden = true;
     $("score-error").hidden = true;
     update();
   }
@@ -469,6 +511,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try { localStorage.setItem("mahjongnet:mode", value); } catch { /* never mind */ }
       const found = value === "patterns" && patternsOfTiles();
       if (found) choose(found);
+      if (found && zungJung) honorsOfTiles();
       if (found && orama) OramaTiles.kongs(tiles).forEach((n, i) => {                                   // no longer counted from the tiles
         form.querySelector(`[data-extra="${i ? "open" : "closed"}"][data-seat="${checked("winner")}"]`).value = n;
       });
@@ -477,6 +520,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const before = chosen();
       delete before[value];
       choose(Rules.add(rules, before, value));
+      if (zungJung) {
+        tickDragons(rules.patterns[value].alwaysHonors);
+        const {"value-honor": n, ...others} = chosen();
+        if (n > Rules.mostHonors(rules, others)) honorBox("wind").checked = false;
+      }
     }
     $("score-error").hidden = true;
     update();
@@ -539,6 +587,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (kept) { tiles = structuredClone(kept); choose((luck || []).reduce((all, key) => ({...all, [key]: (all[key] || 0) + 1}), {})); }
         else if (patterns) {
           choose(patterns);
+          if (zungJung) someHonors(patterns);
           if (orama) { const {jokers, flowers} = OramaTiles.fromBonuses(patterns, windOf(winner)); Object.assign(tiles, {jokers, flowers}); }
         } else if (!riichi) form.points.value = points;
       }

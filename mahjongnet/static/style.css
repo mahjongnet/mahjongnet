@@ -134,6 +134,15 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .chip span { min-height: 44px; font-weight: 400; border-color: var(--rule); }
 .pick :checked + span, .chip :checked + span { background: var(--link); color: var(--link-ink); border-color: var(--link); }
 .chip :disabled + span { opacity: .4; }
+.chip.example { width: 100%; }
+.chip.example > span { flex-direction: column; align-items: flex-start; gap: .25rem; text-align: left; }
+.chip.example span span { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; }
+.chip.example .name { font-weight: 600; }
+.chip.example .like { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 3px 5px; }
+.chip.example .like > span { display: flex; flex: none; gap: 1px; }
+.like .tile { width: 17px; height: 24px; }
+.like .other { opacity: .35; }
+#own-wind b { font-weight: 600; }
 .pick :focus-visible + span, .chip :focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
 #score fieldset { display: grid; gap: .75rem; }
 #score small { color: inherit; opacity: .75; font-weight: 400; }

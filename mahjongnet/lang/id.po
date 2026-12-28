@@ -921,9 +921,6 @@ msgstr "Kemenangan mujur"
 msgid "Special hands"
 msgstr "Tangan khusus"
 
-msgid "10 for each set of dragons or the winner's own wind"
-msgstr "10 untuk setiap set naga atau angin pemenang sendiri"
-
 msgid "Hand value: {n} (the limit)"
 msgstr "Nilai tangan: {n} (batas maksimal)"
 
@@ -2487,3 +2484,63 @@ msgstr "Penyelenggara dan wasit klub bisa mengakhiri permainan jika Anda lupa."
 
 msgid "Change the club"
 msgstr "Ganti klub"
+
+msgid "No open sets. The winning tile can be a discard."
+msgstr "Tidak ada set terbuka. Ubin kemenangan boleh dari buangan."
+
+msgid "Only tiles from 2 to 8."
+msgstr "Hanya ubin 2 sampai 8."
+
+msgid "One suit, and winds or dragons."
+msgstr "Satu jenis, ditambah angin atau naga."
+
+msgid "Not open, and not finished with a discard."
+msgstr "Tidak terbuka, dan tidak dilengkapi dari buangan."
+
+msgid "A 1, a 9, a wind or a dragon in every set and the pair."
+msgstr "Ada 1, 9, angin, atau naga di setiap set dan pasangan."
+
+msgid "A 1 or a 9 in every set and the pair."
+msgstr "Ada 1 atau 9 di setiap set dan pasangan."
+
+msgid "They drew the last tile there was."
+msgstr "Mengambil ubin paling akhir."
+
+msgid "They won on the last discard, after the last tile was drawn."
+msgstr "Menang dari buangan terakhir, setelah ubin terakhir diambil."
+
+msgid "They drew the winning tile as the extra one for a kong."
+msgstr "Ubin kemenangan diambil sebagai ubin tambahan setelah kong."
+
+msgid "They won on the tile that somebody was adding to an open triplet."
+msgstr "Menang dari ubin yang sedang ditambahkan pemain lain ke triplet terbuka."
+
+msgid "East won with the first 14 tiles."
+msgstr "Timur menang dengan 14 ubin pertama."
+
+msgid "They won on East's very first discard."
+msgstr "Menang dari buangan pertama Timur."
+
+msgid "Sets of dragons or the winner's own wind"
+msgstr "Set naga atau angin pemenang sendiri"
+
+msgid "How many there were is kept, but not which ones. So these may be others."
+msgstr "Yang tersimpan hanya jumlahnya, bukan yang mana. Jadi ini bisa berbeda."
+
+msgid "Common patterns"
+msgstr "Pola yang sering muncul"
+
+msgid "More patterns"
+msgstr "Pola lainnya"
+
+msgid "Was it a lucky win, such as on the last tile?"
+msgstr "Apakah menang karena keberuntungan, misalnya dari ubin terakhir?"
+
+msgid "The hand had no patterns"
+msgstr "Tangan ini tanpa pola"
+
+msgid "Choose the hand's patterns, or say that it had none."
+msgstr "Pilih pola tangan ini, atau tandai bahwa tidak ada."
+
+msgid "Own wind: {wind}"
+msgstr "Angin sendiri: {wind}"

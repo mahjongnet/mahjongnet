@@ -8,7 +8,7 @@ import pytest
 
 import mahjongnet
 from mahjongnet.errors import ScoreError
-from mahjongnet.scoring import tiles, zung_jung as zj
+from mahjongnet.scoring import examples, tiles, zung_jung as zj
 
 SCRIPT = Path(mahjongnet.__file__).parent / "static" / "tiles.js"
 
@@ -147,3 +147,20 @@ def test_phone_and_server_agree():
                           capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
     assert [(g, a, b) for g, a in zip(given, json.loads(done.stdout)) if a != (b := server(*g))] == []
+
+
+def test_every_pattern_is_shown():
+    lucky = {key for key, p in zj.PATTERNS.items() if p.number.startswith("9.")}
+    assert set(examples.EXAMPLES) == set(zj.PATTERNS) - lucky - {"value-honor"} and lucky <= set(examples.NOTES) <= set(zj.PATTERNS)
+    assert set(examples.COMMON) <= set(examples.EXAMPLES)
+
+
+@pytest.mark.parametrize("key", examples.EXAMPLES)
+def test_examples_have_their_pattern(key):
+    """With closed sets or with open ones: the same tiles can be arranged in more than one way."""
+    groups = examples.EXAMPLES[key].replace("|", " ").split()
+    kongs = [g for g in groups if len(g) == 5 and len(set(g[:-1])) == 1]
+    sets = [g for g in groups if len(g) == 4 and key not in ("nine-gates", "thirteen-terminals")]
+    closed = hand(" ".join(g for g in groups if g not in kongs), "5s" if key == "nine-gates" else None, [f"-{g}" for g in kongs])
+    opened = hand(" ".join(g for g in groups if g not in kongs + sets), None, sets + kongs) if sets else closed
+    assert any(key in tiles.patterns(one, 0, True) for one in (closed, opened))

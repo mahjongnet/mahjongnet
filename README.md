@@ -79,6 +79,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/scoring/zung_jung.py` | The 44 patterns, what a hand is worth, and who pays |
 | `mahjongnet/scoring/orama.py` | The same for ORAMA 108: 35 patterns, kongs and fouls |
 | `mahjongnet/scoring/mcr.py`, `riichi.py` | MCR, and Riichi with its repeats, counters, riichi bets, uma and oka |
+| `mahjongnet/scoring/examples.py` | What each Zung Jung pattern looks like, and which are common |
 | `mahjongnet/scoring/deals.py` | Whose deal it is, and what's on the table before each hand |
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |
 | `mahjongnet/seating.py` | Drawing the tables |

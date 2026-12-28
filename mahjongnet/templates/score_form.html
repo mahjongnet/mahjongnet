@@ -1,5 +1,5 @@
 {# The form for a hand, which static/score.js runs. `t`: a tournament or a casual game, `names`: the four players', `data`: for the script. #}
-{% from "macros.html" import tile %}
+{% from "macros.html" import tile, pattern_row %}
 {% set zung_jung, orama, mcr, riichi = t.ruleset == "zung-jung", t.ruleset == "orama-108", t.ruleset == "mcr", t.ruleset == "riichi" %}
 {# Another name is shown while a hand is corrected that somebody else played. #}
 {% macro player(seat, name) %}<bdi data-name="{{ seat }}">{{ name }}</bdi>{% endmacro %}
@@ -69,8 +69,8 @@
   {% endif %}
   <fieldset data-step="value"><legend>{{ tr("What else was in the hand?") if orama else tr("What was the hand worth?") }}</legend>
     <div class="picks">
-      <label class="pick wide"><input type="radio" name="mode" value="tiles"><span>{{ tr("Pick the tiles") }}</span></label>
-      <label class="pick"><input type="radio" name="mode" value="patterns" checked><span>{{ tr("Pick patterns") }}</span></label>
+      <label class="pick wide"><input type="radio" name="mode" value="tiles"{% if zung_jung %} checked{% endif %}><span>{{ tr("Pick the tiles") }}</span></label>
+      <label class="pick"><input type="radio" name="mode" value="patterns"{% if not zung_jung %} checked{% endif %}><span>{{ tr("Pick patterns") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type han and fu") if riichi else tr("Type the total") }}</span></label>
     </div>
     {% if riichi %}
@@ -105,21 +105,40 @@
       <div id="winning" hidden><p><strong>{{ tr("Which tile won?") }}</strong></p><div class="tiles"></div></div>
       <ul id="found" hidden></ul>
     </div>
-    {% for name, patterns in pattern_groups(t.ruleset) %}
-    <div data-mode="patterns{% if name in ("Lucky wins", "How it was won") %} tiles{% endif %}">
+    {% if zung_jung %}
+    <div data-mode="patterns">
+      <h3>{{ tr("Sets of dragons or the winner's own wind") }} <small>{{ tr("{n} each", n=10) }}</small></h3>
+      <div class="picks">
+        {% for value, t in (("red", "7z"), ("green", "6z"), ("white", "5z")) %}
+        <label class="pick"><input type="checkbox" name="honor" value="{{ value }}"><span><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg> {{ tile_name(t) }}</span></label>
+        {% endfor %}
+        <label class="pick"><input type="checkbox" name="honor" value="wind"><span id="own-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t1z"/></svg> <b></b></span></label>
+      </div>
+      <p class="hint" id="which-honors" hidden>{{ tr("How many there were is kept, but not which ones. So these may be others.") }}</p>
+      <h3>{{ tr("Common patterns") }}</h3>
+      <div class="chips">{% for key in COMMON %}{{ pattern_row(zung_jung_patterns[key]) }}{% endfor %}</div>
+      <details class="more patterns"><summary>{{ tr("More patterns") }}</summary>
+        {% for name, patterns in pattern_groups(t.ruleset) if name != "Lucky wins" %}
+        {% for p in patterns if p.key != "value-honor" and p.key not in COMMON %}
+        {% if loop.first %}<h3>{{ tr(name) }}</h3><div class="chips">{% endif %}{{ pattern_row(p) }}{% if loop.last %}</div>{% endif %}
+        {% endfor %}
+        {% endfor %}</details>
+    </div>
+    <details class="more patterns" data-mode="patterns tiles"><summary>{{ tr("Was it a lucky win, such as on the last tile?") }}</summary>
+      <div class="chips">{% for name, patterns in pattern_groups(t.ruleset) if name == "Lucky wins" %}{% for p in patterns %}{{ pattern_row(p) }}{% endfor %}{% endfor %}</div></details>
+    <label class="choice" data-mode="patterns" id="no-patterns"><input type="checkbox" name="plain" value="1"> <span>{{ tr("The hand had no patterns") }} <small>1</small></span></label>
+    {% endif %}
+    {% for name, patterns in pattern_groups(t.ruleset) if not zung_jung %}
+    <div data-mode="patterns{% if name == "How it was won" %} tiles{% endif %}">
       <h3>{{ tr(name) }}</h3>
       <div class="chips">
-        {% for p in patterns if p.key != "value-honor" and (zung_jung or p.most == 1) and not (riichi and p.auto) %}
+        {% for p in patterns if p.most == 1 and not (riichi and p.auto) %}
         <label class="chip"{% if riichi and not p.lucky %} data-mode="patterns"{% endif %}><input type="checkbox" name="pattern" value="{{ p.key }}"><span>{{ tr(p.name) }} <small>{{ pattern_label(t.ruleset, p) }}</small></span></label>
         {% endfor %}
-        {% for p in patterns if not zung_jung and p.most > 1 %}
+        {% for p in patterns if p.most > 1 %}
         <label class="honors times">{{ tr(p.name) }} <small>{{ tr("{n} each", n=p.points) }}</small>
           <select data-times="{{ p.key }}">{% for n in range(p.most + 1) %}<option>{{ n }}</option>{% endfor %}</select></label>
         {% endfor %}
-        {% if name == "Honors" %}
-        <label class="honors">{{ tr("Value Honor") }} <small>{{ tr("10 for each set of dragons or the winner's own wind") }}</small>
-          <select data-times="value-honor">{% for n in range(5) %}<option>{{ n }}</option>{% endfor %}</select></label>
-        {% endif %}
       </div>
     </div>
     {% endfor %}

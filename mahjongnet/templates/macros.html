@@ -184,3 +184,11 @@
   <label class="choice"><input type="radio" name="club" value="-" required{% if chosen == "" %} checked{% endif %}> <span>{{ tr("No club") }}</span></label>
   <p class="hint">{{ tr("The club's organizers and referees can end the game if you forget to.") }}</p></fieldset>
 {% endmacro %}
+
+{# A pattern to choose, with what it looks like. #}
+{% macro pattern_row(p) %}
+<label class="chip example"><input type="checkbox" name="pattern" value="{{ p.key }}"><span><span class="name">{{ tr(p.name) }} <small>{{ p.points }}</small></span>
+  {% if p.key in NOTES %}<small class="note">{{ tr(NOTES[p.key]) }}</small>{% endif %}
+  {% if example(p.key) %}<span class="like" aria-hidden="true">{% for group, belongs in example(p.key) %}<span{% if not belongs %} class="other"{% endif %}>
+    {%- for t in group %}<svg class="tile"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg>{% endfor %}</span>{% endfor %}</span>{% endif %}</span></label>
+{% endmacro %}
