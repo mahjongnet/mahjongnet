@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from mahjongnet import watching
 from mahjongnet.db import SessionLocal
-from mahjongnet.models import CasualGame, CasualHand
+from mahjongnet.models import CasualGame, CasualHand, Club
 from test_casual import opened, send
 from test_play import WIN, event  # noqa: F401  (a fixture)
 
@@ -93,3 +93,47 @@ def test_pages(browser, monkeypatch):
     assert guest.get("/log?page=0").status_code in (400, 404, 422)
     guest.submit("/language", code="id")
     assert "Riwayat sesi" in guest.get("/log").text and guest.get("/").status_code == 200
+
+
+def test_picking_clubs(browser, monkeypatch):
+    budi, guest = browser("budi"), browser()
+    paths = {}
+    for name in ("jakarta", "bogor", "empty"):
+        budi.submit("/new-club", title=f"Klub {name.title()}", name=name)
+    for name in ("jakarta", "bogor", "-"):
+        paths[name] = opened(budi, ["@budi", "Sari", "Pak Joko", "Dewi"], club=name)
+        with SessionLocal() as db:
+            who = [p.id for p in db.scalar(select(CasualGame).order_by(CasualGame.id.desc())).seated]
+        send(budi, paths[name], who=who, **WIN)
+        budi.submit(f"{paths[name]}/end", ended="1")
+        if name == "jakarta":
+            assert "No club" not in guest.get("/log").text               # nothing to choose from yet
+
+    def shown(address):
+        page = guest.get(address).text
+        return {name for name, path in paths.items() if f'href="{path}"' in page}, re.findall(r'aria-current="true">.*?</span>([^<]+)</a>', page)
+    assert shown("/log") == ({"jakarta", "bogor", "-"}, [])
+    assert shown("/log?club=jakarta") == ({"jakarta"}, ["Klub Jakarta"])
+    assert shown("/log?club=jakarta&club=-") == ({"jakarta", "-"}, ["Klub Jakarta", "No club"])
+    assert shown("/log?club=-") == ({"-"}, ["No club"])
+    assert shown("/log?club=nowhere") == ({"jakarta", "bogor", "-"}, [])
+    page = guest.get("/log?club=jakarta").text
+    assert "Klub Empty" not in page                                      # nothing was played there
+    assert 'href="/log?club=bogor&amp;club=jakarta"' in page and 'href="/log?club=jakarta&amp;club=-"' in page
+    assert page.count('href="/log" rel="nofollow" aria-current="true"') == 1      # pressed again, it's everything
+    monkeypatch.setattr(watching, "PER_PAGE", 1)
+    page = guest.get("/log?club=jakarta&club=-").text
+    assert 'href="/log?club=jakarta&amp;club=-&amp;page=2"' in page
+    assert shown("/log?club=jakarta&club=-&page=2")[0] == {"jakarta"}
+
+
+def test_many_clubs(browser, monkeypatch):
+    clubs = [Club(name=f"club{n}", title=f"Klub {n:02}") for n in range(15)]
+    monkeypatch.setattr(watching, "holders", lambda db: (clubs, True))
+    monkeypatch.setattr(watching, "log", lambda *_: ([], False))
+    guest = browser()
+    page = guest.get("/log").text
+    first, rest = page.split('<nav class="tabs"')[1].split("</nav>")
+    assert first.count("<a ") == 11 and "No club" in first and "No club" not in rest and "Klub 14" in rest      # it's never folded away
+    assert '<details class="more"><summary>More clubs' in page
+    assert '<details class="more" open><summary>More clubs' in guest.get("/log?club=club14").text

@@ -488,7 +488,7 @@
   <li><a href="{{ r.of.path }}"><strong>{% if not r.casual %}{{ r.of.name }}{% else %}{% for _, name, n in r.best %}{{ name }} {{ n|standing(r.of) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
     {% if not r.casual and r.best %}<span class="meta">{% for place, name, _ in r.best %}{{ place }}. {{ name }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
     <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at|on }}</time> · {{ ruleset_name(r.of.ruleset) }} ·
-      {% if r.casual %}{{ many("{n} hand", "{n} hands", r.of.hands|length) }}{% else %}{{ r.of.club.title }}{% endif %}</span></a>
+      {% if r.casual %}{{ many("{n} hand", "{n} hands", r.of.hands|length) }}{% if r.of.club %} · {{ r.of.club.title }}{% endif %}{% else %}{{ r.of.club.title }}{% endif %}</span></a>
     <span class="mark">{{ tr("Casual play") if r.casual else tr("Tournament") }}</span></li>
 {% endmacro %}
 

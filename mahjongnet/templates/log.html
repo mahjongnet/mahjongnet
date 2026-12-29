@@ -1,17 +1,25 @@
 {% extends "base.html" %}
-{% from "macros.html" import logged %}
+{% from "macros.html" import logged, logo %}
 {% block title %}{{ tr("Log of finished games") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="/">{{ tr("Front page") }}</a></p>
 <h1>{{ tr("Log of finished games") }}</h1>
 <p>{{ tr("Every tournament and casual game that's over, with all its hands.") }}</p>
+{% if choices|length > 1 %}
+{% macro choice(name) %}{% set club = held|selectattr("name", "equalto", name)|first %}
+  <a href="{{ toggled(name) }}" rel="nofollow"{% if name in chosen %} aria-current="true"{% endif %}>{% if name in chosen %}<span aria-hidden="true">✓</span>{% elif club %}{{ logo(club, 24) }}{% endif %}{{ club.title if club else tr("No club") }}</a>{% endmacro %}
+{% set first, rest = (choices, []) if choices|length <= 12 else (choices[:10], choices[10:]|reject("equalto", "-")|list) %}
+<nav class="tabs" aria-label="{{ tr("Clubs") }}">{% for name in first %}{{ choice(name) }}{% endfor %}{% if rest and choices[-1] == "-" %}{{ choice("-") }}{% endif %}</nav>
+{% if rest %}<details class="more"{% if rest|select("in", chosen)|list %} open{% endif %}><summary>{{ tr("More clubs") }}</summary><div class="tabs">{% for name in rest %}{{ choice(name) }}{% endfor %}</div></details>{% endif %}
+<p class="quiet">{% if chosen %}<a href="/log">{{ tr("Show all games") }}</a>{% else %}{{ tr("Tap one or more to see only their games.") }}{% endif %}</p>
+{% endif %}
 {% if records %}
 <ul class="list">
   {% for r in records %}{{ logged(r) }}{% endfor %}
 </ul>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% if page > 1 or more %}
-<p class="actions">{% if page > 1 %}<a class="button quiet" href="/log?page={{ page - 1 }}">{{ tr("Newer") }}</a>{% endif %}
-  {% if more %}<a class="button quiet" href="/log?page={{ page + 1 }}">{{ tr("Older") }}</a>{% endif %}</p>
+<p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ address(chosen, page - 1) }}">{{ tr("Newer") }}</a>{% endif %}
+  {% if more %}<a class="button quiet" href="{{ address(chosen, page + 1) }}">{{ tr("Older") }}</a>{% endif %}</p>
 {% endif %}
 {% endblock %}

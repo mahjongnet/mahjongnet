@@ -6536,3 +6536,12 @@ msgstr "Samudra Hindia"
 
 msgid "Pacific Ocean"
 msgstr "Samudra Pasifik"
+
+msgid "More clubs"
+msgstr "Klub lainnya"
+
+msgid "Show all games"
+msgstr "Tampilkan semuanya"
+
+msgid "Tap one or more to see only their games."
+msgstr "Ketuk satu atau beberapa untuk menyaring daftar ini."

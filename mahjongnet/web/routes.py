@@ -84,10 +84,25 @@ def _points(game: CasualGame) -> dict[int, int]:
     return {s.player.id: s.points for s in casual.totals(game)}
 
 
+NO_CLUB = "-"                                                        # in an address, in place of a club's name
+
+
 @router.get("/log")
-def log_page(request: Request, page: int = Query(1, ge=1, le=100_000), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
-    records, more = watching.log(db, page)
-    return render(request, "log.html", user, records=records, page=page, more=more)
+def log_page(request: Request, page: int = Query(1, ge=1, le=100_000), club: list[str] = Query([]), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    """`club`: the names of those whose games to show, and NO_CLUB for games without one. Everything if there are none."""
+    held, clubless = watching.holders(db)
+    names = [c.name for c in held] + [NO_CLUB] * clubless
+    chosen = [name for name in names if name in club]
+    records, more = watching.log(db, page, [c for c in held if c.name in chosen], NO_CLUB in chosen)
+
+    def address(names: list[str], page: int = 1) -> str:
+        query = [("club", name) for name in names] + [("page", page)] * (page > 1)
+        return "/log" + ("?" + urlencode(query) if query else "")
+
+    def toggled(name: str) -> str:
+        """The first page with one more club chosen, or one less."""
+        return address([n for n in names if (n in chosen) != (n == name)])
+    return render(request, "log.html", user, records=records, page=page, more=more, held=held, choices=names, chosen=chosen, address=address, toggled=toggled)
 
 
 def _rankings(request: Request, user: User | None, db: Session, club: Club | None, players: str, rules: str, by: str, order: str, page: int, season: Season | None = None, **more):
