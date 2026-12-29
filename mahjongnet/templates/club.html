@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, follow_button, logo, tournament_list, way %}
+{% from "macros.html" import avatar, follow_button, logo, night_list, tournament_list, way %}
 {% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
@@ -12,6 +12,9 @@
   {% if role == "organizer" %}<a class="button first" href="{{ club.path }}/new">{{ way("event") }}{{ tr("New tournament") }}</a>{% endif %}
   {% if user %}<a class="button {{ "quiet" if role == "organizer" else "first" }}" href="/play/new?club={{ club.name }}">{{ way("open") }}{{ tr("Open a table") }}</a>{% endif %}
   <a class="button quiet" href="{{ club.path }}/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
+  <a class="button quiet" href="{{ club.path }}/hall-of-fame">{{ way("star") }}{{ tr("Hall of fame") }}</a>
+  <a class="button quiet" href="{{ club.path }}/calendar">{{ way("calendar") }}{{ tr("Calendar") }}</a>
+  <a class="button quiet" href="{{ club.path }}/statistics">{{ way("chart") }}{{ tr("Statistics") }}</a>
   {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
   {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/message">{{ way("message") }}{{ tr("Send a message") }}</a>{% endif %}
 </nav>
@@ -24,6 +27,10 @@
     <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at.date().isoformat()|day }} · {{ tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
   {% endfor %}
 </ul></details>
+{% endif %}
+{% if nights %}
+<h2>{{ tr("Game nights") }}</h2>
+{{ night_list(nights) }}
 {% endif %}
 {% if current or not past %}
 <h2>{{ tr("Tournaments") }}</h2>

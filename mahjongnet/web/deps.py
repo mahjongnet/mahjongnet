@@ -18,7 +18,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, casual, clubs, grand, invites, lang, messages, pace, ratelimit, theme, timetable, tournaments
+from .. import __version__, casual, clubs, grand, invites, lang, messages, pace, ratelimit, records, theme, timetable, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
@@ -31,6 +31,7 @@ log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
 MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
           later("August"), later("September"), later("October"), later("November"), later("December"))
+WEEKDAYS = (later("Monday"), later("Tuesday"), later("Wednesday"), later("Thursday"), later("Friday"), later("Saturday"), later("Sunday"))
 WINDS = (later("East"), later("South"), later("West"), later("North"))
 
 
@@ -140,6 +141,10 @@ def tour_picture(name: str) -> str:
 def day(text: str) -> str:
     d = date.fromisoformat(text)
     return tr("{day} {month} {year}", day=d.day, month=tr(MONTHS[d.month - 1]), year=d.year)
+
+
+def weekday(text: str) -> str:
+    return tr(WEEKDAYS[date.fromisoformat(text).weekday()])
 
 
 def grouped(n: int) -> str:
@@ -281,9 +286,9 @@ COLORS = [("#0b6b4f", later("Green")), ("#1c5fb8", later("Blue")), ("#6b46c1", l
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters.update(day=day, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"), countdown=lambda n: f"{n // 60}:{n % 60:02}")
+templates.env.filters.update(day=day, weekday=weekday, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"), countdown=lambda n: f"{n // 60}:{n % 60:02}")
 templates.env.globals.update(
-    tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
+    tr=tr, many=lang.many, MONTHS=MONTHS, WEEKDAYS=WEEKDAYS, breaks=records.breaks, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},
     PARTY_TILES={"zung-jung": examples.EXAMPLES, "riichi": riichi_examples.EXAMPLES, "orama-108": orama_examples.EXAMPLES, "mcr": mcr_examples.EXAMPLES}, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, CLOCK_STEP=tournaments.CLOCK_STEP, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,

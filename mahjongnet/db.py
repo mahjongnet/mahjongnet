@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 20
+SCHEMA_VERSION = 21
 log = logging.getLogger("uvicorn.error")
 
 
@@ -244,9 +244,23 @@ def _add_timetable(conn) -> None:
     conn.exec_driver_sql("ALTER TABLE tournaments ADD COLUMN plan JSON")
 
 
+def _add_nights(conn) -> None:
+    for sql in (
+        "CREATE TABLE game_nights (id INTEGER NOT NULL PRIMARY KEY, club_id INTEGER NOT NULL REFERENCES clubs (id), created_by_id INTEGER REFERENCES users (id), "
+        "title VARCHAR NOT NULL, date VARCHAR NOT NULL, time VARCHAR NOT NULL, until VARCHAR NOT NULL, place VARCHAR NOT NULL, about TEXT NOT NULL, "
+        "cancelled BOOLEAN NOT NULL, created_at DATETIME NOT NULL)",
+        "CREATE INDEX ix_game_nights_club_id ON game_nights (club_id)",
+        "CREATE TABLE attendances (night_id INTEGER NOT NULL REFERENCES game_nights (id), user_id INTEGER NOT NULL REFERENCES users (id), at DATETIME NOT NULL, "
+        "PRIMARY KEY (night_id, user_id))",
+        "CREATE INDEX ix_attendances_user_id ON attendances (user_id)",
+        "ALTER TABLE roles ADD COLUMN since DATETIME",               # nobody knows it of those from before
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights}
 
 
 class Base(DeclarativeBase):

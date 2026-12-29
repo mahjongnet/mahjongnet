@@ -5501,3 +5501,234 @@ msgstr "Ini perangkat lunak bebas, tanpa iklan. Tidak perlu toko aplikasi: buka 
 
 msgid "The people, clubs and results in these pictures are made up."
 msgstr "Orang, klub, dan hasil dalam gambar-gambar ini hanya rekaan."
+
+msgid "Monday"
+msgstr "Senin"
+
+msgid "Tuesday"
+msgstr "Selasa"
+
+msgid "Wednesday"
+msgstr "Rabu"
+
+msgid "Thursday"
+msgstr "Kamis"
+
+msgid "Friday"
+msgstr "Jumat"
+
+msgid "Saturday"
+msgstr "Sabtu"
+
+msgid "Sunday"
+msgstr "Minggu"
+
+msgid "Calendar"
+msgstr "Kalender"
+
+msgid "Game night"
+msgstr "Malam mahjong"
+
+msgid "Game nights"
+msgstr "Malam mahjong"
+
+msgid "Game nights in your clubs"
+msgstr "Malam mahjong di klub Anda"
+
+msgid "New game night"
+msgstr "Malam mahjong baru"
+
+msgid "It needs a name."
+msgstr "Acara ini perlu nama."
+
+msgid "Pick a date."
+msgstr "Pilih tanggal."
+
+msgid "Say when it starts, too."
+msgstr "Isi juga waktu mulainya."
+
+msgid "It's cancelled."
+msgstr "Acara ini dibatalkan."
+
+msgid "It's over."
+msgstr "Acara ini sudah lewat."
+
+msgid "The month before"
+msgstr "Bulan sebelumnya"
+
+msgid "The next month"
+msgstr "Bulan berikutnya"
+
+msgid "{n} person is coming"
+msgstr "{n} orang akan datang"
+
+msgid "{n} people are coming"
+msgstr "{n} orang akan datang"
+
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+msgid "Nothing is planned this month."
+msgstr "Belum ada acara bulan ini."
+
+msgid "This is cancelled."
+msgstr "Acara ini dibatalkan."
+
+msgid "You're coming."
+msgstr "Anda akan datang."
+
+msgid "I'm coming"
+msgstr "Saya datang"
+
+msgid "Log in to say you're coming"
+msgstr "Masuk untuk memberi tahu bahwa Anda datang"
+
+msgid "Add to my calendar"
+msgstr "Tambahkan ke kalender saya"
+
+msgid "Who's coming"
+msgstr "Siapa yang datang"
+
+msgid "Nobody yet."
+msgstr "Belum ada."
+
+msgid "Only the club's members, and who's coming too, see the names."
+msgstr "Hanya anggota klub, dan yang juga datang, yang melihat nama-namanya."
+
+msgid "For organizers"
+msgstr "Untuk panitia"
+
+msgid "Same again a week later"
+msgstr "Sama lagi seminggu kemudian"
+
+msgid "It's on after all"
+msgstr "Jadi diadakan"
+
+msgid "Cancel it"
+msgstr "Batalkan acara"
+
+msgid "If it's cancelled, it stays in the calendar and says so. Nobody gets a message about it."
+msgstr "Jika dibatalkan, acara tetap ada di kalender dengan keterangan batal. Tidak ada yang menerima pesan tentang ini."
+
+msgid "Delete it"
+msgstr "Hapus acara"
+
+msgid "It's gone from the calendar for good, with the list of who's coming."
+msgstr "Acara ini hilang selamanya dari kalender, bersama daftar yang datang."
+
+msgid "Deleted."
+msgstr "Dihapus."
+
+msgid "Deleted. One person had said they were coming."
+msgstr "Dihapus. Satu orang sudah menyatakan akan datang."
+
+msgid "Deleted. {n} people had said they were coming."
+msgstr "Dihapus. {n} orang sudah menyatakan akan datang."
+
+msgid "What is it?"
+msgstr "Acara apa?"
+
+msgid "Until (optional)"
+msgstr "Sampai (opsional)"
+
+msgid "More about it (optional)"
+msgstr "Keterangan (opsional)"
+
+msgid "Anyone can see this, also without an account."
+msgstr "Siapa pun bisa melihat ini, juga tanpa akun."
+
+msgid "Put it in the calendar"
+msgstr "Masukkan ke kalender"
+
+msgid "Say if you are coming"
+msgstr "Beri tahu jika Anda datang"
+
+msgid "Tables played"
+msgstr "Meja dimainkan"
+
+msgid "Tables each month"
+msgstr "Meja setiap bulan"
+
+msgid "Days of the week"
+msgstr "Hari dalam seminggu"
+
+msgid "Most active players"
+msgstr "Pemain paling aktif"
+
+msgid "Members"
+msgstr "Anggota"
+
+msgid "Rulesets"
+msgstr "Aturan"
+
+msgid "Nobody has entered the patterns of a win yet."
+msgstr "Belum ada yang mencatat pola kemenangan."
+
+msgid "Hall of fame"
+msgstr "Balai kehormatan"
+
+msgid "Highest hand"
+msgstr "Tangan tertinggi"
+
+msgid "Longest winning streak"
+msgstr "Kemenangan beruntun terpanjang"
+
+msgid "{n} hands won in a row"
+msgstr "{n} permainan dimenangkan berturut-turut"
+
+msgid "Most points in one game"
+msgstr "Poin terbanyak dalam satu sesi"
+
+msgid "Biggest comeback"
+msgstr "Kebangkitan terbesar"
+
+msgid "{n} points behind, and first at the end"
+msgstr "Tertinggal {n} poin, lalu juara di akhir"
+
+msgid "Most hands won"
+msgstr "Kemenangan terbanyak"
+
+msgid "Luckiest draws"
+msgstr "Ambilan paling beruntung"
+
+msgid "{n} wins with a tile they drew"
+msgstr "{n} kemenangan dari ubin ambilan sendiri"
+
+msgid "Most big hands"
+msgstr "Tangan besar terbanyak"
+
+msgid "{n} rare or very valuable hands"
+msgstr "{n} tangan langka atau sangat bernilai"
+
+msgid "Most tournaments won"
+msgstr "Juara turnamen terbanyak"
+
+msgid "Longest game"
+msgstr "Sesi terpanjang"
+
+msgid "Rarest patterns"
+msgstr "Pola terlangka"
+
+msgid "First won by"
+msgstr "Pertama dimenangkan oleh"
+
+msgid "From finished tournaments and casual games. Whoever was first keeps a record until somebody does better."
+msgstr "Dari turnamen dan sesi santai yang sudah selesai. Rekor tetap milik yang pertama sampai ada yang lebih baik."
+
+msgid "There are no records yet. They're made from finished tournaments and casual games."
+msgstr "Belum ada rekor. Rekor dibuat dari turnamen dan sesi santai yang sudah selesai."
+
+msgid "New record: the highest hand ever in {club}!"
+msgstr "Rekor baru: tangan tertinggi sepanjang masa di {club}!"
+
+msgid "New record: the highest hand ever here!"
+msgstr "Rekor baru: tangan tertinggi sepanjang masa di sini!"
+
+msgid "{n} point behind, and first at the end"
+msgstr "Tertinggal {n} poin, lalu juara di akhir"
+
+msgid "{n} win with a tile they drew"
+msgstr "{n} kemenangan dari ubin ambilan sendiri"
+
+msgid "{n} rare or very valuable hand"
+msgstr "{n} tangan langka atau sangat bernilai"

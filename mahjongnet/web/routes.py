@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, achievements, apikeys, casual, changelog, clubs, following, invites, logos, pace, play, rankings, ratelimit, statistics, theme, timetable, tournaments, urls, watching
+from .. import accounts, achievements, apikeys, casual, changelog, clubs, following, invites, logos, nights, pace, play, rankings, ratelimit, statistics, theme, timetable, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -76,7 +76,7 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
-    return render(request, "front.html", user, now=now, points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
+    return render(request, "front.html", user, now=now, nights=nights.soon(db, mine), points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
 
 
 def _points(game: CasualGame) -> dict[int, int]:
@@ -488,7 +488,7 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
     current = [t for t in club.tournaments if not t.finished_at and (t.date >= recent or any(r.started_at and not r.closed_at for r in t.rounds))]
     return render(request, "club.html", user, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
                   members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [],
-                  followers=following.count(db, club), follow=following.find(db, user, club))
+                  nights=nights.soon(db, [club]), followers=following.count(db, club), follow=following.find(db, user, club))
 
 
 @router.get("/c/{name}/leaderboard")

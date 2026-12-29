@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import tournament_list, club_list, status, way %}
+{% from "macros.html" import night_list, tournament_list, club_list, status, way %}
 {% set closed = not (settings.open_signups and settings.open_clubs) %}
 {% block content %}
 {% if not user %}
@@ -38,6 +38,10 @@
 </ul>
 {% endif %}
 </div>
+{% if nights %}
+<h2>{{ tr("Game nights in your clubs") }}</h2>
+{{ night_list(nights, true) }}
+{% endif %}
 {% if coming %}
 <h2>{{ tr("Coming tournaments") }}</h2>
 {{ tournament_list(coming) }}

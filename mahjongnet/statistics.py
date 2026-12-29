@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import accounts, casual, grand, tournaments, watching
-from .models import CasualGame, Tournament, User
+from .models import CasualGame, Club, Tournament, User
 from .scoring import deals, orama, riichi
 
 MOST_PATTERNS = 10
@@ -172,9 +172,20 @@ def _of_tournament(t: Tournament) -> list[Table]:
 
 def played(db: Session, user: User) -> dict[str, list[Table]]:
     """Of each ruleset, what they played."""
+    every = _tables(db, watching.played_by(user)).items()
+    return {ruleset: mine for ruleset, found in every if (mine := [table for table in found if any(user.id in deal.seats for deal in table.deals)])}
+
+
+def every(db: Session, club: Club | None = None) -> dict[str, list[Table]]:
+    """What everybody played, on the whole server or in a club."""
+    return _tables(db, watching.held_by(club) if club else select(watching.over()))
+
+
+def _tables(db: Session, rows) -> dict[str, list[Table]]:
+    """`rows`: as in watching.over. Without tables where nobody played a hand to its end."""
     found: dict[str, list[Table]] = {}
     numbers = {True: [], False: []}
-    for row in db.execute(watching.played_by(user)):
+    for row in db.execute(rows):
         numbers[row.casual].append(row.id)
     for model, is_casual, read in ((Tournament, False, _of_tournament), (CasualGame, True, _of_game)):
         for number, stamp, ruleset in db.execute(select(model.id, model.stamp, model.ruleset).where(model.id.in_(numbers[is_casual]))).all():
@@ -183,13 +194,13 @@ def played(db: Session, user: User) -> dict[str, list[Table]]:
                 if len(_known) >= MOST_KNOWN:
                     _known.clear()
                 known = _known[is_casual, number] = stamp, read(db.get_one(model, number))
-            mine = [table for table in known[1] if any(user.id in deal.seats for deal in table.deals)]
-            if mine:
-                found.setdefault(ruleset, []).extend(mine)
+            if tables := [table for table in known[1] if table.deals]:
+                found.setdefault(ruleset, []).extend(tables)
     return found
 
 
-def _choose(tables: Mapping[str, list[Table]], ruleset: str) -> tuple[str, list[str]]:
+def choose(tables: Mapping[str, list[Table]], ruleset: str) -> tuple[str, list[str]]:
+    """The ruleset to show, the most played one if there's nothing of `ruleset`, and all that there are."""
     rulesets = [key for key in tournaments.RULESETS if key in tables]
     if ruleset not in rulesets:
         ruleset = max(rulesets, key=lambda key: sum(len(table.deals) for table in tables[key]), default=next(iter(tournaments.RULESETS)))
@@ -204,7 +215,7 @@ def _token(key: Hashable, user: User | None = None) -> str:
 def collection(db: Session, user: User, ruleset: str = "") -> tuple[str, list[str], dict[str, Found]]:
     """The patterns somebody has won with, as far as they were entered. `ruleset` as below."""
     tables = played(db, user)
-    ruleset, rulesets = _choose(tables, ruleset)
+    ruleset, rulesets = choose(tables, ruleset)
     found: dict[str, Found] = {}
     wins = [(deal.at, table.path, deal.patterns) for table in tables.get(ruleset, ()) for deal in table.deals if deal.winner is not None and deal.seats[deal.winner] == user.id]
     for at, path, patterns in sorted(wins, key=lambda win: win[0]):
@@ -235,7 +246,7 @@ def against(db: Session, user: User, token: str, ruleset: str = "") -> Pair | No
     if key is None or key == user.id:
         return None
     shared = {name: found for name, all_of in tables.items() if (found := [table for table, _ in _together(all_of, user.id, key)])}
-    pair = Pair(*_choose(shared, ruleset), name=other.label if other else "", user=other)
+    pair = Pair(*choose(shared, ruleset), name=other.label if other else "", user=other)
     for table, deals in sorted(_together(shared.get(pair.ruleset, ()), user.id, key), key=lambda one: one[1][0].at):
         pair.name = other.label if other else table.names[key]
         points = [0, 0]
@@ -264,7 +275,7 @@ def against(db: Session, user: User, token: str, ruleset: str = "") -> Pair | No
 def of(db: Session, user: User, ruleset: str = "") -> Statistics:
     """`ruleset`: the one they've played the most hands of if it's empty, or if they never played it."""
     tables = played(db, user)
-    ruleset, rulesets = _choose(tables, ruleset)
+    ruleset, rulesets = choose(tables, ruleset)
     found, patterns, others = Statistics(ruleset, rulesets), Counter(), {}
     for table in tables.get(ruleset, ()):
         found.games += 1

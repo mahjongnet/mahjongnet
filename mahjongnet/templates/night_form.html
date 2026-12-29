@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% set heading = tr("Edit") ~ ": " ~ night.title if night else tr("New game night") %}
+{% block title %}{{ heading }} · {{ club.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ night.path if night else club.path ~ "/calendar" }}">{{ night.title if night else tr("Calendar") }}</a></p>
+<h1>{{ heading }}</h1>
+<form class="card" method="post" action="{{ night.path ~ "/edit" if night else club.path ~ "/events/new" }}">{{ token(csrf) }}
+  <label>{{ tr("What is it?") }} <input name="title" value="{{ values.title }}" required maxlength="100"></label>
+  <div class="pair"><label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
+    <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
+    <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
+    <label>{{ tr("Until (optional)") }} <input type="time" name="until" value="{{ values.until }}"></label></div>
+  <label>{{ tr("More about it (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
+    <span class="hint">{{ tr("Anyone can see this, also without an account.") }}</span></label>
+  <button>{{ tr("Save") if night else tr("Put it in the calendar") }}</button>
+</form>
+{% endblock %}

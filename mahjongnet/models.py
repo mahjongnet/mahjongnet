@@ -142,6 +142,7 @@ class Club(Base):
     picture: Mapped[ClubLogo | None] = relationship(cascade="all, delete-orphan")
     invites: Mapped[list[Invite]] = relationship(back_populates="club", cascade="all, delete-orphan")
     tournaments: Mapped[list[Tournament]] = relationship(back_populates="club", order_by="Tournament.date.desc(), Tournament.id.desc()")
+    nights: Mapped[list[GameNight]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="GameNight.date, GameNight.id")
     casual_games: Mapped[list[CasualGame]] = relationship(back_populates="club", order_by="CasualGame.id")      # they stay if it's deleted
 
     @property
@@ -174,8 +175,45 @@ class Role(Base):
     club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"))
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     role: Mapped[str]
+    since: Mapped[datetime | None] = mapped_column(default=utcnow)   # None for those who were there before this was kept
 
     club: Mapped[Club] = relationship(back_populates="roles")
+    user: Mapped[User] = relationship()
+
+
+class GameNight(Base):
+    """In a club's calendar: see nights.py."""
+    __tablename__ = "game_nights"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), index=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    title: Mapped[str]
+    date: Mapped[str]                                                # these three as with a tournament
+    time: Mapped[str] = mapped_column(default="")
+    until: Mapped[str] = mapped_column(default="")                   # may be after midnight
+    place: Mapped[str] = mapped_column(default="")
+    about: Mapped[str] = mapped_column(Text, default="")             # plain text
+    cancelled: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    club: Mapped[Club] = relationship(back_populates="nights")
+    coming: Mapped[list[Attendance]] = relationship(back_populates="night", cascade="all, delete-orphan", order_by="Attendance.at")
+
+    @property
+    def path(self) -> str:
+        return f"{self.club.path}/events/{self.id}"
+
+
+class Attendance(Base):
+    """Somebody is coming to a game night."""
+    __tablename__ = "attendances"
+
+    night_id: Mapped[int] = mapped_column(ForeignKey("game_nights.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    night: Mapped[GameNight] = relationship(back_populates="coming")
     user: Mapped[User] = relationship()
 
 

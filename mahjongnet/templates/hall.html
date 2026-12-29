@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Hall of fame") }} · {{ club.title if club else settings.name }}{% endblock %}
+{% macro holders(record) %}{% for who in record.who %}{% if who.user %}<a href="{{ who.user.path if who.user.local else who.user.ap_id }}">{{ who.name }}</a>{% else %}{{ who.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+{% macro when(record) %}<a href="{{ record.path }}"><time data-day datetime="{{ record.at.isoformat() }}Z">{{ record.at.date().isoformat()|day }}</time></a>{% endmacro %}
+{% set here = (club.path if club else "") ~ "/hall-of-fame" %}
+{% block content %}
+<p class="back"><a href="{{ club.path if club else "/leaderboard" }}">{{ club.title if club else tr("Leaderboard") }}</a></p>
+<h1>{{ tr("Hall of fame") }}</h1>
+{% if hall.rulesets|length > 1 %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">{% for key in hall.rulesets %}<a href="{{ here }}?ruleset={{ key }}"{% if key == hall.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}</nav>
+{% elif hall.rulesets %}<p>{{ ruleset_name(hall.ruleset) }}</p>{% endif %}
+{% if hall.records %}
+<ul class="hall">
+  {% for r in hall.records %}
+  {% set title, one, more = kinds[r.kind] %}
+  <li><h2>{{ tr(title) }}</h2>
+    <p class="holder">{{ holders(r) }}</p>
+    <p><strong>{% if r.kind == "hand" %}{{ r.value|worth }}{% elif r.kind == "points" %}{{ r.value|signed }}{% else %}{{ tr(one if r.value == 1 else more, n=r.value|grouped) }}{% endif %}</strong></p>
+    {% if r.patterns %}<p>{% for key in r.patterns %}{{ tr(patterns[key].name) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    <p class="meta">{{ when(r) }}</p></li>
+  {% endfor %}
+</ul>
+{% if hall.rare %}
+<h2>{{ tr("Rarest patterns") }}</h2>
+<ul class="list">{% for one in hall.rare %}<li><span><strong>{{ tr(patterns[one.pattern].name) }}</strong> <span class="mark">×{{ one.count }}</span>
+  <span class="meta">{{ tr("First won by") }} {{ holders(one.first) }}, {{ when(one.first) }}</span></span></li>{% endfor %}</ul>
+{% endif %}
+<p class="hint">{{ tr("From finished tournaments and casual games. Whoever was first keeps a record until somebody does better.") }}</p>
+{% else %}<p class="quiet">{{ tr("There are no records yet. They're made from finished tournaments and casual games.") }}</p>{% endif %}
+{% endblock %}

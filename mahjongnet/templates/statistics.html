@@ -1,7 +1,6 @@
 {% extends "base.html" %}
+{% from "macros.html" import bar %}
 {% block title %}{{ tr("Statistics") }} · {{ person.label }}{% endblock %}
-{# A bar as long as its part of `most`. The number beside it says the same. #}
-{% macro bar(n, most) %}<svg class="bar-of" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ (100 * n / most)|round(1) if most else 0 }}" height="10"/></svg>{% endmacro %}
 {% macro share(n, of) %}{{ (100 * n / of)|round|int if of else "–" }}{% if of %}%{% endif %}{% endmacro %}
 {% block content %}
 <p class="back"><a href="{{ person.path }}">{{ person.label }}</a></p>

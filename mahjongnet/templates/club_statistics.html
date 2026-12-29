@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import bar %}
+{% block title %}{{ tr("Statistics") }} · {{ club.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ club.path }}">{{ club.title }}</a></p>
+<h1>{{ tr("Statistics") }}</h1>
+{% if not s.tables %}<p class="quiet">{{ tr("There are none yet.") }} {{ tr("They're made from finished tournaments and casual games.") }}</p>{% endif %}
+<dl class="figures">
+  {% if s.tables %}
+  <div><dt>{{ tr("Tables played") }}</dt><dd>{{ s.tables|grouped }}</dd></div>
+  <div><dt>{{ tr("Hands played") }}</dt><dd>{{ s.hands|grouped }}</dd></div>
+  <div><dt>{{ tr("Players") }}</dt><dd>{{ s.players|grouped }}</dd></div>
+  <div><dt>{{ tr("Tournaments") }}</dt><dd>{{ s.tournaments|grouped }}</dd></div>
+  {% endif %}
+  {% if members is not none %}<div><dt>{{ tr("Members") }}</dt><dd>{{ members|grouped }}</dd><dd class="meta">{{ tr("{n} new in 30 days", n=s.new) }}</dd></div>{% endif %}
+</dl>
+{% if s.tables %}
+{% set most = s.months|map(attribute=2)|max %}
+<h2>{{ tr("Tables each month") }}</h2>
+<ol class="columns">{% for year, month, n in s.months %}
+  <li title="{{ tr(MONTHS[month - 1]) }} {{ year }}: {{ n }}"><strong>{{ n or "" }}</strong><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="{{ (100 * n / most)|round(1) if most else 0 }}" y="{{ (100 - 100 * n / most)|round(1) if most else 100 }}"/></svg><span>{{ tr(MONTHS[month - 1])[:3] }}</span></li>{% endfor %}
+</ol>
+<h2>{{ tr("Days of the week") }}</h2>
+<ol class="bars">{% for n in s.weekdays %}<li><span>{{ tr(WEEKDAYS[loop.index0]) }}</span>{{ bar(n, s.weekdays|max) }}<strong>{{ n }}</strong></li>{% endfor %}</ol>
+<h2>{{ tr("Most active players") }}</h2>
+<table class="board"><thead><tr><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Tables") }}</th><th scope="col">{{ tr("Hands") }}</th></tr></thead>
+  <tbody>{% for p in s.regulars %}<tr><th scope="row">{% if p.user %}<a href="{{ p.user.path if p.user.local else p.user.ap_id }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</th><td>{{ p.tables }}</td><td>{{ p.hands|grouped }}</td></tr>{% endfor %}</tbody></table>
+{% if s.kinds|length > 1 %}
+<h2>{{ tr("Rulesets") }}</h2>
+<ul class="bars">{% for key, n in s.kinds %}<li><span>{{ ruleset_name(key) }}</span>{{ bar(n, s.kinds[0][1]) }}<strong>{{ n }}</strong></li>{% endfor %}</ul>
+{% endif %}
+<h2 id="patterns">{{ tr("Favorite patterns") }}</h2>
+{% if s.rulesets|length > 1 %}<nav class="tabs" aria-label="{{ tr("Ruleset") }}">{% for key in s.rulesets %}<a href="{{ club.path }}/statistics?ruleset={{ key }}#patterns"{% if key == s.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}</nav>{% endif %}
+{% if s.patterns %}<ul class="bars">{% for key, n in s.patterns %}<li><span>{{ tr(patterns[key].name) }}</span>{{ bar(n, s.patterns[0][1]) }}<strong>{{ n }}</strong></li>{% endfor %}</ul>
+{% else %}<p class="quiet">{{ tr("Nobody has entered the patterns of a win yet.") }}</p>{% endif %}
+<p class="hint">{{ tr("They're made from finished tournaments and casual games.") }}</p>
+{% endif %}
+{% endblock %}

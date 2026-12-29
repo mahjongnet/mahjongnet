@@ -8,6 +8,7 @@
 <p>{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %} {{ status(t) }}</p>
 {% if t.fee %}<p>{{ tr("Entry fee: {fee}", fee=t.fee) }}</p>{% endif %}
 {% if role and t.open_round %}{{ calls(waiting, csrf, "tournament") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
+{% if not t.started and not t.finished_at %}<p><a href="{{ t.path }}/calendar.ics">{{ tr("Add to my calendar") }}</a></p>{% endif %}
 {% if t.about %}<p class="lines">{{ t.about|linked }}</p>{% endif %}
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
 {% set waiting = t.entries|selectattr("kind", "equalto", "waiting")|list %}

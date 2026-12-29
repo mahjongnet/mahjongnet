@@ -24,6 +24,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
 - celebrate a rare or very big hand on everyone's phone and the big screen, and follow the points hand by hand in a graph
 - collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
+- keep a club calendar of tournaments and game nights, where people say whether they're coming
+- look at a club's statistics, and at the hall of fame with the records of a club or the whole server
 - plan the day with rounds and breaks. The timetable moves along when a round runs late, and shows which tables fall behind
 - reveal third, second and first place on the big screen, and copy the seating or the results as a text for WhatsApp
 - install the site as an app on a phone or computer, without an app store. This needs HTTPS
@@ -169,6 +171,8 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/static/zung_jung.js`, `mcr.js`, `riichi.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
 | `mahjongnet/rankings.py`, `statistics.py`, `achievements.py` | Everyone's points from finished games, how somebody plays, and what they've achieved |
 | `mahjongnet/grand.py` | Hands to celebrate, and the graph of a game's points |
+| `mahjongnet/nights.py`, `club_statistics.py` | A club's calendar with its game nights, and how much is played there |
+| `mahjongnet/records.py` | The hall of fame |
 | `mahjongnet/timetable.py`, `pace.py` | The timetable of a tournament's day, and which tables are falling behind |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/guests.py` | Giving a guest's old results to the account that they have by now |

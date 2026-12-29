@@ -7,8 +7,8 @@ from urllib.parse import urlsplit
 from .. import casual, timetable, tournaments, urls
 from ..config import settings
 from ..lang import many, tr
-from ..models import CasualGame, Round, Tournament
-from .deps import WINDS, day, ranked, standing
+from ..models import CasualGame, GameNight, Round, Tournament
+from .deps import WINDS, day, ranked, standing, weekday
 
 ROWS = 10
 
@@ -99,3 +99,9 @@ def tournament_text(t: Tournament, board) -> str:
 
 def title(row: timetable.Row) -> str:
     return {"round": tr("Round {n}", n=row.number), "lunch": tr("Long break"), "closing": tr("Award ceremony")}[row.kind]
+
+
+def night_text(night: GameNight) -> str:
+    time = f", {night.time}{f'–{night.until}' if night.until else ''}" if night.time else ""
+    return _text([bold(night.title), night.club.title], [f"📅 {weekday(night.date)}, {day(night.date)}{time}", f"📍 {night.place}" if night.place else ""],
+                 [f"{tr('Say if you are coming')}: {settings.base_url}{night.path}"])

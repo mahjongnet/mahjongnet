@@ -42,6 +42,14 @@
 </ul>
 {% endmacro %}
 
+{% macro night_list(nights, with_club=false) %}
+<ul class="list">{% for n in nights %}
+  <li><a href="{{ n.path }}"><strong>{{ n.title }}</strong>
+    <span class="meta">{{ n.date|weekday }}, {{ n.date|day }}{% if n.time %}, {{ n.time }}{% endif %}{% if n.place %} · {{ n.place }}{% endif %}{% if with_club %} · {{ n.club.title }}{% endif %}
+      {%- if n.coming %} · {{ many("{n} person is coming", "{n} people are coming", n.coming|length) }}{% endif %}</span></a></li>{% endfor %}
+</ul>
+{% endmacro %}
+
 {# `ruleset`: the one that's chosen, if the options depend on it. A hint can be different for each: {"zung-jung": ...}. #}
 {% macro choice(key, legend, value, hints={}, locked=false, ruleset="") %}
 {% set ns = namespace(having=[]) %}
@@ -130,9 +138,13 @@
 {% set WAYS = {"open": "M12 5v14M5 12h14", "board": "M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10M2 20h20",
   "list": "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01", "over": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6", "invite": "M10 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M19 7v6M16 10h6",
   "follow": "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z", "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",
+  "calendar": "M4 5.5h16V20H4zM4 10h16M8 3v4M16 3v4", "chart": "M4 4v16h16M8 15l4-5 3 3 5-7", "star": "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z",
   "settings": "M4 8h9M17 8h3M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 16h3M11 16h9M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"} %}
 {% macro way(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ WAYS[name] }}"/></svg>{% endmacro %}
 {% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5L17.5 10"/></svg>{% endmacro %}
+
+{# A bar as long as its part of `most`. The number beside it says the same. #}
+{% macro bar(n, most) %}<svg class="bar-of" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ (100 * n / most)|round(1) if most else 0 }}" height="10"/></svg>{% endmacro %}
 
 {# To the list of what counts. `path`: the game to come back to. #}
 {% macro patterns_link(ruleset, path) %}<p class="patterns-link"><a href="/patterns/{{ ruleset }}?back={{ path }}">{{ ruleset_name(ruleset) }} · {{ tr("Patterns and their points") }}</a></p>{% endmacro %}
@@ -256,7 +268,8 @@
   {% if ruleset == "riichi" and key in YAKU.LOCAL %}<p>{{ tr(YAKU.LOCAL[key]) }}</p>{% endif %}
   <p class="winner">{{ names[hand.result.winner] }}</p>
   {% if hand.result.tiles %}{{ tiles_row(hand.result.tiles) }}{% elif key in PARTY_TILES[ruleset] %}{{ example_tiles(example(key, PARTY_TILES[ruleset])) }}{% endif %}
-  <p><strong>{{ hand.value|worth }}</strong></p></template>
+  <p><strong>{{ hand.value|worth }}</strong></p>
+  {% set beaten = breaks(hand) %}{% if beaten %}<p class="record">★ {{ tr("New record: the highest hand ever in {club}!", club=beaten.title) if beaten.title is defined else tr("New record: the highest hand ever here!") }}</p>{% endif %}</template>
 {% endif %}</div>
 {% endmacro %}
 

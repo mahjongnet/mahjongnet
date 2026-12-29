@@ -4,6 +4,7 @@
 {% block content %}
 <p class="back"><a href="{{ club.path if club else "/" }}">{{ club.title if club else tr("Front page") }}</a></p>
 <h1>{{ tr("Leaderboard") }}</h1>
+<p><a href="{{ club.path if club else "" }}/hall-of-fame">★ {{ tr("Hall of fame") }}</a></p>
 {% if not club %}
 <nav class="tabs" aria-label="{{ tr("Whose points") }}">
   <a href="{{ address(players="all") }}"{% if players == "all" %} aria-current="page"{% endif %}>{{ tr("All known players") }}</a>

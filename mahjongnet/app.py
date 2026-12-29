@@ -27,6 +27,7 @@ from .web.api_routes import router as api_router
 from .web.admin_routes import router as admin_router
 from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
+from .web.club_routes import router as club_router
 from .web.day_routes import router as day_router
 from .web.following_routes import router as following_router
 from .web.guest_routes import router as guest_router
@@ -116,6 +117,7 @@ def create_app() -> FastAPI:
     app.include_router(web_router)
     app.include_router(play_router)
     app.include_router(day_router)
+    app.include_router(club_router)
     app.include_router(guest_router)                                 # before /play/{code}
     app.include_router(casual_router)
     app.include_router(message_router)
