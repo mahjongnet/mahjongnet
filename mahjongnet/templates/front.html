@@ -23,6 +23,9 @@
   <a class="button quiet" href="/patterns">{{ way("list") }}{{ tr("Patterns") }}</a>
   {% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
 </nav>
+{% for c, n in waiting %}
+<p class="flash"><a href="{{ c.path }}">{{ c.title }}: {{ many("{n} person wants to join", "{n} people want to join", n) }}</a></p>
+{% endfor %}
 <div data-live="now" data-stamp="{{ stamp(now) }}">
 {% if now.tournaments or now.games %}
 <h2>{{ tr("Being played now") }}</h2>

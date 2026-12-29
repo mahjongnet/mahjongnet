@@ -16,6 +16,18 @@
     <p class="hint">{{ tr("Everyone can always see the organizers and referees.") }}</p></fieldset>
   <button>{{ tr("Save") }}</button>
 </form>
+{% macro choices(name, options, now, hints={}) %}{% for value, label in options.items() %}
+    <label class="choice"><input type="radio" name="{{ name }}" value="{{ value }}"{% if value == now %} checked{% endif %}> <span>{{ tr(label) }}{% if hints[value] %}<span class="hint">{{ hints[value] }}</span>{% endif %}</span></label>
+    {% endfor %}{% endmacro %}
+<form class="card" method="post" action="{{ club.path }}/joining">{{ token(csrf) }}
+  <h2>{{ tr("Joining the club") }}</h2>
+  <fieldset><legend>{{ tr("How people get in") }}</legend>
+    {{ choices("joining", JOINING, club.joining, {"open": tr("They're in right away, and see the list of members like everyone in the club.")}) }}</fieldset>
+  <fieldset class="asks"><legend>{{ tr("Who decides about those who ask") }}</legend>{{ choices("approving", WHO, club.approving) }}</fieldset>
+  <fieldset><legend>{{ tr("Who can add and invite people") }}</legend>{{ choices("adding", WHO, club.adding) }}
+    <p class="hint">{{ tr("Only organizers can make somebody a referee or an organizer.") }}{% if not settings.open_invites %} {{ tr("On this server, only organizers can invite people who have no account.") }}{% endif %}</p></fieldset>
+  <button>{{ tr("Save") }}</button>
+</form>
 <form class="card" method="post" action="{{ club.path }}/logo" enctype="multipart/form-data" data-logo>{{ token(csrf) }}
   <h2>{{ tr("Logo") }}</h2>
   <div data-preview>{{ logo(club, 96) }}</div>

@@ -37,7 +37,7 @@ def _may_invite(user: User, club: Club | None, kind: str) -> bool:
 
 def may_invite_to(club: Club, user: User | None) -> bool:
     """Invite members, that is."""
-    return clubs.role(club, user) == "organizer" or settings.open_invites and clubs.belongs(club, user)
+    return clubs.role(club, user) == "organizer" or settings.open_invites and clubs.among(club, user, club.adding)
 
 
 def works(invite: Invite) -> bool:
@@ -119,6 +119,7 @@ def use(db: Session, invite: Invite, user: User) -> None:
             role.role = _role(invite)
         else:
             invite.club.roles.append(Role(user=user, role=_role(invite)))
+            clubs.forget(invite.club, user)
 
 
 def accept(db: Session, invite: Invite, user: User) -> None:

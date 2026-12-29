@@ -135,10 +135,14 @@ class Club(Base):
     preset: Mapped[dict | None] = mapped_column(JSON)                # the rules its next tournament starts with
     logo: Mapped[str] = mapped_column(default="")                    # changes whenever the picture does; empty without one
     members_public: Mapped[bool] = mapped_column(default=False)      # who's only a member; who runs it always is
+    adding: Mapped[str] = mapped_column(default="members")           # who can add and invite people: one of clubs.WHO
+    joining: Mapped[str] = mapped_column(default="added")            # how people get in by themselves: one of clubs.JOINING
+    approving: Mapped[str] = mapped_column(default="organizers")     # who answers those who ask: one of clubs.WHO
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     roles: Mapped[list[Role]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Role.id")
+    applications: Mapped[list[Application]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Application.at")
     picture: Mapped[ClubLogo | None] = relationship(cascade="all, delete-orphan")
     invites: Mapped[list[Invite]] = relationship(back_populates="club", cascade="all, delete-orphan")
     tournaments: Mapped[list[Tournament]] = relationship(back_populates="club", order_by="Tournament.date.desc(), Tournament.id.desc()")
@@ -178,6 +182,19 @@ class Role(Base):
     since: Mapped[datetime | None] = mapped_column(default=utcnow)   # None for those who were there before this was kept
 
     club: Mapped[Club] = relationship(back_populates="roles")
+    user: Mapped[User] = relationship()
+
+
+class Application(Base):
+    """Somebody asks to join a club. It's gone once it's answered."""
+    __tablename__ = "applications"
+
+    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    club: Mapped[Club] = relationship(back_populates="applications")
     user: Mapped[User] = relationship()
 
 

@@ -631,3 +631,5 @@ main:has(.tour) { max-width: 66rem; }
   .score-sheet, .find, .board, .table { color: #000; background: #fff; }
   .score-sheet :is(th, td) { border-color: #000; }
 }
+
+form:has([name="joining"]:not([value="apply"]):checked) .asks { display: none; }

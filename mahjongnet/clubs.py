@@ -7,16 +7,20 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import accounts, urls
+from . import accounts, ratelimit, urls
 from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
 from .lang import later, tr
-from .models import Club, KeyValue, Role, User, utcnow
+from .models import Application, Club, KeyValue, Role, User, utcnow
 from .security import generate_keypair
 
 ROLES = {"organizer": later("Organizer"), "referee": later("Referee"), "member": later("Member")}
 OFFICIALS = ("organizer", "referee")                                 # members have no say over tournaments
+
+WHO = {"members": later("All members"), "officials": later("Organizers and referees"), "organizers": later("Only organizers")}
+_WHO = {"members": tuple(ROLES), "officials": OFFICIALS, "organizers": ("organizer",)}
+JOINING = {"added": later("Only people who are added or invited"), "apply": later("People can ask to join"), "open": later("Anyone with an account here can join")}
 
 
 def _texts(title: str, description: str) -> dict:
@@ -105,9 +109,59 @@ def of_user(db: Session, user: User) -> list[Role]:
     return list(db.scalars(select(Role).join(Club).where(Role.user_id == user.id).order_by(func.lower(Club.title))))
 
 
+def among(club: Club, user: User | None, who: str) -> bool:
+    """Whether they're one of these (of WHO) in the club, without an admin's powers."""
+    return user is not None and any(r.user_id == user.id and r.role in _WHO[who] for r in club.roles)
+
+
 def may_add_to(club: Club, user: User | None) -> bool:
-    """Any member can add people who have an account already. invites.may_invite_to is about people who may not have one."""
-    return belongs(club, user) or role(club, user) == "organizer"
+    """Add people who have an account already. invites.may_invite_to is about people who may not have one."""
+    return among(club, user, club.adding) or role(club, user) == "organizer"
+
+
+def may_approve(club: Club, user: User | None) -> bool:
+    return among(club, user, club.approving) or role(club, user) == "organizer"
+
+
+def change_joining(db: Session, club: Club, adding: str, joining: str, approving: str) -> None:
+    """Those who asked already can still be answered, whatever it's changed to."""
+    if adding not in WHO or joining not in JOINING or approving not in WHO:
+        raise ServiceError(tr("That can't be done."))
+    club.adding, club.joining, club.approving = adding, joining, approving
+    db.commit()
+
+
+def join(db: Session, club: Club, user: User, text: str = "") -> bool:
+    """Join an open club, or ask to. Whether they're in it now."""
+    if belongs(club, user):
+        return True
+    if club.joining == "open":
+        set_role(db, club, user.username, "member")
+        return True
+    if club.joining != "apply":
+        raise ServiceError(tr("People can't join this club by themselves. Somebody in it can add you."), 403)
+    if not application(club, user):
+        if wait := ratelimit.applications.wait(user.id):
+            raise ServiceError(tr("You've asked many clubs today. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
+        ratelimit.applications.count(user.id)
+        club.applications.append(Application(user=user, text=clean_text(text, 300)))
+        db.commit()
+    return False
+
+
+def application(club: Club, user: User | None) -> Application | None:
+    return next((a for a in club.applications if user is not None and a.user_id == user.id), None)
+
+
+def waiting(club: Club) -> list[Application]:
+    """Who asked to join and can be answered, the oldest first."""
+    return [a for a in club.applications if not a.user.suspended]
+
+
+def forget(club: Club, user: User) -> None:
+    """They got an answer, or don't want to join any more. The caller commits."""
+    if asked := application(club, user):
+        club.applications.remove(asked)
 
 
 def add_member(db: Session, club: Club, name: str) -> User:
@@ -147,5 +201,6 @@ def set_role(db: Session, club: Club, name: str, kind: str) -> User:
         if user.suspended:
             raise ServiceError(tr("This account is suspended."))
         club.roles.append(Role(user=user, role=kind))
+        forget(club, user)
     db.commit()
     return user

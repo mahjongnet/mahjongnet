@@ -5780,3 +5780,99 @@ msgstr "{name} sekarang anggota klub."
 
 msgid "{name} is in the club already."
 msgstr "{name} sudah ada di klub."
+
+msgid "All members"
+msgstr "Semua anggota"
+
+msgid "Anyone with an account here can join"
+msgstr "Siapa saja yang punya akun di sini bisa bergabung"
+
+msgid "Ask to join"
+msgstr "Minta bergabung"
+
+msgid "Decline"
+msgstr "Tolak"
+
+msgid "How people get in"
+msgstr "Cara orang masuk"
+
+msgid "Join the club"
+msgstr "Gabung ke klub"
+
+msgid "Joining the club"
+msgstr "Bergabung dengan klub"
+
+msgid "Let them in"
+msgstr "Terima"
+
+msgid "Log in to join"
+msgstr "Masuk untuk bergabung"
+
+msgid "On this server, only organizers can invite people who have no account."
+msgstr "Di server ini, hanya panitia yang bisa mengundang orang yang belum punya akun."
+
+msgid "Only organizers"
+msgstr "Hanya panitia"
+
+msgid "Only organizers can make somebody a referee or an organizer."
+msgstr "Hanya panitia yang bisa menjadikan seseorang wasit atau panitia."
+
+msgid "Only people who are added or invited"
+msgstr "Hanya orang yang ditambahkan atau diundang"
+
+msgid "Only those who decide see this."
+msgstr "Hanya yang memutuskan bisa melihat ini."
+
+msgid "Organizers and referees"
+msgstr "Panitia dan wasit"
+
+msgid "People can ask to join"
+msgstr "Orang bisa minta bergabung"
+
+msgid "People can't join this club by themselves. Somebody in it can add you."
+msgstr "Orang tidak bisa bergabung sendiri dengan klub ini. Seseorang di dalamnya bisa menambahkan Anda."
+
+msgid "Somebody has answered that already."
+msgstr "Permintaan itu sudah dijawab."
+
+msgid "Take it back"
+msgstr "Batalkan permintaan"
+
+msgid "The club knows that you'd like to join."
+msgstr "Permintaan Anda untuk bergabung sudah terkirim ke klub."
+
+msgid "They're in right away, and see the list of members like everyone in the club."
+msgstr "Mereka langsung masuk, dan bisa melihat daftar anggota seperti semua orang di klub."
+
+msgid "Who are you? (optional)"
+msgstr "Siapa Anda? (opsional)"
+
+msgid "Who can add and invite people"
+msgstr "Siapa yang bisa menambahkan dan mengundang orang"
+
+msgid "Who decides about those who ask"
+msgstr "Siapa yang memutuskan permintaan bergabung"
+
+msgid "You can't add people to this club. Its organizers choose who can."
+msgstr "Anda tidak bisa menambahkan orang ke klub ini. Panitianya menentukan siapa yang bisa."
+
+msgid "You can't decide who joins this club. Its organizers choose who can."
+msgstr "Anda tidak bisa memutuskan siapa yang bergabung dengan klub ini. Panitianya menentukan siapa yang bisa."
+
+msgid "You're a member of the club now."
+msgstr "Anda sekarang anggota klub."
+
+msgid "You've asked many clubs today. Try again in {time}."
+msgstr "Anda sudah meminta ke banyak klub hari ini. Coba lagi dalam {time}."
+
+msgid "You've asked to join. Somebody in the club will answer."
+msgstr "Anda sudah minta bergabung. Seseorang di klub akan menjawab."
+
+msgid "Your games and points there stay, and you can join again."
+msgstr "Permainan dan poin Anda di sana tetap ada, dan Anda bisa bergabung lagi."
+
+msgid "{n} people want to join"
+msgstr "{n} orang ingin bergabung"
+
+msgid "{n} person wants to join"
+msgstr "{n} orang ingin bergabung"

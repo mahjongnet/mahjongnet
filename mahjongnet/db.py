@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 21
+SCHEMA_VERSION = 22
 log = logging.getLogger("uvicorn.error")
 
 
@@ -258,9 +258,21 @@ def _add_nights(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
+def _add_joining(conn) -> None:
+    for sql in (
+        "ALTER TABLE clubs ADD COLUMN adding VARCHAR NOT NULL DEFAULT 'members'",                # as it was before there was a choice
+        "ALTER TABLE clubs ADD COLUMN joining VARCHAR NOT NULL DEFAULT 'added'",
+        "ALTER TABLE clubs ADD COLUMN approving VARCHAR NOT NULL DEFAULT 'organizers'",
+        "CREATE TABLE applications (club_id INTEGER NOT NULL REFERENCES clubs (id), user_id INTEGER NOT NULL REFERENCES users (id), text TEXT NOT NULL, at DATETIME NOT NULL, "
+        "PRIMARY KEY (club_id, user_id))",
+        "CREATE INDEX ix_applications_user_id ON applications (user_id)",
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining}
 
 
 class Base(DeclarativeBase):

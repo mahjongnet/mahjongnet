@@ -76,7 +76,8 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
-    return render(request, "front.html", user, now=now, nights=nights.soon(db, mine), points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
+    waiting = [(club, len(asking)) for club in mine if clubs.among(club, user, club.approving) and (asking := clubs.waiting(club))]
+    return render(request, "front.html", user, now=now, waiting=waiting, nights=nights.soon(db, mine), points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
 
 
 def _points(game: CasualGame) -> dict[int, int]:
@@ -488,7 +489,7 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
     current = [t for t in club.tournaments if not t.finished_at and (t.date >= recent or any(r.started_at and not r.closed_at for r in t.rounds))]
     return render(request, "club.html", user, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
                   members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [],
-                  nights=nights.soon(db, [club]), followers=following.count(db, club), follow=following.find(db, user, club))
+                  nights=nights.soon(db, [club]), asked=clubs.application(club, user), waiting=clubs.waiting(club) if clubs.may_approve(club, user) else [], followers=following.count(db, club), follow=following.find(db, user, club))
 
 
 @router.get("/c/{name}/leaderboard")
@@ -499,7 +500,7 @@ def club_leaderboard(request: Request, rules: str = "", by: str = "", order: str
 
 @router.get("/c/{name}/settings")
 def club_settings(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user)):
-    return render(request, "club_settings.html", user, club=club)
+    return render(request, "club_settings.html", user, club=club, WHO=clubs.WHO, JOINING=clubs.JOINING)
 
 
 @router.post("/c/{name}/settings", dependencies=FORM)
@@ -559,15 +560,55 @@ def club_people(request: Request, username: str = Form(""), role: str = Form("")
 
 def adding_to(club: Club = Depends(a_club), user: User = Depends(require_user)) -> Club:
     if not clubs.may_add_to(club, user):
-        raise NotAllowed(tr("Only the club's members can do that."))
+        raise NotAllowed(tr("You can't add people to this club. Its organizers choose who can."))
     return club
 
 
 @router.post("/c/{name}/add", dependencies=FORM)
 def add_member(request: Request, username: str = Form(""), club: Club = Depends(adding_to), db: Session = Depends(get_db)):
-    """Any member can do this for somebody who has an account."""
+    """For somebody who has an account."""
     flash(request, tr("{name} is a member of the club now.", name=clubs.add_member(db, club, username).label))
     return go(f"{club.path}/invitations")
+
+
+@router.post("/c/{name}/joining", dependencies=FORM)
+def change_joining(request: Request, adding: str = Form(""), joining: str = Form(""), approving: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    clubs.change_joining(db, club, adding, joining, approving)
+    flash(request, tr("Saved."))
+    return go(f"{club.path}/settings")
+
+
+@router.post("/c/{name}/join", dependencies=FORM)
+def join_club(request: Request, text: str = Form(""), club: Club = Depends(a_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    flash(request, tr("You're a member of the club now.") if clubs.join(db, club, user, text) else tr("The club knows that you'd like to join."))
+    return go(club.path)
+
+
+@router.post("/c/{name}/join/withdraw", dependencies=FORM)
+def withdraw_application(club: Club = Depends(a_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    clubs.forget(club, user)
+    db.commit()
+    return go(club.path)
+
+
+@router.post("/c/{name}/applications", dependencies=FORM)
+def answer_application(request: Request, username: str = Form(""), yes: str = Form(""), club: Club = Depends(a_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    if not clubs.may_approve(club, user):
+        raise NotAllowed(tr("You can't decide who joins this club. Its organizers choose who can."))
+    asked = next((a for a in clubs.waiting(club) if a.user.username == username), None)
+    if asked is None:                                                # somebody else was faster, or they changed their mind
+        flash(request, tr("Somebody has answered that already."))
+    elif not yes:
+        clubs.forget(club, asked.user)
+        db.commit()
+        flash(request, tr("Saved."))
+    else:
+        if clubs.among(club, user, club.approving):
+            clubs.set_role(db, club, username, "member")
+        else:                                                        # with an admin's powers
+            admins.set_club_role(db, user, club, username, "member")
+        flash(request, tr("{name} is a member of the club now.", name=asked.user.label))
+    return go(club.path)
 
 
 @router.post("/c/{name}/leave", dependencies=FORM)
