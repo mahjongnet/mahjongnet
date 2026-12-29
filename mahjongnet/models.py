@@ -268,7 +268,9 @@ class Tournament(Base):
     check_in: Mapped[str] = mapped_column(default="")                # in the address of the page where people check in: see arrivals.py
     checking_in: Mapped[bool] = mapped_column(default=False)         # whether they can now
     ruleset: Mapped[str] = mapped_column(default="zung-jung")
-    rounds_planned: Mapped[int]
+    rounds_planned: Mapped[int]                                      # without the semifinal and the final
+    finals: Mapped[str] = mapped_column(default="none")              # what comes after them: see tournaments.CHOICES
+    carry: Mapped[str] = mapped_column(default="zero")               # how much of their points people take into those
     hands: Mapped[int]                                               # in each round
     minutes: Mapped[int | None]                                      # for each round
     seating: Mapped[str]                                             # these four: see tournaments.CHOICES
@@ -294,6 +296,21 @@ class Tournament(Base):
     @property
     def path(self) -> str:
         return f"/tournament/{self.id}"
+
+    @property
+    def last_stages(self) -> tuple[str, ...]:
+        return {"final": ("final",), "semifinal": ("semifinal", "final")}.get(self.finals, ())
+
+    @property
+    def all_rounds(self) -> int:
+        """How many are planned, with the semifinal and the final."""
+        return self.rounds_planned + len(self.last_stages)
+
+    def stage_at(self, number: int) -> str:
+        """Whether a round is the "semifinal" or the "final", also before it's drawn. Empty for the others."""
+        if r := next((r for r in self.rounds if r.number == number), None):
+            return r.stage
+        return dict(enumerate(self.last_stages, self.rounds_planned + 1)).get(number, "")
 
     @property
     def draft(self) -> Round | None:
@@ -338,6 +355,7 @@ class Round(Base):
     tournament_id: Mapped[int] = mapped_column(ForeignKey("tournaments.id"))
     number: Mapped[int]
     seating: Mapped[str]                                             # how it was drawn
+    stage: Mapped[str] = mapped_column(default="")                   # "semifinal" or "final", in which only the best play
     started_at: Mapped[datetime | None]                              # until then only officials see it
     closed_at: Mapped[datetime | None]                               # from then on only officials change its scores
     clock_left: Mapped[int | None]                                   # seconds, while the clock isn't running

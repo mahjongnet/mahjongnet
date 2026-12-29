@@ -125,6 +125,12 @@ def draw(players: Iterable[Hashable], substitutes: Iterable[Hashable] = (), roun
     return Seating([_seats(table, past, rng) for table in tables], out)
 
 
+def seat(tables: Iterable[Sequence[Hashable]], rounds: Iterable[Seating] = (), rng: Random | None = None) -> Seating:
+    """For when it's known who plays whom: only the winds are drawn."""
+    past, rng = _Past(rounds), rng or Random()
+    return Seating([_seats(table, past, rng) for table in tables])
+
+
 def meeting_again(seating: Seating, rounds: Iterable[Seating]) -> list[tuple[Hashable, Hashable]]:
     """Pairs at the same table who've played each other before."""
     past = _Past(rounds)

@@ -24,8 +24,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const style = getComputedStyle(box), em = parseFloat(style.fontSize), across = parseFloat(style.columnGap) || 0, between = parseFloat(style.rowGap) || 0;
       columns = Math.max(1, Math.floor((box.clientWidth + across) / (Number(box.dataset.width) * em + across)));
       box.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
-      rows = Math.max(1, Math.floor((box.clientHeight + between) / (items[0].getBoundingClientRect().height + between)));
-      if (columns * rows >= items.length) break;
+      const fitting = Math.floor((box.clientHeight + between) / (items[0].getBoundingClientRect().height + between));       // 0: not even one, as with a single large table
+      rows = Math.max(1, fitting);
+      if (columns * fitting >= items.length) break;
     }
     const each = columns * rows;
     columns = Math.min(columns, down ? Math.ceil(items.length / rows) : items.length);

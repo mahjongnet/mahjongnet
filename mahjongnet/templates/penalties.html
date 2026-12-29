@@ -12,7 +12,7 @@
   {% for p in found|reverse %}
   <li><div><strong{% if p.removed_by %} class="gone"{% endif %}>{{ p.entry.name }}{% if p.off != "others" %}: −{{ p.points }}{% endif %}</strong>
     {% if p.off == "others" %}<span class="meta">{{ tr("{n} points each for {names}", n=p.points, names=others(p.round, p.entry_id)|map(attribute="name")|join(", ")) }}</span>{% endif %}
-    <span class="meta">{{ tr("Round {n}", n=p.round.number) }} {% if t.ranking.ranking != "raw" and OFFERED[t.ruleset].penalties|length > 1 %}· {{ tr(CHOICES.penalties[p.off]) }} {% endif %}· {{ p.reason }} · {{ p.who }}</span>
+    <span class="meta">{{ round_name(p.round.number, p.round.stage) }} {% if t.ranking.ranking != "raw" and OFFERED[t.ruleset].penalties|length > 1 %}· {{ tr(CHOICES.penalties[p.off]) }} {% endif %}· {{ p.reason }} · {{ p.who }}</span>
     {% if p.removed_by %}<span class="meta">{{ tr("Removed by {name}", name=p.removed_by) }}</span>{% endif %}</div>
     {% if role and not p.removed_by and (not t.finished_at or user.powers) %}
     <form method="post" action="{{ t.path }}/penalties/{{ p.id }}/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove") }}</button></form>

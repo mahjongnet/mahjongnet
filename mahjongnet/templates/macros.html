@@ -10,7 +10,7 @@
 
 {% macro status(t) %}
 {% if t.finished_at %}<span class="mark">{{ tr("Finished") }}</span>
-{% elif t.started %}<span class="mark live">{{ tr("Round {n} of {all}", n=t.started|length, all=t.rounds_planned) }}</span>
+{% elif t.started %}<span class="mark live">{{ round_name(0, t.started[-1].stage) if t.started[-1].stage else tr("Round {n} of {all}", n=t.started|length, all=t.all_rounds) }}</span>
 {% elif signup_open(t) %}<span class="mark live">{{ tr("Sign-up is open") }}</span>
 {% else %}<span class="mark">{{ tr("Not started") }}</span>{% endif %}
 {% endmacro %}
@@ -213,15 +213,19 @@
     {% set ranking = t.ranking.ranking %}{% set match = ranking in ("square-root", "table-points") %}
     {% if match %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") if t.ruleset == "zung-jung" else tr("Points") }}</th></tr></thead>
   <tbody>
+    {% set cut = cut_of(t, board) %}
     {% for s in board %}
-    <tr><td class="rank">{{ s.rank }}</td>
+    <tr{% if s.player.id == cut %} class="cut"{% endif %}><td class="rank">{{ s.rank }}</td>
       <th scope="row">{{ s.player.name }}{% if s.player.kind == "withdrawn" %} <span class="mark">{{ tr("Withdrawn") }}</span>{% endif %}
-        <span class="meta">{% for points in s.rounds %}<span class="round">{{ ranked(points, ranking) }}</span>{% endfor %}</span></th>
+        <span class="meta">{% for points in s.rounds %}{% if points is not none or not t.started[loop.index0].stage %}<span class="round">{{ ranked(points, ranking) }}</span>{% endif %}{% endfor %}</span></th>
       {% if match %}<td><strong>{{ ranked(s.points, ranking) }}</strong></td>{% endif %}
       <td>{{ (s.points if ranking == "uma" else s.raw)|round|int|signed }}</td></tr>
     {% endfor %}
   </tbody>
 </table>
+{% if cut_of(t, board) %}<p class="hint">{{ tr("Whoever is above the thick line goes to the semifinal.") if t.finals == "semifinal" else tr("Whoever is above the thick line goes to the final.") }} {{ tr("Between equals, the better single round decides.") }}</p>
+{% elif t.started and t.started[-1].stage %}<p class="hint">{{ tr("The final decides the first four places.") if t.started[-1].stage == "final" else tr("The best two at each table go to the final.") }}
+  {{ {"zero": tr("Everyone in it started from zero, so others can have more points."), "half": tr("Everyone in it kept half of their points, so others can have more."), "all": tr("Everyone in it kept their points.")}[t.carry] }}</p>{% endif %}
 {% endmacro %}
 
 {# The results as a picture. static/share.js draws it from what's in `share_data`, which changes with the page. #}
@@ -246,7 +250,7 @@
 {% if table.late %}<p><span class="mark warn">{{ tr("Running about {n} minutes late", n=table.late) }}</span></p>{% endif %}
 <ol class="day">{% for row in table.rows %}
   <li{% if row.state %} class="{{ row.state }}"{% endif %}><span>{{ hour(row.start) }}{% if row.start != row.planned and not row.state %} <s>{{ hour(row.planned) }}</s>{% endif %}</span>
-    <strong>{{ tr("Round {n}", n=row.number) if row.kind == "round" else tr("Long break") if row.kind == "lunch" else tr("Award ceremony") }}</strong>
+    <strong>{{ round_name(row.number, row.stage) if row.kind == "round" else tr("Long break") if row.kind == "lunch" else tr("Award ceremony") }}</strong>
     <span class="meta">{% if row.state == "now" %}{{ tr("Being played") }} · {% endif %}{{ tr("until {time}", time=hour(row.end)) }}</span></li>{% endfor %}
 </ol>
 {% endmacro %}
@@ -373,8 +377,8 @@
 {%- elif e.what == "released" %}{{ tr("{name} no longer enters the scores", name=d.name) }}
 {%- elif e.what == "table-done" %}{{ tr("The table was finished before all hands were played") }}
 {%- elif e.what == "table-open" %}{{ tr("The table was opened again") }}
-{%- elif e.what == "closed" %}{{ tr("Round {n} was closed", n=e.round) }}
-{%- elif e.what == "reopened-round" %}{{ tr("Round {n} was opened again", n=e.round) }}
+{%- elif e.what == "closed" %}{{ tr("{what} was closed", what=round_name(e.round, e.stage)) }}
+{%- elif e.what == "reopened-round" %}{{ tr("{what} was opened again", what=round_name(e.round, e.stage)) }}
 {%- elif e.what == "finished" %}{{ tr("The tournament was finished") }}
 {%- elif e.what == "unfinished" %}{{ tr("The tournament was opened again") }}
 {%- elif e.what == "joined" %}{{ tr("New players: {names}", names=d.names|join(", ")) }}
@@ -392,12 +396,12 @@
   {% for e in changes %}
   <li><strong>{{ edit_text(e)|trim }}</strong>
     {% if e.what == "seats" %}<span>{{ tr("Before: {what}", what=e.data.before|join(", ")) }}</span><span>{{ tr("After: {what}", what=e.data.after|join(", ")) }}</span>{% endif %}
-    {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"),
+    {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"), "finals": tr("Final"), "carry": tr("Points people take into the final"),
       "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"), "score_entry": tr("Who enters scores")} %}
-    {% for key, (old, new) in e.data.items() %}<span>{{ labels[key] }}: {{ tr(CHOICES.score_entry[old]) if key == "score_entry" else old or "–" }} → {{ tr(CHOICES.score_entry[new]) if key == "score_entry" else new or "–" }}</span>{% endfor %}{% endif %}
+    {% for key, (old, new) in e.data.items() %}<span>{{ labels[key] }}: {{ tr(CHOICES[key][old]) if key in CHOICES else old or "–" }} → {{ tr(CHOICES[key][new]) if key in CHOICES else new or "–" }}</span>{% endfor %}{% endif %}
     {% if e.before %}<span>{{ tr("Before: {what}", what="") }}{{ logged_hand(e.before, e.names, ruleset) }}</span>{% endif %}
     {% if e.after %}<span>{{ tr("After: {what}", what="") }}{{ logged_hand(e.after, e.names, ruleset) }}</span>{% endif %}
-    <span class="meta">{{ e.who }} · {{ moment(e.at) }}{% if places and e.path %} · <a href="{{ e.path }}">{{ tr("Round {n}", n=e.round) }}, {{ tr("Table {n}", n=e.table) }}</a>{% endif %}</span></li>
+    <span class="meta">{{ e.who }} · {{ moment(e.at) }}{% if places and e.path %} · <a href="{{ e.path }}">{{ round_name(e.round, e.stage) }}, {{ tr("Table {n}", n=e.table) }}</a>{% endif %}</span></li>
   {% endfor %}
 </ol>
 {% endmacro %}

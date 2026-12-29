@@ -50,18 +50,19 @@
 {% if t.finished_at %}
 <form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="plain">{{ tr("Open the tournament again") }}</button></form>
 {% elif t.open_round %}
-<p><a class="button" href="{{ t.path }}/round/{{ t.open_round.number }}">{{ tr("Go to round {n}", n=t.open_round.number) }}</a></p>
+<p><a class="button" href="{{ t.path }}/round/{{ t.open_round.number }}">{{ tr("Go to: {what}", what=round_name(t.open_round.number, t.open_round.stage)) }}</a></p>
 {% elif t.draft %}
-<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Continue preparing round {n}", n=t.draft.number) }}</a></p>
+<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Continue preparing: {what}", what=round_name(t.draft.number, t.draft.stage)) }}</a></p>
 {% elif playing|length < 4 %}
 <p class="quiet">{{ tr("Add at least four players to draw the first round.") }}</p>
-{% elif t.rounds|length < t.rounds_planned %}
-{% set next = t.rounds|length + 1 %}
+{% elif t.rounds|length < t.all_rounds %}
+{% set next = t.rounds|length + 1 %}{% set stage = t.stage_at(next) %}
 <form class="card" method="post" action="{{ t.path }}/round/{{ next }}/draw">{{ token(csrf) }}
-  <h2>{{ tr("Round {n}", n=next) }}</h2>
-  <label>{{ tr("Seating") }} <select name="seating">
+  <h2>{{ round_name(next, stage) }}</h2>
+  {% if stage %}<input type="hidden" name="seating" value="score"><p>{{ tr("The best two at each table go to the final.") if stage == "final" and t.finals == "semifinal" else tr("The best four on the leaderboard play it.") if stage == "final" else tr("The best eight on the leaderboard play it.") }} {{ tr("Correct any wrong scores first.") }}</p>
+  {% else %}<label>{{ tr("Seating") }} <select name="seating">
     {% for key, label in DRAWS.items() %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
-  </select></label>
+  </select></label>{% endif %}
   {% if absent %}<p class="flash warn">{{ many("{n} person hasn't checked in yet: {names}.", "{n} people haven't checked in yet: {names}.", absent|length, names=absent[:12]|map(attribute="name")|join(", ") ~ (" …" if absent|length > 12 else "")) }}
     <a href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a></p>{% endif %}
   <button>{{ tr("Draw the tables") }}</button>
@@ -72,22 +73,22 @@
 <nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a>
   <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
   <a class="button quiet" href="{{ t.path }}/print">{{ tr("Print and export") }}</a></nav>
-{% if t.draft %}<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Round {n}, not started yet", n=t.draft.number) }}</a></p>{% endif %}
+{% if t.draft %}<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("{what}, not started yet", what=round_name(t.draft.number, t.draft.stage)) }}</a></p>{% endif %}
 {% endif %}
 {% if role == "organizer" and t.started and not t.open_round and not t.finished_at %}
-<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="{{ "wide" if t.rounds|length >= t.rounds_planned else "plain" }}" name="done" value="1">{{ tr("Finish the tournament") }}</button></form>
+<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="{{ "wide" if t.rounds|length >= t.all_rounds else "plain" }}" name="done" value="1">{{ tr("Finish the tournament") }}</button></form>
 {% endif %}
 {% if t.started %}
 <div data-live="board" data-stamp="{{ stamp(t) }}">
 {{ clock(t.open_round) }}
 <h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
 {{ leaderboard(t, board) }}
-{% if t.open_round %}<p class="hint">{{ tr("Round {n} is being played, so these places can still change. This page updates by itself.", n=t.open_round.number) }}</p>{% endif %}
+{% if t.open_round %}<p class="hint">{{ tr("{what} is being played, so these places can still change. This page updates by itself.", what=round_name(t.open_round.number, t.open_round.stage)) }}</p>{% endif %}
 <p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a> · <a href="{{ t.path }}/changes">{{ tr("Change log") }}</a> · <a href="{{ t.path }}/screen">{{ tr("Big screen") }}</a></p>
 <h2>{{ tr("Rounds") }}</h2>
 <ul class="list">
   {% for r in t.started|reverse %}
-  <li><a href="{{ t.path }}/round/{{ r.number }}"><strong>{{ tr("Round {n}", n=r.number) }}</strong>
+  <li><a href="{{ t.path }}/round/{{ r.number }}"><strong>{{ round_name(r.number, r.stage) }}</strong>
     <span class="meta">{{ many("{n} table", "{n} tables", r.tables|length) }}</span></a>
     {% if not r.closed_at %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}</li>
   {% endfor %}
@@ -115,6 +116,8 @@
 <dl class="rules">
   <dt>{{ tr("Ruleset") }}</dt><dd>{{ ruleset_name(t.ruleset) }} · <a href="/patterns/{{ t.ruleset }}?back={{ t.path }}">{{ tr("Patterns") }}</a></dd>
   <dt>{{ tr("Rounds") }}</dt><dd>{{ t.rounds_planned }}</dd>
+  {% if t.last_stages %}<dt>{{ tr("Final") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) }}</dd>
+  <dt>{{ tr("Points people take into the final") }}</dt><dd>{{ tr(CHOICES.carry[t.carry]) }}</dd>{% endif %}
   <dt>{{ tr("Hands in each round") }}</dt><dd>{{ t.hands }}</dd>
   <dt>{{ tr("Minutes for each round") }}</dt><dd>{{ t.minutes or tr("No limit") }}</dd>
   {% for key, label in {"ranking": tr("Ranking"), "ties": tr("When people tie, look at"), "penalties": tr("Penalties come off"),

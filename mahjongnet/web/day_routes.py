@@ -142,7 +142,7 @@ def sheets(t: Tournament, money: bool) -> list[tuple[str, list[list]]]:
     found, winds = [], [tr(w) for w in WINDS]
     if t.started:
         match = t.ranking["ranking"] in ("square-root", "table-points")
-        rows = [[tr("Rank"), tr("Number"), tr("Name"), *([tr("Match points")] if match else []), tr("Points"), *(tr("Round {n}", n=r.number) for r in t.started)]]
+        rows = [[tr("Rank"), tr("Number"), tr("Name"), *([tr("Match points")] if match else []), tr("Points"), *(tournaments.round_name(r.number, r.stage) for r in t.started)]]
         for s in tournaments.leaderboard(t):
             total = s.points if t.ranking["ranking"] == "uma" else s.raw
             rows.append([s.rank, s.player.number, s.player.name, *([_number(s.points)] if match else []), _number(total), *map(_number, s.rounds)])

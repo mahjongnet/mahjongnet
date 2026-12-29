@@ -24,6 +24,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
 - celebrate a rare or very big hand on everyone's phone and the big screen, and follow the points hand by hand in a graph
 - collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
+- end a tournament with a final for the best four, and a semifinal before it if they like
 - keep a club calendar of tournaments and game nights, where people say whether they're coming
 - look at a club's statistics, and at the hall of fame with the records of a club or the whole server
 - plan the day with rounds and breaks. The timetable moves along when a round runs late, and shows which tables fall behind

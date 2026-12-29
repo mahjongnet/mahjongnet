@@ -6,7 +6,7 @@ Corrections of hands are kept with the hand, and penalties by themselves. Everyt
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 from .models import CasualGame, CasualHand, Edit, GameTable, Hand, Tournament, User
@@ -28,13 +28,16 @@ class Entry:
     names: Sequence[str] = ()
     before: dict | None = None
     after: dict | None = None
+    stage: str = ""                                                  # of the round, if that's the semifinal or the final
 
 
 def _kept(hand: Hand | CasualHand) -> dict:
     return {"result": hand.result, "value": hand.value, "changes": hand.changes}
 
 
-def _sorted(found: list[Entry]) -> list[Entry]:
+def _sorted(found: list[Entry], t: Tournament | None = None) -> list[Entry]:
+    if t:
+        found = [replace(e, stage=t.stage_at(e.round)) if e.round else e for e in found]
     return sorted(found, key=lambda e: e.at, reverse=True)
 
 
@@ -66,7 +69,7 @@ def _edits(t: Tournament) -> list[Entry]:
 def of_table(table: GameTable) -> list[Entry]:
     """With what happened to its round."""
     here = table.round.number
-    return _sorted(_hands(table) + [e for e in _edits(table.round.tournament) if e.round == here and e.table in (None, table.number)])
+    return _sorted(_hands(table) + [e for e in _edits(table.round.tournament) if e.round == here and e.table in (None, table.number)], table.round.tournament)
 
 
 def of_tournament(t: Tournament) -> list[Entry]:
@@ -74,7 +77,7 @@ def of_tournament(t: Tournament) -> list[Entry]:
     for r in t.started:
         found += [entry for table in r.game_tables for entry in _hands(table)]
         found += [Entry(p.at, p.who, "penalty", {"name": p.entry.name, "points": p.points, "reason": p.reason, "off": p.off}, r.number) for p in r.penalties]
-    return _sorted(found)
+    return _sorted(found, t)
 
 
 def note(game: Tournament | CasualGame, who: str, what: str, round: int | None = None, table: int | None = None, **data) -> None:

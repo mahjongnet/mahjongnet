@@ -633,3 +633,6 @@ main:has(.tour) { max-width: 66rem; }
 }
 
 form:has([name="joining"]:not([value="apply"]):checked) .asks { display: none; }
+form:has([name="finals"][value="none"]:checked) .takes { display: none; }
+.board tr.cut { border-bottom: 4px solid var(--link); }
+.fits.down > li.cut { border-bottom: .2em solid var(--link); }

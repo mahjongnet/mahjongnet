@@ -11,17 +11,17 @@
   <div class="now">
     <div><h1>{{ t.name }}</h1>
       <p>{% if t.finished_at %}{{ tr("The tournament is over") }}
-        {%- elif r %}{{ tr("Round {n} of {all}", n=r.number, all=[t.rounds_planned, r.number]|max) }}
-        {%- elif t.started %}{{ tr("Round {n} is over", n=t.started[-1].number) }}
+        {%- elif r %}{{ round_name(0, r.stage) if r.stage else tr("Round {n} of {all}", n=r.number, all=[t.all_rounds, r.number]|max) }}
+        {%- elif t.started %}{{ tr("{what} is over", what=round_name(t.started[-1].number, t.started[-1].stage)) }}
         {%- else %}{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %}{% endif %}</p></div>
     {{ clock(r) }}
     {% set ends = pace_of(r).ends_at if r and r.seconds_left is none else none %}{% set day = timetable_of(t) if not r and not t.finished_at else none %}
     {% if ends %}<p class="soon">{{ tr("Likely to end at about") }} <time datetime="{{ about(ends).isoformat() }}Z">{{ about(ends)|clock }}</time></p>
-    {% elif day and day.next %}<p class="soon">{{ tr("Round {n}", n=day.next.number) }}<strong>{{ hour(day.next.start) }}</strong></p>{% endif %}
+    {% elif day and day.next %}<p class="soon">{{ round_name(day.next.number, day.next.stage) }}<strong>{{ hour(day.next.start) }}</strong></p>{% endif %}
     <div class="follow{% if t.checking_in and not t.started %} arriving{% endif %}" aria-hidden="true">{{ qr|safe }}<span>{{ tr("Scan this when you arrive") if t.checking_in and not t.started else tr("Follow it on your phone") }}</span></div>
   </div>
   {% if r %}
-  <section data-view="seats"><h2>{{ tr("Seating") }} <small data-pages></small></h2>
+  <section data-view="seats"><h2>{{ round_name(0, r.stage) if r.stage else tr("Seating") }} <small data-pages></small></h2>
     {% set climbs = r.climbs %}
     <div class="fits" data-width="15">
       {% for table in r.tables %}{% set game = r.game_tables[loop.index0] %}
@@ -29,16 +29,18 @@
         <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span>{{ seat.entry.name }}</span>{{ climb(climbs[seat.entry_id]) }}</li>{% endfor %}</ol></div>
       {% endfor %}
     </div>
-    <p>{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}{% if r.sitting_out %} {{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}{% endif %}</p>
+    <p>{% if r.stage == "semifinal" %}{{ tr("The best two at each table go to the final.") }} {% endif %}{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}{% if r.sitting_out %} {{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}{% endif %}</p>
   </section>
   {% endif %}
   {% if t.started|length > 1 or t.started and (not r or r.game_tables|selectattr("hands")|list) %}
   <section data-view="board"{% if podium %} hidden{% endif %}><h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }} <small data-pages></small></h2>
     <ol class="fits down" data-width="20">
-      {% for s in board %}<li><span class="rank">{{ s.rank }}</span> <span>{{ s.player.name }}</span>
+      {% set cut = cut_of(t, board) %}
+      {% for s in board %}<li{% if s.player.id == cut %} class="cut"{% endif %}><span class="rank">{{ s.rank }}</span> <span>{{ s.player.name }}</span>
         {% if match %}<strong>{{ ranked(s.points, t.ranking.ranking) }}</strong>{% endif %}
         <{{ "span" if match else "strong" }} class="raw">{{ (s.points if t.ranking.ranking == "uma" else s.raw)|round|int|signed }}</{{ "span" if match else "strong" }}></li>{% endfor %}
     </ol>
+    {% if cut_of(t, board) %}<p>{{ tr("Whoever is above the thick line goes to the semifinal.") if t.finals == "semifinal" else tr("Whoever is above the thick line goes to the final.") }}</p>{% endif %}
   </section>
   {% elif not t.started %}
   {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}

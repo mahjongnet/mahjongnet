@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 import threading
 from collections import Counter
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date, timedelta
 from random import random
 
@@ -36,6 +36,8 @@ CHOICES = {
     "signup": {"closed": later("The organizers add everyone"), "accounts": later("People with an account can sign up"),
                "anyone": later("Anyone can sign up")},
     "seating": SEATINGS,
+    "finals": {"none": later("None: the last round decides"), "final": later("A final for the best four"), "semifinal": later("A semifinal for the best eight, then a final")},
+    "carry": {"zero": later("Nothing: everyone starts from zero"), "half": later("Half of them"), "all": later("All of them")},
     "score_entry": {"table": later("One player at each table"), "officials": later("Only referees and organizers")},
     "ranking": {"square-root": later("Square-root match points"), "table-points": later("Match points for places at the table"),
                 "uma": later("Points with a bonus for places at the table"), "raw": later("Raw points")},
@@ -49,6 +51,9 @@ CHOICES = {
     "red_fives": {"no": later("None"), "yes": later("Three: one 5 of each suit")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
+STAGES = {"semifinal": later("Semifinal"), "final": later("Final")}
+STAGE_SIZE = {"semifinal": 8, "final": 4}
+CARRY = {"zero": 0, "half": .5, "all": 1}
 # Which of them each ruleset has, its default first. Where there's only one, it isn't shown.
 OFFERED = {
     "zung-jung": {"ranking": ("square-root", "raw"), "ties": ("raw-total", "shared"), "penalties": ("raw", "match"), "minimum": ("0", "5"),
@@ -81,7 +86,7 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
     return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
-            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry,
+            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry, "finals": t.finals, "carry": t.carry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
 
@@ -142,7 +147,7 @@ def _read(values: Mapping[str, str]) -> dict:
     chosen = read_choices(values)
     return {
         "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
-        "fee": clean_line(values.get("fee", ""), 40), "seating": chosen["seating"], "score_entry": chosen["score_entry"],
+        "fee": clean_line(values.get("fee", ""), 40), "seating": chosen["seating"], "finals": chosen["finals"], "carry": chosen["carry"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
         "ruleset": chosen["ruleset"],
         "scoring": scoring_of(chosen),
@@ -169,15 +174,18 @@ LAST = "last-deleted-tournament"                                     # the highe
 
 
 # What the change log says about the settings. The others, such as the description, don't matter for the results.
-LOGGED = ("name", "date", "time", "place", "rounds_planned", "hands", "minutes", "score_entry")
+LOGGED = ("name", "date", "time", "place", "rounds_planned", "finals", "carry", "hands", "minutes", "score_entry")
 
 
 def change(db: Session, t: Tournament, who: str, values: Mapping[str, str], keep: bool = False) -> None:
     new = _read({**values_of(t), **values} if t.started else values)
     if t.started:
         new = {key: value for key, value in new.items() if key not in ("ruleset", "ranking", "scoring")}
-    if new["rounds_planned"] < len(t.rounds):
-        raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(t.rounds)))
+    drawn = [r for r in t.rounds if not r.stage]
+    if len(drawn) < len(t.rounds) and any(new[key] != getattr(t, key) for key in ("rounds_planned", "finals", "carry")):
+        raise ServiceError(tr("The best players have been drawn already, so the rounds and the final can't change any more."))
+    if new["rounds_planned"] < len(drawn):
+        raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(drawn)))
     if t.started and (changed := {key: [getattr(t, key), new[key]] for key in LOGGED if getattr(t, key) != new[key]}):
         changelog.note(t, who, "settings", **changed)
     for key, value in new.items():
@@ -403,10 +411,14 @@ def _chombos(table: GameTable) -> list[int]:
     return [seats[hand.result["chombo"]] for hand in table.hands if "chombo" in hand.result]
 
 
-def _wins(t: Tournament) -> dict[int, tuple[int, int]]:
+def round_name(number: int, stage: str = "") -> str:
+    return tr(STAGES[stage]) if stage else tr("Round {n}", n=number)
+
+
+def _wins(rounds: Iterable[Round]) -> dict[int, tuple[int, int]]:
     """How many hands each entry won, and how many others won on their tiles."""
     won, given = Counter(), Counter()
-    for r in t.started:
+    for r in rounds:
         for table in r.game_tables:
             seats = {seat.seat: seat.entry_id for seat in table.seats}
             for hand in table.hands:
@@ -456,29 +468,91 @@ def others(r: Round, entry_id: int) -> list[Entry]:
 
 def podium(t: Tournament, board: list[standings.Standing]) -> list[tuple[int, list[standings.Standing]]]:
     """For the award ceremony: who shares third, second and first place, in that order. Only once every round is over."""
-    if not t.started or t.open_round or not t.finished_at and len(t.started) < t.rounds_planned:
+    if not t.started or t.open_round or not t.finished_at and len(t.started) < t.all_rounds:
         return []
     places = ((rank, [s for s in board if s.rank == rank]) for rank in (3, 2, 1))
     return [(rank, who) for rank, who in places if who]
 
 
 def leaderboard(t: Tournament) -> list[standings.Standing]:
-    """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional."""
+    """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional.
+
+    Whoever plays in the semifinal or the final is before everyone who doesn't. What they have there is what they took with them, and what they got in it.
+    """
+    board = totals(t, [r for r in t.started if not r.stage])
+    for r in t.started:
+        if r.stage:
+            board = _after_stage(t, board, r)
+    return board
+
+
+def _after_stage(t: Tournament, before: list[standings.Standing], r: Round) -> list[standings.Standing]:
+    """Between equals, whoever was placed higher before goes first."""
+    inside, share, own = {seat.entry_id for table in r.tables for seat in table}, CARRY[t.carry], {s.player.id: s for s in totals(t, [r])}
+    found = []
+    for s in before:
+        there, rounds = own[s.player.id], s.rounds + own[s.player.id].rounds
+        if s.player.id in inside:
+            points = round(share * s.points + there.points, 9)
+            found.append(((0, -points, s.rank), replace(s, points=points, raw=round(share * s.raw + there.raw), rounds=rounds)))
+        else:
+            found.append(((1, 0, s.rank), replace(s, rounds=rounds)))
+    found.sort(key=lambda one: one[0])
+    board: list[standings.Standing] = []
+    for i, (key, s) in enumerate(found):
+        board.append(replace(s, rank=board[-1].rank if i and key == found[i - 1][0] else i + 1))
+    return board
+
+
+def cut(t: Tournament, board: Sequence[standings.Standing]) -> int | None:
+    """The last one on the leaderboard who'd play in the semifinal or the final. Only until the first of those starts."""
+    if not t.last_stages or t.finished_at or not t.started or any(r.stage for r in t.started):
+        return None
+    playing = [s.player.id for s in board if s.player.kind == "player"]
+    size = STAGE_SIZE[t.last_stages[0]]
+    return playing[size - 1] if len(playing) > size else None
+
+
+def _best(t: Tournament, stage: str) -> tuple[list[int], bool]:
+    """Who plays in the semifinal or the final, the best first, and whether chance had to decide between equals."""
+    board, size, lot = [s for s in leaderboard(t) if s.player.kind == "player"], STAGE_SIZE[stage], {}
+    for s in board:
+        # Whoever hasn't played at all comes last, and between equals the better single round counts, then the next best.
+        rounds = sorted((p for p in s.rounds if p is not None), reverse=True)
+        lot[s.player.id] = (not rounds, s.rank, [-p for p in rounds]), random()
+    order = sorted(lot, key=lambda n: lot[n])
+    if len(order) < size:
+        raise ServiceError(tr("The semifinal needs eight players. Choose only a final in the settings.") if stage == "semifinal" else tr("A round needs at least four players."))
+    semifinal = next((r for r in t.started if r.stage == "semifinal"), None)
+    if stage == "final" and semifinal:                               # the best two of each table. If somebody left, the next best
+        tables = [[n for n in order if n in {seat.entry_id for seat in table}] for table in semifinal.tables]
+        first = [n for n in order if any(n in table[:2] for table in tables)]
+        return (first + [n for n in order if n not in first])[:size], any(len(table) > 2 and lot[table[1]][0] == lot[table[2]][0] for table in tables)
+    return order[:size], len(order) > size and lot[order[size - 1]][0] == lot[order[size]][0]
+
+
+def by_lot(t: Tournament) -> bool:
+    """Whether chance chose somebody for the semifinal or the final that's being prepared."""
+    return t.draft is not None and bool(t.draft.stage) and _best(t, t.draft.stage)[1]
+
+
+def totals(t: Tournament, rounds: Sequence[Round]) -> list[standings.Standing]:
+    """Everyone's place if only these rounds counted, and all of them the same."""
     entries = {e.id: e for e in t.entries if e.kind not in ("substitute", "waiting")}
-    tables = [[{entries.get(n, n): points for n, points in table_points(table).items()} for table in r.game_tables] for r in t.started]
+    tables = [[{entries.get(n, n): points for n, points in table_points(table).items()} for table in r.game_tables] for r in rounds]
     scores = [{e: n for table in at for e, n in table.items() if isinstance(e, Entry)} for at in tables]
-    penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(t.started) for p in r.penalties
+    penalties = [standings.Penalty(entries[p.entry_id], n, p.points, p.off) for n, r in enumerate(rounds) for p in r.penalties
                  if not p.removed_by and p.entry_id in entries and p.off != "others"]
-    for at, r in zip(scores, t.started):
+    for at, r in zip(scores, rounds):
         for p in r.penalties:
             for entry in others(r, p.entry_id) if p.off == "others" and not p.removed_by else ():
                 if entry.id in entries:
                     at[entry] = at.get(entry, 0) + p.points
     if t.ruleset == "riichi":
-        penalties += [standings.Penalty(entries[n], at, riichi.CHOMBO, "match") for at, r in enumerate(t.started) for table in r.game_tables
+        penalties += [standings.Penalty(entries[n], at, riichi.CHOMBO, "match") for at, r in enumerate(rounds) for table in r.game_tables
                       for n in _chombos(table) if n in entries]
     options = standings.Options(**t.ranking)
-    wins = {entries[n]: counts for n, counts in _wins(t).items() if n in entries} if options.ties == "wins" else None
+    wins = {entries[n]: counts for n, counts in _wins(rounds).items() if n in entries} if options.ties == "wins" else None
     return standings.standings(entries.values(), scores, penalties, options, wins, tables,
                                riichi.Options(**t.scoring).bonus if t.ruleset == "riichi" else (0, 0, 0, 0))
 
@@ -508,16 +582,22 @@ def _draw(db: Session, t: Tournament, number: int, how: str) -> Round:
     _expect(t, number, draft)
     check_not_finished(t)
     if t.open_round:
-        raise ServiceError(tr("Close round {n} first.", n=t.open_round.number))
-    if draft is None and number > t.rounds_planned:
-        raise ServiceError(tr("All {n} rounds have been drawn. To play more, change the number of rounds.", n=t.rounds_planned))
+        raise ServiceError(tr("Close this first: {what}.", what=round_name(t.open_round.number, t.open_round.stage)))
+    if draft is None and number > t.all_rounds:
+        raise ServiceError(tr("All {n} rounds have been drawn. To play more, change the number of rounds.", n=t.all_rounds))
     players = [e.id for e in t.entries if e.kind == "player"]
     substitutes = [e.id for e in t.entries if e.kind == "substitute"]
     if len(players) + min(len(substitutes), 3) < 4 or not players:
         raise ServiceError(tr("A round needs at least four players."))
-    found = seating.draw(players, substitutes, [_seating(r) for r in t.started], _ranks(t, how, players), balanced=how == "balanced")
+    played, stage = [_seating(r) for r in t.started], t.stage_at(number)
+    if stage:
+        best, how = _best(t, stage)[0], "score"
+        # In the semifinal the best two only meet in the final.
+        found = seating.seat([[best[i] for i in (0, 3, 4, 7)], [best[i] for i in (1, 2, 5, 6)]] if stage == "semifinal" else [best], played)
+    else:
+        found = seating.draw(players, substitutes, played, _ranks(t, how, players), balanced=how == "balanced")
     if draft is None:
-        draft = Round(number=number, seating=how)
+        draft = Round(number=number, seating=how, stage=stage)
         t.rounds.append(draft)
     else:
         draft.seating = how

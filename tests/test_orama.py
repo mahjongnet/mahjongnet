@@ -238,7 +238,7 @@ def test_counting_wins(browser):
         board = tournaments.leaderboard(db.get(Tournament, 1))
         seats = {s.entry_id: s.seat for s in db.get(Tournament, 1).rounds[0].seats}
         assert [(seats[s.player.id], s.raw) for s in board][0] == (0, 43)
-        assert tournaments._wins(db.get(Tournament, 1)) == {next(e for e, s in seats.items() if s == n): c for n, c in ((0, (1, 0)), (1, (2, 0)), (2, (0, 2)))}
+        assert tournaments._wins(db.get(Tournament, 1).started) == {next(e for e, s in seats.items() if s == n): c for n, c in ((0, (1, 0)), (1, (2, 0)), (2, (0, 2)))}
 
 
 def test_a_penalty_gives_the_others_points(browser):

@@ -177,7 +177,7 @@ def ics(of: Tournament | GameNight) -> str:
     else:
         from . import timetable
         table = timetable.of(of)
-        minutes = table.ends - timetable.minute(of.time) if table else of.rounds_planned * (of.minutes or of.hands * 8)
+        minutes = table.ends - timetable.minute(of.time) if table else of.all_rounds * (of.minutes or of.hands * 8)
         end = start + timedelta(minutes=minutes)
     if of.time:
         when = [_line("DTSTART", f"{start:%Y%m%dT%H%M%S}"), _line("DTEND", f"{end:%Y%m%dT%H%M%S}")]

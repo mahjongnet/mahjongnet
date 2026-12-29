@@ -6,7 +6,7 @@
 {% block title %}{{ heading }} · {{ t.name }}{% endblock %}
 {% macro sheet(number, seats) %}
 <section class="sheet-of">
-  <div class="heading"><h2>{{ tr("Table {n}", n=number) if number else tr("Table") ~ " ______" }}</h2><span>{{ t.name }} · {{ tr("Round {n}", n=r.number) if r else tr("Round") ~ " ____" }}</span></div>
+  <div class="heading"><h2>{{ tr("Table {n}", n=number) if number else tr("Table") ~ " ______" }}</h2><span>{{ t.name }} · {{ round_name(r.number, r.stage) if r else tr("Round") ~ " ____" }}</span></div>
   <table class="score-sheet">
     <thead><tr><th scope="col">{{ tr("Hand") }}</th><th scope="col">{{ tr("Winner") }}</th><th scope="col">{{ tr("Winning tile from") }}</th><th scope="col">{{ tr("Hand value") }}</th>
       {% for n in range(4) %}<th scope="col">{{ tr(WINDS[n]) }}<br><strong>{{ seats[n].entry.name if seats else "" }}</strong></th>{% endfor %}</tr></thead>
@@ -23,7 +23,7 @@
 <h1>{{ heading }}</h1>
 <h2>{{ tr("Print") }}</h2>
 {% for r in t.rounds|reverse %}
-<h3>{{ tr("Round {n}", n=r.number) }}{% if not r.started_at %} <span class="mark warn">{{ tr("Not started") }}</span>{% endif %}</h3>
+<h3>{{ round_name(r.number, r.stage) }}{% if not r.started_at %} <span class="mark warn">{{ tr("Not started") }}</span>{% endif %}</h3>
 <p class="actions"><a class="button small quiet" href="{{ t.path }}/print/names?round={{ r.number }}">{{ titles.names }}</a>
   <a class="button small quiet" href="{{ t.path }}/print/tables?round={{ r.number }}">{{ titles.tables }}</a>
   <a class="button small quiet" href="{{ t.path }}/print/sheets?round={{ r.number }}">{{ titles.sheets }}</a></p>
@@ -39,7 +39,7 @@
 <p><a class="button quiet" href="{{ t.path }}/results.xlsx" download>{{ tr("Download the spreadsheet") }}</a></p>
 {% else %}
 {% if what not in ("sheets", "blank") %}<h1>{{ heading }}</h1>
-<p>{{ t.name }}{% if r %} · {{ tr("Round {n}", n=r.number) }}{% endif %} · {{ t.date|day }}</p>{% else %}<h1 class="no-print">{{ heading }}</h1>{% endif %}
+<p>{{ t.name }}{% if r %} · {{ round_name(r.number, r.stage) }}{% endif %} · {{ t.date|day }}</p>{% else %}<h1 class="no-print">{{ heading }}</h1>{% endif %}
 <p class="actions"><button type="button" data-print hidden>{{ tr("Print") }}</button></p>
 {% if what == "tables" %}
 <div class="tables">

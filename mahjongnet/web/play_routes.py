@@ -271,7 +271,7 @@ def change_clock(n: int, action: str = Form(""), minutes: str = Form(""), t: Tou
 @router.post("/tournament/{tid}/round/{n}/close", dependencies=FORM)
 def close_round(request: Request, n: int, sure: str = Form(""), t: Tournament = Depends(our_tournament), who: str = Depends(signed_by), db: Session = Depends(get_db)):
     tournaments.close(db, t, who, n, bool(sure))
-    flash(request, tr("Round {n} is closed.", n=n))
+    flash(request, tr("{what} is closed.", what=tournaments.round_name(n, t.stage_at(n))))
     return go(t.path)
 
 

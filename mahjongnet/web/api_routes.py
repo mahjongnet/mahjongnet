@@ -106,7 +106,7 @@ def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
 
 
 def _tournament(t: Tournament) -> dict:
-    return {"id": t.id, "url": urls.tournament(t.id), "name": t.name, "date": t.date, "time": t.time, "place": t.place, "club": _club(t.club), "ruleset": t.ruleset, "rounds_planned": t.rounds_planned,
+    return {"id": t.id, "url": urls.tournament(t.id), "name": t.name, "date": t.date, "time": t.time, "place": t.place, "club": _club(t.club), "ruleset": t.ruleset, "rounds_planned": t.all_rounds, "finals": t.finals,
             "rounds_started": len(t.started), "round_open": t.open_round.number if t.open_round else None, "players": sum(e.kind == "player" for e in t.entries), "finished_at": _at(t.finished_at)}
 
 
@@ -116,7 +116,7 @@ def _seats(table: GameTable) -> list[dict]:
 
 def _round(r: Round) -> dict:
     clock = None if r.seconds_left is None else {"running": r.clock_ends is not None, "ends_at": _at(r.clock_ends), "seconds_left": r.seconds_left}
-    return {"number": r.number, "started_at": _at(r.started_at), "closed_at": _at(r.closed_at), "clock": clock, "sitting_out": [s.entry_id for s in r.sitting_out],
+    return {"number": r.number, "stage": r.stage, "started_at": _at(r.started_at), "closed_at": _at(r.closed_at), "clock": clock, "sitting_out": [s.entry_id for s in r.sitting_out],
             "tables": [{"number": table.number, "seats": _seats(table), "hands_played": len(table.hands), "done": table.done} for table in r.game_tables]}
 
 

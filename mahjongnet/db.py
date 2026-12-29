@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 22
+SCHEMA_VERSION = 23
 log = logging.getLogger("uvicorn.error")
 
 
@@ -270,9 +270,15 @@ def _add_joining(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
+def _add_finals(conn) -> None:
+    for sql in ("ALTER TABLE tournaments ADD COLUMN finals VARCHAR NOT NULL DEFAULT 'none'", "ALTER TABLE tournaments ADD COLUMN carry VARCHAR NOT NULL DEFAULT 'zero'",
+                "ALTER TABLE rounds ADD COLUMN stage VARCHAR NOT NULL DEFAULT ''"):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining, 23: _add_finals}
 
 
 class Base(DeclarativeBase):

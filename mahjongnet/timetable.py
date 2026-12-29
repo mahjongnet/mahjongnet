@@ -29,6 +29,7 @@ class Row:
     planned: int
     start: int
     end: int
+    stage: str = ""                                                  # if that's the "semifinal" or the "final"
     state: str = ""                                                  # "done", "now" or nothing yet
 
 
@@ -58,7 +59,7 @@ def shown(at: int) -> str:
 
 def defaults(t: Tournament) -> dict[str, str]:
     """What the form shows."""
-    usual = {"minutes": t.minutes or t.hands * 8, "pause": 10, "after": t.rounds_planned // 2, "lunch": 60, "closing": 15, "until": "", "offset": ""}
+    usual = {"minutes": t.minutes or t.hands * 8, "pause": 10, "after": t.all_rounds // 2, "lunch": 60, "closing": 15, "until": "", "offset": ""}
     return {"start": t.time or "09:00"} | {key: "" if value is None else str(value) for key, value in {**usual, **(t.plan or {})}.items()}
 
 
@@ -100,8 +101,8 @@ def fits(t: Tournament) -> tuple[int, int]:
     """With how many rounds, or with how many minutes for each, it would be over in time. 0 if there's no way."""
     plan, start, until = t.plan, minute(t.time), minute(t.plan["until"])
     room = until - start + (DAY if until <= start else 0)
-    rounds = next((n for n in range(t.rounds_planned - 1, 0, -1) if length(plan, n) <= room), 0)
-    minutes = next((n for n in range(plan["minutes"] // 5 * 5, 9, -5) if length(plan, t.rounds_planned, n) <= room), 0)
+    rounds = next((n for n in range(t.all_rounds - 1, 0, -1) if length(plan, n) <= room), 0)
+    minutes = next((n for n in range(plan["minutes"] // 5 * 5, 9, -5) if length(plan, t.all_rounds, n) <= room), 0)
     return rounds, minutes
 
 
@@ -118,13 +119,13 @@ def of(t: Tournament, now: datetime | None = None) -> Timetable | None:
         return found if abs(found - planned) <= FAR else None
 
     rounds, rows, late = {r.number: r for r in t.rounds}, [], 0
-    last = max([t.rounds_planned, *(r.number for r in t.started)])
+    last = max([t.all_rounds, *(r.number for r in t.started)])
     if t.finished_at and t.started:
         last = len(t.started)
     planned = cursor = begins                                        # when the next thing should begin, and when it can
     for n in range(1, last + 1):
         r, minutes = rounds.get(n), plan["minutes"]
-        row = Row("round", n, planned, planned, planned + minutes)
+        row = Row("round", n, planned, planned, planned + minutes, t.stage_at(n))
         if r and r.started_at:
             row.state = "done" if r.closed_at else "now"
             row.start = here(r.started_at, planned)
@@ -148,11 +149,11 @@ def of(t: Tournament, now: datetime | None = None) -> Timetable | None:
             gap = _gap(plan, n)
             if n == plan["after"] and plan["lunch"]:
                 over = rounds.get(n + 1)
-                rows.append(Row("lunch", n, planned, cursor, max(cursor, planned) + gap, "done" if over and over.started_at else ""))
+                rows.append(Row("lunch", n, planned, cursor, max(cursor, planned) + gap, state="done" if over and over.started_at else ""))
             planned, cursor = planned + gap, cursor + gap
     if plan["closing"]:
         start = max(planned, cursor)
-        rows.append(Row("closing", last, planned, start, start + plan["closing"], "done" if t.finished_at else ""))
+        rows.append(Row("closing", last, planned, start, start + plan["closing"], state="done" if t.finished_at else ""))
         late = late or start - planned
     until = minute(plan["until"])
     if until is not None and until <= begins:

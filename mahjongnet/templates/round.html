@@ -1,18 +1,20 @@
 {% extends "base.html" %}
 {% from "macros.html" import bell, calls, climb, clock, party, post as post_text, token %}
-{% block title %}{{ tr("Round {n}", n=r.number) }} · {{ t.name }}{% endblock %}
+{% block title %}{{ round_name(r.number, r.stage) }} · {{ t.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
-<h1>{{ tr("Round {n}", n=r.number) }}</h1>
+<h1>{{ round_name(r.number, r.stage) }}</h1>
 {% set organizer = role == "organizer" and not r.started_at %}
 {% if not r.started_at %}
 <p><span class="mark warn">{{ tr("Not started") }}</span> {{ tr("Only the club's organizers and referees can see this.") }}</p>
-{% if again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
+{% if r.stage %}<p>{{ tr("The best eight, as the leaderboard is now. The best two only meet in the final.") if r.stage == "semifinal" else tr("The best two of each table in the semifinal.") if t.finals == "semifinal" else tr("The best four, as the leaderboard is now.") }}</p>
+{% if by_lot %}<p class="flash warn">{{ tr("Some were exactly equal, so chance decided who plays.") }}</p>{% endif %}
+{% elif again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
 {% else %}
 <p class="quiet">{{ many("{n} hand", "{n} hands", t.hands) }}{% if t.minutes %} · {{ many("{n} minute", "{n} minutes", t.minutes) }}{% endif %}</p>
 {% endif %}
 {% if organizer %}
-<form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start round {n}", n=r.number) }}</button></form>
+<form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start: {what}", what=round_name(0, r.stage)) if r.stage else tr("Start round {n}", n=r.number) }}</button></form>
 {% endif %}
 {% if role and r.started_at and not r.closed_at %}{{ calls(waiting, csrf, "round") }}{% endif %}
 {% if r.started_at and not r.closed_at %}{{ party(t.ruleset, latest_big(t.ruleset, r.game_tables|map(attribute="hands")|sum(start=[]))) }}{% endif %}
@@ -62,6 +64,7 @@
     </ol></section>
   {% endfor %}
 </div>
+{% if r.stage == "semifinal" %}<p>{{ tr("The best two at each table go to the final.") }}</p>{% endif %}
 <p class="hint">{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}</p>
 {% if r.sitting_out %}
 <p>{{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}</p>
@@ -73,9 +76,9 @@
   <h2>{{ tr("Close the round") }}</h2>
   <p>{{ tr("After that, only referees and organizers can change its scores, and the next round can be drawn.") }}</p>
   {% if left %}<label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ many("One table hasn't finished. Close the round anyway.", "{n} tables haven't finished. Close the round anyway.", left) }}</span></label>{% endif %}
-  <button>{{ tr("Close round {n}", n=r.number) }}</button></form>
+  <button>{{ tr("Close the round") if r.stage else tr("Close round {n}", n=r.number) }}</button></form>
 {% elif r.number == t.rounds|length %}
-<form method="post" action="{{ t.path }}/round/{{ r.number }}/reopen">{{ token(csrf) }}<button class="plain">{{ tr("Open round {n} again", n=r.number) }}</button></form>
+<form method="post" action="{{ t.path }}/round/{{ r.number }}/reopen">{{ token(csrf) }}<button class="plain">{{ tr("Open it again") if r.stage else tr("Open round {n} again", n=r.number) }}</button></form>
 {% endif %}
 {% endif %}
 {% if r.started_at %}</div>{% endif %}
@@ -93,9 +96,10 @@
 </form>
 <form class="card" method="post" action="{{ t.path }}/round/{{ r.number }}/draw">{{ token(csrf) }}
   <h2>{{ tr("Draw again") }}</h2>
-  <label>{{ tr("Seating") }} <select name="seating">
+  {% if r.stage %}<input type="hidden" name="seating" value="score"><p class="hint">{{ tr("The same players, with other winds.") }}</p>
+  {% else %}<label>{{ tr("Seating") }} <select name="seating">
     {% for key, label in DRAWS.items() %}<option value="{{ key }}"{% if key == r.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
-  </select></label>
+  </select></label>{% endif %}
   <button class="quiet">{{ tr("Draw the tables") }}</button>
 </form>
 {% endif %}

@@ -55,7 +55,7 @@ def _of_tournament(t: Tournament) -> list[Result]:
     names = Counter(e.name.casefold() for e in t.entries if e.user_id is None and e.kind not in ("substitute", "waiting"))
     return [(s.player.user_id, s.player.name, s.player.id if names[s.player.name.casefold()] > 1 else None,
              round(s.points if t.ranking["ranking"] == "uma" else s.raw))
-            for s in tournaments.leaderboard(t) if any(n is not None for n in s.rounds)]
+            for s in tournaments.totals(t, t.started) if any(n is not None for n in s.rounds)]
 
 
 def _of_game(game: CasualGame) -> list[Result]:

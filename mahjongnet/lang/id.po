@@ -657,11 +657,11 @@ msgstr "Babak {n} dari {all}"
 msgid "Not started"
 msgstr "Belum dimulai"
 
-msgid "Round {n}, not started yet"
-msgstr "Babak {n}, belum dimulai"
+msgid "{what}, not started yet"
+msgstr "{what}, belum dimulai"
 
-msgid "Continue preparing round {n}"
-msgstr "Lanjutkan menyiapkan babak {n}"
+msgid "Continue preparing: {what}"
+msgstr "Lanjutkan menyiapkan: {what}"
 
 msgid "Add at least four players to draw the first round."
 msgstr "Tambahkan minimal empat pemain untuk mengundi babak pertama."
@@ -714,8 +714,8 @@ msgstr "Tempat duduk kedua pemain sudah ditukar."
 msgid "Pick two different players."
 msgstr "Pilih dua pemain yang berbeda."
 
-msgid "Round {n} has started. Everyone can see the tables now."
-msgstr "Babak {n} sudah dimulai. Semua orang sekarang bisa melihat mejanya."
+msgid "{what} has started. Everyone can see the tables now."
+msgstr "{what} sudah dimulai. Semua orang sekarang bisa melihat mejanya."
 
 msgid "A round needs at least four players."
 msgstr "Satu babak butuh minimal empat pemain."
@@ -1097,8 +1097,8 @@ msgstr "Sudah beres"
 
 
 # ---- Closing rounds, penalties and the leaderboard
-msgid "Go to round {n}"
-msgstr "Ke babak {n}"
+msgid "Go to: {what}"
+msgstr "Buka: {what}"
 
 msgid "Close the round"
 msgstr "Tutup babak"
@@ -1106,8 +1106,8 @@ msgstr "Tutup babak"
 msgid "Close round {n}"
 msgstr "Tutup babak {n}"
 
-msgid "Close round {n} first."
-msgstr "Tutup babak {n} dulu."
+msgid "Close this first: {what}."
+msgstr "Tutup ini dulu: {what}."
 
 msgid "Close the round that's being played first."
 msgstr "Tutup dulu babak yang sedang dimainkan."
@@ -1124,8 +1124,8 @@ msgstr "{n} meja belum selesai. Tetap tutup babaknya."
 msgid "Some tables haven't finished. Tick the box to close the round anyway."
 msgstr "Beberapa meja belum selesai. Centang kotaknya untuk tetap menutup babak."
 
-msgid "Round {n} is closed."
-msgstr "Babak {n} sudah ditutup."
+msgid "{what} is closed."
+msgstr "{what} sudah ditutup."
 
 msgid "This round is closed. Only referees and organizers can change its scores now."
 msgstr "Babak ini sudah ditutup. Sekarang hanya wasit dan penyelenggara yang bisa mengubah skornya."
@@ -1157,8 +1157,8 @@ msgstr "Peringkat"
 msgid "Round"
 msgstr "Babak"
 
-msgid "Round {n} is being played, so these places can still change. This page updates by itself."
-msgstr "Babak {n} sedang dimainkan, jadi peringkat ini masih bisa berubah. Halaman ini diperbarui otomatis."
+msgid "{what} is being played, so these places can still change. This page updates by itself."
+msgstr "{what} sedang dimainkan, jadi peringkat ini masih bisa berubah. Halaman ini diperbarui otomatis."
 
 msgid "Penalties"
 msgstr "Penalti"
@@ -3034,11 +3034,11 @@ msgstr "Penalti untuk {name}: {n} poin untuk setiap pemain lain"
 msgid "Place"
 msgstr "Tempat"
 
-msgid "Round {n} was closed"
-msgstr "Babak {n} ditutup"
+msgid "{what} was closed"
+msgstr "{what} ditutup"
 
-msgid "Round {n} was opened again"
-msgstr "Babak {n} dibuka lagi"
+msgid "{what} was opened again"
+msgstr "{what} dibuka lagi"
 
 msgid "The club was changed: {old} → {new}"
 msgstr "Klub diubah: {old} → {new}"
@@ -4409,8 +4409,8 @@ msgstr "Jeda jam"
 msgid "Remove the clock"
 msgstr "Hapus jam"
 
-msgid "Round {n} is over"
-msgstr "Babak {n} sudah selesai"
+msgid "{what} is over"
+msgstr "{what} sudah selesai"
 
 msgid "Set another time"
 msgstr "Atur waktu lain"
@@ -5876,3 +5876,108 @@ msgstr "{n} orang ingin bergabung"
 
 msgid "{n} person wants to join"
 msgstr "{n} orang ingin bergabung"
+
+msgid "A final for the best four"
+msgstr "Final untuk empat pemain terbaik"
+
+msgid "A semifinal for the best eight, then a final"
+msgstr "Semifinal untuk delapan pemain terbaik, lalu final"
+
+msgid "After the rounds above, they play one more for places 1 to 4. The others keep their places."
+msgstr "Setelah babak-babak di atas, mereka main sekali lagi untuk peringkat 1 sampai 4. Peringkat yang lain tetap."
+
+msgid "After this: {what}"
+msgstr "Setelah ini: {what}"
+
+msgid "All of them"
+msgstr "Semuanya"
+
+msgid "Between equals, the better single round decides."
+msgstr "Jika sama, babak terbaik mereka yang menentukan."
+
+msgid "Correct any wrong scores first."
+msgstr "Perbaiki dulu skor yang salah."
+
+msgid "Everyone in it kept half of their points, so others can have more."
+msgstr "Semua pesertanya membawa setengah poin mereka, jadi pemain lain bisa punya lebih banyak."
+
+msgid "Everyone in it kept their points."
+msgstr "Semua pesertanya membawa poin mereka."
+
+msgid "Everyone in it started from zero, so others can have more points."
+msgstr "Semua pesertanya mulai dari nol, jadi pemain lain bisa punya poin lebih banyak."
+
+msgid "Final"
+msgstr "Final"
+
+msgid "Half of them"
+msgstr "Setengahnya"
+
+msgid "None: the last round decides"
+msgstr "Tidak ada: babak terakhir yang menentukan"
+
+msgid "Nothing: everyone starts from zero"
+msgstr "Tidak ada: semua mulai dari nol"
+
+msgid "Open it again"
+msgstr "Buka lagi"
+
+msgid "Points people take into the final"
+msgstr "Poin yang dibawa ke final"
+
+msgid "Semifinal"
+msgstr "Semifinal"
+
+msgid "Some were exactly equal, so chance decided who plays."
+msgstr "Ada yang persis sama, jadi undian menentukan siapa yang main."
+
+msgid "Something in between. With a semifinal, they are halved before each of the two."
+msgstr "Di antara keduanya. Jika ada semifinal, poin dibagi dua sebelum semifinal dan sebelum final."
+
+msgid "Start: {what}"
+msgstr "Mulai: {what}"
+
+msgid "The best eight on the leaderboard play it."
+msgstr "Dimainkan oleh delapan teratas di klasemen."
+
+msgid "The best eight, as the leaderboard is now. The best two only meet in the final."
+msgstr "Delapan teratas menurut klasemen sekarang. Dua terbaik baru bisa bertemu di final."
+
+msgid "The best four on the leaderboard play it."
+msgstr "Dimainkan oleh empat teratas di klasemen."
+
+msgid "The best four, as the leaderboard is now."
+msgstr "Empat teratas menurut klasemen sekarang."
+
+msgid "The best players have been drawn already, so the rounds and the final can't change any more."
+msgstr "Pemain terbaik sudah diundi, jadi jumlah babak dan final tidak bisa diubah lagi."
+
+msgid "The best two at each table go to the final."
+msgstr "Dua terbaik di setiap meja maju ke final."
+
+msgid "The best two of each table in the semifinal."
+msgstr "Dua terbaik dari setiap meja di semifinal."
+
+msgid "The fairest: the whole day counts."
+msgstr "Paling adil: hasil sepanjang hari ikut dihitung."
+
+msgid "The final decides the first four places."
+msgstr "Final menentukan peringkat satu sampai empat."
+
+msgid "The most exciting: any of them can win."
+msgstr "Paling seru: siapa pun bisa menang."
+
+msgid "The same players, with other winds."
+msgstr "Pemain yang sama, dengan angin yang berbeda."
+
+msgid "The semifinal needs eight players. Choose only a final in the settings."
+msgstr "Semifinal butuh delapan pemain. Pilih final saja di pengaturan."
+
+msgid "Two tables of four, and the best two of each go to the final. For 12 players or more."
+msgstr "Dua meja berisi empat pemain, dan dua terbaik di setiap meja maju ke final. Cocok untuk 12 pemain atau lebih."
+
+msgid "Whoever is above the thick line goes to the final."
+msgstr "Yang berada di atas garis tebal maju ke final."
+
+msgid "Whoever is above the thick line goes to the semifinal."
+msgstr "Yang berada di atas garis tebal maju ke semifinal."

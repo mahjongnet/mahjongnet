@@ -887,7 +887,7 @@ def round_page(request: Request, n: int, t: Tournament = Depends(a_tournament), 
     if same := unchanged(request, t):
         return same
     everyone: list[Entry] = sorted((seat.entry for seat in r.seats), key=lambda e: e.number)
-    return render(request, "round.html", user, t=t, r=r, post=sharing.round_text(r), pace=pace.of(r), role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r))
+    return render(request, "round.html", user, t=t, r=r, post=sharing.round_text(r), pace=pace.of(r), role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r), by_lot=tournaments.by_lot(t))
 
 
 @router.post("/tournament/{tid}/round/{n}/draw", dependencies=FORM)
@@ -907,5 +907,5 @@ def swap_seats(request: Request, n: int, one: int = Form(0), other: int = Form(0
 @router.post("/tournament/{tid}/round/{n}/start", dependencies=FORM)
 def start_round(request: Request, n: int, t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
     tournaments.start(db, t, n)
-    flash(request, tr("Round {n} has started. Everyone can see the tables now.", n=n))
+    flash(request, tr("{what} has started. Everyone can see the tables now.", what=tournaments.round_name(n, t.stage_at(n))))
     return go(f"{t.path}/round/{n}")
