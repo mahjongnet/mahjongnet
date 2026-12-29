@@ -27,7 +27,7 @@ from ..lang import MONTHS, day, later, tr
 from ..links import linked
 from ..models import CasualGame, Device, Tournament, User, utcnow
 from ..watching import Now
-from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, orama_tiles, riichi, riichi_examples, tiles, zung_jung
+from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, riichi, riichi_examples, tiles, zung_jung
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
@@ -302,7 +302,7 @@ templates.env.globals.update(
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, may_add_to=clubs.may_add_to, belongs=clubs.belongs, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,
-    ABOUT={"zung-jung": examples, "orama-108": orama_examples}, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, START_POINTS=riichi.START_POINTS, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, about=pace.about, recent=lambda at: utcnow() - at < timedelta(hours=12), pace_of=pace.of, timetable_of=timetable.of, hour=timetable.shown, pattern_groups=pattern_groups, stamp=stamp)
+    ABOUT={"zung-jung": examples, "orama-108": orama_examples}, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, START_POINTS=riichi.START_POINTS, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=tiles.FLOWERS, tile_name=tile_name, about=pace.about, recent=lambda at: utcnow() - at < timedelta(hours=12), pace_of=pace.of, timetable_of=timetable.of, hour=timetable.shown, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def look(request: Request, user: User | None) -> dict:

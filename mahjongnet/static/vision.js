@@ -3,6 +3,7 @@
    another says what each of them is. tools/vision has how they were trained. This runs as a worker, and in Node.js for tests. */
 const Vision = (() => {
   const TILES = [..."mps"].flatMap(suit => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => n + suit)).concat([1, 2, 3, 4, 5, 6, 7].map(n => n + "z"));
+  const FLOWERS = ["1r", "2r", "3r", "4r", "1b", "2b", "3b", "4b"], NAMES = [...TILES, ...FLOWERS];                // red are the seasons, and black the plants
   const SIDE = 640, WIDE = 48, HIGH = 64;                            // the longest side of what's searched, and one tile
   const BEST = 38;                                                   // how wide tiles are when they're found most easily
 
@@ -119,6 +120,7 @@ const Vision = (() => {
 
   const middle = numbers => [...numbers].sort((a, b) => a - b)[numbers.length >> 1];
 
+  const isFlower = t => FLOWERS.includes(t.tile);
   const clearly = t => t.tile && t.sure > .5;
   const worth = tiles => tiles.reduce((sum, t) => sum + (clearly(t) ? t.sure * t.found : 0), 0);
 
@@ -155,7 +157,7 @@ const Vision = (() => {
 
   function name(model, photo, place) {
     const scores = run(model.name, cut(photo, place)).data, most = Math.max(...scores), best = scores.indexOf(most);
-    return {...place, tile: TILES[best] || null, sure: 1 / scores.reduce((sum, v) => sum + Math.exp(v - most), 0)};
+    return {...place, tile: NAMES[best] || null, sure: 1 / scores.reduce((sum, v) => sum + Math.exp(v - most), 0)};
   }
 
   /* Tiles that touch, side by side or one row under another. */
@@ -176,10 +178,10 @@ const Vision = (() => {
   /* The tiles of the hand, without the wall and what's been discarded: the largest block, and those near it until there are enough. */
   function together(tiles) {
     const others = blocks(tiles).filter(block => block.some(clearly)).sort((a, b) => worth(a) - worth(b)), hand = others.pop() || [];
-    const jokers = hand.filter(t => !t.tile).length;                 // flowers beside its tiles, which may be the jokers
+    const jokers = hand.filter(t => !t.tile || isFlower(t)).length;  // flowers beside its tiles, which may be the jokers
     const enough = () => {                                           // 14, and one more for each kong
       const count = {};
-      for (const {tile} of hand) if (tile) count[tile] = (count[tile] || 0) + 1;
+      for (const {tile} of hand) if (tile && !FLOWERS.includes(tile)) count[tile] = (count[tile] || 0) + 1;
       return Object.values(count).reduce((sum, n) => sum + Math.min(n, 3), jokers) >= 14;
     };
     while (others.length && !enough()) {
@@ -187,6 +189,7 @@ const Vision = (() => {
       if (least > 2.5) break;
       hand.push(...others.splice(far.indexOf(least), 1)[0]);
     }
+    for (const block of others) if (block.every(t => clearly(t) && isFlower(t)) && block.some(a => hand.some(b => apart(a, b) < 2.5))) hand.push(...block);                      // laid out beside it
     return hand;
   }
 
@@ -198,7 +201,7 @@ const Vision = (() => {
   }
   const back = (t, {height}) => ({...t, x: t.y, y: height - t.x, tilt: t.tilt - Math.PI / 2, turn: (t.turn || 0) + 1});
 
-  /* Every tile of the hand in the photo: where it is, what it is (null: a flower or something else), how sure that is, up to 1,
+  /* Every tile of the hand in the photo: where it is, what it is (null: something else), how sure that is, up to 1,
      and how many quarters the photo had to be turned to read it. */
   function read(model, photo) {
     let best = glance(model, photo), sides = [photo], turns = 0;
@@ -237,7 +240,7 @@ const Vision = (() => {
      hand lies in rows that touch, nobody can see which sets were open, so only kongs are. */
   function arrange(tiles) {
     const level = tiles.map(t => { let {x, y, tilt} = t; for (let k = t.turn || 0; k > 0; k--) [x, y, tilt] = [-y, x, tilt + Math.PI / 2]; return {...t, x, y, tilt}; });
-    const known = level.filter(t => t.tile), wide = middle(known.map(t => t.w));
+    const known = level.filter(t => t.tile && !isFlower(t)), wide = middle(known.map(t => t.w));
     const groups = rows(known).flatMap(row => {
       const found = [[row[0]]];
       for (let i = 1; i < row.length; i++) (row[i].x - row[i - 1].x > 1.45 * wide ? found.push([row[i]]) : found.at(-1).push(row[i]));
@@ -252,7 +255,8 @@ const Vision = (() => {
       else hand.push(...group.map(t => t.tile));
       if (loose && group.length === 1) win = group[0].tile;
     }
-    return {hand, melds, win: win || hand.at(-1), unsure: [...new Set(known.filter(t => t.sure < .6).map(t => t.tile))], unread: tiles.length - known.length};
+    return {hand, melds, flowers: level.filter(isFlower).map(t => t.tile), win: win || hand.at(-1), unsure: [...new Set(level.filter(t => t.tile && t.sure < .6).map(t => t.tile))],
+            unread: tiles.filter(t => !t.tile).length};
   }
   return {load, run, resize, read, together, arrange};
 })();

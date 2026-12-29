@@ -12,7 +12,7 @@ from itertools import combinations, permutations
 from ..errors import ScoreError
 from ..lang import tr
 from .mcr import IMPLIED, PATTERNS
-from .tiles import DRAGON, ENDS, HONOR, NUMBER, TILES, Set, _melds, _sets, check_alone, read  # noqa: F401  (read is for mcr.py)
+from .tiles import DRAGON, ENDS, HONOR, NUMBER, TILES, Set, _melds, _sets, check_alone, read, read_flowers  # noqa: F401  (the last two are for mcr.py)
 
 GREEN = {NUMBER[t] for t in ("2s", "3s", "4s", "6s", "8s", "6z")}
 REVERSIBLE = {NUMBER[t] for t in ("1p", "2p", "3p", "4p", "5p", "8p", "9p", "2s", "4s", "5s", "6s", "8s", "9s", "5z")}

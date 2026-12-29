@@ -285,6 +285,9 @@ button[data-bell] { white-space: normal; }
 .palette button { justify-content: center; }
 .palette .tile { width: 100%; max-width: 44px; height: auto; aspect-ratio: 30 / 42; }
 .palette button:disabled { opacity: .3 !important; }
+.blossoms [aria-pressed="true"] { outline: 3px solid var(--link); outline-offset: -1px; }
+#add-tiles:has(+ .blossoms) { margin-bottom: 0; }
+.blossoms { margin-top: .45rem; }
 .flowers button { opacity: .45; }
 .flowers [aria-pressed="true"] { opacity: 1; outline: 3px solid var(--link); outline-offset: 1px; }
 .flowers { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; justify-items: center; }

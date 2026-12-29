@@ -71,6 +71,17 @@ def test_arranging():
     assert [(m["kind"], m["tile"]) for m in found["melds"]] == [("triplet", "5z"), ("kong", "9p"), ("sequence", "6s")]
 
 
+def test_flowers():
+    """They aren't part of the hand, whether they lie in its row or beside it. Somebody else's, further away, are left out."""
+    def row(text, x, y):
+        return [{"tile": None if t == "-" else t, "x": x + 40 * i, "y": y, "w": 40, "h": 55, "tilt": 0, "sure": .55 if t == "2b" else .9, "found": .9} for i, t in enumerate(text.split())]
+    hand = row("1m 2m 3m 4m 5m 6m 7p 8p 9p 5s 5s 5s 1z 1z", 0, 200)
+    code = "const all = V.together(JSON.parse(given)); console.log(JSON.stringify(V.arrange(all)));"
+    for flowers in (row("4r 2b", 560, 200), row("4r 2b", 0, 310), row("4r 2b", 640, 200)):
+        found = node(code, json.dumps(hand + flowers + row("1r 1b", 0, 700)).encode())
+        assert sorted(found["flowers"]) == ["2b", "4r"] and len(found["hand"]) == 14 and found["melds"] == [] and found["unread"] == 0 and found["unsure"] == ["2b"]
+
+
 def test_rows_that_touch_are_one_hand():
     """Sets laid out below each other: nobody can see which were open. Only a kong is a set for sure."""
     tiles = [{"tile": t, "x": 40 * i, "y": 56 * j, "w": 40, "h": 55, "tilt": 0, "sure": .9}

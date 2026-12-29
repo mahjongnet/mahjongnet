@@ -18,9 +18,8 @@ from collections.abc import Iterator, Mapping
 from ..errors import ScoreError
 from ..lang import tr
 from . import orama, tiles
-from .tiles import DRAGON, ENDS, HONOR, NUMBER
+from .tiles import DRAGON, ENDS, FLOWERS, HONOR, NUMBER
 
-FLOWERS = [f"{n}{color}" for color in "rb" for n in range(1, 5)]
 TRIPLETS = {31: "white-dragon", 32: "green-dragon", 33: "red-dragon"}
 GATES = [3, 1, 1, 1, 1, 1, 1, 1, 3]
 
@@ -34,13 +33,11 @@ def read(data: Mapping) -> dict:
     wrong = ScoreError(tr("That can't be done."))
     if not isinstance(data, Mapping):
         raise wrong
-    jokers, flowers = data.get("jokers", 0), data.get("flowers", [])
-    if type(jokers) is not int or not 0 <= jokers <= 4 or not isinstance(flowers, list) or len(flowers) > 8:
-        raise wrong
-    if not all(isinstance(f, str) and f in FLOWERS for f in flowers) or len(set(flowers)) != len(flowers):
+    jokers, flowers = data.get("jokers", 0), tiles.read_flowers(data)
+    if type(jokers) is not int or not 0 <= jokers <= 4:
         raise wrong
     hand, melds = tiles.read_hand(data, jokers)
-    kept = {"hand": hand, "melds": melds, "jokers": jokers, "flowers": sorted(flowers, key=FLOWERS.index)}
+    kept = {"hand": hand, "melds": melds, "jokers": jokers, "flowers": flowers}
     joker = data.get("joker")
     if joker is None:
         return kept

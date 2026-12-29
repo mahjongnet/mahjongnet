@@ -10,7 +10,7 @@ def usable():
         except Exception: continue
         try:
             miss = f.getmask("\uffff").getbbox(), bytes(f.getmask("\uffff"))
-            ok = [c for c in "一二三四五伍六七八九萬万東南西北中發発春夏秋冬梅蘭菊竹" if f.getmask(c).getbbox() and bytes(f.getmask(c)) != miss[1]]
+            ok = [c for c in "一二三四五伍六七八九萬万東南西北中發発春夏秋冬梅蘭兰菊竹" if f.getmask(c).getbbox() and bytes(f.getmask(c)) != miss[1]]
         except Exception: continue
         if len(ok) >= (12 if p.startswith("fonts") else 20): out.append((p, set(ok)))
     return out
@@ -136,10 +136,10 @@ def face(i, r):
                     c = e if (n == 7 and k == 0) or (n == 9 and (q == 1 if vert else k == 0)) else (b if (q == 1 and n == 7) or (n == 9 and k == 1 and not vert) else g)
                     V(x, y, c, h)
         if n == 8:
-            P = lambda x, y: (x * W * Z, y * H * Z); w *= .9
+            P = lambda x, y: (x * W * Z, y * H * Z); w *= .9         # a W above an M
             for s, c in ((1, g), (-1, b)):
                 y0, y1 = .5 - s * .07, .5 - s * .38
-                for x0, x1, p, q in ((a - .02,) * 2 + (y0, y1), (z + .02,) * 2 + (y0, y1), (a + .07, .49, y1, .5 - s * .2) if r.random() < 2 else 0, (z - .07, .51, y1, .5 - s * .2)): stick(d, *P(x0, p), *P(x1, q), w, c, st, bg)
+                for x0, x1, p, q in ((a - .02,) * 2 + (y0, y1), (z + .02,) * 2 + (y0, y1), (a + .05, .49, y0, .5 - s * .27), (z - .05, .51, y0, .5 - s * .27)): stick(d, *P(x0, p), *P(x1, q), w, c, st, bg)
     elif i in (27, 28, 29, 30, 32, 33):
         ch = {27: "東", 28: "南", 29: "西", 30: "北", 32: r.choice("發發発"), 33: "中"}[i]; hw, hh = r.uniform(.24, .4), r.uniform(.2, .36); cy = .5 + r.uniform(-.03, .06)
         text(im, ch, ((.5 - hw) * W * Z, (cy - hh) * H * Z, (.5 + hw) * W * Z, (cy + hh) * H * Z), st["green"] if i == 32 else st["red"] if i == 33 else st["main"], st, r, r.randint(0, 6))

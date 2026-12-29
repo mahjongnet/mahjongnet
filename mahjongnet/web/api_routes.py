@@ -23,7 +23,7 @@ from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
 from ..models import ApiKey, CasualGame, CasualHand, Club, GameTable, Hand, Round, Tournament, User
-from ..scoring import orama_tiles, riichi, tiles
+from ..scoring import riichi, tiles
 from .casual_routes import a_game
 from .deps import address
 from .play_routes import a_table, revision_in, sent
@@ -160,7 +160,7 @@ def ruleset(ruleset: str):
     page = rules.for_page(rules.Options())
     names = {key: tr(p.name) for key, p in rules.PATTERNS.items()}
     return {"ruleset": ruleset, "name": tournaments.RULESETS[ruleset], "options": {key: list(offered[key]) for key in OPTIONS if offered[key]}, "lengths": list(casual.LENGTHS) if ruleset == "riichi" else ["free"],
-            "names": names, "rules": page, "tiles": tiles.TILES, "flowers": orama_tiles.FLOWERS if ruleset == "orama-108" else []}
+            "names": names, "rules": page, "tiles": tiles.TILES, "flowers": tiles.FLOWERS if ruleset in ("orama-108", "mcr") else []}
 
 
 @router.get("/now", summary="What's being played now")

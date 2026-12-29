@@ -96,7 +96,7 @@
     <div id="picker" data-mode="tiles" data-page="hand" data-tiles="{{ static_url("tiles.svg") }}" data-vision="{{ static_url("vision.js") }}" data-model="{{ static_url("vision.bin") }}">
       <label class="button quiet photo">{{ tr("Read the tiles from a photo") }}<input type="file" id="photo" accept="image/*"></label>
       <p class="hint">{{ tr("Lay the tiles face up, in one row or several, and photograph them from above. Keep open sets and the winning tile a little apart. The photo stays on this phone.") }}
-        {% if mcr %}{{ tr("Flowers are left out.") }}{% elif orama %}{{ tr("Flowers are left out: add them yourself if they are the jokers.") }}{% endif %}</p>
+        {% if mcr or orama %}{{ tr("Flowers are read too.") }}{% endif %}</p>
       <p id="photo-says" role="status" hidden></p>
       <canvas id="photo-shown" hidden></canvas>
       <p class="hint">{% if not orama %}{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}
@@ -114,6 +114,8 @@
         {% for i in TILES %}<button type="button" data-tile="{{ i }}">{{ tile(i) }}</button>{% endfor %}
         {% if orama %}<button type="button" data-tile="0j">{{ tile("0j") }}</button>{% endif %}
       </div>
+      {% if mcr or orama %}<div class="palette blossoms" role="group" aria-label="{{ tr("Flowers") }}">{% for i in FLOWERS %}<button type="button" data-flower="{{ i }}" aria-pressed="false">{{ tile(i) }}</button>{% endfor %}</div>
+      <p class="hint">{{ tr("Red flowers are the seasons 春夏秋冬, and black ones the plants 梅蘭菊竹.") }}{% if orama %} {{ tr("Not those that are jokers in this hand.") }}{% endif %}</p>{% endif %}
       <div id="winning" hidden><p><strong>{{ tr("Which tile won?") }}</strong></p><div class="tiles"></div></div>
       <ul id="found" hidden></ul>
     </div>

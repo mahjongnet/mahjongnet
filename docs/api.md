@@ -103,9 +103,9 @@ Nobody won: `{"winner": null}`. Otherwise there's `winner`, and `discarder`, whi
 | Ruleset | More fields |
 |---|---|
 | `zung-jung` | `responsible`: a seat, `"discarder"` or `"nobody"` |
-| `mcr` | `fouls`: how many each seat made, such as `[0, 1, 0, 0]` |
+| `mcr` | `fouls`: how many each seat made, such as `[0, 1, 0, 0]`. Tiles can have `flowers`: `1r`–`4r` are the red ones (spring, summer, autumn, winter) and `1b`–`4b` the black ones (plum, orchid, chrysanthemum, bamboo). They don't have to be in `lucky` then |
 | `riichi` | `riichi`: the seats that declared it. `fu`: always together with `patterns`. `tenpai`: the seats, if nobody won. `chombo`: a seat, with `"winner": null`. `more`: `true` if somebody else also won on this tile; their hand comes next. `liable`: a seat |
-| `orama-108` | `kongs`: `[concealed, open]` for each seat. `fouls`: penalties for each seat. `dead`: `true` or `false` for each seat. Tiles have `jokers`, `joker` and `flowers` instead of `win` |
+| `orama-108` | `kongs`: `[concealed, open]` for each seat. `fouls`: penalties for each seat. `dead`: `true` or `false` for each seat. Tiles have `jokers`, `joker` and `flowers` (as in `mcr`) instead of `win` |
 
 A correction is a whole new result, with the hand's `revision`. If somebody else was faster, the answer is `409`.
 

@@ -72,7 +72,8 @@ def intro(ruleset: str) -> list[str]:
     if ruleset == "riichi":
         return [tr("The numbers are han. A hand needs at least one yaku to win, and dora aren't one."),
                 tr("Where there are two numbers, the second is for a hand with open sets. A yakuman counts alone.")]
-    return [tr("The points of all the patterns in the winner's hand are added up. Whoever wins gets {self} times that with ZI-MO and {discard} times with HU. After a HU, those who didn't discard the tile get it once.",
-               self=orama.SELF_DRAW, discard=orama.DISCARD),
-            tr("Where there are two numbers, the second is for a hand without jokers."),
-            tr("Every KANG gives its owner {closed} points if it's concealed and {open} if it's open, also if they don't win.", closed=orama.CLOSED_KONG, open=orama.OPEN_KONG)]
+    return [tr("The points of all the patterns in the winner's hand are added up, and then turned into a score."),
+            tr("After a win with ZI-MO (self-drawn), the score is the points times {n}.", n=orama.SELF_DRAW),
+            tr("After a win with HU (on a discard), the score is the points times {n}, and those who didn't discard the tile get the winner's points as their score.", n=orama.DISCARD),
+            tr("Every KANG gives its owner {closed} points if it's concealed and {open} if it's open, also if they don't win.", closed=orama.CLOSED_KONG, open=orama.OPEN_KONG),
+            tr("Where there are two numbers, the second is for a hand without jokers.")]

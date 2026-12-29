@@ -40,11 +40,11 @@ const Orama = {
   },
   possible(rules, points) { return Number.isInteger(points) && points >= 1 && points <= rules.most; },
   /* The form's pages, in order. `use`: whether there are enough jokers to be a pair or a triplet, `sets`: whether a special set can still be in the hand. */
-  pages({winner, mode, use, sets}) {
+  pages({winner, mode, use, sets}) {                                // the tile picker has the flowers too
     if (winner === undefined) return ["winner"];
     if (winner === "none") return ["winner", "check"];
     if (mode === "points") return ["winner", "how", "hand", "check"];
-    return ["winner", "how", "jokers", ...(mode === "patterns" && use ? ["use"] : []), "flowers", "hand", ...(mode === "patterns" && sets ? ["sets"] : []), "check"];
+    return ["winner", "how", "jokers", ...(mode === "patterns" && use ? ["use"] : []), ...(mode === "tiles" ? [] : ["flowers"]), "hand", ...(mode === "patterns" && sets ? ["sets"] : []), "check"];
   },
   settle(rules, {winner, discarder, kongs, fouls}, points) {
     const [selfDraw, discard, others] = rules.times, [closed, open, foul] = rules.extra;

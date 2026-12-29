@@ -18,6 +18,7 @@ TILES = [f"{n}{suit}" for suit in "mps" for n in range(1, 10)] + [f"{n}z" for n 
 NUMBER = {tile: i for i, tile in enumerate(TILES)}
 KINDS = ("sequence", "triplet", "kong")
 LUCKY = tuple(p.key for p in PATTERNS.values() if p.number.startswith("9."))
+FLOWERS = [f"{n}{color}" for color in "rb" for n in range(1, 5)]      # red are the seasons, and black the plants
 HONOR, DRAGON = 27, 31                                               # where they start
 ENDS = [i for i in range(34) if i >= HONOR or i % 9 in (0, 8)]
 
@@ -70,6 +71,14 @@ def read_hand(data: Mapping, jokers: int = 0) -> tuple[list[str], list[dict]]:
     if max(every.values()) > 4:
         raise ScoreError(tr("There are only four of each tile."))
     return sorted(hand, key=NUMBER.get), kept
+
+
+def read_flowers(data: Mapping) -> list[str]:
+    """A hand's flowers, checked. Only some rulesets have them."""
+    flowers = data.get("flowers", [])
+    if not isinstance(flowers, list) or not all(isinstance(f, str) and f in FLOWERS for f in flowers) or len(set(flowers)) != len(flowers):
+        raise ScoreError(tr("That can't be done."))
+    return sorted(flowers, key=FLOWERS.index)
 
 
 def _melds(melds: Iterable[Mapping]) -> list[Set]:

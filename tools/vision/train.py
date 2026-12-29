@@ -1,7 +1,8 @@
-"""Trains the network that says which tile it is, on faces.npz."""
+"""Trains the network that says which tile it is, on faces.npz. 0 to 33 as in scoring/tiles.py, 34 to 41 the flowers as in orama_tiles.py, 42 anything else."""
 import csv, sys, time, math, numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from PIL import Image
 torch.manual_seed(1); torch.set_num_threads(12)
+ELSE = 42
 def net(c=(16, 32, 48, 64)):
     L, p = [], 3
     for i, k in enumerate(c):
@@ -9,7 +10,7 @@ def net(c=(16, 32, 48, 64)):
         if i: L += [nn.Conv2d(k, k, 3, 1, 1, bias=False), nn.BatchNorm2d(k), nn.ReLU()]
         if i: L += [nn.MaxPool2d(2)]
         p = k
-    return nn.Sequential(*L, nn.Flatten(), nn.Dropout(.3), nn.Linear(p * 4 * 3, 35))     # 64x48 -> 32x24 -> 16x12 -> 8x6 -> 4x3
+    return nn.Sequential(*L, nn.Flatten(), nn.Dropout(.3), nn.Linear(p * 4 * 3, ELSE + 1))     # 64x48 -> 32x24 -> 16x12 -> 8x6 -> 4x3
 def augment(x):                                                      # x: n,3,128,96 in 0..1 -> n,3,64,48
     n = len(x); R = lambda a, b, *s: torch.rand(n, *s) * (b - a) + a
     side = x[torch.randperm(n)]; bg = R(0, 1, 3, 1, 1) * .8
@@ -35,14 +36,14 @@ def augment(x):                                                      # x: n,3,12
     return (y + torch.randn_like(y) * R(0, .05, 1, 1, 1)).clamp(0, 1)
 def norm(x):                                                         # the same light for every picture
     m = x.mean((1, 2, 3), keepdim=True); return (x - m) / (x.std((1, 2, 3), keepdim=True) + .05)
-MAP = {**{i: 8 + i for i in range(1, 10)}, **{i: 8 + i for i in range(10, 19)}, **{i: i - 19 for i in range(19, 28)}, 28: 27, 29: 28, 30: 29, 31: 30, 32: 33, 33: 32, 34: 31}
+MAP = {**{i: 8 + i for i in range(1, 10)}, **{i: 8 + i for i in range(10, 19)}, **{i: i - 19 for i in range(19, 28)}, 28: 27, 29: 28, 30: 29, 31: 30, 32: 33, 33: 32, 34: 31, **{i: i - 1 for i in range(35, 43)}}
 def camerash():
     X, Y, N = [], [], []
     for r in csv.DictReader(open("camerash/x/data.csv")):
-        X.append(np.asarray(Image.open("camerash/x/images/" + r["image-name"]).convert("RGB").resize((48, 64), Image.BOX))); Y.append(MAP.get(int(r["label"]), 34)); N.append(r["image-name"])
+        X.append(np.asarray(Image.open("camerash/x/images/" + r["image-name"]).convert("RGB").resize((48, 64), Image.BOX))); Y.append(MAP.get(int(r["label"]), ELSE)); N.append(r["image-name"])
     return torch.tensor(np.stack(X)).permute(0, 3, 1, 2) / 255., torch.tensor(Y), N
 if __name__ == "__main__":
-    z = np.load("faces.npz"); X = torch.tensor(z["X"]).permute(0, 3, 1, 2).contiguous(); Y = torch.tensor(z["Y"]).long(); vx, vy, _ = camerash()
+    z = np.load("faces.npz"); X = torch.tensor(z["X"]).permute(0, 3, 1, 2).contiguous(); Y = torch.tensor(z["Y"]).long(); Y[Y == 34] = ELSE; vx, vy, _ = camerash()
     m = net(); ema = net(); ema.load_state_dict(m.state_dict()); print(sum(p.numel() for p in m.parameters()))
     E, B = int(sys.argv[1]), 256; steps = E * (len(X) // B); o = torch.optim.AdamW(m.parameters(), 3e-3, weight_decay=.02); sch = torch.optim.lr_scheduler.OneCycleLR(o, 4e-3, steps, pct_start=.15); t0 = time.time()
     for e in range(E):
@@ -53,5 +54,5 @@ if __name__ == "__main__":
                 for a, q in zip(ema.state_dict().values(), m.state_dict().values()): a.copy_(a * .995 + q * .005) if a.is_floating_point() else a.copy_(q)
         ema.eval()
         with torch.no_grad(): g = ema(norm(vx)).argmax(1)
-        k = vy < 34; print(e, round(tot / (len(X) // B), 3), "real tiles", round((g[k] == vy[k]).float().mean().item(), 4), "others", round((g[~k] == 34).float().mean().item(), 3), int(time.time() - t0), flush=True)
+        k = vy < 34; print(e, round(tot / (len(X) // B), 3), "real tiles", round((g[k] == vy[k]).float().mean().item(), 4), "others", round((g[~k] >= 34).float().mean().item(), 3), int(time.time() - t0), flush=True)
     torch.save(ema.state_dict(), "tile.pt")

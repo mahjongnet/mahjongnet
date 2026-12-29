@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 from sqlalchemy import select
 
@@ -8,7 +9,7 @@ from mahjongnet.config import settings
 from mahjongnet.db import SessionLocal
 from mahjongnet.models import Club, Entry, Penalty, Seat, Tournament
 
-RULES = {"name": "Piala Jakarta", "date": "2026-12-28", "place": "Glodok", "rounds_planned": "3", "hands": "8", "minutes": "60",
+RULES = {"name": "Piala Jakarta", "date": date.today().isoformat(), "place": "Glodok", "rounds_planned": "3", "hands": "8", "minutes": "60",
          "seating": "random", "score_entry": "table", "ranking": "square-root", "ties": "raw-total", "penalties": "raw",
          "minimum": "0", "listed_limit": "full"}
 AP = {"accept": "application/activity+json"}
@@ -307,7 +308,7 @@ def test_strange_addresses(browser):
 def test_languages(browser):
     b = browser("budi")
     a_club(b)
-    path = a_tournament(b, 9)
+    path = a_tournament(b, 9, date="2026-12-28")
     b.submit(f"{path}/round/1/draw", seating="random")
     for asked, given in {"in-ID,en;q=0.5": "id", "en-ID,id;q=0.5": "en", "jv-ID,en;q=0.5": "id", "ms-MY": "id", "nl,fr;q=0.5": "en", "": "en"}.items():
         assert f'<html lang="{given}">' in b.get("/", headers={"accept-language": asked}).text

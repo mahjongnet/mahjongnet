@@ -115,6 +115,18 @@ def test_every_pattern_is_explained():
     assert set(mcr_examples.NOTES) == set(mcr.PATTERNS)
 
 
+def test_picked_flowers():
+    """They count without being told how many there are. The colors only matter in ORAMA."""
+    def read(flowers, lucky=()):
+        return mcr.read({"winner": 0, "discarder": 1, "tiles": tiles("234m 789p 33z 34s 5s", ["678m"]) | {"flowers": flowers}, "lucky": list(lucky)})
+    given = read(["2b", "4r", "1r"], ["flower"])
+    assert given["tiles"]["flowers"] == ["1r", "4r", "2b"] and given["lucky"] == ["flower"] * 3
+    assert "flowers" not in read([])["tiles"] and read([], ["flower"])["lucky"] == ["flower"]
+    for wrong in (["1r", "1r"], ["5r"], ["1m"], "1r", [1], None):
+        with pytest.raises(ScoreError):
+            read(wrong)
+
+
 def score(winner, discarder=None, number=0, **data):
     return mcr.score(mcr.read({"winner": winner, "discarder": discarder, **data}), number=number)
 

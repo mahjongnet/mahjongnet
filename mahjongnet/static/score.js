@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + grouped(Math.abs(n));
   const checked = name => form.querySelector(`input[name="${name}"]:checked`)?.value;
   const step = name => form.querySelector(`[data-step="${name}"]`);
-  const none = () => orama ? {hand: [], melds: [], jokers: 0, flowers: []} : {hand: [], melds: []};
+  const none = () => ({hand: [], melds: [], ...(orama && {jokers: 0}), ...((orama || mcr) && {flowers: []})});
   const JOKER = "0j";
   let unsure = [];                                                   // tiles that were hard to read in a photo
   let tiles = none();                                                // in the order they were picked, and `win`
@@ -261,7 +261,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function jokerStep(mode) {
     $("which-joker").hidden = mode !== "tiles";
     $("joker-count").hidden = mode === "tiles";
-    if (mode === "tiles" && tiles.joker) tiles.flowers = tiles.flowers.filter(f => f[1] !== tiles.joker);
     for (const button of form.querySelectorAll("[data-flower]")) button.disabled = mode === "tiles" && button.dataset.flower[1] === tiles.joker;
     $("joker-is").hidden = !tiles.joker || choosing;
     $("jokers-are").hidden = Boolean(tiles.joker) && !choosing;
@@ -476,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- the tile picker
 
   function picture(tile) {
-    return document.querySelector(`#add-tiles [data-tile="${tile}"] svg`).cloneNode(true);
+    return $("picker").querySelector(`[data-tile="${tile}"] svg, [data-flower="${tile}"] svg`).cloneNode(true);
   }
   function tileButton(tile, label, act) {
     const button = document.createElement("button");
@@ -512,6 +511,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showTiles() {
+    if (orama && checked("mode") === "tiles" && tiles.joker) tiles.flowers = tiles.flowers.filter(f => f[1] !== tiles.joker);
     if (orama) {                                                     // its button is for flowers that are jokers, and for jokers of which nobody knows what they were
       const button = form.querySelector(`#add-tiles [data-tile="${JOKER}"]`), use = button.querySelector("use"), flowers = /^[rb]$/.test(tiles.joker);
       use.setAttribute("href", use.getAttribute("href").replace(/#.*/, `#t${flowers ? `1${tiles.joker}` : JOKER}`));
@@ -530,7 +530,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const button = tileButton([tile], "joker", () => { tiles.jokers--; });
         button.setAttribute("aria-label", texts.joker);
         return button;
-      }));
+      }),
+      ...(tiles.flowers || []).map(tile => tileButton([tile], unsure.includes(tile) ? "flower unsure" : "flower", () => setFlower(tile))));
     for (const button of form.querySelectorAll("[data-flower]")) button.setAttribute("aria-pressed", tiles.flowers.includes(button.dataset.flower));
     for (const button of form.querySelectorAll("#add-tiles button")) button.disabled = !fitsIn(button.dataset.tile);
     $("lowest").hidden = checked("add") !== "sequence";
@@ -556,10 +557,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function says(text) { $("photo-says").textContent = text; $("photo-says").hidden = !text; }
   function forgetPhoto() { unsure = []; says(""); $("photo-shown").hidden = true; $("photo").value = ""; }
   /* What was read, as far as it fits into a hand. How many tiles didn't. */
-  function take({hand, melds, win, unsure: marked, unread}) {
-    const {flowers, joker} = tiles, loose = [...hand];
-    tiles = {...none(), ...(orama && {flowers, joker, jokers: joker && !NORMAL.test(joker) ? tiles.jokers : 0})};
-    let left = unread;
+  function take({hand, melds, flowers: seen, win, unsure: marked, unread}) {
+    const {flowers, joker} = tiles, loose = [...hand], jokers = seen.filter(f => f[1] === joker), others = [...new Set(seen.filter(f => f[1] !== joker))];
+    tiles = {...none(), ...(orama && {joker, jokers: joker && !NORMAL.test(joker) ? jokers.length ? 0 : tiles.jokers : 0}), ...(flowers && {flowers: others.length ? others : flowers})};
+    let left = unread + (flowers ? seen.length - jokers.length - others.length : seen.length);
+    for (const _ of jokers) if (tiles.jokers < 4) tiles.jokers++; else left++;
     for (const m of melds) {
       const used = Tiles.used(tiles), adds = inMeld(m);
       if (joker && adds.includes(joker)) { loose.push(...adds); continue; }                              // jokers are never in open sets
@@ -624,10 +626,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (button) addTile(button.dataset.tile);
   });
   for (const button of form.querySelectorAll("[data-flower]")) button.addEventListener("click", () => {
-    const flower = button.dataset.flower;
-    tiles.flowers = tiles.flowers.includes(flower) ? tiles.flowers.filter(f => f !== flower) : [...tiles.flowers, flower];
+    setFlower(button.dataset.flower);
     update();
   });
+  function setFlower(flower) {
+    tiles.flowers = tiles.flowers.includes(flower) ? tiles.flowers.filter(f => f !== flower) : [...tiles.flowers, flower];
+    if (mcr) flowerCount().value = tiles.flowers.length;
+  }
+  /* MCR only counts them, so without the tiles there's a list for that. A hand from before they could be picked says how many, but not which. */
+  const flowerCount = () => form.querySelector('[data-times="flower"]');
+  function flowerStep(mode) {
+    if (mode === "tiles" && tiles.flowers.length) flowerCount().value = tiles.flowers.length;
+    flowerCount().closest("label").hidden = mode === "tiles" && (tiles.flowers.length > 0 || !Number(flowerCount().value));
+  }
 
   function hide(option, hidden) {
     option.hidden = hidden;
@@ -772,7 +783,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (el.type === "number") el.value = kept.answers.find(([key]) => key === name)?.[1] || "";
       else el.checked = had.has(`${name} = ${el.value}`);
     }
-    tiles = kept.tiles;
+    tiles = {...none(), ...kept.tiles};
     seen = new Set(kept.seen);
     reviewed = kept.reviewed;
     page = kept.page;
@@ -792,7 +803,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!jokersKnown) delete all["no-joker"];
     const each = orama ? Object.entries(Rules.pointsOf(rules, all)) : Object.entries(all).map(([key, n]) => [key, rules.patterns[key].points * n]);
     const where = key => orama && key === "self-drawn" ? "how" : !orama ? (rules.patterns[key].lucky ? "check" : "hand")
-      : /joker/.test(key) ? "jokers" : /flower/.test(key) ? "flowers" : mode === "patterns" && $("sets").querySelector(`input[value="${key}"]`) ? "sets" : "hand";
+      : /joker/.test(key) ? "jokers" : /flower/.test(key) && mode === "patterns" ? "flowers" : mode === "patterns" && $("sets").querySelector(`input[value="${key}"]`) ? "sets" : "hand";
     const groups = ["jokers", "flowers", "hand", "sets", "check"].map(name => [name, each.filter(([key]) => where(key) === name)]).filter(([, some]) => some.length);
     const long = some => some.map(([key, n]) => `${names[key]} ${n}`).join(" · "), short = groups.map(([, some]) => long(some)).join().length > 70;                 // about two lines
     const parts = groups.map(([name, some]) => [some.length > 1 && (short || name === "flowers") ? say(texts.sums[name], {n: some.reduce((sum, [, n]) => sum + n, 0)}) : long(some), name]);
@@ -941,6 +952,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (riichi) sortYaku(mode);
     if (riichi && won && how !== undefined) fuStep(mode, winner);
     if (rules.redFives && mode === "tiles" && !Tiles.left(tiles)) timesOf("reds").value = Math.min(timesOf("reds").value, RiichiTiles.fives(tiles));
+    if (mcr) flowerStep(mode);
     showTiles();
     if (orama) {
       if (checked("use") === "joker-triplet" && tiles.jokers !== 3 || tiles.jokers < 2) form.querySelector('input[name="use"][value="other"]').checked = true;
@@ -1125,7 +1137,7 @@ document.addEventListener("DOMContentLoaded", () => {
           step("responsible").open = responsible !== "discarder";
         }
         pick("mode", kept ? "tiles" : patterns ? "patterns" : "points");
-        if (kept) { tiles = structuredClone(kept); if (orama && !kept.jokers) tiles.joker ||= "none"; choose((luck || []).reduce((all, key) => ({...all, [key]: (all[key] || 0) + 1}), {})); }
+        if (kept) { tiles = {...none(), ...structuredClone(kept)}; if (orama && !kept.jokers) tiles.joker ||= "none"; choose((luck || []).reduce((all, key) => ({...all, [key]: (all[key] || 0) + 1}), {})); }
         else if (patterns) {
           choose(patterns);
           if (zungJung) someHonors(patterns);

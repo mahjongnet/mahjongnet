@@ -245,7 +245,10 @@ def read(data: Mapping) -> dict:
         lucky = data.get("lucky", [])
         if patterns is not None or points is not None or not isinstance(lucky, list) or len(lucky) > 12 or not all(key in LUCKY for key in lucky):
             raise wrong
-        return result | {"tiles": mcr_tiles.read(data["tiles"]), "lucky": sorted(lucky, key=LUCKY.index)}
+        tiles = mcr_tiles.read(data["tiles"])
+        if flowers := mcr_tiles.read_flowers(data["tiles"]):         # they say how many there are. Otherwise `lucky` may
+            tiles["flowers"], lucky = flowers, [key for key in lucky if key != "flower"] + ["flower"] * len(flowers)
+        return result | {"tiles": tiles, "lucky": sorted(lucky, key=LUCKY.index)}
     if isinstance(patterns, dict) and points is None:
         if len(patterns) > len(PATTERNS) or not all(isinstance(k, str) and type(n) is int for k, n in patterns.items()):
             raise wrong

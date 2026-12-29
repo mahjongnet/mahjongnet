@@ -408,7 +408,7 @@ def test_correcting_tiles(event):
 @pytest.mark.parametrize("ruleset, script, cases", [
     ("orama-108", "orama.js", {
         "winner": {}, "winner check": {"winner": "none"}, "winner how hand check": {"winner": "0", "mode": "points"},
-        "winner how jokers flowers hand check": {"winner": "0", "mode": "tiles", "use": True},             # tiles show what the jokers were for
+        "winner how jokers hand check": {"winner": "0", "mode": "tiles", "use": True},                   # tiles show what the jokers were for, and flowers are picked with them
         "winner how jokers use flowers hand sets check": {"winner": "0", "mode": "patterns", "use": True, "sets": True},
         "winner how jokers flowers hand sets check": {"winner": "0", "mode": "patterns", "sets": True}}),
     ("zung-jung", "zung_jung.js", {

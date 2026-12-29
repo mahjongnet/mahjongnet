@@ -1249,10 +1249,10 @@ msgid "Red dragon"
 msgstr "Naga merah"
 
 msgid "{n} of characters"
-msgstr "{n} karakter"
+msgstr "{n} aksara"
 
 msgid "{n} of dots"
-msgstr "{n} lingkaran"
+msgstr "{n} koin"
 
 msgid "{n} of bamboo"
 msgstr "{n} bambu"
@@ -2134,9 +2134,6 @@ msgstr "Menang dari Buangan Terakhir"
 msgid "Last Tile Draw"
 msgstr "Menang dari Ubin Dinding Terakhir"
 
-msgid "Flowers are left out."
-msgstr "Bunga tidak ikut dibaca."
-
 msgid "Lesser Honors and Knitted Tiles"
 msgstr "Kehormatan Kecil dan Ubin Rajut"
 
@@ -2704,9 +2701,6 @@ msgstr "Bunga hitam"
 msgid "The winner had no jokers"
 msgstr "Pemenang tidak punya joker"
 
-msgid "Flowers are left out: add them yourself if they are the jokers."
-msgstr "Bunga tidak ikut dibaca. Jika bunga menjadi joker, tambahkan sendiri."
-
 msgid "Tap a tile in the hand to take it out. Jokers have a yellow frame."
 msgstr "Ketuk ubin di tangan untuk mengeluarkannya. Joker berbingkai kuning."
 
@@ -3149,7 +3143,7 @@ msgid "Dragons, the winner's own wind or the round's wind"
 msgstr "Naga, angin pemenang sendiri, atau angin putaran"
 
 msgid "Each tile that comes after an indicator counts 1 han: here the indicator is 3 of dots, so every 4 of dots is a dora. After 9 comes 1. Winds go East, South, West, North, and dragons white, green, red. They aren't a yaku."
-msgstr "Setiap ubin yang berada tepat setelah indikator bernilai 1 han: di sini indikatornya 3 lingkaran, jadi setiap 4 lingkaran adalah dora. Setelah 9 kembali ke 1. Urutan angin: Timur, Selatan, Barat, Utara, dan naga: putih, hijau, merah. Dora bukan yaku."
+msgstr "Setiap ubin yang berada tepat setelah indikator bernilai 1 han: di sini indikatornya 3 koin, jadi setiap 4 koin adalah dora. Setelah 9 kembali ke 1. Urutan angin: Timur, Selatan, Barat, Utara, dan naga: putih, hijau, merah. Dora bukan yaku."
 
 msgid "East wins with the first 14 tiles"
 msgstr "Timur menang dengan 14 ubin pertama"
@@ -3332,10 +3326,10 @@ msgid "Sort the yaku by"
 msgstr "Urutkan yaku menurut"
 
 msgid "Such as 2-3-4 in characters, dots and bamboo."
-msgstr "Misalnya 2-3-4 di karakter, lingkaran, dan bambu."
+msgstr "Misalnya 2-3-4 di aksara, koin, dan bambu."
 
 msgid "Such as triplets of 3 in characters, dots and bamboo. Kongs count too."
-msgstr "Misalnya trio 3 di karakter, lingkaran, dan bambu. Kong juga dihitung."
+msgstr "Misalnya trio 3 di aksara, koin, dan bambu. Kong juga dihitung."
 
 msgid "The middle of a sequence"
 msgstr "Bagian tengah urutan"
@@ -4089,13 +4083,13 @@ msgid "Bamboo"
 msgstr "Bambu"
 
 msgid "Characters"
-msgstr "Karakter"
+msgstr "Aksara"
 
 msgid "Doesn't count beside it"
 msgstr "Tidak dihitung bersamanya"
 
 msgid "Dots"
-msgstr "Lingkaran"
+msgstr "Koin"
 
 msgid "Dragons: white, green, red"
 msgstr "Naga atau surat: putih, hijau, merah"
@@ -4113,7 +4107,7 @@ msgid "Each red flower."
 msgstr "Setiap bunga merah."
 
 msgid "Every KANG gives its owner {closed} points if it's concealed and {open} if it's open, also if they don't win."
-msgstr "Setiap KANG memberi pemiliknya {closed} poin jika tertutup dan {open} poin jika terbuka, juga jika ia tidak menang."
+msgstr "Setiap KANG memberi pemiliknya {closed} poin jika tertutup dan {open} poin jika terbuka, walaupun tidak menang."
 
 msgid "Every tile is a 1, a 9, a wind or a dragon."
 msgstr "Setiap ubin adalah 1, 9, angin, atau naga."
@@ -4194,7 +4188,7 @@ msgid "Only the second tile of the pair was missing, and the hand waited for not
 msgstr "Hanya kurang ubin kedua untuk pasangan, dan tangan tidak menunggu ubin lain."
 
 msgid "Only tiles that look the same upside down: 1, 2, 3, 4, 5, 8 and 9 of dots, 2, 4, 5, 6, 8 and 9 of bamboo, and white dragons."
-msgstr "Hanya ubin yang tampak sama jika dibalik: 1, 2, 3, 4, 5, 8, dan 9 lingkaran, 2, 4, 5, 6, 8, dan 9 bambu, serta naga putih."
+msgstr "Hanya ubin yang tampak sama jika dibalik: 1, 2, 3, 4, 5, 8, dan 9 koin, 2, 4, 5, 6, 8, dan 9 bambu, serta naga putih."
 
 msgid "Open or concealed."
 msgstr "Terbuka atau tertutup."
@@ -4225,9 +4219,6 @@ msgstr "Poin semua pola di tangan pemenang dijumlahkan. Tangan harus bernilai mi
 
 msgid "The points of all the patterns in the winner's hand are added up. A hand without any is worth 1 point."
 msgstr "Poin semua pola di tangan pemenang dijumlahkan. Tangan tanpa pola bernilai 1 poin."
-
-msgid "The points of all the patterns in the winner's hand are added up. Whoever wins gets {self} times that with ZI-MO and {discard} times with HU. After a HU, those who didn't discard the tile get it once."
-msgstr "Poin semua pola di tangan pemenang dijumlahkan. Pemenang mendapat {self} kali jumlah itu dengan ZI-MO dan {discard} kali dengan HU. Setelah HU, pemain yang tidak membuang ubin itu mendapat satu kali."
 
 msgid "The same sequence four times in one suit."
 msgstr "Urutan yang sama empat kali dalam satu jenis."
@@ -4314,7 +4305,7 @@ msgid "Where there are two numbers, the second is for a hand with open sets. A y
 msgstr "Jika ada dua angka, yang kedua untuk tangan dengan set terbuka. Yakuman dihitung sendirian."
 
 msgid "Where there are two numbers, the second is for a hand without jokers."
-msgstr "Jika ada dua angka, yang kedua untuk tangan tanpa joker."
+msgstr "Jika ada keterangan poin dua angka, yang kedua untuk kombinasi tangan tanpa joker."
 
 msgid "Winds: East, South, West, North"
 msgstr "Angin: Timur, Selatan, Barat, Utara"
@@ -6482,3 +6473,21 @@ msgstr "{name} menyerahkan sebuah meja kepada Anda. Sekarang Anda yang mencatat 
 
 msgid "The table was handed over: {old} → {new}"
 msgstr "Meja diserahkan: {old} → {new}"
+
+msgid "The points of all the patterns in the winner's hand are added up, and then turned into a score."
+msgstr "Poin semua pola di tangan pemenang dijumlahkan, lalu dikonversi menjadi skor."
+
+msgid "After a win with ZI-MO (self-drawn), the score is the points times {n}."
+msgstr "Jika menang dengan ZI-MO (menang sendiri), skornya adalah poin dikali {n}."
+
+msgid "After a win with HU (on a discard), the score is the points times {n}, and those who didn't discard the tile get the winner's points as their score."
+msgstr "Jika menang dengan HU (menang dari buangan), skornya adalah poin dikali {n}, kemudian untuk pemain yang tidak membuang ubin mendapat skor sesuai poin pemenang."
+
+msgid "Flowers are read too."
+msgstr "Bunga juga dibaca."
+
+msgid "Flowers"
+msgstr "Bunga"
+
+msgid "Red flowers are the seasons 春夏秋冬, and black ones the plants 梅蘭菊竹."
+msgstr "Bunga merah adalah musim 春夏秋冬, dan bunga hitam adalah tanaman 梅蘭菊竹."
