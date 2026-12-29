@@ -11,7 +11,7 @@ from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
-from . import rankings
+from . import rankings, zones
 from .accounts import clean_line
 from .errors import ServiceError
 from .lang import later, tr
@@ -34,12 +34,12 @@ def find(club: Club, number: int) -> Season | None:
 
 
 def is_over(season: Season) -> bool:
-    return season.ends < date.today().isoformat()
+    return season.ends < zones.today().isoformat()
 
 
 def current(club: Club) -> Season | None:
     """The one that's being played. If there are several, the one that ends first."""
-    today = date.today().isoformat()
+    today = zones.today().isoformat()
     return min((s for s in club.seasons if s.starts <= today <= s.ends), key=lambda s: s.ends, default=None)
 
 
@@ -54,7 +54,7 @@ def values_of(club: Club, season: Season | None) -> dict[str, str]:
         months = (after.year - old.year) * 12 + after.month - old.month
         until = date.fromisoformat(moved(start.replace(day=1), months) + "-01") if start.day == old.day == 1 else start + (after - old)                   # whole months stay whole ones
         return {"name": "", "starts": start.isoformat(), "ends": (until - timedelta(days=1)).isoformat(), "counts": last.counts, "least": str(last.least or "")}
-    start = date.today().replace(day=1)
+    start = zones.today().replace(day=1)
     return {"name": "", "starts": start.isoformat(), "ends": (date.fromisoformat(moved(start, 3) + "-01") - timedelta(days=1)).isoformat(), "counts": "total", "least": ""}
 
 

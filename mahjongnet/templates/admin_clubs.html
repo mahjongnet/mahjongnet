@@ -4,7 +4,7 @@
 {% for c in found %}
 <section class="card">
   <h2><a href="{{ c.path }}">{{ c.title }}</a></h2>
-  <p class="meta">!{{ c.name }} · {{ tr("Started {day}", day=c.created_at.date().isoformat()|day) }} · {{ many("{n} person", "{n} people", c.roles|length) }} · {{ many("{n} tournament", "{n} tournaments", c.tournaments|length) }}</p>
+  <p class="meta">!{{ c.name }} · {{ tr("Started {day}", day=c.created_at|on) }} · {{ many("{n} person", "{n} people", c.roles|length) }} · {{ many("{n} tournament", "{n} tournaments", c.tournaments|length) }}</p>
   {% for role in OFFICIALS %}
   {% set who = c.roles|selectattr("role", "equalto", role)|list %}
   {% if who %}<p>{{ tr(ROLES[role]) }}: {% for r in who %}<a href="/admin/people/{{ r.user.username }}">{{ r.user.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}

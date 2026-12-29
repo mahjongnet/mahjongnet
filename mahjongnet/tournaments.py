@@ -14,7 +14,7 @@ from random import random
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import changelog, push, seating
+from . import changelog, push, seating, zones
 from . import accounts
 from .accounts import clean_line, clean_text
 from .errors import ServiceError
@@ -93,7 +93,7 @@ def values_of(t: Tournament) -> dict[str, str]:
 
 def new_values(club: Club) -> dict[str, str]:
     known = {key: value for key, value in (club.preset or {}).items() if key in DEFAULTS and (key not in CHOICES or value in CHOICES[key])}
-    return _offered({"name": "", "date": date.today().isoformat(), "time": "", "place": "", "about": "", **DEFAULTS, **known})
+    return _offered({"name": "", "date": zones.today().isoformat(), "time": "", "place": "", "about": "", **DEFAULTS, **known})
 
 
 def copied_values(t: Tournament) -> dict[str, str]:

@@ -27,7 +27,7 @@ const Notify = {
     const {pushManager} = await Notify.registration();
     await (await pushManager.getSubscription())?.unsubscribe();       // it may be for a key that the server had before
     const made = await pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Notify.bytes(Notify.el.dataset.key)});
-    await Notify.send("/settings/notifications/on", {address: made.endpoint, key: Notify.text(made.getKey("p256dh")), auth: Notify.text(made.getKey("auth")), offset: -new Date().getTimezoneOffset()});
+    await Notify.send("/settings/notifications/on", {address: made.endpoint, key: Notify.text(made.getKey("p256dh")), auth: Notify.text(made.getKey("auth")), offset: -Site.offset()});
     Notify.el.dataset.known = "1";
     Notify.show("on");
   },

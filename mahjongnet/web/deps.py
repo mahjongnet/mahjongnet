@@ -12,7 +12,7 @@ import time
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 
 import segno
 from fastapi import Depends, HTTPException, Request, Response
@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, casual, clubs, comments, grand, invites, lang, messages, pace, push, ratelimit, records, theme, timetable, tournaments
+from .. import __version__, casual, clubs, comments, grand, invites, lang, messages, pace, push, ratelimit, records, theme, timetable, tournaments, zones
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import MONTHS, day, later, tr
@@ -40,7 +40,7 @@ class LoginRequired(Exception):
 
 
 class Language:
-    """What's shown is in the language the person chose, or else the one their browser asks for."""
+    """What's shown is in the language the person chose, or else the one their browser asks for. And by their clock: see zones.py."""
 
     def __init__(self, app):
         self.app = app
@@ -51,7 +51,7 @@ class Language:
         chosen = scope.get("session", {}).get("language")
         if chosen not in lang.catalogs():
             chosen = lang.preferred(next((v.decode("latin-1") for k, v in scope["headers"] if k == b"accept-language"), ""))
-        with lang.using(chosen):
+        with lang.using(chosen), zones.using(unquote(Request(scope).cookies.get(zones.COOKIE, ""))):
             await self.app(scope, receive, send)
 
 
@@ -65,6 +65,7 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User | None
         user.seen_at = utcnow()
         db.commit()
     user.powers = _powers(request, user)
+    zones.choose(user.zone)
     if user.powers and request.method != "GET" and not hasattr(request.state, "logged"):
         request.state.logged = True
         log.info("With admin powers, @%s: %s %s", user.username, request.method, request.url.path)
@@ -293,7 +294,7 @@ COLORS = [("#0b6b4f", later("Green")), ("#1c5fb8", later("Blue")), ("#6b46c1", l
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters.update(day=day, weekday=weekday, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"), countdown=lambda n: f"{n // 60}:{n % 60:02}")
+templates.env.filters.update(day=day, weekday=weekday, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, on=lambda at: day(zones.local(at).date().isoformat()), clock=zones.clock, countdown=lambda n: f"{n // 60}:{n % 60:02}")
 templates.env.globals.update(
     tr=tr, many=lang.many, MONTHS=MONTHS, WEEKDAYS=WEEKDAYS, breaks=records.breaks, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, REACTIONS=comments.REACTIONS, round_name=tournaments.round_name, cut_of=tournaments.cut, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},

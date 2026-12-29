@@ -2,10 +2,27 @@
 /* Pages that update by themselves, times in the reader's own time zone, and opening a table without a connection. */
 const Site = {
   times() {
-    const {lang} = document.documentElement;
+    const {lang} = document.documentElement, timeZone = Site.zone();
     for (const el of document.querySelectorAll("time[datetime]"))
-      el.textContent = "day" in el.dataset ? new Date(el.dateTime).toLocaleDateString(lang === "en" ? "en-GB" : lang, {dateStyle: "long"})
-        : new Date(el.dateTime).toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"});
+      el.textContent = "day" in el.dataset ? new Date(el.dateTime).toLocaleDateString(lang === "en" ? "en-GB" : lang, {dateStyle: "long", timeZone})
+        : new Date(el.dateTime).toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone});
+  },
+  device: () => Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+  /* The time zone that they picked in their settings, or else that of the device. */
+  zone() {
+    const {zone} = document.documentElement.dataset;
+    try { new Date().toLocaleString("en", {timeZone: zone}); return zone; } catch { return undefined; }              // an old browser may not know it
+  },
+  /* Minutes that UTC is ahead of it at a moment, like getTimezoneOffset. */
+  offset(at = new Date(), zone = Site.zone()) {
+    return zone ? Math.round((Math.floor(at / 1000) * 1000 - new Date(`${at.toLocaleString("sv", {timeZone: zone}).replace(" ", "T")}Z`)) / 60000) : at.getTimezoneOffset();
+  },
+  /* For the server, which writes most days and times itself: see zones.py. */
+  tellZone() {
+    const said = `zone=${encodeURIComponent(Site.device())}`;
+    if (Site.device() && !document.cookie.split("; ").includes(said))
+      document.cookie = `${said}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+    for (const el of document.querySelectorAll("[data-device]")) { el.hidden = !Site.device(); el.querySelector("b").textContent = Site.device().replaceAll("_", " "); }
   },
   busy(el) {
     const at = document.activeElement;
@@ -518,19 +535,20 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("[data-again]")?.addEventListener("click", () => location.pathname === "/offline" ? location.assign("/") : location.reload());
   if (!kept && navigator.serviceWorker) keepOffline().catch(() => {});
   const offer = document.querySelector("[data-zones]");
-  if (offer) offer.hidden = !offer.dataset.zones.split(" ").includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  if (offer) offer.hidden = !offer.dataset.zones.split(" ").includes(Site.device());
   for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => "share" in button.dataset ? share(button) : copy(button));
   for (const button of document.querySelectorAll("[data-share]")) button.hidden = false;
   document.querySelectorAll('form:has(input[name="ruleset"])').forEach(ruleset);
   document.querySelectorAll("[data-suggest]").forEach(suggest);
   looks();
   menu();
+  Site.tellZone();
   Site.times();
   Site.arrived();
   Calls.look();
   Party.look();
   document.addEventListener("refreshed", post);
-  for (const el of document.querySelectorAll("[data-offset]")) el.value = new Date(`${el.dataset.offset}T12:00`).getTimezoneOffset();
+  for (const el of document.querySelectorAll("[data-offset]")) el.value = Site.offset(new Date(`${el.dataset.offset}T12:00`));
   for (const what of ["pointermove", "pointerdown"]) document.addEventListener(what, point);
   for (const button of document.querySelectorAll("[data-print]")) { button.hidden = false; button.addEventListener("click", () => print()); }
   if (document.querySelector("[data-stamp]")) {

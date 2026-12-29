@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ tr("Hall of fame") }} · {{ club.title if club else settings.name }}{% endblock %}
 {% macro holders(record) %}{% for who in record.who %}{% if who.user %}<a href="{{ who.user.path if who.user.local else who.user.ap_id }}">{{ who.name }}</a>{% else %}{{ who.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
-{% macro when(record) %}<a href="{{ record.path }}"><time data-day datetime="{{ record.at.isoformat() }}Z">{{ record.at.date().isoformat()|day }}</time></a>{% endmacro %}
+{% macro when(record) %}<a href="{{ record.path }}"><time data-day datetime="{{ record.at.isoformat() }}Z">{{ record.at|on }}</time></a>{% endmacro %}
 {% set here = (club.path if club else "") ~ "/hall-of-fame" %}
 {% block content %}
 <p class="back"><a href="{{ club.path if club else "/leaderboard" }}">{{ club.title if club else tr("Leaderboard") }}</a></p>

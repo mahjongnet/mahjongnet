@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from . import lang
+from . import lang, zones
 from .ap import net
 from .config import settings
 from .db import SessionLocal
@@ -211,7 +211,10 @@ def remind(db: Session) -> None:
                                                               Entry.user_id.in_(offsets), ~Tournament.rounds.any())).all()
     away = db.scalars(select(SignUp).where(SignUp.date.in_(days), ~SignUp.finished, SignUp.state == "player", SignUp.reminded_at.is_(None), SignUp.round_number.is_(None), SignUp.user_id.in_(offsets))).all()
     due = [(s, s, s.name) for s in away] + [(a, a.night, a.night.title) for a in nights] + [(e, e.tournament, e.tournament.name) for e in entries]
-    due = [(who, of, title) for who, of, title in due if _is_soon(of.date, of.time, utcnow() + timedelta(minutes=offsets[who.user_id]))]
+    now = utcnow()
+    for number, zone in db.execute(select(User.id, User.zone).where(User.id.in_({who.user_id for who, *_ in due}), User.zone.in_(zones.known()))):
+        offsets[number] = zones.ahead(zone, now)                     # what they picked goes before the clock of their phone
+    due = [(who, of, title) for who, of, title in due if _is_soon(of.date, of.time, now + timedelta(minutes=offsets[who.user_id]))]
     for who, of, title in due:
         who.reminded_at = utcnow()
     db.commit()                                                      # before anything is sent, so that nobody is told twice

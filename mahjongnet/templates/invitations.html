@@ -51,7 +51,7 @@
   <h2>{{ tr(INVITED[i.kind]) if club else tr("Just an account") if friends else tr("Can start clubs") }}</h2>
   <button type="button" class="copy" data-copy="{{ address }}" data-done="{{ tr("Copied") }}"><span class="address">{{ address }}</span>
     <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
-  <p class="quiet">{{ tr("Used {n} of {all} times. Works until {day}.", n=i.used, all=i.uses, day=i.expires_at.date().isoformat()|day) }}</p>
+  <p class="quiet">{{ tr("Used {n} of {all} times. Works until {day}.", n=i.used, all=i.uses, day=i.expires_at|on) }}</p>
   {% if club and i.created_by_id != user.id %}<p class="quiet">{{ tr("Made by {name}.", name=i.created_by.label) }}</p>{% endif %}
   <details class="more"><summary>{{ tr("Show the code") }}</summary><div class="code">{{ qr|safe }}</div></details>
   <form method="post" action="{{ here }}/{{ i.id }}/withdraw">{{ token(csrf) }}<button class="small danger">{{ tr("Withdraw it") }}</button></form>

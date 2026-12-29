@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
-from .. import casual, timetable, tournaments, urls
+from .. import casual, timetable, tournaments, urls, zones
 from ..config import settings
 from ..lang import many, tr
 from ..models import CasualGame, GameNight, Round, Tournament
@@ -27,7 +27,7 @@ def of_game(game: CasualGame) -> dict | None:
     hands = len(game.hands)
     if not game.ended_at or not hands:
         return None
-    about = [tr("Casual play") if game.club else "", f"{day(game.ended_at.date().isoformat())} · {tournaments.RULESETS[game.ruleset]} · {many('{n} hand', '{n} hands', hands)}"]
+    about = [tr("Casual play") if game.club else "", f"{day(zones.local(game.ended_at).date().isoformat())} · {tournaments.RULESETS[game.ruleset]} · {many('{n} hand', '{n} hands', hands)}"]
     return _picture(game.club.title if game.club else tr("Casual play"), about, tr("Final scores"),
                     [(s.rank, s.player.label, standing(s.points, game)) for s in casual.totals(game) if s.hands], game.club)
 

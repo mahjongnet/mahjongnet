@@ -31,7 +31,7 @@
   <h2>{{ many("{n} person wants to join", "{n} people want to join", waiting|length) }}</h2>
   {% for a in waiting %}
   <form method="post" action="{{ club.path }}/applications">{{ token(csrf) }}<input type="hidden" name="username" value="{{ a.user.username }}">
-    <p><a class="with-logo" href="{{ a.user.path }}">{{ avatar(a.user) }}<strong>{{ a.user.label }}</strong></a> <span class="meta">@{{ a.user.username }} · {{ a.at.date().isoformat()|day }}</span></p>
+    <p><a class="with-logo" href="{{ a.user.path }}">{{ avatar(a.user) }}<strong>{{ a.user.label }}</strong></a> <span class="meta">@{{ a.user.username }} · {{ a.at|on }}</span></p>
     {% if a.text %}<p class="lines">{{ a.text }}</p>{% endif %}
     <p class="actions"><button class="small" name="yes" value="1">{{ tr("Let them in") }}</button><button class="small danger" name="yes" value="">{{ tr("Decline") }}</button></p></form>
   {% endfor %}
@@ -53,7 +53,7 @@
 <ul class="list">
   {% for g in open_games %}
   <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
-    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at.date().isoformat()|day }} · {{ tr("Table run by {name}", name=g.owner.label) if g.handed else tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
+    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at|on }} · {{ tr("Table run by {name}", name=g.owner.label) if g.handed else tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
   {% endfor %}
 </ul></details>
 {% endif %}

@@ -48,6 +48,7 @@ class User(Base):
     suspended: Mapped[bool] = mapped_column(default=False)           # by an admin: they can't log in
     seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
+    zone: Mapped[str] = mapped_column(default="")                    # the time zone that they picked, such as Asia/Makassar; empty: as their device is set
     unwanted: Mapped[list | None] = mapped_column(JSON(none_as_null=True))                                  # kinds of notifications: see push.KINDS
     followable: Mapped[bool] = mapped_column(default=True)           # others can follow them, and see their name in results on other servers
     created_at: Mapped[datetime] = mapped_column(default=utcnow)

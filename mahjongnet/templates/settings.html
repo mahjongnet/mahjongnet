@@ -28,6 +28,17 @@
   <button>{{ tr("Save the picture") }}</button>
 </form>
 {% if user.avatar %}<form method="post" action="/settings/avatar/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove the picture") }}</button></form>{% endif %}
+<form class="card" method="post" action="/settings/timezone" id="timezone">{{ token(csrf) }}
+  <h2>{{ tr("Time zone") }}</h2>
+  <label>{{ tr("Show times as they are in") }} <select name="zone">
+    <option value="">{{ tr("Automatic: as on this device") }}</option>
+    {% for title, names in zones %}<optgroup label="{{ title }}">
+    {% for value, name in names %}<option value="{{ value }}"{% if value == user.zone %} selected{% endif %}>{{ name }}</option>
+    {% endfor %}</optgroup>{% endfor %}</select>
+    <span class="hint" data-device hidden>{{ tr("This device is set to:") }} <b></b></span></label>
+  <p class="hint">{{ tr("Only you can see this. When an event starts is always shown by the clock of the place where it's held.") }}</p>
+  <button>{{ tr("Save") }}</button>
+</form>
 <form class="card" method="post" action="/settings/following">{{ token(csrf) }}
   <h2>{{ tr("Followers") }}</h2>
   <label class="choice"><input type="checkbox" name="followable" value="1"{% if user.followable %} checked{% endif %}> <span>{{ tr("Others can follow me") }}

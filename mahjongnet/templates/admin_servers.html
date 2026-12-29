@@ -30,7 +30,7 @@
 {% if blocked %}
 <h2>{{ tr("Blocked servers") }}</h2>
 <ul class="list">{% for b in blocked %}
-  <li><div><strong>{{ b.domain }}</strong> <span class="meta">{{ b.created_at.date().isoformat()|day }}{% if b.why %} · {{ b.why }}{% endif %}</span></div>
+  <li><div><strong>{{ b.domain }}</strong> <span class="meta">{{ b.created_at|on }}{% if b.why %} · {{ b.why }}{% endif %}</span></div>
     <form method="post" action="/admin/servers">{{ token(csrf) }}<input type="hidden" name="domain" value="{{ b.domain }}"><button class="small quiet" name="on" value="">{{ tr("Unblock") }}</button></form></li>{% endfor %}
 </ul>
 {% endif %}

@@ -19,7 +19,7 @@
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ ruleset_name(t.ruleset) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
-    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
+    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span></p>
   {% if not t.ended_at %}
   {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }}{% endif %}</p>{% else %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
@@ -114,7 +114,7 @@
       {{ hand_details(t.ruleset, hand.result, then) }}
       <p class="meta"><time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
       {% for c in hand.corrections|reverse %}
-      <p class="meta">{{ tr("Corrected by {name}", name=c.by) if c.by else tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at[11:16] }}</time>.
+      <p class="meta">{{ tr("Corrected by {name}", name=c.by) if c.by else tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at|clock }}</time>.
         {{ tr("Before: {what}", what=hand_text(c.result, then, t.ruleset)|trim) }}{% if c.value %} · {{ c.value|worth }}{% endif %}</p>
       {% endfor %}
       {% if not why_not %}

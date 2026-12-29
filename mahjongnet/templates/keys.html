@@ -29,7 +29,7 @@
 {% if keys and not made %}
 <h2>{{ tr("Your keys") }}</h2>
 <ul class="list">{% for k in keys %}
-  <li><div><strong>{{ k.name }}</strong> <span class="meta">{{ tr("Can enter scores") if k.may_write else tr("Only read") }} · {{ tr("Made on {day}", day=k.created_at.date().isoformat()|day) }} · {{ tr("Last used on {day}", day=k.used_at.date().isoformat()|day) if k.used_at else tr("Never used") }}</span></div>
+  <li><div><strong>{{ k.name }}</strong> <span class="meta">{{ tr("Can enter scores") if k.may_write else tr("Only read") }} · {{ tr("Made on {day}", day=k.created_at|on) }} · {{ tr("Last used on {day}", day=k.used_at|on) if k.used_at else tr("Never used") }}</span></div>
     <form method="post" action="/settings/keys/{{ k.id }}/delete">{{ token(csrf) }}<button class="small danger">{{ tr("Delete") }}</button></form></li>{% endfor %}
 </ul>
 <p class="hint">{{ tr("An app stops working at once when you delete its key. Changing your password deletes them all.") }}</p>

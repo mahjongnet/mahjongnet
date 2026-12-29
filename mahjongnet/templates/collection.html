@@ -20,7 +20,7 @@
   <li{% if not one %} class="missing"{% endif %}><strong>{{ row.name }}</strong>{% if one %} <span class="mark live">×{{ one.count }}</span>{% endif %}
     {% if row.local %}<span class="meta">{{ row.local }}</span>{% endif %}
     {% if row.tiles %}{{ example_tiles(row.tiles) }}{% endif %}
-    <span class="meta">{% if one %}{% if one.at > new %}<b class="new">{{ tr("New!") }}</b> {% endif %}<a href="{{ one.path }}">{{ tr("First won") }} <time data-day datetime="{{ one.at.isoformat() }}Z">{{ one.at.date().isoformat()|day }}</time></a>{% else %}{{ tr("Not yet") }}{% endif %}</span></li>
+    <span class="meta">{% if one %}{% if one.at > new %}<b class="new">{{ tr("New!") }}</b> {% endif %}<a href="{{ one.path }}">{{ tr("First won") }} <time data-day datetime="{{ one.at.isoformat() }}Z">{{ one.at|on }}</time></a>{% else %}{{ tr("Not yet") }}{% endif %}</span></li>
   {% endfor %}
 </ul>
 {% endfor %}

@@ -20,7 +20,7 @@
 <p class="duel"><strong{% if a.ahead > b.ahead %} class="better"{% endif %}>{{ a.ahead }}</strong><span>{% if a.ahead == b.ahead %}{{ tr("It's a tie!") }}{% else %}{{ tr("{name} leads", name=person.label if a.ahead > b.ahead else p.name) }}{% endif %}
   <small class="meta">{{ many("{n} game", "{n} games", p.games) }} · {{ many("{n} hand", "{n} hands", p.hands) }}</small></span><strong{% if b.ahead > a.ahead %} class="better"{% endif %}>{{ b.ahead }}</strong></p>
 {% if p.last|length > 1 %}
-<p class="streak">{% for path, at, by in p.last %}<a href="{{ path }}" class="{{ "up" if by > 0 else "down" if by < 0 else "" }}" title="{{ at.date().isoformat()|day }}"><span aria-hidden="true">{{ "▲" if by > 0 else "▼" if by < 0 else "=" }}</span><span class="hidden">{{ by|signed }}</span></a>{% endfor %}</p>
+<p class="streak">{% for path, at, by in p.last %}<a href="{{ path }}" class="{{ "up" if by > 0 else "down" if by < 0 else "" }}" title="{{ at|on }}"><span aria-hidden="true">{{ "▲" if by > 0 else "▼" if by < 0 else "=" }}</span><span class="hidden">{{ by|signed }}</span></a>{% endfor %}</p>
 <p class="hint">{{ tr("The latest games, the newest on the right. ▲: {name} had more points.", name=person.label) }}</p>
 {% endif %}
 <table class="versus">

@@ -1,6 +1,6 @@
 {% from "macros.html" import avatar, envelope, share_page, token, way %}
 <!DOCTYPE html>
-<html lang="{{ language() }}"{% if look.mode %} data-mode="{{ look.mode }}"{% endif %}>
+<html lang="{{ language() }}"{% if look.mode %} data-mode="{{ look.mode }}"{% endif %}{% if user and user.zone %} data-zone="{{ user.zone }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

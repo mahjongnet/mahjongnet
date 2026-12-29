@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, achievements, apikeys, casual, changelog, clubs, comments, elsewhere, following, invites, logos, nights, pace, partners, play, rankings, ratelimit, seasons, statistics, theme, timetable, tournaments, urls, watching
+from .. import accounts, achievements, apikeys, casual, changelog, clubs, comments, elsewhere, following, invites, logos, nights, pace, partners, play, rankings, ratelimit, seasons, statistics, theme, timetable, tournaments, urls, watching, zones
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -278,9 +278,20 @@ def look(request: Request, mode: str | None = Form(None), color: str | None = Fo
 # ---- settings -------------------------------------------------------------------------------------
 
 
+def _settings(request: Request, user: User, **ctx):
+    return render(request, "settings.html", user, zones=zones.offered(), **ctx)
+
+
 @router.get("/settings")
 def settings_page(request: Request, user: User = Depends(require_user)):
-    return render(request, "settings.html", user)
+    return _settings(request, user)
+
+
+@router.post("/settings/timezone", dependencies=FORM)
+def change_zone(request: Request, zone: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    accounts.set_zone(db, user, zone)
+    flash(request, tr("Saved."))
+    return go("/settings")
 
 
 @router.post("/settings/profile", dependencies=FORM)
@@ -289,8 +300,8 @@ def change_profile(request: Request, display_name: str = Form(""), about: str = 
     try:
         accounts.change_profile(db, user, display_name, about, link)
     except ServiceError as e:
-        return render(request, "settings.html", user, status=e.status, error=e.message,
-                      written={"display_name": display_name[:80], "about": about[:500], "link": link[:300]})
+        return _settings(request, user, status=e.status, error=e.message,
+                         written={"display_name": display_name[:80], "about": about[:500], "link": link[:300]})
     flash(request, tr("Saved."))
     return go(user.path)
 

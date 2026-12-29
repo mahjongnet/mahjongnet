@@ -8,7 +8,7 @@ from itsdangerous import BadData, URLSafeTimedSerializer
 from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
-from . import urls
+from . import urls, zones
 from .config import settings
 from .errors import ServiceError
 from .lang import tr
@@ -122,6 +122,14 @@ def clean_link(text: str) -> str:
 def change_profile(db: Session, user: User, display_name: str, about: str, link: str) -> None:
     link = clean_link(link)
     user.display_name, user.about, user.link = clean_line(display_name, 80), clean_text(about, 500), link
+    db.commit()
+
+
+def set_zone(db: Session, user: User, zone: str) -> None:
+    """`zone`: "" for that of their device."""
+    if zone and zone not in zones.known():
+        raise ServiceError(tr("Pick one from the list."))
+    user.zone = zone
     db.commit()
 
 

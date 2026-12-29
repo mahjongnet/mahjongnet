@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import false, select, true
 from sqlalchemy.orm import Session
 
-from . import clubs, push, tournaments
+from . import clubs, push, tournaments, zones
 from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
@@ -52,7 +52,7 @@ def month(text: str) -> date:
     found = re.fullmatch(r"(\d{4})-(\d\d)", text)
     if found and 1900 <= int(found[1]) <= 2200 and 1 <= int(found[2]) <= 12:
         return date(int(found[1]), int(found[2]), 1)
-    return date.today().replace(day=1)
+    return zones.today().replace(day=1)
 
 
 def weeks(first: date) -> list[list[int]]:
@@ -83,8 +83,8 @@ def of_month(db: Session, first: date, of: Sequence[Club] | None, user: User | N
 
 def upcoming(db: Session, user: User, of: Sequence[Club], but: Sequence[int], most: int = 2) -> list[Item]:
     """What's next for somebody: in their clubs, and the tournaments that they signed up for. Or any tournament here, if they have no club. `but`: those that are shown already."""
-    ids, today = [club.id for club in of], date.today().isoformat()
-    lately = Tournament.rounds.any(Round.started_at.is_not(None)) & (Tournament.date >= (date.today() - timedelta(days=2)).isoformat())                    # it goes on tomorrow
+    ids, today = [club.id for club in of], zones.today().isoformat()
+    lately = Tournament.rounds.any(Round.started_at.is_not(None)) & (Tournament.date >= (zones.today() - timedelta(days=2)).isoformat())                    # it goes on tomorrow
     theirs = Tournament.club_id.in_(ids) | _entered(user) if of else true()
     return _in_order(db.scalars(select(Tournament).where(theirs, Tournament.finished_at.is_(None), (Tournament.date >= today) | lately, Tournament.id.not_in(but))
                                 .order_by(Tournament.date, Tournament.time, Tournament.id).limit(most)),
@@ -112,7 +112,7 @@ def values_of(night: GameNight | None, again: bool = False) -> dict[str, str]:
     if night is None:
         return dict.fromkeys(("title", "date", "time", "until", "place", "about", "every", "ends"), "") | {"title": tr("Game night")}
     on = date.fromisoformat(night.date)
-    while again and (on <= date.fromisoformat(night.date) or on < date.today()):
+    while again and (on <= date.fromisoformat(night.date) or on < zones.today()):
         on += timedelta(days=7)
     return {"title": night.title, "date": on.isoformat(), "time": night.time, "until": night.until, "place": night.place, "about": night.about, "every": "", "ends": ""}
 

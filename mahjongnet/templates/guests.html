@@ -33,7 +33,7 @@
 {% if joined %}
 <h2>{{ tr("Given to accounts") }}</h2>
 <ul class="list">{% for one in joined %}
-  <li><a href="{{ one.user.path }}"><strong>{{ one.name }} → {{ one.user.label }}</strong> <span class="meta">@{{ one.user.username }} · {{ many("{n} game", "{n} games", one["keys"]|length) }} · {{ one.at.date().isoformat()|day }}</span></a>
+  <li><a href="{{ one.user.path }}"><strong>{{ one.name }} → {{ one.user.label }}</strong> <span class="meta">@{{ one.user.username }} · {{ many("{n} game", "{n} games", one["keys"]|length) }} · {{ one.at|on }}</span></a>
     <form method="post" action="{{ path }}/separate">{{ token(csrf) }}{% for key in one["keys"] %}<input type="hidden" name="key" value="{{ key }}">{% endfor %}<button class="small quiet">{{ tr("Undo") }}</button></form></li>{% endfor %}
 </ul>
 {% endif %}

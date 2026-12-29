@@ -32,7 +32,7 @@
 {% if s.best %}
 <h2>{{ tr("Best hand") }}</h2>
 <p class="card best"><strong>{{ s.best.value|worth }}</strong>{% if s.best.patterns %}<span>{% for key in s.best.patterns %}{{ tr(patterns[key].name) }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
-  <a href="{{ s.best.path }}"><time data-day datetime="{{ s.best.at.isoformat() }}Z">{{ s.best.at.date().isoformat()|day }}</time></a></p>
+  <a href="{{ s.best.path }}"><time data-day datetime="{{ s.best.at.isoformat() }}Z">{{ s.best.at|on }}</time></a></p>
 {% endif %}
 {% if s.patterns %}
 <h2>{{ tr("Favorite patterns") }}</h2>

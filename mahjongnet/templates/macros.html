@@ -21,8 +21,8 @@
 {% macro avatar(person, big=false) %}{% if person.avatar %}<img class="avatar{% if big %} big{% endif %}" src="{{ person.avatar_path }}" alt="" width="{{ 72 if big else 40 }}" height="{{ 72 if big else 40 }}">
 {%- else %}<span class="avatar{% if big %} big{% endif %}" aria-hidden="true">{{ person.label[0]|upper }}</span>{% endif %}{% endmacro %}
 
-{# A day and a time, which static/site.js puts in the reader's time zone. #}
-{% macro moment(at) %}<time data-day datetime="{{ at.isoformat() }}Z">{{ at.date().isoformat()|day }}</time>, <time datetime="{{ at.isoformat() }}Z">{{ at|clock }}</time>{% endmacro %}
+{# A day and a time in the reader's time zone: see zones.py. #}
+{% macro moment(at) %}<time data-day datetime="{{ at.isoformat() }}Z">{{ at|on }}</time>, <time datetime="{{ at.isoformat() }}Z">{{ at|clock }}</time>{% endmacro %}
 
 {% macro club_list(clubs, page="", handle=true) %}
 <ul class="list">
@@ -204,7 +204,7 @@
 <ul class="list">
   {% for g in games %}
   <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
-    <span class="meta"><time data-day datetime="{{ g.created_at.isoformat() }}Z">{{ g.created_at.date().isoformat()|day }}</time> · {{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a>
+    <span class="meta"><time data-day datetime="{{ g.created_at.isoformat() }}Z">{{ g.created_at|on }}</time> · {{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a>
     {% if g.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}</li>
   {% endfor %}
 </ul>
@@ -448,7 +448,7 @@
 <ul class="list">{% for n in notes %}
   <li><div><strong>{{ n.who }}</strong> {{ tr(what[n.what], name=n.about) }}
     {% for key, pair in n.data.items() if n.what == "settings" %}<span class="meta">{{ key }}: {{ pair[0] }} → {{ pair[1] }}</span>{% endfor %}
-    <span class="meta"><time data-day datetime="{{ n.at.isoformat() }}Z">{{ n.at.date().isoformat()|day }}</time>, <time datetime="{{ n.at.isoformat() }}Z">{{ n.at|clock }}</time></span></div></li>{% endfor %}
+    <span class="meta"><time data-day datetime="{{ n.at.isoformat() }}Z">{{ n.at|on }}</time>, <time datetime="{{ n.at.isoformat() }}Z">{{ n.at|clock }}</time></span></div></li>{% endfor %}
 </ul>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% endmacro %}
@@ -487,7 +487,7 @@
 {% macro logged(r) %}
   <li><a href="{{ r.of.path }}"><strong>{% if not r.casual %}{{ r.of.name }}{% else %}{% for _, name, n in r.best %}{{ name }} {{ n|standing(r.of) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
     {% if not r.casual and r.best %}<span class="meta">{% for place, name, _ in r.best %}{{ place }}. {{ name }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
-    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at.date().isoformat()|day }}</time> · {{ ruleset_name(r.of.ruleset) }} ·
+    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at|on }}</time> · {{ ruleset_name(r.of.ruleset) }} ·
       {% if r.casual %}{{ many("{n} hand", "{n} hands", r.of.hands|length) }}{% else %}{{ r.of.club.title }}{% endif %}</span></a>
     <span class="mark">{{ tr("Casual play") if r.casual else tr("Tournament") }}</span></li>
 {% endmacro %}
@@ -497,7 +497,7 @@
 {% set d = r.data %}
   <li><a href="{{ r.url }}" rel="nofollow ugc noopener"><strong>{% if d.kind == "tournament" %}{{ d.name }}{% else %}{% for p in d.places[:4] %}{{ p.name or tr("Somebody") }} {{ (d.start + p.points)|grouped if d.start else p.points|signed }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</strong>
     {% if d.kind == "tournament" %}<span class="meta">{% for p in d.places[:3] %}{{ p.rank }}. {{ p.name or tr("Somebody") }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
-    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at.date().isoformat()|day }}</time> · {{ ruleset_name(d.ruleset) if d.ruleset in RULESETS else d.ruleset }}{% if d.kind == "game" and d.hands %} · {{ many("{n} hand", "{n} hands", d.hands) }}{% endif %}</span>
+    <span class="meta"><time data-day datetime="{{ r.at.isoformat() }}Z">{{ r.at|on }}</time> · {{ ruleset_name(d.ruleset) if d.ruleset in RULESETS else d.ruleset }}{% if d.kind == "game" and d.hands %} · {{ many("{n} hand", "{n} hands", d.hands) }}{% endif %}</span>
     <span class="meta">{% if by %}{{ r.by|map(attribute="title")|join(", ") }} · {% endif %}{{ r.by[0].domain }}</span></a>
     {% if d.own and d.own.rank and r.by|length == 1 %}<span class="result"><span class="meta">{{ tr("Place {n} of {all}", n=d.own.rank, all=d.own.of) }}</span></span>
     {%- else %}<span class="mark">{{ tr("Casual play") if d.kind == "game" else tr("Tournament") }}</span>{% endif %}</li>

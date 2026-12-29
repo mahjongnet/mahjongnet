@@ -14,7 +14,7 @@ from datetime import date, datetime
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from . import accounts, casual, changelog, clubs, tournaments
+from . import accounts, casual, changelog, clubs, tournaments, zones
 from .errors import ServiceError
 from .lang import tr
 from .models import CasualGame, CasualPlayer, Club, Edit, Entry, Tournament, User
@@ -36,7 +36,7 @@ class Place:
 
     @property
     def day(self) -> date:
-        return self.of.created_at.date() if self.casual else date.fromisoformat(self.of.date)
+        return zones.local(self.of.created_at).date() if self.casual else date.fromisoformat(self.of.date)
 
     @property
     def others(self) -> list[str]:

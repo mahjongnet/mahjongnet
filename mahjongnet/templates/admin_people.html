@@ -9,7 +9,7 @@
 <ul class="list">
   {% for p in found %}
   <li><a href="/admin/people/{{ p.username }}"><strong>{{ p.label }}</strong> <span class="meta">@{{ p.username }}</span>
-    <span class="meta">{{ tr("Joined {day}", day=p.created_at.date().isoformat()|day) }}{% if p.seen_at %} · {{ tr("Last here {day}", day=p.seen_at.date().isoformat()|day) }}{% endif %}</span>
+    <span class="meta">{{ tr("Joined {day}", day=p.created_at|on) }}{% if p.seen_at %} · {{ tr("Last here {day}", day=p.seen_at|on) }}{% endif %}</span>
     {% if roles[p.id] %}<span class="meta">{% for r in roles[p.id] %}{{ r.club.title }} ({{ tr(ROLES[r.role]) }}){% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</a>
     {{ account_marks(p) }}</li>
   {% endfor %}

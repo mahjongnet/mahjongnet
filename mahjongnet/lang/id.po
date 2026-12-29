@@ -6491,3 +6491,48 @@ msgstr "Bunga"
 
 msgid "Red flowers are the seasons 春夏秋冬, and black ones the plants 梅蘭菊竹."
 msgstr "Bunga merah adalah musim 春夏秋冬, dan bunga hitam adalah tanaman 梅蘭菊竹."
+
+msgid "Time zone"
+msgstr "Zona waktu"
+
+msgid "Show times as they are in"
+msgstr "Tampilkan waktu menurut"
+
+msgid "Automatic: as on this device"
+msgstr "Otomatis: seperti di perangkat ini"
+
+msgid "This device is set to:"
+msgstr "Perangkat ini disetel ke:"
+
+msgid "Only you can see this. When an event starts is always shown by the clock of the place where it's held."
+msgstr "Hanya Anda yang bisa melihat ini. Waktu mulai acara selalu ditampilkan menurut jam di tempat acara itu diadakan."
+
+msgid "Pick one from the list."
+msgstr "Pilih salah satu dari daftar."
+
+msgid "Asia"
+msgstr "Asia"
+
+msgid "Africa"
+msgstr "Afrika"
+
+msgid "America"
+msgstr "Amerika"
+
+msgid "Antarctica"
+msgstr "Antarktika"
+
+msgid "Atlantic Ocean"
+msgstr "Samudra Atlantik"
+
+msgid "Australia"
+msgstr "Australia"
+
+msgid "Europe"
+msgstr "Eropa"
+
+msgid "Indian Ocean"
+msgstr "Samudra Hindia"
+
+msgid "Pacific Ocean"
+msgstr "Samudra Pasifik"
