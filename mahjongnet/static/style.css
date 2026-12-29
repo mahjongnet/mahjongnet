@@ -152,6 +152,7 @@ html { overflow-anchor: none; }                                       /* site.js
 .board { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
 .board th, .board td { padding: .5rem .6rem; text-align: right; vertical-align: top; }
 .board td, .board .round, .scores strong, button.small { white-space: nowrap; }
+button[data-bell] { white-space: normal; }
 .board thead th { font-size: .8rem; color: var(--faint); vertical-align: bottom; overflow-wrap: normal; }
 .board th:nth-child(2) { text-align: left; width: 60%; }
 .board tbody tr { border-top: 1px solid var(--rule); }
@@ -362,7 +363,7 @@ html { overflow-anchor: none; }                                       /* site.js
 
 /* The big screen: everything in one view, sized after the screen. */
 .screen { height: 100vh; overflow: hidden; font-size: clamp(.8rem, min(1.5vw, 2.6vh), 3rem); }
-.screen > :not(main) { display: none !important; }
+.screen > :not(main, .party) { display: none !important; }
 .screen main { max-width: none; height: 100%; padding: 1.2em 2em; }
 .screen main > .flash:not(#cut-off) { display: none; }
 .stage { display: flex; flex-direction: column; height: 100%; }
@@ -425,6 +426,128 @@ html { overflow-anchor: none; }                                       /* site.js
 .board.against th:first-child { text-align: left; width: auto; }
 .board.against th:nth-child(n+2), .board.against td { text-align: right; width: auto; overflow-wrap: normal; }
 .against .meta { font-weight: 400; }
+
+/* The score graph. The colors stay apart for everyone, also for those who see fewer of them. */
+.graph { --s1: light-dark(#257de0, #338ced); --s2: light-dark(#f47230, #e76624); --s3: light-dark(#00b894, #00a888); --s4: light-dark(#f2a600, #d28e05);
+  --s5: light-dark(#ee7fac, #e24d8b); --s6: light-dark(#008a17, #0aac23); --s7: light-dark(#6a4ce2, #9887ef); --s8: light-dark(#ec4647, #eb6263);
+  max-width: 34rem; margin: 1.5rem 0; padding: .8rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; }
+.graph figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.graph > svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+.graph text { font-size: 11px; fill: var(--ink); }
+.graph .mark-at, .graph .hand-at { font-size: 10px; fill: var(--faint); text-anchor: end; }
+.graph .hand-at { text-anchor: middle; }
+.graph .grid { stroke: var(--rule); stroke-width: .6; }
+.graph .zero { stroke: var(--faint); stroke-width: .8; }
+.graph .at { stroke: var(--faint); stroke-width: 1; }
+.graph polyline { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graph circle { stroke: var(--sheet); stroke-width: 2; }
+.graph ul { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 1rem; list-style: none; margin: .4rem 0 0; padding: 0; font-size: .9rem; }
+.graph li { display: flex; align-items: center; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.graph li strong { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.graph .key { flex: none; width: 16px; height: 10px; stroke-width: 3; }
+.graph .s1 { stroke: var(--s1); } .graph circle.s1 { fill: var(--s1); stroke: var(--sheet); }
+.graph .s2 { stroke: var(--s2); } .graph circle.s2 { fill: var(--s2); stroke: var(--sheet); }
+.graph .s3 { stroke: var(--s3); } .graph circle.s3 { fill: var(--s3); stroke: var(--sheet); }
+.graph .s4 { stroke: var(--s4); } .graph circle.s4 { fill: var(--s4); stroke: var(--sheet); }
+.graph .s5 { stroke: var(--s5); } .graph circle.s5 { fill: var(--s5); stroke: var(--sheet); }
+.graph .s6 { stroke: var(--s6); } .graph circle.s6 { fill: var(--s6); stroke: var(--sheet); }
+.graph .s7 { stroke: var(--s7); } .graph circle.s7 { fill: var(--s7); stroke: var(--sheet); }
+.graph .s8 { stroke: var(--s8); } .graph circle.s8 { fill: var(--s8); stroke: var(--sheet); }
+
+/* A big hand. */
+.party { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: #0009; color: #fff; text-align: center; cursor: pointer; animation: appear .25s; }
+.party canvas { position: absolute; inset: 0; pointer-events: none; }
+.party > div { position: relative; max-width: 100%; padding: 1.5rem 1.2rem; border-radius: 1.2rem; background: #0b3b2d; box-shadow: 0 10px 50px #000a, inset 0 0 0 3px #e6b800; animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+.party p { margin: .4rem 0; }
+.party .shout { color: #ffd95a; font-size: clamp(1.9rem, 9vw, 5rem); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.party .winner { font-size: clamp(1.3rem, 5vw, 2.8rem); font-weight: 700; overflow-wrap: anywhere; }
+.party strong { font-size: clamp(1.1rem, 4vw, 2rem); }
+.party .tiles, .party .like { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin: .8rem 0; }
+.party .like > span, .party .meld { display: flex; gap: 1px; }
+.party .tile { width: clamp(21px, 3.4vw, 46px); height: auto; aspect-ratio: 30 / 42; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(.3) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .party, .party > div { animation: none; } }
+
+/* The hand collection and achievements. */
+.collected { margin-bottom: .3rem; }
+.collected strong { font-size: 1.7rem; }
+.progress { display: block; width: 100%; height: .7rem; appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: var(--rule); }
+.progress::-webkit-progress-bar { background: var(--rule); }
+.progress::-webkit-progress-value { background: var(--link); }
+.progress::-moz-progress-bar { background: var(--link); }
+.album, .medals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .6rem; }
+.album li, .medals li { background: var(--sheet); border: 1px solid var(--link); border-radius: .8rem; padding: .7rem .8rem; }
+.album li > .meta, .medals .meta { display: block; }
+.album .missing, .medals .missing { border: 1px dashed var(--rule); background: none; }
+.album .missing > strong, .medals .missing strong { color: var(--faint); }
+.album .missing .like { opacity: .4; filter: grayscale(1); }
+.album .like { display: flex; flex-wrap: wrap; gap: 4px 7px; margin: .4rem 0; }
+.album .like > span { display: flex; gap: 1px; }
+.album .new { color: var(--link); }
+.medals li { display: flex; gap: .8rem; }
+.medals li > div { flex: 1; min-width: 0; }
+.medals .stars { margin-left: .5rem; color: light-dark(#a67c00, #e6b800); letter-spacing: .1em; }
+.medals .missing .stars { color: var(--faint); }
+.medals .progress { display: inline-block; width: 60%; height: .5rem; }
+.medal { flex: none; align-self: center; display: inline-grid; padding: 5px; border-radius: .5rem; background: light-dark(#c98f5a, #9a6a3c); }
+.medal.level2 { background: light-dark(#b9c2c9, #8f9aa3); }
+.medal:is(.level3, .level4) { background: #e6b800; }
+.medal.level0 { background: var(--rule); }
+.medal.level0 .tile { opacity: .35; filter: grayscale(1); }
+.badges a { display: flex; flex-wrap: wrap; gap: .4rem; text-decoration: none; }
+.badges .medal { padding: 3px; }
+.badges .tile { width: 22px; height: 31px; }
+
+/* Two people compared. */
+.duel { display: flex; align-items: center; justify-content: center; gap: 1.2rem; text-align: center; }
+.duel > strong { font-size: 3.4rem; line-height: 1; color: var(--faint); }
+.duel .better, .versus .better { color: var(--link); }
+.versus { width: 100%; border-collapse: collapse; table-layout: fixed; background: var(--sheet); border: 1px solid var(--rule); text-align: center; font-variant-numeric: tabular-nums; }
+.versus :is(td, th) { padding: .6rem .4rem; overflow-wrap: anywhere; }
+.versus tbody tr { border-top: 1px solid var(--rule); }
+.versus tbody th { color: var(--faint); font-weight: 400; font-size: .9rem; }
+.versus tbody td { font-size: 1.15rem; }
+.versus .better { font-weight: 700; }
+.streak { display: flex; justify-content: center; flex-wrap: wrap; gap: .15rem; margin-bottom: 0; }
+.streak a { min-width: 28px; min-height: 36px; display: grid; place-items: center; text-decoration: none; color: var(--faint); }
+.streak .up { color: var(--link); }
+.streak .down { color: var(--danger); }
+
+/* The timetable, and tables that fall behind. */
+.day { list-style: none; margin: .6rem 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; }
+.day li { display: grid; grid-template-columns: 6.8rem 1fr auto; gap: .6rem; align-items: baseline; padding: .6rem .8rem; font-variant-numeric: tabular-nums; }
+.day li + li { border-top: 1px solid var(--rule); }
+.day s { color: var(--faint); font-size: .85rem; }
+.day .done { color: var(--faint); }
+.day .done strong { font-weight: 400; }
+.day .now { background: var(--wash); }
+.behind h2 { margin: 0 0 .3rem; font-size: 1rem; }
+.behind ul { margin: 0; padding-left: 1.2rem; }
+#post pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+/* The award ceremony on the big screen. */
+.soon { text-align: center; }
+.soon strong, .soon time { display: block; font-size: 3.2em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ceremony { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; padding: 1em; background: radial-gradient(circle at 50% 40%, #14553f, #06231a); color: #fff; text-align: center; }
+.ceremony[hidden], .ceremony [hidden] { display: none; }
+.ceremony canvas { position: absolute; inset: 0; pointer-events: none; }
+.ceremony p { font-size: 1.6em; }
+.ceremony h2 { margin: .2em 0; font-size: 4.5em; color: #ffd95a; }
+.ceremony .actions { justify-content: center; }
+.ceremony button { border-color: #fff; background: #e6b800; color: #1a2320; }
+.ceremony button.quiet { background: none; color: #fff; }
+.ceremony [data-stage] { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 2vh; cursor: pointer; }
+.ceremony section p { margin: 0; color: #cfe3da; }
+.ceremony section strong { display: block; font-size: 2.6em; line-height: 1.15; overflow-wrap: anywhere; }
+.ceremony section span { font-size: 1.4em; }
+.ceremony section:first-child strong { font-size: 4em; }
+.ceremony section[data-rank="1"] p { font-size: 2.2em; }
+.ceremony section[data-rank="1"] strong { font-size: 6em; color: #ffd95a; }
+.ceremony section [data-who] { animation: pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+.ceremony .rolling p { font-size: 3.6em; color: #ffd95a; animation: shake .12s linear infinite alternate; }
+@keyframes shake { from { transform: translate(-2px, 1px) rotate(-.4deg); } to { transform: translate(2px, -1px) rotate(.4deg); } }
+@media (prefers-reduced-motion: reduce) { .ceremony [data-who], .ceremony .rolling p { animation: none; } }
 
 /* A picture of the results. */
 #share img { display: block; width: 100%; max-width: 20rem; height: auto; margin: .6rem 0; border: 1px solid var(--rule); border-radius: .6rem; }

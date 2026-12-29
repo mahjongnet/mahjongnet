@@ -18,14 +18,14 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, casual, clubs, invites, lang, messages, ratelimit, theme, tournaments
+from .. import __version__, casual, clubs, grand, invites, lang, messages, pace, ratelimit, theme, timetable, tournaments
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import later, tr
 from ..links import linked
 from ..models import CasualGame, Tournament, User, utcnow
 from ..watching import Now
-from ..scoring import examples, mcr, orama, orama_examples, orama_tiles, riichi, riichi_examples, tiles, zung_jung
+from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, orama_tiles, riichi, riichi_examples, tiles, zung_jung
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
@@ -261,7 +261,8 @@ def qr(address: str) -> str:
 
 
 def stamp(t: Tournament | CasualGame | Now | messages.Thread) -> str:
-    return f"{t.stamp}.{lang.current()}"
+    timed = isinstance(t, Tournament) and not t.finished_at and (t.plan or t.open_round)
+    return f"{t.stamp}.{lang.current()}{f'.{utcnow():%d%H%M}' if timed else ''}"      # how late it is changes by itself
 
 
 def unchanged(request: Request, t: Tournament | CasualGame | Now | messages.Thread) -> Response | None:
@@ -277,12 +278,13 @@ templates.env.trim_blocks = templates.env.lstrip_blocks = True
 templates.env.filters.update(day=day, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"), countdown=lambda n: f"{n // 60}:{n % 60:02}")
 templates.env.globals.update(
     tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
-    HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, CHOICES=tournaments.CHOICES,
+    HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},
+    PARTY_TILES={"zung-jung": examples.EXAMPLES, "riichi": riichi_examples.EXAMPLES, "orama-108": orama_examples.EXAMPLES, "mcr": mcr_examples.EXAMPLES}, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, CLOCK_STEP=tournaments.CLOCK_STEP, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,
-    ABOUT={"zung-jung": examples, "orama-108": orama_examples}, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, START_POINTS=riichi.START_POINTS, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, pattern_groups=pattern_groups, stamp=stamp)
+    ABOUT={"zung-jung": examples, "orama-108": orama_examples}, example=examples.example, YAKU=riichi_examples, riichi_patterns=riichi.PATTERNS, SORTS=riichi.SORTS, LUCKY_GROUP=riichi.LUCKY_GROUP, START_POINTS=riichi.START_POINTS, zung_jung_patterns=zung_jung.PATTERNS, TILES=tiles.TILES, FLOWERS=orama_tiles.FLOWERS, tile_name=tile_name, about=pace.about, recent=lambda at: utcnow() - at < timedelta(hours=12), pace_of=pace.of, timetable_of=timetable.of, hour=timetable.shown, pattern_groups=pattern_groups, stamp=stamp)
 
 
 def look(request: Request, user: User | None) -> dict:

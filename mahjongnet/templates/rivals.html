@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ person.label }} – {{ p.name or other }}{% endblock %}
+{# Each side: what's compared, and how it's written. #}
+{% macro row(label, a, b) %}
+<tr><td{% if a[0] > b[0] %} class="better"{% endif %}>{{ a[1] }}</td><th scope="row">{{ label }}</th><td{% if b[0] > a[0] %} class="better"{% endif %}>{{ b[1] }}</td></tr>
+{% endmacro %}
+{% macro average(side) %}{{ (side.worth / side.wins)|round|int if side.wins else 0 }}{% endmacro %}
+{% block content %}
+<p class="back"><a href="{{ person.path }}">{{ person.label }}</a></p>
+<h1>{{ person.label }} – {{ p.name }}</h1>
+{% if p.rulesets|length > 1 %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in p.rulesets %}<a href="{{ person.path }}/against/{{ other }}?ruleset={{ key }}"{% if key == p.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav>
+{% elif p.rulesets %}<p>{{ ruleset_name(p.ruleset) }}</p>{% endif %}
+{% if not p.games %}
+<p class="quiet">{{ tr("They haven't finished a game together yet.") }}</p>
+{% else %}
+{% set a, b = p.me, p.other %}
+<p class="duel"><strong{% if a.ahead > b.ahead %} class="better"{% endif %}>{{ a.ahead }}</strong><span>{% if a.ahead == b.ahead %}{{ tr("It's a tie!") }}{% else %}{{ tr("{name} leads", name=person.label if a.ahead > b.ahead else p.name) }}{% endif %}
+  <small class="meta">{{ many("{n} game", "{n} games", p.games) }} · {{ many("{n} hand", "{n} hands", p.hands) }}</small></span><strong{% if b.ahead > a.ahead %} class="better"{% endif %}>{{ b.ahead }}</strong></p>
+{% if p.last|length > 1 %}
+<p class="streak">{% for path, at, by in p.last %}<a href="{{ path }}" class="{{ "up" if by > 0 else "down" if by < 0 else "" }}" title="{{ at.date().isoformat()|day }}"><span aria-hidden="true">{{ "▲" if by > 0 else "▼" if by < 0 else "=" }}</span><span class="hidden">{{ by|signed }}</span></a>{% endfor %}</p>
+<p class="hint">{{ tr("The latest games, the newest on the right. ▲: {name} had more points.", name=person.label) }}</p>
+{% endif %}
+<table class="versus">
+  <thead><tr><th scope="col">{{ person.label }}</th><td></td><th scope="col">{% if p.user %}<a href="{{ p.user.path }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</th></tr></thead>
+  <tbody>
+    {{ row(tr("Hands won"), (a.wins, a.wins), (b.wins, b.wins)) }}
+    {{ row(tr("Won on the other's discard"), (a.took, a.took), (b.took, b.took)) }}
+    {{ row(tr("Winning tiles they drew themselves"), (a.drawn, a.drawn), (b.drawn, b.drawn)) }}
+    {{ row(tr("Average winning hand"), (average(a)|int, average(a)|int|grouped), (average(b)|int, average(b)|int|grouped)) }}
+    {{ row(tr("Best hand"), (a.best.value if a.best else 0, a.best.value|grouped if a.best else "–"), (b.best.value if b.best else 0, b.best.value|grouped if b.best else "–")) }}
+    {{ row(tr("Points won and lost"), (a.points, a.points|signed), (b.points, b.points|signed)) }}
+  </tbody>
+</table>
+{% if a.took != b.took %}
+{% set giver, taker, n = (p.name, person.label, a.took) if a.took > b.took else (person.label, p.name, b.took) %}
+<p class="card">{{ many("{giver} has discarded {taker}'s winning tile once.", "{giver} has discarded {taker}'s winning tile {n} times!", n, giver=giver, taker=taker) }}</p>
+{% endif %}
+<p class="hint">{{ tr("Only the hands they both played, in finished games.") }}</p>
+{% endif %}
+{% endblock %}

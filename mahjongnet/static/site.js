@@ -43,6 +43,7 @@ const Site = {
     } catch { return false; }
     Clock.tick();
     Calls.look();
+    Party.look();
     document.dispatchEvent(new Event("refreshed"));
     return true;
   },
@@ -194,6 +195,94 @@ const Calls = {
     Calls.known = now;
   },
 };
+/* The text for WhatsApp, as it is now. */
+function post() {
+  const box = document.getElementById("post"), text = document.querySelector("[data-text]")?.dataset.text;
+  if (!box || text === undefined) return;
+  box.hidden = !text;
+  box.querySelector("pre").textContent = box.querySelector("[data-copy]").dataset.copy = text;
+  box.querySelector("a").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+/* A big hand: its name over the whole page, with confetti. Once on each device, and a tap ends it. */
+const Party = {
+  KEY: "mahjongnet:party", LASTS: 9000, COLORS: ["#e6b800", "#d64545", "#2e9e6b", "#3b82d6", "#ee7fac"],
+  look() {
+    const what = document.querySelector("template[data-party]"), id = what?.dataset.party;
+    try {
+      if (!id || localStorage.getItem(Party.KEY) === id) return;
+      localStorage.setItem(Party.KEY, id);
+    } catch { if (!id || Party.last === id) return; }
+    Party.last = id;
+    Party.start(what.content.cloneNode(true));
+  },
+  start(content) {
+    document.querySelector(".party")?.remove();
+    const el = document.createElement("div"), card = document.createElement("div"), end = () => { el.remove(); removeEventListener("keydown", end); };
+    el.className = "party";
+    el.setAttribute("role", "status");
+    card.append(content);
+    el.append(card);
+    document.body.append(el);
+    el.addEventListener("click", end);
+    addEventListener("keydown", end);
+    setTimeout(end, Party.LASTS);
+    navigator.vibrate?.([80, 60, 80, 60, 250]);
+    Party.fanfare();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) Party.confetti(el);
+  },
+  /* Only where the bell is on. */
+  fanfare() {
+    const {context} = Clock;
+    if (context?.state !== "running") return;
+    for (const [n, pitch] of [523, 659, 784, 1047, 784, 1047].entries()) {
+      const tone = context.createOscillator(), volume = context.createGain(), start = context.currentTime + n * .13, long = n === 5 ? .9 : .16;
+      tone.type = "triangle";
+      tone.frequency.value = pitch;
+      volume.gain.setValueAtTime(.4, start);
+      volume.gain.exponentialRampToValueAtTime(.001, start + long);
+      tone.connect(volume).connect(context.destination);
+      tone.start(start);
+      tone.stop(start + long);
+    }
+  },
+  confetti(el) {
+    const canvas = document.createElement("canvas"), drawing = canvas.getContext("2d"), {innerWidth: width, innerHeight: height} = window, began = performance.now();
+    canvas.width = width;
+    canvas.height = height;
+    el.prepend(canvas);
+    const size = Math.max(8, height / 90), any = (from, to) => from + Math.random() * (to - from);
+    const bits = Array.from({length: 140}, (_, i) => ({x: any(0, width), y: any(-height, 0), fall: any(.25, .55) * height, sway: any(10, 50), turn: any(2, 7), at: any(0, 7), color: Party.COLORS[i % Party.COLORS.length]}));
+    const frame = now => {
+      if (!canvas.isConnected) return;
+      const t = (now - began) / 1000;
+      drawing.clearRect(0, 0, width, height);
+      for (const bit of bits) {
+        drawing.save();
+        drawing.translate(bit.x + Math.sin(t * 2 + bit.at) * bit.sway, bit.y + bit.fall * t);
+        drawing.rotate(bit.at + t * bit.turn);
+        drawing.scale(1, Math.cos(t * bit.turn + bit.at));           // it flutters
+        drawing.fillStyle = bit.color;
+        drawing.fillRect(-size / 2, -size / 3, size, size / 1.5);
+        drawing.restore();
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  },
+};
+/* The score graph shows the points after the hand that somebody points at or slides over. */
+function point({target, clientX}) {
+  const graph = target.closest?.(".graph"), svg = target.closest?.(".graph > svg");
+  if (!svg) return;
+  const {hands, left, right} = Object.fromEntries(Object.entries(graph.dataset).map(([key, n]) => [key, Number(n)])), box = svg.getBoundingClientRect();
+  const x = (clientX - box.left) / box.width * svg.viewBox.baseVal.width, n = Math.min(hands, Math.max(0, Math.round((x - left) / (right - left) * hands)));
+  const line = graph.querySelector("[data-at]"), now = graph.querySelector("[data-now]"), at = left + n / hands * (right - left);
+  line.setAttribute("x1", at);
+  line.setAttribute("x2", at);
+  line.removeAttribute("hidden");
+  now.textContent = now.dataset.after.replace("{n}", n);
+  for (const el of graph.querySelectorAll("[data-values]")) el.textContent = el.dataset.values.split("|")[n];
+}
 /* Day and night mode and the colour change at once, and are saved in the background. Without this script the buttons are ordinary ones. */
 function looks() {
   const root = document.documentElement, menu = document.querySelector(".look form");
@@ -286,7 +375,7 @@ async function copy(button) {
     await navigator.clipboard.writeText(button.dataset.copy);
   } catch {                                                          // without HTTPS, or if it isn't allowed: select it, and try the old way
     const range = document.createRange(), selection = getSelection();
-    range.selectNodeContents(button.querySelector(".address"));
+    range.selectNodeContents(button.querySelector(".address") || document.querySelector(button.dataset.from));
     selection.removeAllRanges();
     selection.addRange(range);
     if (!document.execCommand("copy")) return;
@@ -404,6 +493,10 @@ document.addEventListener("DOMContentLoaded", () => {
   Site.times();
   Site.arrived();
   Calls.look();
+  Party.look();
+  document.addEventListener("refreshed", post);
+  for (const el of document.querySelectorAll("[data-offset]")) el.value = new Date(`${el.dataset.offset}T12:00`).getTimezoneOffset();
+  for (const what of ["pointermove", "pointerdown"]) document.addEventListener(what, point);
   for (const button of document.querySelectorAll("[data-print]")) { button.hidden = false; button.addEventListener("click", () => print()); }
   if (document.querySelector("[data-stamp]")) {
     if (!document.body.classList.contains("screen")) setInterval(() => document.hidden || Site.refresh(), 10000);            // a big screen asks more often

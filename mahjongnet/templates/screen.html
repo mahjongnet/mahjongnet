@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, climb, clock %}
+{% from "macros.html" import bell, climb, clock, party %}
 {# For a TV or a projector. static/screen.js shows one part after another, as large as they fit. #}
 {% block title %}{{ tr("Big screen") }} · {{ t.name }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("screen.js") }}" defer></script>{% endblock %}
@@ -15,6 +15,9 @@
         {%- elif t.started %}{{ tr("Round {n} is over", n=t.started[-1].number) }}
         {%- else %}{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %}{% endif %}</p></div>
     {{ clock(r) }}
+    {% set ends = pace_of(r).ends_at if r and r.seconds_left is none else none %}{% set day = timetable_of(t) if not r and not t.finished_at else none %}
+    {% if ends %}<p class="soon">{{ tr("Likely to end at about") }} <time datetime="{{ about(ends).isoformat() }}Z">{{ about(ends)|clock }}</time></p>
+    {% elif day and day.next %}<p class="soon">{{ tr("Round {n}", n=day.next.number) }}<strong>{{ hour(day.next.start) }}</strong></p>{% endif %}
     <div class="follow{% if t.checking_in and not t.started %} arriving{% endif %}" aria-hidden="true">{{ qr|safe }}<span>{{ tr("Scan this when you arrive") if t.checking_in and not t.started else tr("Follow it on your phone") }}</span></div>
   </div>
   {% if r %}
@@ -30,7 +33,7 @@
   </section>
   {% endif %}
   {% if t.started|length > 1 or t.started and (not r or r.game_tables|selectattr("hands")|list) %}
-  <section data-view="board"><h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }} <small data-pages></small></h2>
+  <section data-view="board"{% if podium %} hidden{% endif %}><h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }} <small data-pages></small></h2>
     <ol class="fits down" data-width="20">
       {% for s in board %}<li><span class="rank">{{ s.rank }}</span> <span>{{ s.player.name }}</span>
         {% if match %}<strong>{{ ranked(s.points, t.ranking.ranking) }}</strong>{% endif %}
@@ -44,11 +47,23 @@
   </section>
   {% endif %}
 </div>
+{% if t.started %}{{ party(t.ruleset, latest_big(t.ruleset, t.started[-1].game_tables|map(attribute="hands")|sum(start=[]))) }}{% endif %}
+<div data-live="ceremony" hidden>{% if podium %}{% set over = t.finished_at or t.started[-1].closed_at %}
+  <template data-ceremony="{{ t.id }}-{{ t.started|length }}"{% if recent(over) %} data-recent{% endif %}>{% for rank, who in podium %}
+    <section data-rank="{{ rank }}"><p>{{ {1: tr("First place"), 2: tr("Second place"), 3: tr("Third place")}[rank] }}</p>
+      <div data-who>{% for s in who %}<strong>{{ s.player.name }}</strong>{% endfor %}<span>{{ ranked(who[0].points, t.ranking.ranking) }}</span></div></section>{% endfor %}
+  </template>{% endif %}</div>
+<div class="ceremony" id="ceremony" role="dialog" aria-label="{{ tr("Award ceremony") }}" hidden>
+  <div data-cover><p>{{ t.name }}</p><h2>{{ tr("Award ceremony") }}</h2><p>{{ tr("Ready to hear who won?") }}</p>
+    <div class="actions"><button type="button" data-begin>{{ tr("Start the ceremony") }}</button><button type="button" class="quiet" data-skip>{{ tr("Show the leaderboard") }}</button></div></div>
+  <div data-stage aria-live="polite" hidden></div>
+</div>
 <p id="cut-off" class="flash warn" role="status" hidden>{{ tr("No connection. This shows what was known last, and the clock keeps running.") }}</p>
 <div class="controls" role="group" aria-label="{{ tr("Big screen") }}">
   <button type="button" class="small quiet" data-show="all" aria-pressed="true">{{ tr("Take turns") }}</button>
   <button type="button" class="small quiet" data-show="seats" aria-pressed="false">{{ tr("Seating") }}</button>
   <button type="button" class="small quiet" data-show="board" aria-pressed="false">{{ tr("Leaderboard") }}</button>
+  <button type="button" class="small quiet" data-ceremony-again hidden>{{ tr("Award ceremony") }}</button>
   {{ bell() }}
   <button type="button" class="small quiet" data-full hidden>{{ tr("Full screen") }}</button>
   <a class="button small quiet" href="{{ t.path }}">{{ tr("Leave the big screen") }}</a>

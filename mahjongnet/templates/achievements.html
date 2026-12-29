@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import medal %}
+{% block title %}{{ tr("Achievements") }} · {{ person.label }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ person.path }}">{{ person.label }}</a></p>
+<h1>{{ tr("Achievements") }}</h1>
+<p class="collected"><strong>{{ all|selectattr("level")|list|length }}</strong> {{ tr("of {all} achieved", all=all|length) }}</p>
+<ul class="medals">
+  {% for a in all|sort(attribute="level", reverse=true) %}
+  <li{% if not a.level %} class="missing"{% endif %}>{{ medal(a) }}
+    <div><strong>{{ tr(a.kind.name) }}</strong><span class="stars" role="img" aria-label="{{ tr("Level {n} of {all}", n=a.level, all=a.kind.levels|length) }}">{% for _ in a.kind.levels %}{{ "★" if loop.index <= a.level else "☆" }}{% endfor %}</span>
+      <span class="meta">{{ tr(a.kind.about) }}</span>
+      <span class="meta"><progress class="progress" value="{{ [a.count, a.next]|min }}" max="{{ a.next }}" aria-hidden="true"></progress> {{ a.count|grouped }}{% if a.level < a.kind.levels|length %}/{{ a.next|grouped }}{% endif %}</span>
+      {% if a.at %}<span class="meta"><a href="{{ a.path }}">{{ tr("Reached") }} <time data-day datetime="{{ a.at.isoformat() }}Z">{{ a.at.date().isoformat()|day }}</time></a></span>{% endif %}</div></li>
+  {% endfor %}
+</ul>
+<p class="hint">{{ tr("They're made from finished tournaments and casual games.") }}</p>
+{% endblock %}

@@ -5092,3 +5092,285 @@ msgstr "{n} orang belum hadir: {names}."
 
 msgid "{n} person hasn't checked in yet: {names}."
 msgstr "{n} orang belum hadir: {names}."
+
+msgid "Hand collection"
+msgstr "Koleksi tangan"
+
+msgid "Achievements"
+msgstr "Pencapaian"
+
+msgid "A pattern is collected with the first win that has it, once the game or tournament is over. Only wins whose patterns were entered count."
+msgstr "Pola terkumpul saat pertama kali Anda menang dengannya, setelah permainan atau turnamen selesai. Hanya kemenangan yang polanya dicatat yang dihitung."
+
+msgid "of {all} patterns collected"
+msgstr "dari {all} pola terkumpul"
+
+msgid "of {all} achieved"
+msgstr "dari {all} sudah dicapai"
+
+msgid "New!"
+msgstr "Baru!"
+
+msgid "Not yet"
+msgstr "Belum"
+
+msgid "First won"
+msgstr "Pertama kali menang"
+
+msgid "Reached"
+msgstr "Dicapai"
+
+msgid "Level {n} of {all}"
+msgstr "Tingkat {n} dari {all}"
+
+msgid "Regular"
+msgstr "Pemain setia"
+
+msgid "Top of the table"
+msgstr "Juara meja"
+
+msgid "Champion"
+msgstr "Juara turnamen"
+
+msgid "Big hand"
+msgstr "Tangan besar"
+
+msgid "On a roll"
+msgstr "Tak terbendung"
+
+msgid "Comeback"
+msgstr "Bangkit kembali"
+
+msgid "Steel wall"
+msgstr "Tembok baja"
+
+msgid "Own luck"
+msgstr "Rezeki sendiri"
+
+msgid "Tax collector"
+msgstr "Penagih pajak"
+
+msgid "Collector"
+msgstr "Kolektor"
+
+msgid "All-rounder"
+msgstr "Serba bisa"
+
+msgid "Many faces"
+msgstr "Banyak kawan"
+
+msgid "Old friends"
+msgstr "Kawan lama"
+
+msgid "Marathon"
+msgstr "Maraton"
+
+msgid "Good sport"
+msgstr "Pantang menyerah"
+
+msgid "Games finished in first place"
+msgstr "Sesi yang berakhir di peringkat pertama"
+
+msgid "Tournaments won"
+msgstr "Turnamen yang dimenangkan"
+
+msgid "Rare and very valuable hands won"
+msgstr "Kemenangan dengan tangan langka dan sangat bernilai"
+
+msgid "Three hands won in a row"
+msgstr "Menang tiga permainan berturut-turut"
+
+msgid "Last halfway through a game, and first at the end"
+msgstr "Terakhir di pertengahan sesi, tetapi pertama di akhir"
+
+msgid "Games of 8 hands or more without discarding a winning tile"
+msgstr "Sesi 8 permainan atau lebih tanpa membuang ubin kemenangan lawan"
+
+msgid "Winning tiles they drew themselves"
+msgstr "Kemenangan dengan ubin ambilan sendiri"
+
+msgid "Games with a win on a tile from each of the other three"
+msgstr "Sesi dengan kemenangan dari buangan ketiga lawan"
+
+msgid "Different patterns won with"
+msgstr "Pola berbeda yang pernah dimenangkan"
+
+msgid "Rulesets they've won a hand in"
+msgstr "Aturan yang pernah dimenangkan"
+
+msgid "Different people they've played with"
+msgstr "Orang berbeda yang pernah bermain bersama"
+
+msgid "Games with the same person"
+msgstr "Sesi dengan orang yang sama"
+
+msgid "Hands in a single game"
+msgstr "Permainan dalam satu sesi"
+
+msgid "Games of 8 hands or more without a win, played to the end"
+msgstr "Sesi 8 permainan atau lebih tanpa menang, dimainkan sampai selesai"
+
+msgid "They haven't finished a game together yet."
+msgstr "Mereka belum pernah menyelesaikan sesi bersama."
+
+msgid "It's a tie!"
+msgstr "Seimbang!"
+
+msgid "{name} leads"
+msgstr "{name} unggul"
+
+msgid "The latest games, the newest on the right. ▲: {name} had more points."
+msgstr "Sesi-sesi terakhir, yang terbaru di kanan. ▲: poin {name} lebih banyak."
+
+msgid "Won on the other's discard"
+msgstr "Menang dari buangan lawan"
+
+msgid "Points won and lost"
+msgstr "Poin yang didapat dan hilang"
+
+msgid "Only the hands they both played, in finished games."
+msgstr "Hanya permainan yang diikuti keduanya, dari sesi yang sudah selesai."
+
+msgid "{giver} has discarded {taker}'s winning tile once."
+msgstr "{giver} pernah sekali membuang ubin kemenangan {taker}."
+
+msgid "{giver} has discarded {taker}'s winning tile {n} times!"
+msgstr "{giver} sudah {n} kali membuang ubin kemenangan {taker}!"
+
+msgid "You against {name}"
+msgstr "Anda lawan {name}"
+
+msgid "What a hand!"
+msgstr "Luar biasa!"
+
+msgid "Score graph"
+msgstr "Grafik skor"
+
+msgid "0 for none"
+msgstr "0 jika tidak ada"
+
+msgid "Award ceremony"
+msgstr "Pengumuman juara"
+
+msgid "Copy the text"
+msgstr "Salin teks"
+
+msgid "Everybody has to be out by"
+msgstr "Tempat harus kosong pukul"
+
+msgid "Everyone sees the timetable on the tournament's page. When a round starts or ends late, the times after it move by themselves. Save it on a phone or computer that has the time of the place where you play."
+msgstr "Semua orang melihat jadwal di halaman turnamen. Jika satu babak mulai atau selesai terlambat, waktu setelahnya bergeser sendiri. Simpan dari ponsel atau komputer yang jamnya sama dengan jam di tempat bermain."
+
+msgid "First place"
+msgstr "Juara pertama"
+
+msgid "Second place"
+msgstr "Juara kedua"
+
+msgid "Third place"
+msgstr "Juara ketiga"
+
+msgid "Follow it here"
+msgstr "Ikuti di sini"
+
+msgid "It ends {n} minutes too late."
+msgstr "Selesainya terlambat {n} menit."
+
+msgid "It would fit with {minutes} minutes for each round."
+msgstr "Akan cukup dengan {minutes} menit per babak."
+
+msgid "It would fit with {n} round."
+msgstr "Akan cukup dengan {n} babak."
+
+msgid "It would fit with {n} rounds."
+msgstr "Akan cukup dengan {n} babak."
+
+msgid "It would fit with {rounds} rounds, or with {minutes} minutes for each."
+msgstr "Akan cukup dengan {rounds} babak, atau dengan {minutes} menit per babak."
+
+msgid "Likely to end at about"
+msgstr "Perkiraan selesai sekitar"
+
+msgid "Long break"
+msgstr "Istirahat panjang"
+
+msgid "Long break after round"
+msgstr "Istirahat panjang setelah babak"
+
+msgid "Minutes between rounds"
+msgstr "Menit antarbabak"
+
+msgid "Minutes for the award ceremony"
+msgstr "Menit untuk pengumuman juara"
+
+msgid "Minutes for the long break"
+msgstr "Menit untuk istirahat panjang"
+
+msgid "Open WhatsApp"
+msgstr "Buka WhatsApp"
+
+msgid "Optional"
+msgstr "Opsional"
+
+msgid "Plan the day"
+msgstr "Susun jadwal"
+
+msgid "Ready to hear who won?"
+msgstr "Siap mendengar siapa juaranya?"
+
+msgid "Remove the timetable"
+msgstr "Hapus jadwal"
+
+msgid "Running about {n} minutes late"
+msgstr "Terlambat sekitar {n} menit"
+
+msgid "Scores"
+msgstr "Skor"
+
+msgid "Show the leaderboard"
+msgstr "Tampilkan klasemen"
+
+msgid "Start the ceremony"
+msgstr "Mulai pengumuman"
+
+msgid "Tables to look at"
+msgstr "Meja yang perlu dilihat"
+
+msgid "Text for WhatsApp"
+msgstr "Teks untuk WhatsApp"
+
+msgid "The first round starts at"
+msgstr "Babak pertama mulai pukul"
+
+msgid "Timetable"
+msgstr "Jadwal"
+
+msgid "no new hand for {n} minute"
+msgstr "tidak ada permainan baru selama {n} menit"
+
+msgid "no new hand for {n} minutes"
+msgstr "tidak ada permainan baru selama {n} menit"
+
+msgid "probably no time for the last hand"
+msgstr "mungkin tidak sempat memainkan permainan terakhir"
+
+msgid "probably no time for the last {n} hands"
+msgstr "mungkin tidak sempat memainkan {n} permainan terakhir"
+
+msgid "until {time}"
+msgstr "sampai {time}"
+
+msgid "{field}: a number from {least} to {most}."
+msgstr "{field}: angka dari {least} sampai {most}."
+
+msgid "{n} hand behind the others"
+msgstr "tertinggal {n} permainan dari yang lain"
+
+msgid "{n} hands behind the others"
+msgstr "tertinggal {n} permainan dari yang lain"
+
+msgid "{n} people sit out each round"
+msgstr "{n} orang tidak bermain di setiap babak"
+
+msgid "{n} person sits out each round"
+msgstr "{n} orang tidak bermain di setiap babak"

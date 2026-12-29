@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, clock, patterns_link, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
+{% from "macros.html" import bell, calls, clock, party, patterns_link, score_graph, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -52,11 +52,13 @@
   {% endif %}
 </div>
 
+{{ party(t.ruleset, latest_big(t.ruleset, hands), names) }}
 {{ patterns_link(t.ruleset, table.path) }}
 {% if not why_not %}
 {% include "score_form.html" %}
 {% endif %}
 
+<div data-live="graph">{{ score_graph(graph, t) }}</div>
 <div data-live="hands">
   {% if not why_not %}
   {% if table.done_at %}

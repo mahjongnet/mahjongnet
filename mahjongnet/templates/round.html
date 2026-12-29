@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, climb, clock, token %}
+{% from "macros.html" import bell, calls, climb, clock, party, post as post_text, token %}
 {% block title %}{{ tr("Round {n}", n=r.number) }} · {{ t.name }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
@@ -15,6 +15,7 @@
 <form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start round {n}", n=r.number) }}</button></form>
 {% endif %}
 {% if role and r.started_at and not r.closed_at %}{{ calls(waiting, csrf, "round") }}{% endif %}
+{% if r.started_at and not r.closed_at %}{{ party(t.ruleset, latest_big(t.ruleset, r.game_tables|map(attribute="hands")|sum(start=[]))) }}{% endif %}
 {% if r.started_at %}
 <div data-live="clock">
   {% if not r.closed_at %}
@@ -36,7 +37,13 @@
   {% endif %}
 </div>
 <p class="actions">{% if not r.closed_at %}{{ bell(calls=role) }}{% endif %}{% if role %}<a class="button small quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>{% endif %}</p>
+{{ post_text(post) }}
 <div data-live="tables" data-stamp="{{ stamp(t) }}">
+{% if pace.ends_at %}<p>{{ tr("Likely to end at about") }} <time datetime="{{ about(pace.ends_at).isoformat() }}Z">{{ about(pace.ends_at)|clock }}</time></p>{% endif %}
+{% if role and pace.late %}
+<section class="flash warn behind"><h2>{{ tr("Tables to look at") }}</h2>
+  <ul>{% for n, why in pace.late.items() %}<li><a href="{{ t.path }}/round/{{ r.number }}/table/{{ n }}">{{ tr("Table {n}", n=n) }}</a>: {{ why|join(", ") }}</li>{% endfor %}</ul></section>
+{% endif %}
 {% endif %}
 {% set climbs = r.climbs %}
 <div class="tables">

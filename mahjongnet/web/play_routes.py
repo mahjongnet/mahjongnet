@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import changelog, clubs, lang, play, tournaments, urls
+from .. import changelog, clubs, grand, lang, play, tournaments, urls
 from ..config import settings
 from ..db import get_db
 from ..errors import NotAllowed, ServiceError
@@ -107,7 +107,10 @@ def codes_page(request: Request, t: Tournament = Depends(official), user: User =
 @router.get("/tournament/{tid}/screen")
 def screen_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
     """For a TV or a projector: the clock, and in turn who sits where and the leaderboard."""
-    return unchanged(request, t) or render(request, "screen.html", user, t=t, board=tournaments.leaderboard(t) if t.started else [], qr=qr(urls.check_in(t.check_in) if t.checking_in and not t.started else f"{settings.base_url}{t.path}"))
+    if same := unchanged(request, t):
+        return same
+    board = tournaments.leaderboard(t) if t.started else []
+    return render(request, "screen.html", user, t=t, board=board, podium=tournaments.podium(t, board), qr=qr(urls.check_in(t.check_in) if t.checking_in and not t.started else f"{settings.base_url}{t.path}"))
 
 
 @router.get("/t/{code}")
@@ -175,7 +178,7 @@ def table_page(request: Request, table: GameTable = Depends(a_table), who: play.
     if same := unchanged(request, t):
         return same
     code = next((c for c in play.codes(db, t) if c.number == table.number), None) if who.official else None
-    return render(request, "table.html", user, t=t, table=table, who=who, why_not=play.why_not(table, who), changes=changelog.of_table(table),
+    return render(request, "table.html", user, t=t, table=table, graph=grand.graph({s.entry_id: s.entry.name for s in table.seats}, [([s.entry_id for s in table.seats], h.changes) for h in table.hands]), who=who, why_not=play.why_not(table, who), changes=changelog.of_table(table),
                   can_claim=play.can_claim(table, who), may_call=play.may_call(table, who), waiting=play.calls(t), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
                   data=for_script(t, table.path, t.hands, [seat.entry.name for seat in table.seats]))
 

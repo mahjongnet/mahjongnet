@@ -5,20 +5,22 @@ Anyone can see it, like the games it's made from. Each ruleset is by itself, as 
 
 from __future__ import annotations
 
+import hashlib
 from collections import Counter
-from collections.abc import Hashable, Mapping, Sequence
+from collections.abc import Hashable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import casual, tournaments, watching
+from . import accounts, casual, grand, tournaments, watching
 from .models import CasualGame, Tournament, User
 from .scoring import deals, orama, riichi
 
 MOST_PATTERNS = 10
 MOST_OTHERS = 20
+MOST_LAST = 10                                                       # games against one person
 # These come with luck or say how a hand was held, and aren't something that people aim for.
 LEFT_OUT = {"riichi": {*riichi.BONUS, "open-hand"}, "mcr": {"flower"}, "zung-jung": set(),
             "orama-108": {key for key in orama.PATTERNS if "joker" in key or "flower" in key}}
@@ -35,6 +37,7 @@ class Deal:
     patterns: tuple[str, ...]
     declared: Sequence[int]                                          # riichi
     again: bool
+    big: bool                                                        # see grand.py
     at: datetime
 
 
@@ -45,6 +48,8 @@ class Table:
     names: Mapping[Hashable, str]                                    # accounts are known by their ids
     deals: Sequence[Deal]
     places: Mapping[Hashable, int]
+    event: str = ""                                                  # the tournament it was in
+    champions: frozenset[Hashable] = frozenset()                     # who won that
 
 
 @dataclass
@@ -58,6 +63,7 @@ class Other:
     hands: int = 0
     won: int = 0                                                     # wins on tiles that the other discarded
     lost: int = 0
+    token: str = ""                                                  # for the address of the page about the two
 
 
 @dataclass(frozen=True)
@@ -65,6 +71,39 @@ class Best:
     value: int
     patterns: Sequence[str]
     path: str
+    at: datetime
+
+
+@dataclass
+class Side:
+    """One of two people, in the hands they played together."""
+    ahead: int = 0
+    wins: int = 0
+    drawn: int = 0
+    worth: int = 0
+    took: int = 0                                                    # wins on tiles that the other discarded
+    points: int = 0
+    best: Best | None = None
+
+
+@dataclass
+class Pair:
+    ruleset: str
+    rulesets: Sequence[str]
+    name: str = ""
+    user: User | None = None
+    games: int = 0
+    hands: int = 0
+    me: Side = field(default_factory=Side)
+    other: Side = field(default_factory=Side)
+    last: list[tuple[str, datetime, int]] = field(default_factory=list)                  # the latest games, the oldest of them first: by how much the first of the two was ahead
+
+
+@dataclass(frozen=True)
+class Found:
+    """A pattern that somebody has won with."""
+    count: int
+    path: str                                                        # where it was the first time
     at: datetime
 
 
@@ -101,7 +140,8 @@ def _deals(ruleset: str, hands: Sequence, seats: Sequence[tuple[Hashable, ...]])
             continue
         if not again:
             declared = result.get("riichi", [])
-        found.append(Deal(who, result["winner"], result.get("discarder"), hand.value, hand.changes, tuple(result.get("patterns", ())), declared, again, hand.created_at))
+        found.append(Deal(who, result["winner"], result.get("discarder"), hand.value, hand.changes, tuple(result.get("patterns", ())), declared, again,
+                          grand.big(ruleset, result, hand.value) is not None, hand.created_at))
     return found
 
 
@@ -118,7 +158,7 @@ def _of_game(game: CasualGame) -> list[Table]:
 def _of_tournament(t: Tournament) -> list[Table]:
     names = Counter(e.name.casefold() for e in t.entries if e.user_id is None)
     keys = {e.id: e.user_id or (t.club_id, None, e.name.casefold(), *([e.id] if names[e.name.casefold()] > 1 else [])) for e in t.entries}
-    found = []
+    found, champions = [], frozenset(keys[s.player.id] for s in tournaments.leaderboard(t) if s.rank == 1)
     for r in t.started:
         for table in r.game_tables:
             seats, hands = sorted(table.seats, key=lambda s: s.seat), table.hands
@@ -126,11 +166,11 @@ def _of_tournament(t: Tournament) -> list[Table]:
                 points = tournaments.table_points(table)
                 who = tuple(keys[s.entry_id] for s in seats)
                 found.append(Table(table.path, {keys[s.entry_id]: s.entry.name for s in seats}, _deals(t.ruleset, hands, [who] * len(hands)),
-                                   {keys[n]: 1 + sum(other > own for other in points.values()) for n, own in points.items()}))
+                                   {keys[n]: 1 + sum(other > own for other in points.values()) for n, own in points.items()}, t.path, champions))
     return found
 
 
-def _tables(db: Session, user: User) -> dict[str, list[Table]]:
+def played(db: Session, user: User) -> dict[str, list[Table]]:
     """Of each ruleset, what they played."""
     found: dict[str, list[Table]] = {}
     numbers = {True: [], False: []}
@@ -149,12 +189,82 @@ def _tables(db: Session, user: User) -> dict[str, list[Table]]:
     return found
 
 
-def of(db: Session, user: User, ruleset: str = "") -> Statistics:
-    """`ruleset`: the one they've played the most hands of if it's empty, or if they never played it."""
-    tables = _tables(db, user)
+def _choose(tables: Mapping[str, list[Table]], ruleset: str) -> tuple[str, list[str]]:
     rulesets = [key for key in tournaments.RULESETS if key in tables]
     if ruleset not in rulesets:
         ruleset = max(rulesets, key=lambda key: sum(len(table.deals) for table in tables[key]), default=next(iter(tournaments.RULESETS)))
+    return ruleset, rulesets
+
+
+def _token(key: Hashable, user: User | None = None) -> str:
+    """How an address names somebody: accounts by their username, guests by something that says nothing about them."""
+    return user.username if user and user.local else "~" + hashlib.sha256(repr(key).encode()).hexdigest()[:12]
+
+
+def collection(db: Session, user: User, ruleset: str = "") -> tuple[str, list[str], dict[str, Found]]:
+    """The patterns somebody has won with, as far as they were entered. `ruleset` as below."""
+    tables = played(db, user)
+    ruleset, rulesets = _choose(tables, ruleset)
+    found: dict[str, Found] = {}
+    wins = [(deal.at, table.path, deal.patterns) for table in tables.get(ruleset, ()) for deal in table.deals if deal.winner is not None and deal.seats[deal.winner] == user.id]
+    for at, path, patterns in sorted(wins, key=lambda win: win[0]):
+        for key in patterns:
+            if key not in LEFT_OUT[ruleset]:
+                known = found.get(key)
+                found[key] = Found(known.count + 1, known.path, known.at) if known else Found(1, path, at)
+    return ruleset, rulesets, found
+
+
+def _together(tables: Sequence[Table], me: int, key: Hashable) -> Iterator[tuple[Table, list[Deal]]]:
+    for table in tables:
+        if both := [deal for deal in table.deals if me in deal.seats and key in deal.seats]:
+            yield table, both
+
+
+def have_met(db: Session, user: User, other: User) -> bool:
+    return any(other.id in table.names for found in played(db, user).values() for table in found)
+
+
+def against(db: Session, user: User, token: str, ruleset: str = "") -> Pair | None:
+    """Two people compared. `token`: see _token. None if there's nobody like that."""
+    tables, other = played(db, user), None if token.startswith("~") else accounts.find(db, token)
+    if token.startswith("~"):
+        key = next((key for found in tables.values() for table in found for key in table.names if _token(key) == token), None)
+    else:
+        key = other and other.id
+    if key is None or key == user.id:
+        return None
+    shared = {name: found for name, all_of in tables.items() if (found := [table for table, _ in _together(all_of, user.id, key)])}
+    pair = Pair(*_choose(shared, ruleset), name=other.label if other else "", user=other)
+    for table, deals in sorted(_together(shared.get(pair.ruleset, ()), user.id, key), key=lambda one: one[1][0].at):
+        pair.name = other.label if other else table.names[key]
+        points = [0, 0]
+        for deal in deals:
+            pair.hands += not deal.again
+            seats = [deal.seats.index(user.id), deal.seats.index(key)]
+            for n, side in enumerate((pair.me, pair.other)):
+                points[n] += deal.changes[seats[n]]
+                if deal.winner == seats[n]:
+                    side.wins += 1
+                    side.drawn += deal.discarder is None
+                    side.worth += deal.value
+                    side.took += deal.discarder == seats[1 - n]
+                    if side.best is None or deal.value > side.best.value:
+                        side.best = Best(deal.value, [p for p in deal.patterns if p not in LEFT_OUT[pair.ruleset]], table.path, deal.at)
+        pair.games += 1
+        pair.me.ahead += points[0] > points[1]
+        pair.other.ahead += points[0] < points[1]
+        pair.me.points += points[0]
+        pair.other.points += points[1]
+        pair.last.append((table.path, deals[-1].at, points[0] - points[1]))
+    pair.last = pair.last[-MOST_LAST:]
+    return pair
+
+
+def of(db: Session, user: User, ruleset: str = "") -> Statistics:
+    """`ruleset`: the one they've played the most hands of if it's empty, or if they never played it."""
+    tables = played(db, user)
+    ruleset, rulesets = _choose(tables, ruleset)
     found, patterns, others = Statistics(ruleset, rulesets), Counter(), {}
     for table in tables.get(ruleset, ()):
         found.games += 1
@@ -199,5 +309,6 @@ def of(db: Session, user: User, ruleset: str = "") -> Statistics:
     for key, other in best:
         if isinstance(key, int) and key in users:
             other.user, other.name = users[key], users[key].label
+        other.token = _token(key, other.user)
     found.others = [other for _, other in best]
     return found

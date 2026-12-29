@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import example_tiles %}
+{% block title %}{{ tr("Hand collection") }} · {{ person.label }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ person.path }}">{{ person.label }}</a></p>
+<h1>{{ tr("Hand collection") }}</h1>
+{% if rulesets|length > 1 %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in rulesets %}<a href="{{ person.path }}/collection?ruleset={{ key }}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav>
+{% else %}<p>{{ ruleset_name(ruleset) }}</p>{% endif %}
+<p class="collected"><strong>{{ got }}</strong> {{ tr("of {all} patterns collected", all=all) }}</p>
+<progress class="progress" value="{{ got }}" max="{{ all }}" aria-hidden="true"></progress>
+{% for name, rows in groups %}
+{% set ns = namespace(n=0) %}{% for row in rows if row.key in found %}{% set ns.n = ns.n + 1 %}{% endfor %}
+<h2>{{ name }} <small class="quiet">{{ ns.n }}/{{ rows|length }}</small></h2>
+<ul class="album">
+  {% for row in rows %}
+  {% set one = found.get(row.key) %}
+  <li{% if not one %} class="missing"{% endif %}><strong>{{ row.name }}</strong>{% if one %} <span class="mark live">×{{ one.count }}</span>{% endif %}
+    {% if row.local %}<span class="meta">{{ row.local }}</span>{% endif %}
+    {% if row.tiles %}{{ example_tiles(row.tiles) }}{% endif %}
+    <span class="meta">{% if one %}{% if one.at > new %}<b class="new">{{ tr("New!") }}</b> {% endif %}<a href="{{ one.path }}">{{ tr("First won") }} <time data-day datetime="{{ one.at.isoformat() }}Z">{{ one.at.date().isoformat()|day }}</time></a>{% else %}{{ tr("Not yet") }}{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% endfor %}
+<p class="hint">{{ tr("A pattern is collected with the first win that has it, once the game or tournament is over. Only wins whose patterns were entered count.") }}</p>
+{% endblock %}

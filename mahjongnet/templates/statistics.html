@@ -6,6 +6,7 @@
 {% block content %}
 <p class="back"><a href="{{ person.path }}">{{ person.label }}</a></p>
 <h1>{{ tr("Statistics") }}</h1>
+<nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ person.path }}/collection">{{ tr("Hand collection") }}</a><a class="button quiet" href="{{ person.path }}/achievements">{{ tr("Achievements") }}</a></nav>
 {% if s.rulesets|length > 1 %}
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">
   {% for key in s.rulesets %}<a href="{{ person.path }}/statistics?ruleset={{ key }}"{% if key == s.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
@@ -44,7 +45,7 @@
 <table class="board against">
   <thead><tr><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Ahead") }}</th><th scope="col">{{ tr("Won from them") }}</th><th scope="col">{{ tr("Lost to them") }}</th></tr></thead>
   <tbody>{% for o in s.others %}<tr><th scope="row">{% if o.user %}<a href="{{ o.user.path if o.user.local else o.user.ap_id }}">{{ o.name }}</a>{% else %}{{ o.name }}{% endif %}
-    <span class="meta">{{ many("{n} game", "{n} games", o.games) }} · {{ many("{n} hand", "{n} hands", o.hands) }}</span></th>
+    <span class="meta"><a href="{{ person.path }}/against/{{ o.token }}?ruleset={{ s.ruleset }}">{{ many("{n} game", "{n} games", o.games) }} · {{ many("{n} hand", "{n} hands", o.hands) }}</a></span></th>
     <td><strong>{{ o.ahead }}</strong>–{{ o.behind }}</td><td>{{ o.won }}</td><td>{{ o.lost }}</td></tr>{% endfor %}</tbody>
 </table>
 <p class="hint">{{ tr("Those they played with the most. Ahead: in how many games they had more points than the other, and in how many fewer. Won and lost: wins on a tile that one of the two discarded.") }}</p>

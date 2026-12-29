@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, clock, logo, token, share_button, share_data, status, leaderboard %}
+{% from "macros.html" import bell, calls, clock, logo, post as post_text, timetable, token, share_button, share_data, status, leaderboard %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
 {% block scripts %}{% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}{% endblock %}
 {% block content %}
@@ -41,6 +41,7 @@
 <nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
   <a class="button quiet" href="{{ t.path }}/check-in">{{ tr("Check-in and fees") if t.fee else tr("Check-in") }}</a>
   <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
+  <a class="button quiet" href="{{ t.path }}/timetable">{{ tr("Timetable") }}</a>
   <a class="button quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>
   <a class="button quiet" href="{{ t.path }}/print">{{ tr("Print and export") }}</a>
   <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a>
@@ -93,6 +94,8 @@
 </div>
 {% endif %}
 {% if picture %}{{ share_data(picture) }}{{ share_button() }}{% endif %}
+{{ post_text(post) }}
+{% if table %}<div data-live="timetable"{% if not t.started %} data-stamp="{{ stamp(t) }}"{% endif %}><h2>{{ tr("Timetable") }}</h2>{{ timetable(table) }}</div>{% endif %}
 <h2>{{ tr("Players") }} ({{ playing|length }}{% if t.places and not t.started %}/{{ t.places }}{% endif %})</h2>
 {% if t.entries %}
 <ol class="names">

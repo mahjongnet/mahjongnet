@@ -22,6 +22,10 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
   plays between hands, until whoever opened it, or somebody who runs the club it is for, ends the game
 - give each person a profile with a picture, a description, a link and the games they played
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
+- celebrate a rare or very big hand on everyone's phone and the big screen, and follow the points hand by hand in a graph
+- collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
+- plan the day with rounds and breaks. The timetable moves along when a round runs late, and shows which tables fall behind
+- reveal third, second and first place on the big screen, and copy the seating or the results as a text for WhatsApp
 - install the site as an app on a phone or computer, without an app store. This needs HTTPS
 
 People on other servers, also on Mastodon, can follow clubs and players by their address, such as
@@ -148,10 +152,12 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/casual.py` | Casual play: one table, whose players can change |
 | `mahjongnet/watching.py` | What's being played now, and the log of finished games. Both are public |
 | `mahjongnet/static/zung_jung.js`, `mcr.js`, `riichi.js`, `orama.js` | The same scoring for the phone. Tests compare both, if Node.js is there |
-| `mahjongnet/rankings.py`, `statistics.py` | Everyone's points from finished games, and how somebody plays |
+| `mahjongnet/rankings.py`, `statistics.py`, `achievements.py` | Everyone's points from finished games, how somebody plays, and what they've achieved |
+| `mahjongnet/grand.py` | Hands to celebrate, and the graph of a game's points |
+| `mahjongnet/timetable.py`, `pace.py` | The timetable of a tournament's day, and which tables are falling behind |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/guests.py` | Giving a guest's old results to the account that they have by now |
-| `mahjongnet/web/sharing.py`, `static/share.js` | The picture of a game's results |
+| `mahjongnet/web/sharing.py`, `static/share.js` | The picture of a game's results, and texts for WhatsApp |
 | `mahjongnet/templates/screen.html`, `static/screen.js` | A tournament's big screen: the clock, the seating and the leaderboard on a TV |
 | `mahjongnet/apikeys.py`, `web/api_routes.py` | The API for other programs: see [docs/api.md](docs/api.md) |
 | `mahjongnet/ap/`, `following.py` | Talking with other servers: see [docs/federation.md](docs/federation.md) |

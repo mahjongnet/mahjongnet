@@ -220,6 +220,25 @@
     <p class="hint">{{ tr("Players' names are in the picture.") }}</p></div></div>
 {% endmacro %}
 
+{# A text to paste into a group. static/site.js keeps it up to date with the page. #}
+{% macro post(text) %}
+<div data-live="post" hidden data-text="{{ text }}"></div>
+<details class="more" id="post"{% if not text %} hidden{% endif %}><summary>{{ tr("Text for WhatsApp") }}</summary>
+  <pre class="card">{{ text }}</pre>
+  <div class="actions"><button type="button" data-copy="{{ text }}" data-from="#post pre" data-done="{{ tr("Copied") }}"><span class="says">{{ tr("Copy the text") }}</span></button>
+    <a class="button quiet" href="https://wa.me/?text={{ text|urlencode }}" target="_blank" rel="noopener noreferrer">{{ tr("Open WhatsApp") }}</a></div></details>
+{% endmacro %}
+
+{# The day's timetable. `table`: from timetable.of. #}
+{% macro timetable(table) %}
+{% if table.late %}<p><span class="mark warn">{{ tr("Running about {n} minutes late", n=table.late) }}</span></p>{% endif %}
+<ol class="day">{% for row in table.rows %}
+  <li{% if row.state %} class="{{ row.state }}"{% endif %}><span>{{ hour(row.start) }}{% if row.start != row.planned and not row.state %} <s>{{ hour(row.planned) }}</s>{% endif %}</span>
+    <strong>{{ tr("Round {n}", n=row.number) if row.kind == "round" else tr("Long break") if row.kind == "lunch" else tr("Award ceremony") }}</strong>
+    <span class="meta">{% if row.state == "now" %}{{ tr("Being played") }} · {% endif %}{{ tr("until {time}", time=hour(row.end)) }}</span></li>{% endfor %}
+</ol>
+{% endmacro %}
+
 {# The time that's left in a round. static/site.js counts it down. #}
 {% macro clock(r) %}
 {% if r and not r.closed_at and r.seconds_left is not none %}
@@ -228,6 +247,37 @@
   {% if not r.clock_ends and r.seconds_left %}<span class="meta">{{ tr("The clock isn't running") }}</span>{% endif %}</p>
 {% endif %}
 {% endmacro %}
+
+{# A big hand, which static/site.js celebrates once on each device. `hand`: from grand.latest. #}
+{% macro party(ruleset, hand, names=none) %}
+<div data-live="party">{% if hand %}
+{% set names = names or hand.table.seats|map(attribute="entry.name")|list %}{% set key = big(ruleset, hand.result, hand.value) %}
+<template data-party="{{ hand.id }}-{{ hand.created_at.isoformat() }}"><p class="shout">{{ tr(PATTERN_NAMES[ruleset][key]) if key else tr("Yakuman") if ruleset == "riichi" else tr("What a hand!") }}</p>
+  {% if ruleset == "riichi" and key in YAKU.LOCAL %}<p>{{ tr(YAKU.LOCAL[key]) }}</p>{% endif %}
+  <p class="winner">{{ names[hand.result.winner] }}</p>
+  {% if hand.result.tiles %}{{ tiles_row(hand.result.tiles) }}{% elif key in PARTY_TILES[ruleset] %}{{ example_tiles(example(key, PARTY_TILES[ruleset])) }}{% endif %}
+  <p><strong>{{ hand.value|worth }}</strong></p></template>
+{% endif %}</div>
+{% endmacro %}
+
+{# Everyone's points after each hand. static/site.js shows those of the hand that's pointed at in the list below it. `graph`: from grand.graph. #}
+{% macro score_graph(graph, t) %}
+{% if graph %}
+<figure class="graph" data-hands="{{ graph.hands }}" data-left="{{ graph.left }}" data-right="{{ graph.right }}">
+  <figcaption><strong>{{ tr("Score graph") }}</strong> <span class="meta" data-now data-after="{{ tr("After hand {n}", n="{n}") }}">{{ tr("After hand {n}", n=graph.hands) }}</span></figcaption>
+  <svg viewBox="0 0 {{ graph.width }} {{ graph.height }}" aria-hidden="true">
+    {% for value, y in graph.marks %}<line class="grid{% if not value %} zero{% endif %}" x1="{{ graph.left }}" x2="{{ graph.right }}" y1="{{ y }}" y2="{{ y }}"/><text class="mark-at" x="{{ graph.left - 5 }}" y="{{ y + 3.5 }}">{{ value|standing(t) }}</text>{% endfor %}
+    <text class="hand-at" x="{{ graph.left }}" y="{{ graph.height - 5 }}">0</text><text class="hand-at" x="{{ graph.right }}" y="{{ graph.height - 5 }}">{{ graph.hands }}</text>
+    <line class="at" data-at y1="{{ graph.top }}" y2="{{ graph.bottom }}" hidden/>
+    {% for line in graph.lines %}<polyline class="s{{ loop.index }}" points="{{ line.points }}"/><circle class="s{{ loop.index }}" cx="{{ graph.right }}" cy="{{ line.end }}" r="4"/><text x="{{ graph.right + 8 }}" y="{{ line.label + 4 }}">{{ line.name if line.name|length < 12 else line.name[:10] ~ "…" }}</text>{% endfor %}
+  </svg>
+  <ul>{% for line in graph.lines %}<li><svg class="key s{{ loop.index }}" viewBox="0 0 16 10" aria-hidden="true"><line x2="16" y1="5" y2="5"/></svg> {{ line.name }} <strong data-values="{% for v in line.values %}{{ v|standing(t) }}{% if not loop.last %}|{% endif %}{% endfor %}">{{ line.values[-1]|standing(t) }}</strong></li>{% endfor %}</ul>
+</figure>
+{% endif %}
+{% endmacro %}
+
+{# Something somebody has achieved, as a tile. #}
+{% macro medal(a) %}<span class="medal level{{ a.level }}" title="{{ tr(a.kind.name) }}"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ a.kind.tile }}"/></svg></span>{% endmacro %}
 
 {# An arrow for who came from another table of the ladder. #}
 {%- macro climb(by) -%}

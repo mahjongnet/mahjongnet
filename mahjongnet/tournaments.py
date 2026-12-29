@@ -454,6 +454,14 @@ def others(r: Round, entry_id: int) -> list[Entry]:
     return next(([seat.entry for seat in table if seat.entry_id != entry_id] for table in r.tables if any(seat.entry_id == entry_id for seat in table)), [])
 
 
+def podium(t: Tournament, board: list[standings.Standing]) -> list[tuple[int, list[standings.Standing]]]:
+    """For the award ceremony: who shares third, second and first place, in that order. Only once every round is over."""
+    if not t.started or t.open_round or not t.finished_at and len(t.started) < t.rounds_planned:
+        return []
+    places = ((rank, [s for s in board if s.rank == rank]) for rank in (3, 2, 1))
+    return [(rank, who) for rank, who in places if who]
+
+
 def leaderboard(t: Tournament) -> list[standings.Standing]:
     """Everyone's place so far, with entries as players. Substitutes and people who are waiting aren't ranked. While a round is open it's provisional."""
     entries = {e.id: e for e in t.entries if e.kind not in ("substitute", "waiting")}

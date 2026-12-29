@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import timetable, token %}
+{% block title %}{{ tr("Timetable") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Timetable") }}</h1>
+{% set playing = t.entries|selectattr("kind", "equalto", "player")|list|length %}
+<p>{{ many("{n} player", "{n} players", playing) }}: {{ many("{n} table", "{n} tables", playing // 4) }}{% if playing % 4 %}, {{ many("{n} person sits out each round", "{n} people sit out each round", playing % 4) }}{% endif %}.
+  {{ many("{n} round", "{n} rounds", t.rounds_planned) }}. <a href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
+{% if table %}
+<div data-live="timetable" data-stamp="{{ stamp(t) }}">
+{% if table.over %}<p class="flash warn">{{ tr("It ends {n} minutes too late.", n=table.over) }}
+  {%- if not t.started and (fits[0] or fits[1]) %} {% if fits[0] and fits[1] %}{{ tr("It would fit with {rounds} rounds, or with {minutes} minutes for each.", rounds=fits[0], minutes=fits[1]) }}
+    {%- elif fits[1] %}{{ tr("It would fit with {minutes} minutes for each round.", minutes=fits[1]) }}{% else %}{{ many("It would fit with {n} round.", "It would fit with {n} rounds.", fits[0]) }}{% endif %}{% endif %}</p>{% endif %}
+{{ timetable(table) }}
+</div>
+{% endif %}
+<form class="card" method="post" action="{{ t.path }}/timetable">{{ token(csrf) }}
+  <h2>{{ tr("Plan the day") }}</h2>
+  <div class="pair"><label>{{ tr("The first round starts at") }} <input type="time" name="start" value="{{ values.start }}" required></label>
+    <label>{{ tr("Everybody has to be out by") }} <input type="time" name="until" value="{{ values.until }}"><span class="hint">{{ tr("Optional") }}</span></label></div>
+  <div class="pair"><label>{{ tr("Minutes for each round") }} <input type="number" name="minutes" value="{{ values.minutes }}" min="5" max="600" required inputmode="numeric"></label>
+    <label>{{ tr("Minutes between rounds") }} <input type="number" name="pause" value="{{ values.pause }}" min="0" max="240" required inputmode="numeric"></label></div>
+  <div class="pair"><label>{{ tr("Long break after round") }} <input type="number" name="after" value="{{ values.after }}" min="0" max="50" required inputmode="numeric"><span class="hint">{{ tr("0 for none") }}</span></label>
+    <label>{{ tr("Minutes for the long break") }} <input type="number" name="lunch" value="{{ values.lunch }}" min="0" max="600" required inputmode="numeric"></label></div>
+  <label>{{ tr("Minutes for the award ceremony") }} <input type="number" name="closing" value="{{ values.closing }}" min="0" max="240" required inputmode="numeric"></label>
+  <input type="hidden" name="offset" value="{{ values.offset }}" data-offset="{{ t.date }}">
+  <button>{{ tr("Save") }}</button>
+  <p class="hint">{{ tr("Everyone sees the timetable on the tournament's page. When a round starts or ends late, the times after it move by themselves. Save it on a phone or computer that has the time of the place where you play.") }}</p>
+</form>
+{% if table %}<form method="post" action="{{ t.path }}/timetable">{{ token(csrf) }}<button class="plain" name="remove" value="1">{{ tr("Remove the timetable") }}</button></form>{% endif %}
+{% endblock %}

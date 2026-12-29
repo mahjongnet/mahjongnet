@@ -65,9 +65,89 @@ document.addEventListener("DOMContentLoaded", () => {
     show();
     start();
   });
-  document.addEventListener("refreshed", show);
+  document.addEventListener("refreshed", () => { show(); offer(); });
   addEventListener("resize", show);
   document.fonts?.ready.then(show);
+
+  /* The award ceremony. When the last round is over the screen waits for it, instead of telling who won. Then any key or tap goes on: a roll of
+     drums, a name, and so on until the winner. */
+  const box = document.getElementById("ceremony"), cover = box.querySelector("[data-cover]"), stage = box.querySelector("[data-stage]");
+  const again = document.querySelector("[data-ceremony-again]"), SEEN = "mahjongnet:ceremony", ROLL = {1: 5000};
+  let places = [], step = -1, rolling = 0, offered = "";
+  const known = () => document.querySelector("template[data-ceremony]");
+  function offer() {
+    const what = known(), id = what?.dataset.ceremony;
+    again.hidden = !what;
+    if (!what) { if (!cover.hidden) box.hidden = true; offered = ""; return; }                             // the round was opened again
+    let seen = offered;
+    try { seen = localStorage.getItem(SEEN) || seen; } catch { /* only for now */ }
+    if (seen !== id && offered !== id && "recent" in what.dataset) open();
+    offered = id;
+  }
+  function open() { step = -1; stage.replaceChildren(); stage.hidden = true; cover.hidden = box.hidden = false; }
+  function end() {
+    clearTimeout(rolling);
+    rolling = 0;
+    box.hidden = true;
+    box.querySelector("canvas")?.remove();
+    const what = known();
+    try { if (what) localStorage.setItem(SEEN, what.dataset.ceremony); } catch { /* it's offered again */ }
+    choice = view = "board";
+    page = 0;
+    show();
+    start();
+  }
+  async function begin() {
+    const what = known();
+    if (!what) return end();
+    places = [...what.content.cloneNode(true).querySelectorAll("section")];
+    cover.hidden = true;
+    stage.hidden = false;
+    try { await Clock.sound(true); } catch { /* without sound, then */ }
+    next();
+  }
+  function next() {
+    if (rolling) return;
+    if (++step >= places.length) return end();
+    const place = places[step], who = place.querySelector("[data-who]"), length = ROLL[place.dataset.rank] || 3000;
+    who.hidden = true;
+    place.classList.add("rolling");
+    stage.prepend(place);
+    drums(length / 1000);
+    rolling = setTimeout(() => {
+      rolling = 0;
+      place.classList.remove("rolling");
+      who.hidden = false;
+      if (place.dataset.rank !== "1") return;
+      Party.fanfare();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) Party.confetti(box);
+    }, length);
+  }
+  /* Quicker and louder strokes on a snare drum, which is mostly noise, and a cymbal at the end. */
+  function drums(seconds) {
+    const {context} = Clock;
+    if (context?.state !== "running") return;
+    const rate = context.sampleRate, sound = context.createBuffer(1, rate * (seconds + 1.2), rate), wave = sound.getChannelData(0), source = context.createBufferSource();
+    for (let at = 0; at < seconds; at += .055 - .02 * at / seconds) {
+      const first = Math.floor(at * rate), loud = .08 + .3 * (at / seconds) ** 2;
+      for (let i = 0; i < rate * .09; i++) wave[first + i] += loud * Math.exp(-i / rate * 45) * (Math.random() * 1.4 - .7 + .5 * Math.sin(i / rate * 2 * Math.PI * 185));
+    }
+    for (let i = 0, first = Math.floor(seconds * rate); first + i < wave.length; i++) wave[first + i] += .5 * Math.exp(-i / rate * 4.5) * (Math.random() * 2 - 1);
+    source.buffer = sound;
+    source.connect(context.destination);
+    source.start();
+  }
+  box.querySelector("[data-begin]").addEventListener("click", begin);
+  box.querySelector("[data-skip]").addEventListener("click", end);
+  stage.addEventListener("click", next);
+  again.addEventListener("click", open);
+  addEventListener("keydown", event => {
+    if (box.hidden) return;
+    if (event.key === "Escape") return end();
+    if (stage.hidden || event.repeat || ![" ", "Enter", "ArrowRight", "ArrowDown", "PageDown"].includes(event.key)) return;         // what the buttons of a presenter send too
+    event.preventDefault();
+    next();
+  });
 
   /* The buttons go away while nobody uses them. */
   function used() {
@@ -90,5 +170,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(async () => { if (!document.hidden) document.getElementById("cut-off").hidden = await Site.refresh(); }, ASK);
   used();
   show();
+  offer();
   start();
 });

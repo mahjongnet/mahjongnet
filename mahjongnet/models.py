@@ -223,6 +223,7 @@ class Tournament(Base):
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     finished_at: Mapped[datetime | None]
+    plan: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # the timetable: see timetable.py
     stamp: Mapped[str] = mapped_column(default="")                   # another one after each change: see _stamp
 
     club: Mapped[Club] = relationship(back_populates="tournaments")

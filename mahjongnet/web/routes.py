@@ -12,14 +12,14 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, apikeys, casual, changelog, clubs, following, invites, logos, play, rankings, ratelimit, statistics, theme, tournaments, urls, watching
+from .. import accounts, achievements, apikeys, casual, changelog, clubs, following, invites, logos, pace, play, rankings, ratelimit, statistics, theme, timetable, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
 from ..db import get_db
 from ..errors import NotAllowed, ServiceError
 from ..lang import catalogs, many, tr
-from ..models import CasualGame, Club, Entry, Invite, Role, Round, Tournament, User
+from ..models import CasualGame, Club, Entry, Invite, Role, Round, Tournament, User, utcnow
 from . import cheatsheet, sharing
 from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_powers, start_session, unchanged
 
@@ -353,6 +353,7 @@ def person(request: Request, name: str, page: int = Query(1, ge=1, le=100_000), 
                          .order_by(Tournament.date.desc(), Tournament.id.desc()).limit(50)).all()
     played, more = watching.history(db, found, page)
     return render(request, "user.html", user, person=found, clubs=theirs, current=current, played=played, page=page, more=more,
+                  badges=[a for a in achievements.of(db, found) if a.level] if played else [], met=user is not None and user.id != found.id and statistics.have_met(db, user, found),
                   followers=following.count(db, found), follow=following.find(db, user, found))
 
 
@@ -363,6 +364,35 @@ def statistics_page(request: Request, name: str, ruleset: str = "", user: User |
         raise nothing()
     numbers = statistics.of(db, found, ruleset)
     return render(request, "statistics.html", user, person=found, s=numbers, patterns=tournaments.RULES[numbers.ruleset].PATTERNS)
+
+
+@router.get("/u/{name}/collection")
+def collection_page(request: Request, name: str, ruleset: str = "", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    """Every pattern, and which of them somebody has won with."""
+    person = accounts.find(db, name)
+    if person is None:
+        raise nothing()
+    ruleset, rulesets, found = statistics.collection(db, person, ruleset)
+    groups = [(title, rows) for title, every in cheatsheet.groups(ruleset) if (rows := [row for row in every if row.key not in statistics.LEFT_OUT[ruleset]])]
+    return render(request, "collection.html", user, person=person, ruleset=ruleset, rulesets=rulesets, found=found, groups=groups, all=sum(len(rows) for _, rows in groups),
+                  got=sum(row.key in found for _, rows in groups for row in rows), new=utcnow() - timedelta(days=7))
+
+
+@router.get("/u/{name}/achievements")
+def achievements_page(request: Request, name: str, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    person = accounts.find(db, name)
+    if person is None:
+        raise nothing()
+    return render(request, "achievements.html", user, person=person, all=achievements.of(db, person))
+
+
+@router.get("/u/{name}/against/{other}")
+def rivals_page(request: Request, name: str, other: str, ruleset: str = "", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    person = accounts.find(db, name)
+    pair = person and statistics.against(db, person, other, ruleset)
+    if not pair:
+        raise nothing()
+    return render(request, "rivals.html", user, person=person, other=other, p=pair, patterns=tournaments.RULES[pair.ruleset].PATTERNS)
 
 
 @router.get("/u/{name}/avatar")
@@ -655,7 +685,26 @@ def tournament_page(request: Request, t: Tournament = Depends(a_tournament), use
         return same
     board = tournaments.leaderboard(t)
     return render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, me=tournaments.entry_of(t, user),
-                  picture=sharing.of_tournament(t, board), waiting=play.calls(t), absent=tournaments.absent(t))
+                  picture=sharing.of_tournament(t, board), post=sharing.tournament_text(t, board), table=timetable.of(t), waiting=play.calls(t), absent=tournaments.absent(t))
+
+
+@router.get("/tournament/{tid}/timetable")
+def timetable_page(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user)):
+    if same := unchanged(request, t):
+        return same
+    table = timetable.of(t)
+    return render(request, "timetable.html", user, t=t, table=table, values=timetable.defaults(t), fits=timetable.fits(t) if table and table.over else (0, 0))
+
+
+@router.post("/tournament/{tid}/timetable", dependencies=FORM)
+def save_timetable(request: Request, remove: str = Form(""), start: str = Form(""), until: str = Form(""), minutes: str = Form(""), pause: str = Form(""),
+                   after: str = Form(""), lunch: str = Form(""), closing: str = Form(""), offset: str = Form(""), t: Tournament = Depends(our_tournament), db: Session = Depends(get_db)):
+    if remove:
+        timetable.remove(db, t)
+        return go(t.path)
+    timetable.save(db, t, {"start": start, "until": until, "minutes": minutes, "pause": pause, "after": after, "lunch": lunch, "closing": closing, "offset": offset})
+    flash(request, tr("Saved."))
+    return go(f"{t.path}/timetable")
 
 
 @router.get("/tournament/{tid}/settings")
@@ -767,7 +816,7 @@ def round_page(request: Request, n: int, t: Tournament = Depends(a_tournament), 
     if same := unchanged(request, t):
         return same
     everyone: list[Entry] = sorted((seat.entry for seat in r.seats), key=lambda e: e.number)
-    return render(request, "round.html", user, t=t, r=r, role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r))
+    return render(request, "round.html", user, t=t, r=r, post=sharing.round_text(r), pace=pace.of(r), role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r))
 
 
 @router.post("/tournament/{tid}/round/{n}/draw", dependencies=FORM)

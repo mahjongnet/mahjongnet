@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, club_list, follow_button, pencil, token, tournament_list %}
+{% from "macros.html" import avatar, club_list, follow_button, medal, pencil, token, tournament_list %}
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}</h1>
@@ -44,7 +44,11 @@
 {% endif %}
 <h2>{{ tr("Games played") }}</h2>
 {% if played %}
-<p><a class="button quiet" href="{{ person.path }}/statistics">{{ tr("Statistics") }}</a></p>
+{% if badges %}<p class="badges"><a href="{{ person.path }}/achievements" aria-label="{{ tr("Achievements") }}: {{ badges|length }}">{% for a in badges|sort(attribute="level", reverse=true) %}{{ medal(a) }}{% endfor %}</a></p>{% endif %}
+<nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ person.path }}/statistics">{{ tr("Statistics") }}</a>
+  <a class="button quiet" href="{{ person.path }}/collection">{{ tr("Hand collection") }}</a>
+  <a class="button quiet" href="{{ person.path }}/achievements">{{ tr("Achievements") }}</a>
+  {% if met %}<a class="button quiet" href="{{ user.path }}/against/{{ person.username }}">{{ tr("You against {name}", name=person.label) }}</a>{% endif %}</nav>
 <ul class="list">
   {% for g in played %}
   <li><a href="{{ g.of.path }}"><strong>{% if g.casual %}{{ tr("With {names}", names=g.others|join(", ")) }}{% else %}{{ g.of.name }}{% endif %}</strong>
