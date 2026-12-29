@@ -33,47 +33,62 @@ People on other servers, also on Mastodon, can follow clubs and players by their
 
 ## Screenshots
 
-The club, the people and the results in them are made up.
+There are more of these on the page `/tour` of every server, in English and Bahasa Indonesia. The people, the clubs and
+the results in them are made up.
 
-![The big screen of a tournament, with the round's clock and the leaderboard](docs/screenshots/04-big-screen-leaderboard.png)
+![The big screen of a tournament, with the clock, who sits where, and arrows for who moved up or down](mahjongnet/static/tour/big-screen.webp)
 
-![Entering a Riichi hand step by step: who won, off whose tile, the yaku, the dora, and the payments](docs/screenshots/07-riichi-scoring-wizard.png)
+**Score a hand in a few taps**
 
-| A tournament, as its organizer sees it | All tables of a round |
-|---|---|
-| ![A tournament's page with the clock, the organizer's buttons and the live leaderboard](docs/screenshots/01-organizer-tournament.png) | ![Eight tables with their scores, one of them with a flag for a mistake](docs/screenshots/02-organizer-round.png) |
+| Tap who won | Tap the yaku | Check who pays, and save |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/score-winner.webp" alt="The four players, one of them chosen as the winner" width="250"> | <img src="mahjongnet/static/tour/score-yaku.webp" alt="The yaku to choose from, each with an example in tiles" width="250"> | <img src="mahjongnet/static/tour/score-payments.webp" alt="A haneman, with what each player pays or gets" width="250"> |
 
-| A club's leaderboard | Results to share |
-|---|---|
-| ![Points of a club's players from tournaments and casual games](docs/screenshots/05-club-leaderboard.png) | ![A picture with the final results of a tournament](docs/screenshots/11-shareable-results.png) |
+**Every big hand gets its moment**
 
-![On phones: signing up, the live leaderboard, and a table's scores](docs/screenshots/12-live-on-every-phone.png)
+| A rare hand is celebrated | How the game went | Achievements to earn |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/celebration.webp" alt="Daisangen in big letters over the page, with the tiles and confetti" width="250"> | <img src="mahjongnet/static/tour/graph.webp" alt="A graph with each player's points after every hand" width="250"> | <img src="mahjongnet/static/tour/achievements.webp" alt="Achievements with stars and how far the next one is" width="250"> |
+
+| Collect every pattern | You against a friend | How you really play |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/collection.webp" alt="The patterns that a player has won with, and those that are missing" width="250"> | <img src="mahjongnet/static/tour/rivals.webp" alt="Two players compared: games, hands won and best hands" width="250"> | <img src="mahjongnet/static/tour/statistics.webp" alt="A player's win rate, average hand and places at the table" width="250"> |
+
+**Run the whole day from your phone**
+
+![A round's tables with their scores, a call for a referee, and a table that falls behind](mahjongnet/static/tour/round.webp)
+
+| Sign-up | Who's here, and who has paid | A timetable that moves along |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/signup.webp" alt="A tournament's page with the places left and a sign-up form" width="250"> | <img src="mahjongnet/static/tour/check-in.webp" alt="The list of players with buttons for who arrived and who paid" width="250"> | <img src="mahjongnet/static/tour/timetable.webp" alt="The day's rounds with new times, because it runs late" width="250"> |
+
+**End with a drum roll**
+
+![The award ceremony on the big screen, with first, second and third place and confetti](mahjongnet/static/tour/ceremony.webp)
 
 <details><summary>More screenshots</summary>
 
-**Reading tiles from a photo, and the yaku with examples**
+**A tournament, as its organizer sees it**
 
-![A hand's tiles read from a photo, and the list of yaku](docs/screenshots/08-score-from-a-photo.png)
+![A tournament's page with the clock, the organizer's buttons and the live leaderboard](mahjongnet/static/tour/organizer.webp)
 
-**Profile and statistics**
+**A club's leaderboard, and results to share**
 
-![A player's profile, win rate, best hand and favorite patterns](docs/screenshots/09-player-statistics.png)
+![Points of a club's players from tournaments and casual games](mahjongnet/static/tour/club-leaderboard.webp)
 
-**Any color, day or night, in English or Bahasa Indonesia**
+<img src="mahjongnet/static/tour/results.webp" alt="A picture with the final results of a tournament" width="500">
 
-![A club's page in four looks, one of them in Bahasa Indonesia](docs/screenshots/13-your-colors-day-or-night.png)
+**Tiles read from a photo, and the yaku with examples**
 
-**Seating on the big screen**
+| The tiles from a photo | The yaku |
+|:---:|:---:|
+| <img src="mahjongnet/static/tour/photo.webp" alt="A hand's tiles read from a photo" width="250"> | <img src="mahjongnet/static/tour/yaku.webp" alt="Yaku explained, with tiles" width="250"> |
 
-![The big screen with who sits at which table](docs/screenshots/03-big-screen-seating.png)
+**Any color, day or night**
 
-**A club's page**
-
-![A club with its tournaments and the people who run it](docs/screenshots/06-club-page.png)
-
-**QR codes for the tables**
-
-![Codes to print, one for each table](docs/screenshots/10-table-qr-codes.png)
+| Night mode | Any color | Your color at night |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/look-night.webp" alt="A club's page in green at night" width="250"> | <img src="mahjongnet/static/tour/look-pink.webp" alt="A club's page in pink" width="250"> | <img src="mahjongnet/static/tour/look-blue.webp" alt="A club's page in blue at night" width="250"> |
 
 </details>
 

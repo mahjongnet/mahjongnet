@@ -131,6 +131,12 @@ def static_url(name: str) -> str:
     return f"/static/{name}?v={hashlib.sha256((HERE / 'static' / name).read_bytes()).hexdigest()[:10]}"
 
 
+def tour_picture(name: str) -> str:
+    """A screenshot for the tour, in the reader's language if there's one."""
+    own = f"tour/{name}-{lang.current()}.webp"
+    return static_url(own if (HERE / "static" / own).is_file() else f"tour/{name}.webp")
+
+
 def day(text: str) -> str:
     d = date.fromisoformat(text)
     return tr("{day} {month} {year}", day=d.day, month=tr(MONTHS[d.month - 1]), year=d.year)
@@ -277,7 +283,7 @@ templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
 templates.env.filters.update(day=day, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, clock=lambda at: at.strftime("%H:%M UTC"), countdown=lambda n: f"{n // 60}:{n % 60:02}")
 templates.env.globals.update(
-    tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, settings=settings, version=__version__,
+    tr=tr, many=lang.many, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},
     PARTY_TILES={"zung-jung": examples.EXAMPLES, "riichi": riichi_examples.EXAMPLES, "orama-108": orama_examples.EXAMPLES, "mcr": mcr_examples.EXAMPLES}, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, CLOCK_STEP=tournaments.CLOCK_STEP, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start,

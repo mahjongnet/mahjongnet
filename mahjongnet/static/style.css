@@ -522,9 +522,31 @@ button[data-bell] { white-space: normal; }
 .day .done { color: var(--faint); }
 .day .done strong { font-weight: 400; }
 .day .now { background: var(--wash); }
+@media (max-width: 30rem) { .day .now .meta { grid-column: 2 / -1; } }         /* it says more than the others, and the round needs its place */
 .behind h2 { margin: 0 0 .3rem; font-size: 1rem; }
 .behind ul { margin: 0; padding-left: 1.2rem; }
 #post pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+/* The tour. On a phone its pictures of phones are in a row that can be swiped, with a bit of the next one in sight. */
+main:has(.tour) { max-width: 66rem; }
+.tour section { margin: 0 0 3.5rem; }
+.tour section > :is(h1, h2, p) { max-width: 42rem; }
+.tour h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin-top: 1.5rem; }
+.tour h2 { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.2; margin-top: 0; }
+.tour .lead { font-size: 1.2rem; }
+.tour figure { margin: 0; min-width: 0; }
+.tour img { display: block; width: 100%; height: auto; }
+.tour figcaption { margin-top: .7rem; color: var(--faint); font-size: .95rem; text-align: center; }
+.tour .wide-shot { margin: 1.5rem 0; }
+.tour .wide-shot img { border: 1px solid var(--rule); border-radius: .8rem; box-shadow: 0 10px 30px #0003; }
+.phones { display: flex; gap: 1.2rem; margin: 1.5rem -1rem; padding: .4rem 1rem 1rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 1rem; }
+.phone { flex: 0 0 min(72%, 17rem); scroll-snap-align: start; }
+.phone img { border: 6px solid light-dark(#1a2320, #42504a); border-radius: 1.8rem; box-shadow: 0 8px 22px #0003; }
+@media (min-width: 48rem) {
+  .phones { display: grid; grid-template-columns: repeat(3, minmax(0, 17rem)); justify-content: space-evenly; gap: 2.2rem 1.5rem; margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .phones.four { grid-template-columns: repeat(4, minmax(0, 17rem)); }
+  .beside { display: grid; grid-template-columns: 1.27fr 1fr; gap: 1.5rem; align-items: start; }
+}
 
 /* The award ceremony on the big screen. */
 .soon { text-align: center; }

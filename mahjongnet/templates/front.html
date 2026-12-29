@@ -7,6 +7,7 @@
   <h1>{{ tr("Mahjong tournaments, run from your phone") }}</h1>
   {% if not closed %}<p>{{ tr("Start a club, add your players and draw the tables. It's free, and players don't need an account.") }}</p>
   {% else %}<p>{{ tr("Follow tournaments live, without an account.") }}{% if not settings.open_signups %} {{ tr("Accounts on this server are by invitation. Ask your club for one.") }}{% endif %}</p>{% endif %}
+  <p><a class="button" href="/tour">{{ tr("Take the tour") }}</a></p>
 </section>
 {% endif %}
 {% if new %}

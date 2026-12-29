@@ -22,7 +22,28 @@ def test_manifest(browser):
 
 def test_pages(browser):
     b = browser("budi")
+    assert all('href="/tour"' in b.get(path).text for path in ("/", "/settings", "/log"))
     assert all('href="/install"' in b.get(path).text for path in ("/", "/settings", "/log"))
     assert "Add to Home Screen" in b.get("/install").text
     offline = b.get("/offline").text                                 # it stays on the phone, so it's the same for everybody
     assert "No connection" in offline and "budi" not in offline and "csrf" not in offline
+
+
+def test_tour(browser):
+    """Every picture is there, in the reader's language, and has the size that the page says."""
+    b = browser()
+    for code in ("en", "id"):
+        b.submit("/language", code=code)
+        page = b.get("/tour")
+        assert page.status_code == 200 and "{what}" not in page.text
+        pictures = re.findall(r'<img src="(/static/tour/[^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)"', page.text)
+        assert len(pictures) == page.text.count("/static/tour/") - page.text.count('<a href="/static/tour/') > 20
+        for address, _, width, height in pictures:
+            assert ("-id.webp" in address) == (code == "id")
+            data = b.get(address).content
+            assert data[:4] == b"RIFF" and data[8:16] in (b"WEBPVP8 ", b"WEBPVP8X")
+            if data[15:16] == b"X":
+                real = [int.from_bytes(data[at:at + 3], "little") + 1 for at in (24, 27)]
+            else:
+                real = [int.from_bytes(data[at:at + 2], "little") & 0x3FFF for at in (26, 28)]
+            assert abs(real[0] / real[1] - int(width) / int(height)) < .01, address

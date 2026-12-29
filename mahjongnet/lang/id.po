@@ -5374,3 +5374,130 @@ msgstr "{n} orang tidak bermain di setiap babak"
 
 msgid "{n} person sits out each round"
 msgstr "{n} orang tidak bermain di setiap babak"
+
+# ---- the tour
+msgid "Take the tour"
+msgstr "Lihat fiturnya"
+
+msgid "Screenshot: {what}"
+msgstr "Tangkapan layar: {what}"
+
+msgid "See what's being played"
+msgstr "Lihat yang sedang dimainkan"
+
+msgid "More mahjong, less paperwork"
+msgstr "Lebih banyak main, lebih sedikit repot"
+
+msgid "Draw the tables, score every hand on a phone and watch the leaderboard move. For a tournament with a full hall, or four friends and a pot of tea."
+msgstr "Undi meja, catat skor setiap permainan di ponsel, dan ikuti perubahan klasemennya. Untuk turnamen yang ramai, atau empat teman dan seteko teh."
+
+msgid "The big screen, for a TV or projector: the clock, who sits where, and who moved up or down"
+msgstr "Layar besar untuk TV atau proyektor: sisa waktu, siapa duduk di mana, dan siapa yang naik atau turun"
+
+msgid "Score a hand in a few taps"
+msgstr "Catat skor dengan beberapa ketukan"
+
+msgid "Say who won and what they had. The payments are worked out for you, with the deal, riichi bets and repeats. It knows Riichi, MCR, Zung Jung and ORAMA 108, and keeps your hands safe when the connection drops."
+msgstr "Pilih siapa yang menang dan apa isi tangannya. Pembayarannya dihitung otomatis, termasuk bandar, taruhan riichi, dan honba. Ada Riichi, MCR, Zung Jung, dan ORAMA 108, dan catatan Anda tetap aman saat koneksi terputus."
+
+msgid "Tap who won"
+msgstr "Ketuk siapa yang menang"
+
+msgid "Tap the patterns, each with an example"
+msgstr "Ketuk polanya, masing-masing dengan contoh"
+
+msgid "Check who pays what, and save"
+msgstr "Periksa siapa membayar berapa, lalu simpan"
+
+msgid "Or photograph the tiles. The photo stays on your phone"
+msgstr "Atau foto ubinnya. Fotonya tetap di ponsel Anda"
+
+msgid "Every big hand gets its moment"
+msgstr "Setiap tangan besar dirayakan"
+
+msgid "Win with something rare and everyone who's following the table sees it, with confetti. Between games there are patterns to collect, achievements to earn, and a score to settle with your friends."
+msgstr "Kalau Anda menang dengan tangan langka, semua yang mengikuti meja itu melihatnya, lengkap dengan konfeti. Di antara sesi, ada pola untuk dikoleksi, pencapaian untuk diraih, dan persaingan seru dengan teman."
+
+msgid "A rare hand is celebrated"
+msgstr "Tangan langka dirayakan"
+
+msgid "How the game went, hand by hand"
+msgstr "Jalannya sesi, permainan demi permainan"
+
+msgid "You against a friend"
+msgstr "Anda melawan teman"
+
+msgid "Collect every pattern"
+msgstr "Kumpulkan semua pola"
+
+msgid "16 achievements to earn"
+msgstr "16 pencapaian untuk diraih"
+
+msgid "Find out how you really play"
+msgstr "Kenali gaya bermain Anda"
+
+msgid "Run the whole day from your phone"
+msgstr "Atur seharian penuh dari ponsel"
+
+msgid "Players sign up and check in themselves. The tables are drawn at random, by score, balanced or as a ladder. A QR code on each table lets a player enter its scores, so nobody has to collect slips of paper."
+msgstr "Pemain mendaftar dan melapor hadir sendiri. Meja diundi secara acak, menurut skor, seimbang, atau dengan sistem tangga. Dengan kode QR di setiap meja, seorang pemain mencatat skornya, jadi tidak perlu mengumpulkan kertas."
+
+msgid "All tables of a round: who's falling behind, who noticed a mistake, and who needs a referee"
+msgstr "Semua meja dalam satu babak: mana yang tertinggal, mana yang menemukan kesalahan, dan mana yang memerlukan wasit"
+
+msgid "Sign-up, with a waiting list when it's full"
+msgstr "Pendaftaran, dengan daftar tunggu kalau penuh"
+
+msgid "Who's here, and who has paid"
+msgstr "Siapa yang hadir, dan siapa yang sudah membayar"
+
+msgid "A timetable that moves along when a round runs late"
+msgstr "Jadwal yang ikut bergeser saat babak terlambat"
+
+msgid "There's also seating and score sheets to print, results as a spreadsheet, penalties, and a history of every correction that everyone can see."
+msgstr "Ada juga daftar tempat duduk dan lembar skor untuk dicetak, hasil dalam bentuk spreadsheet, penalti, dan riwayat setiap koreksi yang bisa dilihat semua orang."
+
+msgid "End with a drum roll"
+msgstr "Tutup dengan meriah"
+
+msgid "The big screen keeps the winners secret until you're ready. Then it reveals third, second and first place, one at a time."
+msgstr "Layar besar merahasiakan para juara sampai Anda siap. Lalu juara ketiga, kedua, dan pertama diumumkan satu per satu."
+
+msgid "The award ceremony"
+msgstr "Pengumuman juara"
+
+msgid "A home for your club"
+msgstr "Rumah untuk klub Anda"
+
+msgid "Tournaments and casual games add up to a leaderboard of your own. Share the results as a picture or as a text for WhatsApp, and let people follow your club, also from Mastodon."
+msgstr "Turnamen dan main santai digabung menjadi klasemen klub Anda sendiri. Bagikan hasilnya sebagai gambar atau teks untuk WhatsApp, dan biarkan orang mengikuti klub Anda, juga dari Mastodon."
+
+msgid "A club's leaderboard"
+msgstr "Klasemen klub"
+
+msgid "Results to share"
+msgstr "Hasil untuk dibagikan"
+
+msgid "Make it yours"
+msgstr "Sesuaikan dengan selera Anda"
+
+msgid "Any color you like, by day or by night, in English or Bahasa Indonesia. New to a ruleset? Every pattern is explained, with tiles."
+msgstr "Warna apa pun yang Anda suka, siang atau malam, dalam bahasa Inggris atau Indonesia. Baru mengenal suatu aturan? Setiap pola dijelaskan, lengkap dengan ubinnya."
+
+msgid "Any color you like"
+msgstr "Warna apa pun yang Anda suka"
+
+msgid "Your color at night"
+msgstr "Warna Anda di malam hari"
+
+msgid "The patterns, with examples"
+msgstr "Daftar pola, dengan contoh"
+
+msgid "Ready to play?"
+msgstr "Siap bermain?"
+
+msgid "It's free software, without ads. There's no app store either: open the site, and install it on your phone if you like."
+msgstr "Ini perangkat lunak bebas, tanpa iklan. Tidak perlu toko aplikasi: buka situsnya, dan pasang di ponsel kalau mau."
+
+msgid "The people, clubs and results in these pictures are made up."
+msgstr "Orang, klub, dan hasil dalam gambar-gambar ini hanya rekaan."

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{# What the software can do, with pictures. They're in static/tour, in each language. #}
+{% block title %}{{ tr("Take the tour") }} · {{ settings.name }}{% endblock %}
+{% macro picture(name, caption, width, height, lazy=true) %}<img src="{{ tour_picture(name) }}" alt="{{ tr("Screenshot: {what}", what=caption) }}" width="{{ width }}" height="{{ height }}"{% if lazy %} loading="lazy"{% endif %}>{% endmacro %}
+{% macro phone(name, caption) %}<figure class="phone">{{ picture(name, caption, 390, 844) }}<figcaption>{{ caption }}</figcaption></figure>{% endmacro %}
+{% macro wide(name, caption, width, height, lazy=true) %}<figure class="wide-shot"><a href="{{ tour_picture(name) }}">{{ picture(name, caption, width, height, lazy) }}</a><figcaption>{{ caption }}</figcaption></figure>{% endmacro %}
+{% macro start() %}
+<p class="actions">{% if user %}<a class="button" href="/play/new">{{ tr("Open a table") }}</a>
+  {% elif settings.open_signups %}<a class="button" href="/register">{{ tr("Create an account") }}</a>
+  {% else %}<a class="button" href="/login">{{ tr("Log in") }}</a>{% endif %}
+  <a class="button quiet" href="/">{{ tr("See what's being played") }}</a></p>
+{% if not user and not settings.open_signups %}<p class="hint">{{ tr("Accounts on this server are by invitation. Ask your club for one.") }} {{ tr("Follow tournaments live, without an account.") }}</p>{% endif %}
+{% endmacro %}
+{% block content %}
+<div class="tour">
+<section>
+  <h1>{{ tr("More mahjong, less paperwork") }}</h1>
+  <p class="lead">{{ tr("Draw the tables, score every hand on a phone and watch the leaderboard move. For a tournament with a full hall, or four friends and a pot of tea.") }}</p>
+  {{ start() }}
+  {{ wide("big-screen", tr("The big screen, for a TV or projector: the clock, who sits where, and who moved up or down"), 1920, 1080, lazy=false) }}
+</section>
+
+<section>
+  <h2>{{ tr("Score a hand in a few taps") }}</h2>
+  <p>{{ tr("Say who won and what they had. The payments are worked out for you, with the deal, riichi bets and repeats. It knows Riichi, MCR, Zung Jung and ORAMA 108, and keeps your hands safe when the connection drops.") }}</p>
+  <div class="phones four" role="group" tabindex="0" aria-label="{{ tr("Score a hand in a few taps") }}">
+    {{ phone("score-winner", tr("Tap who won")) }}
+    {{ phone("score-yaku", tr("Tap the patterns, each with an example")) }}
+    {{ phone("score-payments", tr("Check who pays what, and save")) }}
+    {{ phone("photo", tr("Or photograph the tiles. The photo stays on your phone")) }}
+  </div>
+</section>
+
+<section>
+  <h2>{{ tr("Every big hand gets its moment") }}</h2>
+  <p>{{ tr("Win with something rare and everyone who's following the table sees it, with confetti. Between games there are patterns to collect, achievements to earn, and a score to settle with your friends.") }}</p>
+  <div class="phones" role="group" tabindex="0" aria-label="{{ tr("Every big hand gets its moment") }}">
+    {{ phone("celebration", tr("A rare hand is celebrated")) }}
+    {{ phone("graph", tr("How the game went, hand by hand")) }}
+    {{ phone("rivals", tr("You against a friend")) }}
+    {{ phone("collection", tr("Collect every pattern")) }}
+    {{ phone("achievements", tr("16 achievements to earn")) }}
+    {{ phone("statistics", tr("Find out how you really play")) }}
+  </div>
+</section>
+
+<section>
+  <h2>{{ tr("Run the whole day from your phone") }}</h2>
+  <p>{{ tr("Players sign up and check in themselves. The tables are drawn at random, by score, balanced or as a ladder. A QR code on each table lets a player enter its scores, so nobody has to collect slips of paper.") }}</p>
+  {{ wide("round", tr("All tables of a round: who's falling behind, who noticed a mistake, and who needs a referee"), 940, 1172) }}
+  <div class="phones" role="group" tabindex="0" aria-label="{{ tr("Run the whole day from your phone") }}">
+    {{ phone("signup", tr("Sign-up, with a waiting list when it's full")) }}
+    {{ phone("check-in", tr("Who's here, and who has paid")) }}
+    {{ phone("timetable", tr("A timetable that moves along when a round runs late")) }}
+  </div>
+  <p>{{ tr("There's also seating and score sheets to print, results as a spreadsheet, penalties, and a history of every correction that everyone can see.") }}</p>
+</section>
+
+<section>
+  <h2>{{ tr("End with a drum roll") }}</h2>
+  <p>{{ tr("The big screen keeps the winners secret until you're ready. Then it reveals third, second and first place, one at a time.") }}</p>
+  {{ wide("ceremony", tr("The award ceremony"), 1920, 1080) }}
+</section>
+
+<section>
+  <h2>{{ tr("A home for your club") }}</h2>
+  <p>{{ tr("Tournaments and casual games add up to a leaderboard of your own. Share the results as a picture or as a text for WhatsApp, and let people follow your club, also from Mastodon.") }}</p>
+  <div class="beside">
+    {{ wide("club-leaderboard", tr("A club's leaderboard"), 940, 962) }}
+    {{ wide("results", tr("Results to share"), 810, 1013) }}
+  </div>
+</section>
+
+<section>
+  <h2>{{ tr("Make it yours") }}</h2>
+  <p>{{ tr("Any color you like, by day or by night, in English or Bahasa Indonesia. New to a ruleset? Every pattern is explained, with tiles.") }}</p>
+  <div class="phones four" role="group" tabindex="0" aria-label="{{ tr("Make it yours") }}">
+    {{ phone("look-night", tr("Night mode")) }}
+    {{ phone("look-pink", tr("Any color you like")) }}
+    {{ phone("look-blue", tr("Your color at night")) }}
+    {{ phone("yaku", tr("The patterns, with examples")) }}
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ tr("Ready to play?") }}</h2>
+  <p>{{ tr("It's free software, without ads. There's no app store either: open the site, and install it on your phone if you like.") }}</p>
+  {{ start() }}
+  <p class="actions"><a href="/patterns">{{ tr("Patterns") }}</a> <a href="/install">{{ tr("Install the app") }}</a> <a href="{{ settings.source_url }}">{{ tr("Source code") }}</a></p>
+</section>
+<p class="hint">{{ tr("The people, clubs and results in these pictures are made up.") }}</p>
+</div>
+{% endblock %}

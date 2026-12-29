@@ -53,6 +53,12 @@ def patterns_page(request: Request, ruleset: str = "", back: str = "", user: Use
     return render(request, "patterns.html", user, ruleset=ruleset, groups=cheatsheet.groups(ruleset), about=cheatsheet.intro(ruleset), back=back if A_GAME.fullmatch(back) else "")
 
 
+@router.get("/tour")
+def tour_page(request: Request, user: User | None = Depends(current_user)):
+    """What the software can do, with pictures."""
+    return render(request, "tour.html", user)
+
+
 def for_software(request: Request) -> bool:
     return wants_activitypub(request.headers.get("accept"))
 

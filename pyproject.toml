@@ -33,7 +33,7 @@ build-backend = "setuptools.build_meta"
 include = ["mahjongnet*"]
 
 [tool.setuptools.package-data]
-mahjongnet = ["lang/*.po", "templates/*.html", "static/*"]
+mahjongnet = ["lang/*.po", "templates/*.html", "static/*", "static/tour/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

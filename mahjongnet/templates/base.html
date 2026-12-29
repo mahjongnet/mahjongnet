@@ -64,6 +64,7 @@
     <button class="plain" name="code" value="{{ c.code }}" lang="{{ c.code }}"{% if c.code == language() %} aria-current="true"{% endif %}>{{ c.name }}</button>
     {% endfor %}
   </form>
+  <a href="/tour">{{ tr("Take the tour") }}</a>
   <a href="/install" data-install>{{ tr("Install the app") }}</a>
   <details class="look"><summary>{{ tr("Colors") }}</summary>
     <form method="post" action="/look" data-css="{{ color_css("#000000") }}">{{ token(csrf) }}<input type="hidden" name="back" value="{{ here }}">
