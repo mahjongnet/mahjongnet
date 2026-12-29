@@ -1,4 +1,5 @@
-"""Casual play: one table without a tournament. Whoever opened it enters the scores and can change who plays between hands."""
+"""Casual play: one table without a tournament. Whoever opened it enters the scores and can change who plays between hands.
+They can hand it over to somebody else, who then is the game's `owner`."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from . import accounts, changelog, clubs, play, ratelimit
+from . import accounts, changelog, clubs, play, push, ratelimit
 from .accounts import clean_line
 from .errors import NotAllowed, ServiceError
 from .lang import tr
@@ -80,20 +81,25 @@ def end_bonus(game: CasualGame) -> dict[int, int]:
 
 
 def runs(game: CasualGame, user: User | None) -> bool:
-    """Whoever opened it, and an admin who uses their powers."""
+    """Whoever opened it or was handed it, and an admin who uses their powers."""
     return user is not None and (user.id == game.owner_id or bool(user.powers))
 
 
 def why_not(game: CasualGame, user: User | None) -> str:
     """Why they can't change the game, or "" if they can. Admins also can once it has ended, without opening it again."""
     if not runs(game, user):
-        return tr("Only {name}, who opened this table, can do that.", name=game.owner.label)
+        return tr("Only {name}, who runs this table, can do that.", name=game.owner.label)
     return tr("This game has ended.") if game.ended_at and not user.powers else ""
 
 
 def can_end(game: CasualGame, user: User | None) -> bool:
     """See runs, and those who run its club: the opener may have forgotten the table."""
     return runs(game, user) or game.club is not None and bool(clubs.role(game.club, user))
+
+
+def can_hand_over(game: CasualGame, user: User | None) -> bool:
+    """See runs, and the organizers of its club."""
+    return runs(game, user) or game.club is not None and clubs.role(game.club, user) == "organizer"
 
 
 def open_in(db: Session, club: Club) -> Sequence[CasualGame]:
@@ -410,6 +416,29 @@ def end(db: Session, game: CasualGame, user: User, ended: bool) -> None:
         changelog.note(game, _by(game, user), "ended" if ended else "reopened")
     game.ended_at = (game.ended_at or utcnow()) if ended else None
     _save(db, game)
+
+
+def hand_over(db: Session, game: CasualGame, user: User, name: str) -> User:
+    """Somebody else runs it from now on, also if it has ended. Whoever did so far no longer can."""
+    _start(db, game, game.owner, even_if_ended=True)
+    if not can_hand_over(game, user):
+        raise NotAllowed(why_not(game, user))
+    person, before = accounts.find(db, name) if name.strip() else None, game.owner
+    if person is None or person.suspended:
+        raise ServiceError(tr("There's no account called {name} on this server.", name=name.strip()[:60] or "@"))
+    if person.id == before.id:
+        raise ServiceError(tr("{name} runs this table already.", name=person.label))
+    # What doesn't say who did it was done by whoever ran the table then, so from now on it has to say so.
+    who, theirs = _by(game, user), clubs.signature(before, True)
+    for edit in game.edits:
+        edit.who = edit.who or theirs
+    for hand in game.all_hands:
+        hand.history = [change if change.get("by") else {**change, "by": theirs} for change in hand.history]
+    changelog.note(game, who or theirs, "handed", before=before.label, after=person.label)
+    game.owner = person
+    _save(db, game)
+    push.tell(db, [person.id], "message", lambda: (tr("Casual play"), tr("{name} handed you a table. You enter its scores now.", name=user.label)), game.path, but=user.id)
+    return person
 
 
 def delete(db: Session, game: CasualGame, user: User) -> None:

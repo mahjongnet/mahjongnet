@@ -74,7 +74,7 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     labels = {p.id: p.label for p in game.players}
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
     graph = grand.graph(labels, [(hand.seats, hand.changes) for hand in game.hands])
-    response = render(request, "casual.html", user, t=game, talk=comments.of(db, game, user), board=board, graph=graph, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
+    response = render(request, "casual.html", user, t=game, talk=comments.of(db, game, user), board=board, graph=graph, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), can_hand_over=casual.can_hand_over(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
                       why_not=casual.why_not(game, user), undone=play.undone(game.all_hands), bonus=bonus if any(bonus.values()) else {}, picture=sharing.of_game(game), post=sharing.game_text(game), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, game.length or casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
@@ -116,6 +116,13 @@ def end(request: Request, ended: str = Form(""), game: CasualGame = Depends(a_ga
     casual.end(db, game, user, bool(ended))
     if ended and user.id != game.owner_id:
         flash(request, tr("The game is ended. {name} can still play on.", name=game.owner.label))
+    return go(game.path)
+
+
+@router.post("/play/{code}/hand-over", dependencies=FORM)
+def hand_over(request: Request, username: str = Form(""), game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    person = casual.hand_over(db, game, user, username)
+    flash(request, tr("{name} runs this table now.", name=person.label))
     return go(game.path)
 
 

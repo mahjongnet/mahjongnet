@@ -9,7 +9,7 @@
 {% block scripts %}
 {% include "score_scripts.html" %}
 {% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}
-{% if owner %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
+{% if can_hand_over %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
 {% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
@@ -19,7 +19,7 @@
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ ruleset_name(t.ruleset) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
-    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
+    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at.date().isoformat()|day }}</time></span></p>
   {% if not t.ended_at %}
   {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }}{% endif %}</p>{% else %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
@@ -76,6 +76,13 @@
 <form class="card" method="post" action="{{ t.path }}/end">{{ token(csrf) }}
   <p>{{ tr("Is this game over, and {name} forgot to end it? You can do that for them. The scores stay, and they can still play on.", name=t.owner.label) }}</p>
   <button class="quiet wide" name="ended" value="1">{{ tr("End the game") }}</button></form>
+{% endif %}
+{% if can_hand_over %}
+<details class="more"><summary>{{ tr("Hand the table over") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/hand-over">{{ token(csrf) }}
+    <p>{{ tr("Somebody else enters the scores and looks after this table from now on. You can't any more, unless they hand it back.") if user.id == t.owner_id else tr("Somebody else enters the scores and looks after this table from now on, instead of {name}.", name=t.owner.label) }}</p>
+    <label>{{ tr("Their username") }} <input name="username" required maxlength="80" placeholder="@sari"{{ suggests(t.owner.username) }}></label>
+    <button data-when-sent>{{ tr("Hand the table over") }}</button></form></details>
 {% endif %}
 {% if playing %}
 <details class="more"><summary>{{ tr("Take your account out of this game") }}</summary>

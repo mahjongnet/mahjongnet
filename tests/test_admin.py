@@ -94,7 +94,8 @@ def test_casual_games(admin, browser):
     path = opened(budi, ["@budi", "Ani", "Pak Joko", "Dewi"])
     assert send(budi, path, **WIN).status_code == 200
     page = admin.get(path).text
-    assert "data-correct" not in page and f'action="{path}/end"' not in page
+    assert "data-correct" not in page and f'action="{path}/end"' not in page and "/hand-over" not in page
+    assert admin.submit(f"{path}/hand-over", username="sari").status_code == 403
     refused = send(admin, path, 2, **WIN)
     assert refused.status_code == 403 and "Turn them on" in refused.json()["error"]
     turn_on(admin)
@@ -106,6 +107,8 @@ def test_casual_games(admin, browser):
     assert "Corrected by @boss (admin)" in budi.get(path).text and totals()["budi"][1] == 210
     assert admin.submit(f"{path}/seats", seat0="@budi", seat1="Ani", seat2="Pak Joko", seat3="Wei").status_code == 303
     assert admin.submit(f"{path}/club", club="jakarta").status_code == 303 and "Klub Jakarta" in budi.get(path).text      # which isn't theirs
+    assert admin.submit(f"{path}/hand-over", username="sari").status_code == 303 and "Table run by sari" in budi.get(path).text
+    assert admin.submit(f"{path}/hand-over", username="budi").status_code == 303 and "@boss (admin)" in budi.get(path).text
     admin.submit(f"{path}/end", ended="1")
     assert "Final scores" in budi.get(path).text
     assert admin.submit(f"{path}/end").status_code == 303 and "Final scores" not in budi.get(path).text

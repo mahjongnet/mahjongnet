@@ -689,6 +689,11 @@ class CasualGame(Base):
         return [h for h in self.all_hands if h.removed]
 
     @property
+    def handed(self) -> bool:
+        """Whether its owner isn't who opened it, or wasn't always."""
+        return any(e.what == "handed" for e in self.edits)
+
+    @property
     def states(self) -> list[dict]:
         return deals.states(self.ruleset, [h.result for h in self.hands])
 
@@ -772,7 +777,7 @@ class Edit(Base):
     round: Mapped[int | None]                                        # their numbers, if it's about one
     table: Mapped[int | None]
     at: Mapped[datetime] = mapped_column(default=utcnow)
-    who: Mapped[str]                                                 # empty: whoever opened the casual game
+    who: Mapped[str]                                                 # empty: whoever runs the casual game
     what: Mapped[str]                                                # see edit_text in macros.html
     data: Mapped[dict] = mapped_column(JSON)
 

@@ -223,6 +223,38 @@ def test_a_table_that_its_opener_forgot(browser):
     assert totals()["sari"][1] == 210
 
 
+def test_handing_it_over(browser):
+    """Whoever runs it can, and an organizer of its club. An admin needs their powers: see test_admin.py."""
+    boss, referee, opener, next_one, stranger = (browser(n) for n in ("budi", "wasit", "sari", "ani", "tono"))
+    a_club(boss)
+    boss.submit("/c/jakarta/people", username="wasit", role="referee")
+    boss.submit("/c/jakarta/people", username="sari", role="member")
+    path = opened(opener, ["@sari", "Budi", "Pak Joko", "Dewi"], club="-")
+    form = f'action="{path}/hand-over"'
+
+    def give(b, name):
+        return b.submit(f"{path}/hand-over", username=name).status_code
+    send(opener, path, **WIN)
+    hand, revision = last()
+    assert opener.post(f"{path}/hands/{hand}", json={"revision": revision, **DRAW}, headers=JS).status_code == 200
+    opener.submit(f"{path}/seats", **seats(["@sari", "Budi", "Pak Joko", "Wei"]))
+    assert form not in boss.get(path).text and give(boss, "ani") == 403                                    # the game isn't the club's yet
+    opener.submit(f"{path}/club", club="jakarta")
+    for b in (referee, stranger):
+        assert form not in b.get(path).text and give(b, "tono") == 403
+    assert form in opener.get(path).text and give(opener, "nobody") == give(opener, "") == give(opener, "@sari") == 400
+    assert give(opener, "@ani") == 303
+    page = opener.get(path).text
+    assert "Table run by ani" in page and "Table opened by" not in page and "The table was handed over: sari → ani" in page and form not in page
+    assert "Corrected by @sari" in page and "@ani" not in page.split("Change log")[1]                      # what sari did stays sari's
+    assert send(opener, path, 2, **WIN).status_code == 403 and send(next_one, path, 2, **WIN).status_code == 200
+    assert path in next_one.get("/play").text
+    assert form in boss.get(path).text and give(boss, "@budi") == 303                                      # to themselves
+    assert send(boss, path, 3, **WIN).status_code == 200 and send(next_one, path, 4, **WIN).status_code == 403
+    boss.submit(f"{path}/end", ended="1")
+    assert give(boss, "sari") == 303 and opener.submit(f"{path}/end").status_code == 303
+
+
 def club_of_last():
     with SessionLocal() as db:
         club = db.scalar(select(CasualGame).order_by(CasualGame.id.desc())).club

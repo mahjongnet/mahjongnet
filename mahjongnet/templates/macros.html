@@ -193,8 +193,8 @@
   {% if result.more %}<p>{{ tr("The next hand was won on the same tile.") }}</p>{% endif %}
   {% if result.kongs or result.fouls or result.dead %}
   <ul>{% for name in names %}{% set closed, opened = result.kongs[loop.index0] if result.kongs else (0, 0) %}
-    {% if closed %}<li>{{ name }}: {{ tr("Concealed KANG") }} · {{ closed }}</li>{% endif %}
-    {% if opened %}<li>{{ name }}: {{ tr("Other KANG") }} · {{ opened }}</li>{% endif %}
+    {% if closed %}<li>{{ name }}: {{ tr("Concealed KANG") }} · {{ closed }} (+{{ closed * 6 }})</li>{% endif %}
+    {% if opened %}<li>{{ name }}: {{ tr("Other KANG") }} · {{ opened }} (+{{ opened * 3 }})</li>{% endif %}
     {% if result.fouls and result.fouls[loop.index0] %}<li>{{ name }}: {{ tr("Penalties") if ruleset == "orama-108" else tr("Fouls") }} · {{ result.fouls[loop.index0] }}</li>{% endif %}
     {% if result.dead and result.dead[loop.index0] %}<li>{{ name }}: {{ tr("Dead hand") }}</li>{% endif %}{% endfor %}</ul>
   {% endif %}
@@ -385,12 +385,13 @@
 {% if e.what == "corrected" %}{{ tr("Hand {n} was corrected", n=e.hand) if e.hand else tr("A hand that was removed later was corrected") }}
 {%- elif e.what == "removed" %}{{ tr("A hand was removed") }}
 {%- elif e.what == "restored" %}{{ tr("Hand {n} was put back", n=e.hand) if e.hand else tr("A hand that was removed later was put back") }}
-{%- elif e.what == "added" %}{{ tr("Hand {n} was entered by somebody else than who opened the table", n=e.hand) if e.hand else tr("A hand that was removed later was entered") }}
+{%- elif e.what == "added" %}{{ tr("Hand {n} was entered by somebody else than who runs the table", n=e.hand) if e.hand else tr("A hand that was removed later was entered") }}
 {%- elif e.what == "seats" %}{{ tr("The players or their seats were changed") }}
 {%- elif e.what == "renamed" %}{{ tr("{old} is now called {new}", old=d.before, new=d.after) }}
 {%- elif e.what == "linked" %}{{ tr("The guest {name} now has the account {account}", name=d.name, account="@" ~ d.account) }}
 {%- elif e.what == "unlinked" %}{{ tr("{name} is a guest again, without the account {account}", name=d.name, account="@" ~ d.account) }}
 {%- elif e.what == "club" %}{{ tr("The club was changed: {old} → {new}", old=d.before or tr("No club"), new=d.after or tr("No club")) }}
+{%- elif e.what == "handed" %}{{ tr("The table was handed over: {old} → {new}", old=d.before, new=d.after) }}
 {%- elif e.what == "ended" %}{{ tr("The game was ended") }}
 {%- elif e.what == "reopened" %}{{ tr("The game was opened again") }}
 {%- elif e.what == "released" %}{{ tr("{name} no longer enters the scores", name=d.name) }}

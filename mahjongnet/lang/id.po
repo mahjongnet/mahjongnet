@@ -1821,8 +1821,8 @@ msgstr "Pemain sudah diganti, mulai permainan berikutnya."
 msgid "You've been logged out. Log in again to send this hand."
 msgstr "Anda sudah keluar. Masuk lagi untuk mengirim hasil permainan ini."
 
-msgid "Only {name}, who opened this table, can do that."
-msgstr "Hanya {name}, yang membuka meja ini, yang bisa melakukannya."
+msgid "Only {name}, who runs this table, can do that."
+msgstr "Hanya {name}, pengelola meja ini, yang bisa melakukannya."
 
 msgid "This game has ended."
 msgstr "Sesi ini sudah berakhir."
@@ -3016,8 +3016,8 @@ msgstr "Semua orang bisa melihat apa yang diubah setelah dicatat, oleh siapa, da
 msgid "Hand {n} was corrected"
 msgstr "Permainan {n} diperbaiki"
 
-msgid "Hand {n} was entered by somebody else than who opened the table"
-msgstr "Permainan {n} dicatat oleh orang selain pembuka meja"
+msgid "Hand {n} was entered by somebody else than who runs the table"
+msgstr "Permainan {n} dicatat oleh orang selain pengelola meja"
 
 msgid "New players: {names}"
 msgstr "Pemain baru: {names}"
@@ -6455,3 +6455,30 @@ msgstr "Semua klub Anda"
 
 msgid "Link copied"
 msgstr "Tautan tersalin"
+
+msgid "Table run by {name}"
+msgstr "Meja dikelola oleh {name}"
+
+msgid "Hand the table over"
+msgstr "Serahkan meja"
+
+msgid "Somebody else enters the scores and looks after this table from now on. You can't any more, unless they hand it back."
+msgstr "Mulai sekarang, orang lain yang mencatat skor dan mengelola meja ini. Anda tidak bisa lagi, kecuali jika meja diserahkan kembali."
+
+msgid "Somebody else enters the scores and looks after this table from now on, instead of {name}."
+msgstr "Mulai sekarang, orang lain yang mencatat skor dan mengelola meja ini, menggantikan {name}."
+
+msgid "There's no account called {name} on this server."
+msgstr "Tidak ada akun bernama {name} di server ini."
+
+msgid "{name} runs this table already."
+msgstr "{name} sudah mengelola meja ini."
+
+msgid "{name} runs this table now."
+msgstr "Sekarang {name} yang mengelola meja ini."
+
+msgid "{name} handed you a table. You enter its scores now."
+msgstr "{name} menyerahkan sebuah meja kepada Anda. Sekarang Anda yang mencatat skornya."
+
+msgid "The table was handed over: {old} → {new}"
+msgstr "Meja diserahkan: {old} → {new}"

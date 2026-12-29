@@ -213,12 +213,13 @@ def test_a_tournament(browser):
     b, table = event.scorer(), event.table()
     page = b.get(table).text
     assert "orama.js" in page and "zung_jung.js" not in page and "orama_tiles.js" in page and 'data-extra="closed"' in page
+    assert '<option value="1">1 (+3)</option>' in page and '<option value="3">3 (+9)</option>' in page   # how many, not the points
     assert send(b, table, winner=1, discarder=2, patterns={"mixed-flush": 1, "green-dragon": 1, "joker": 1}).json() == {"value": 5, "changes": [5, 30, 0, 5]}
     assert send(b, table, 2, winner=None, kongs=[[1, 0], [0, 0], [0, 0], [0, 0]], fouls=[0, 0, 1, 0]).json() == {"value": 0, "changes": [11, 5, 0, 5]}
     assert send(b, table, 3, winner=0, discarder=1, tiles={}).status_code == 400
     assert points() == [16, 35, 0, 10]
     page = b.get(table).text
-    assert "Triplet of green dragons · 1" in page and "Concealed KANG · 1" in page and "won with HU on a tile from" in page and "Penalties · 1" in page
+    assert "Triplet of green dragons · 1" in page and "Concealed KANG · 1 (+6)" in page and "won with HU on a tile from" in page and "Penalties · 1" in page
     hand = hands()[0]
     fixed = b.post(f"{table}/hands/{hand[0]}", json={"revision": hand[1], "winner": 1, "discarder": None, "points": 7}, headers={"x-mahjongnet": "1"})
     assert fixed.json() == {"value": 7, "changes": [0, 56, 0, 0]}

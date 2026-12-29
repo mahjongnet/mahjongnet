@@ -141,7 +141,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function showNotes(winner) {
     const notes = getNotes(), any = anyNotes(notes), who = editing?.names || players;
     const text = say(texts.noted, {what: who.map((name, seat) => {
-      const each = Object.entries({closed: notes.kongs[seat][0], open: notes.kongs[seat][1], fouls: notes.fouls[seat]}).filter(([, n]) => n).map(([what, n]) => `${texts.extras[what]} · ${n}`);
+      const each = Object.entries({closed: notes.kongs[seat][0], open: notes.kongs[seat][1], fouls: notes.fouls[seat]}).filter(([, n]) => n)
+        .map(([what, n]) => `${texts.extras[what]} · ${n}${what === "fouls" ? "" : ` (+${n * rules.extra[what === "open" ? 1 : 0]})`}`);
       if (notes.dead[seat] || notes.fouls[seat]) each.push(texts.extras.dead);
       return each.length ? `${name}: ${each.join(", ")}` : "";
     }).filter(Boolean).join("; ")});
