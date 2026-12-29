@@ -332,3 +332,31 @@ def test_credits_and_source(browser, monkeypatch):
         assert 'href="https://github.com/mahjongnet/mahjongnet"' in page and "by its contributors" in page
         assert 'href="https://example.com/changed"' in page and "GNU AGPL" in page
     assert b.get("/nodeinfo/2.1").json()["software"]["repository"] == "https://example.com/changed"
+
+
+def test_menu(browser):
+    """Behind the name: somebody's own pages and clubs. Nobody else gets one."""
+    b = browser()
+    assert 'class="account"' not in b.get("/").text
+    b = browser("budi")
+    menu = b.get("/log").text.split('class="account"')[1].split("</details>")[0]
+    for path in ("/u/budi", "/play", "/calendar", "/settings/notifications", "/settings", "/#clubs"):
+        assert f'<a href="{path}">' in menu
+    assert 'action="/logout"' in menu
+    from mahjongnet import accounts, clubs
+    from mahjongnet.db import SessionLocal
+    with SessionLocal() as db:
+        for n in range(5):
+            clubs.create(db, accounts.find(db, "budi"), f"club{n}", f"Klub {n}")
+    menu = b.get("/log").text.split('class="account"')[1].split("</details>")[0]
+    assert "Klub 3" in menu and "Klub 4" not in menu and "All your clubs" in menu and 'id="clubs"' in b.get("/").text
+
+
+def test_share_button(browser):
+    """Pages that everybody can open have a button with their address, without anything secret in it."""
+    b = browser("budi")
+    address = lambda path: re.findall(r'data-copy="([^"]+)" data-share', b.get(path).text)
+    assert address("/leaderboard?ruleset=riichi&code=secret") == [settings.base_url + "/leaderboard?ruleset=riichi"]
+    assert address("/u/budi") == [settings.base_url + "/u/budi"] and address("/log") == [settings.base_url + "/log"]
+    for path in ("/", "/settings", "/messages", "/play", "/play/new", "/calendar", "/u/nobody"):
+        assert not address(path)

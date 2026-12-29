@@ -6,11 +6,13 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import secrets
 import time
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
+from urllib.parse import urlencode
 
 import segno
 from fastapi import Depends, HTTPException, Request, Response
@@ -309,10 +311,26 @@ def look(request: Request, user: User | None) -> dict:
     return {"mode": mode, "color": color, "css": theme.address(color) if color else ""}
 
 
+# The pages that everybody can open and that somebody may want to send to a friend, and which parts of the address after "?" belong to them.
+_SHARED = re.compile(r"/tournament/\d+(/timetable|/changes|/round/\d+(/table/\d+)?)?|/play/(?!new$|guests$)[^/]+|/c/[^/]+(/leaderboard|/calendar|/statistics|/hall-of-fame|/events/\d+)?"
+                     r"|/u/[^/]+(/statistics|/collection|/achievements|/against/[^/]+)?|/leaderboard|/hall-of-fame|/log|/patterns(/[^/]+)?|/tour")
+_KEPT = ("ruleset", "season", "month", "players", "by", "order", "page")
+
+
+def share_address(request: Request) -> str:
+    """The page's address for others, or nothing. The installed app has no address bar to copy it from."""
+    path = request.url.path
+    if request.method != "GET" or not _SHARED.fullmatch(path):
+        return ""
+    query = urlencode([(key, value) for key, value in request.query_params.items() if key in _KEPT and value])
+    return settings.base_url + path + (f"?{query}" if query else "")
+
+
 def render(request: Request, name: str, user: User | None, /, status: int = 200, **ctx):
+    db = object_session(user) if user else None
     ctx.update(other_language=other_language(request), user=user, look=look(request, user), csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
-               here=request.url.path if request.method == "GET" else "/",
-               unread=messages.unread(db, user) if user and (db := object_session(user)) else 0)
+               share=share_address(request) if status == 200 else "", here=request.url.path if request.method == "GET" else "/",
+               unread=messages.unread(db, user) if db else 0, clubs_in_menu=[role.club for role in clubs.of_user(db, user)] if db else [])
     response = templates.TemplateResponse(request, name, ctx, status_code=status)
     response.headers["Vary"] = "Accept, Accept-Language, Cookie"
     return response

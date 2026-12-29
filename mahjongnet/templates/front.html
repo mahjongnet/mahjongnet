@@ -55,13 +55,13 @@
 {{ tournament_list(past) }}
 {% endif %}
 {% if mine %}
-<h2>{{ tr("Your clubs") }}</h2>
+<h2 id="clubs">{{ tr("Your clubs") }}</h2>
 {{ club_list(mine, handle=false) }}
 {% if others %}
 <details class="more"><summary>{{ tr("Other clubs") }} ({{ others|length }})</summary>{{ club_list(others, handle=false) }}</details>
 {% endif %}
 {% elif others %}
-<h2>{{ tr("Clubs") }}</h2>
+<h2 id="clubs">{{ tr("Clubs") }}</h2>
 {{ club_list(others, handle=false) }}
 {% endif %}
 {% if not new and (may_start(user) or not user and not closed) %}

@@ -26,18 +26,49 @@ p { margin: .6rem 0; }
 .skip { position: absolute; left: -99rem; }
 .skip:focus { left: .5rem; top: .5rem; background: var(--sheet); padding: .5rem; z-index: 1; }
 
-header.site { display: flex; align-items: center; justify-content: space-between; gap: .25rem 1rem; flex-wrap: wrap; padding: .5rem 1rem;
+header.site { display: flex; align-items: center; justify-content: space-between; gap: 0 1rem; padding: .5rem 1rem;
   background: var(--sheet); border-bottom: 1px solid var(--rule); }
-.brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; min-height: 44px; }
-header nav { display: flex; align-items: center; gap: .9rem; }
-header .modes { order: 1; }                                          /* in the corner, also when the account doesn't fit beside the name */
+.brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; min-height: 44px; min-width: 0; }
+.brand img { flex: none; }
+.brand span, .account .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header nav { flex: none; display: flex; align-items: center; gap: .9rem; }
+header .modes { order: 1; }
 @media (min-width: 40rem) { .brand { margin-right: auto; } }
 @media (max-width: 40rem) {
-  header.site { gap: .25rem .5rem; }
+  header.site { gap: 0 .5rem; }
   header nav { order: 2; gap: .5rem; margin-left: auto; }
   .brand { font-size: 1rem; margin-right: auto; }
 }
 header nav > a:not(.button) { display: inline-flex; align-items: center; gap: .3rem; min-width: 1.5rem; min-height: 44px; }
+/* The menu behind somebody's name. A phone only shows as much of the name as fits in one row, and the smallest ones show the picture. */
+.account { position: relative; }
+.account > summary { display: flex; align-items: center; gap: .4rem; min-height: 44px; list-style: none; cursor: pointer; color: var(--link); font-weight: 600; }
+.account > summary::-webkit-details-marker { display: none; }
+.account > summary .avatar { width: 32px; height: 32px; font-size: .9rem; }
+.account > summary .name { max-width: 14rem; }
+.account > summary .icon { flex: none; }
+.account[open] > summary .icon { transform: rotate(180deg); }
+.menu { position: absolute; right: 0; top: calc(100% + .3rem); z-index: 6; width: 17rem; max-width: calc(100vw - 2rem); max-height: calc(100vh - 5rem); max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain;
+  padding: .4rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; box-shadow: 0 8px 28px #0004; }
+.menu > p { display: flex; align-items: center; gap: .7rem; margin: 0 0 .4rem; padding: .4rem .6rem .7rem; border-bottom: 1px solid var(--rule); }
+.menu > p > span:last-child { min-width: 0; line-height: 1.3; }
+.menu > p .meta { display: block; }
+.menu :is(a, button.plain) { display: flex; align-items: center; justify-content: flex-start; gap: .7rem; width: 100%; min-height: 44px; padding: .3rem .6rem; border-radius: .5rem; color: var(--ink); font-size: 1rem; font-weight: 400; text-align: left; text-decoration: none; }
+.menu :is(a, button.plain):hover { background: var(--wash); }
+.menu :is(.icon, .tile, .logo, .letter) { flex: none; width: 24px; height: 24px; padding: 0; }
+.menu .letter { display: grid; place-items: center; border-radius: .4rem; background: var(--wash); font-size: .8rem; font-weight: 700; }
+.menu .icon { padding: 2px; color: var(--link); }
+.menu .title { display: block; padding: .5rem .6rem .1rem; color: var(--faint); font-size: .8rem; font-weight: 600; }
+.menu > :is(div, form) { margin: .3rem 0 0; padding-top: .3rem; border-top: 1px solid var(--rule); }
+@media (max-width: 30rem) {
+  .account > summary .avatar { display: none; }
+  .account > summary .name { max-width: calc(100vw - 16rem); }
+  nav:has(.mark) .account > summary .name { max-width: calc(100vw - 18rem); }                  /* the number of new messages needs its room */
+}
+@media (max-width: 21.9rem) {
+  .account > summary .avatar { display: inline-flex; }
+  .account > summary .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 main { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem 2rem; }
 footer.site { max-width: 46rem; margin: 0 auto; padding: .25rem 1rem .75rem; border-top: 1px solid var(--rule); color: var(--faint); font-size: .8rem; }
 footer.site p { margin: 0; }
@@ -111,8 +142,12 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .thread li { max-width: 85%; background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; padding: .5rem .8rem; }
 .thread .mine { justify-self: end; background: var(--wash); }
 .thread p { margin: 0; }
+.share { float: right; margin: 0 0 .3rem .8rem; }                     /* beside the link back, or the title */
+.share.inside { float: none; margin: 0; }
+.sharing { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
+.sharing form { margin: 0; }
 .back .logo { margin-right: .5rem; }
-.back { margin: 0; }
+.back { margin: 0; display: flow-root; }                             /* it breaks into lines rather than going below the button */
 .back a { display: inline-flex; align-items: center; min-height: 44px; }
 .back a::before { content: "‹"; margin-right: .4rem; }
 .flash { background: var(--wash); border-radius: .6rem; padding: .7rem 1rem; }
@@ -139,7 +174,7 @@ html { overflow-anchor: none; }                                       /* site.js
   .pair.three { grid-template-columns: repeat(3, 1fr); align-items: end; }
 }
 @media print {
-  header.site, footer.site, form, .flash, .back { display: none; }
+  header.site, footer.site, form, .flash, .back, .share { display: none; }
   body { background: none; }
 }
 
@@ -270,7 +305,6 @@ button[data-bell] { white-space: normal; }
 .people .nobody { color: var(--faint); cursor: default; }
 .pick.sure span { border-style: dashed; background: var(--rule); }
 .offer:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; max-width: 44rem; margin: .75rem auto; }
-.powers { max-width: 44rem; margin: .5rem auto 0; padding: 0 1rem; text-align: right; font-size: .9rem; }
 #bonus { white-space: pre-line; }
 #bonus::first-line { font-weight: 600; }
 .section { border-bottom: 1px solid var(--rule); margin: 0; }
@@ -338,6 +372,7 @@ button[data-bell] { white-space: normal; }
 .four { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; color: var(--ink); }
 .four > span { display: flex; justify-content: space-between; gap: .5rem; min-width: 0; }
 .four .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.four strong { flex: none; white-space: nowrap; }
 
 /* rulesets and their patterns */
 .flag { width: 1.35em; height: .9em; vertical-align: -.08em; margin-right: .35em; border-radius: 2px; box-shadow: 0 0 0 1px #0003; }
@@ -625,7 +660,7 @@ main:has(.tour) { max-width: 66rem; }
 .score-sheet .sum th { text-align: right; font-weight: 600; }
 @media print {
   :root:root:root { color-scheme: light; background: #fff; --ink: #000; --faint: #444; --page: #fff; --sheet: #fff; --wash: #fff; --rule: #999; --link: #000; }             /* also from night mode */
-  .powers, .hint.no-print { display: none; }
+  .hint.no-print { display: none; }
   .door { max-width: none; border: 0; }
   .door h2 { font-size: 2.4rem; }
   .door svg { max-width: 15cm; }

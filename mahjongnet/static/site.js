@@ -369,16 +369,39 @@ function ruleset(form) {
   });
 }
 /* A button that copies an address. */
+/* The phone's own list of apps to send the page's address to. Where there's none, the address is copied. */
+async function share(button) {
+  if (!navigator.share) return copy(button);
+  try {
+    await navigator.share({title: document.title, url: button.dataset.copy});
+  } catch (error) {
+    if (error.name !== "AbortError") await copy(button);               // not if they only changed their mind
+  }
+}
 async function copy(button) {
   const says = button.querySelector(".says"), before = button.dataset.before ||= says.textContent;
   try {
     await navigator.clipboard.writeText(button.dataset.copy);
   } catch {                                                          // without HTTPS, or if it isn't allowed: select it, and try the old way
-    const range = document.createRange(), selection = getSelection();
-    range.selectNodeContents(button.querySelector(".address") || document.querySelector(button.dataset.from));
-    selection.removeAllRanges();
-    selection.addRange(range);
-    if (!document.execCommand("copy")) return;
+    const shown = button.querySelector(".address") || document.querySelector(button.dataset.from), selection = getSelection();
+    if (shown) {
+      const range = document.createRange();
+      range.selectNodeContents(shown);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (!document.execCommand("copy")) return;
+    } else {                                                         // the page doesn't show it
+      const box = document.createElement("textarea");
+      box.value = button.dataset.copy;
+      box.readOnly = true;
+      box.className = "hidden";
+      button.after(box);
+      box.select();
+      const good = document.execCommand("copy");
+      box.remove();
+      button.focus();
+      if (!good) return prompt(document.title, button.dataset.copy);
+    }
   }
   says.textContent = button.dataset.done;
   setTimeout(() => { says.textContent = before; }, 2500);
@@ -476,6 +499,16 @@ function logo(form) {
 }
 document.addEventListener("click", Site.tapped, true);
 document.addEventListener("submit", Site.leaving);
+/* The menu behind somebody's name closes like other menus do. Without this it's still a button that opens and closes it. */
+function menu() {
+  const box = document.querySelector(".account");
+  if (!box) return;
+  document.addEventListener("click", event => { if (!box.contains(event.target) || event.target.closest(".menu a")) box.open = false; });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && box.open) { box.open = false; box.querySelector("summary").focus(); } });
+  box.addEventListener("focusout", event => { if (event.relatedTarget && !box.contains(event.relatedTarget)) box.open = false; });
+  addEventListener("pageshow", () => { box.open = false; });           // after "back", too
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-logo]").forEach(logo);
   showInstall();
@@ -486,10 +519,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!kept && navigator.serviceWorker) keepOffline().catch(() => {});
   const offer = document.querySelector("[data-zones]");
   if (offer) offer.hidden = !offer.dataset.zones.split(" ").includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => copy(button));
+  for (const button of document.querySelectorAll("[data-copy]")) button.addEventListener("click", () => "share" in button.dataset ? share(button) : copy(button));
+  for (const button of document.querySelectorAll("[data-share]")) button.hidden = false;
   document.querySelectorAll('form:has(input[name="ruleset"])').forEach(ruleset);
   document.querySelectorAll("[data-suggest]").forEach(suggest);
   looks();
+  menu();
   Site.times();
   Site.arrived();
   Calls.look();

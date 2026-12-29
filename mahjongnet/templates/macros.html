@@ -152,6 +152,8 @@
   "list": "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01", "over": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6", "invite": "M10 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M19 7v6M16 10h6",
   "follow": "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z", "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",
   "calendar": "M4 5.5h16V20H4zM4 10h16M8 3v4M16 3v4", "chart": "M4 4v16h16M8 15l4-5 3 3 5-7", "star": "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z",
+  "person": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20.5c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5", "bell": "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4", "admin": "M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z",
+  "leave": "M14 4H5v16h9M10 12h11M17.5 8.5L21 12l-3.5 3.5",
   "settings": "M4 8h9M17 8h3M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 16h3M11 16h9M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"} %}
 {% macro way(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ WAYS[name] }}"/></svg>{% endmacro %}
 {% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5L17.5 10"/></svg>{% endmacro %}
@@ -240,6 +242,9 @@
 {% elif t.started and t.started[-1].stage %}<p class="hint">{{ tr("The final decides the first four places.") if t.started[-1].stage == "final" else tr("The best two at each table go to the final.") }}
   {{ {"zero": tr("Everyone in it started from zero, so others can have more points."), "half": tr("Everyone in it kept half of their points, so others can have more."), "all": tr("Everyone in it kept their points.")}[t.carry] }}</p>{% endif %}
 {% endmacro %}
+
+{# Sends the page's address to somebody, or copies it: see static/site.js. It's beside the top of the page, or `inside` something else there. #}
+{% macro share_page(address, inside=false) %}{% if address %}<button type="button" class="small quiet share{% if inside %} inside{% endif %}" data-copy="{{ address }}" data-share data-done="{{ tr("Link copied") }}" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8.5h14V12"/></svg><span class="says" role="status">{{ tr("Share") }}</span></button>{% endif %}{% endmacro %}
 
 {# The results as a picture. static/share.js draws it from what's in `share_data`, which changes with the page. #}
 {% macro share_data(picture) %}<div data-live="picture" hidden{% if picture %} data-picture="{{ picture|tojson|forceescape }}"{% endif %}></div>{% endmacro %}
