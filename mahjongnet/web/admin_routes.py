@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import accounts, admin, following, urls
+from .. import accounts, admin, clubs, following, urls
 from ..config import settings
 from ..db import get_db
 from ..lang import tr
@@ -45,7 +45,8 @@ def people(request: Request, q: str = "", show: str = "", page: int = PAGE, user
 
 
 def _person(request: Request, db: Session, user: User, person: User, link: str = ""):
-    response = render(request, "admin_person.html", user, tab="people", person=person, roles=admin.roles(db, [person])[person.id], link=link, code=qr(link) if link else "", RESET_DAYS=accounts.RESET_DAYS)
+    response = render(request, "admin_person.html", user, tab="people", person=person, roles=admin.roles(db, [person])[person.id], link=link, code=qr(link) if link else "", RESET_DAYS=accounts.RESET_DAYS,
+                      every_club=db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title), Club.id)).all())
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -59,6 +60,17 @@ def person_page(request: Request, person: User = Depends(somebody), user: User =
 def reset_password(request: Request, person: User = Depends(somebody), user: User = Depends(an_admin), db: Session = Depends(get_db)):
     """The link is shown once, on this page only."""
     return _person(request, db, user, person, urls.reset(admin.reset_password(db, user, person)))
+
+
+@router.post("/people/{name}/club", dependencies=FORM)
+def change_club(request: Request, club: str = Form(""), role: str = Form(""), person: User = Depends(somebody), user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    """`role`: "" takes them out of the club."""
+    found = clubs.find(db, club)
+    if found is None:
+        raise nothing()
+    admin.set_club_role(db, user, found, person.username, role)
+    flash(request, tr("Saved."))
+    return go(f"/admin/people/{person.username}")
 
 
 @router.post("/people/{name}/{what}", dependencies=FORM)

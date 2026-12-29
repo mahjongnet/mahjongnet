@@ -241,7 +241,7 @@ def test_members_invite_members(budi, browser, monkeypatch):
     assert "Members (3)" in eve.get("/c/jakarta").text
     path = link(sari, "/c/jakarta")
     monkeypatch.setattr(settings, "open_invites", False)
-    assert browser().get(path).status_code == 404 and sari.get("/c/jakarta/invitations").status_code == 403
+    assert browser().get(path).status_code == 404 and sari.submit("/c/jakarta/invitations").status_code == 403
     assert budi.get("/c/jakarta/invitations").status_code == 200
     monkeypatch.setattr(settings, "open_invites", True)
     budi.submit("/c/jakarta/people", username="sari", role="")

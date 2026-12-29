@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, follow_button, logo, night_list, tournament_list, way %}
+{% from "macros.html" import avatar, follow_button, logo, night_list, token, tournament_list, way %}
 {% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
@@ -15,7 +15,7 @@
   <a class="button quiet" href="{{ club.path }}/hall-of-fame">{{ way("star") }}{{ tr("Hall of fame") }}</a>
   <a class="button quiet" href="{{ club.path }}/calendar">{{ way("calendar") }}{{ tr("Calendar") }}</a>
   <a class="button quiet" href="{{ club.path }}/statistics">{{ way("chart") }}{{ tr("Statistics") }}</a>
-  {% if may_invite_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
+  {% if may_add_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ way("invite") }}{{ tr("Add people") }}</a>{% endif %}
   {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/message">{{ way("message") }}{{ tr("Send a message") }}</a>{% endif %}
 </nav>
 {% if open_games %}
@@ -53,5 +53,11 @@
 <ul class="members">
   {% for r in members %}<li><a class="with-logo" href="{{ r.user.path }}" title="@{{ r.user.username }}">{{ avatar(r.user) }}<span>{{ r.user.label }}</span></a></li>{% endfor %}
 </ul></details>
+{% endif %}
+{% if belongs(club, user) %}
+<details class="more"><summary>{{ tr("Leave the club") }}</summary>
+  <form class="card" method="post" action="{{ club.path }}/leave">{{ token(csrf) }}
+    <p>{{ tr("Your games and points there stay. To come back, somebody in the club has to add you again.") }}</p>
+    <button class="danger" name="sure" value="1">{{ tr("Leave the club") }}</button></form></details>
 {% endif %}
 {% endblock %}

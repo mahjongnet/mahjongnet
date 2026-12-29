@@ -36,9 +36,23 @@
     {% else %}<button class="quiet" name="on" value="1">{{ tr("Let them start clubs") }}</button>{% endif %}</form>
   {% endif %}
 </section>
-{% if roles %}
 <h2>{{ tr("In clubs") }}</h2>
-<ul class="list">{% for r in roles %}<li><a href="{{ r.club.path }}"><strong>{{ r.club.title }}</strong></a> <span class="mark">{{ tr(ROLES[r.role]) }}</span></li>{% endfor %}</ul>
+{% if roles %}
+<ul class="list">{% for r in roles %}
+  <li><details><summary><strong>{{ r.club.title }}</strong> <span class="mark">{{ tr(ROLES[r.role]) }}</span></summary>
+    <p><a href="{{ r.club.path }}">{{ tr("Open") }}</a></p>
+    <form class="row" method="post" action="{{ path }}/club">{{ token(csrf) }}<input type="hidden" name="club" value="{{ r.club.name }}">
+      {% for key, label in ROLES.items() if key != r.role %}<button class="small" name="role" value="{{ key }}">{{ tr("Make them: {role}", role=tr(label)) }}</button>{% endfor %}
+      <button class="small danger" name="role" value="">{{ tr("Remove from the club") }}</button></form></details></li>{% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% set there = roles|map(attribute="club_id")|list %}{% set others = every_club|rejectattr("id", "in", there)|list %}
+{% if others and not person.suspended %}
+<form class="card" method="post" action="{{ path }}/club">{{ token(csrf) }}
+  <h3>{{ tr("Add them to a club") }}</h3>
+  <div class="pair"><label>{{ tr("Club") }} <select name="club" required><option value=""></option>{% for c in others %}<option value="{{ c.name }}">{{ c.title }}</option>{% endfor %}</select></label>
+    <label>{{ tr("Role") }} <select name="role">{% for key, label in ROLES.items()|reverse %}<option value="{{ key }}">{{ tr(label) }}</option>{% endfor %}</select></label></div>
+  <button>{{ tr("Add") }}</button></form>
 {% endif %}
 {% if not person.is_admin %}
 <section class="card">

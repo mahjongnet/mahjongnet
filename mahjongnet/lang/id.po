@@ -5732,3 +5732,51 @@ msgstr "{n} kemenangan dari ubin ambilan sendiri"
 
 msgid "{n} rare or very valuable hand"
 msgstr "{n} tangan langka atau sangat bernilai"
+
+msgid "Add people"
+msgstr "Tambah orang"
+
+msgid "Add them to a club"
+msgstr "Tambahkan ke klub"
+
+msgid "Change roles in the club settings"
+msgstr "Ubah peran di pengaturan klub"
+
+msgid "Club"
+msgstr "Klub"
+
+msgid "Leave the club"
+msgstr "Keluar dari klub"
+
+msgid "Remove from the club"
+msgstr "Keluarkan dari klub"
+
+msgid "Somebody who has an account"
+msgstr "Orang yang sudah punya akun"
+
+msgid "Somebody without an account"
+msgstr "Orang yang belum punya akun"
+
+msgid "They become a member right away, and can leave again on the club's page."
+msgstr "Mereka langsung menjadi anggota, dan bisa keluar lagi di halaman klub."
+
+msgid "You've left the club."
+msgstr "Anda sudah keluar dari klub."
+
+msgid "Your games and points there stay. To come back, somebody in the club has to add you again."
+msgstr "Permainan dan poin Anda di sana tetap ada. Untuk kembali, seseorang di klub harus menambahkan Anda lagi."
+
+msgid "added {name} to a club"
+msgstr "menambahkan {name} ke klub"
+
+msgid "changed the club role of {name}"
+msgstr "mengubah peran {name} di klub"
+
+msgid "removed {name} from a club"
+msgstr "mengeluarkan {name} dari klub"
+
+msgid "{name} is a member of the club now."
+msgstr "{name} sekarang anggota klub."
+
+msgid "{name} is in the club already."
+msgstr "{name} sudah ada di klub."

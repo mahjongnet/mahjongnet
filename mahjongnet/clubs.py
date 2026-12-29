@@ -105,6 +105,26 @@ def of_user(db: Session, user: User) -> list[Role]:
     return list(db.scalars(select(Role).join(Club).where(Role.user_id == user.id).order_by(func.lower(Club.title))))
 
 
+def may_add_to(club: Club, user: User | None) -> bool:
+    """Any member can add people who have an account already. invites.may_invite_to is about people who may not have one."""
+    return belongs(club, user) or role(club, user) == "organizer"
+
+
+def add_member(db: Session, club: Club, name: str) -> User:
+    """As a member only, and without changing anything for somebody who's in the club already."""
+    user = _somebody(db, name)
+    if belongs(club, user):
+        raise ServiceError(tr("{name} is in the club already.", name=user.label))
+    return set_role(db, club, user.username, "member")
+
+
+def _somebody(db: Session, name: str) -> User:
+    user = accounts.find(db, name)
+    if user is None:
+        raise ServiceError(tr("There's nobody called {name} on this server.", name=name.strip()[:80] or "?"))
+    return user
+
+
 def shows(club: Club, whose: Role, user: User | None) -> bool:
     """Whether `user` can see that somebody has this role. Who runs a club is public; its members are if the club wants that."""
     return whose.role in OFFICIALS or club.members_public or belongs(club, user) or user is not None and user.powers
@@ -114,9 +134,7 @@ def set_role(db: Session, club: Club, name: str, kind: str) -> User:
     """Give someone a role, or with "" take it away."""
     if kind and kind not in ROLES:
         raise ServiceError(tr("That can't be done."))
-    user = accounts.find(db, name)
-    if user is None:
-        raise ServiceError(tr("There's nobody called {name} on this server.", name=name.strip()[:80] or "?"))
+    user = _somebody(db, name)
     has = next((r for r in club.roles if r.user_id == user.id), None)
     others = [r for r in club.roles if r.role == "organizer" and r is not has]
     if has and has.role == "organizer" and kind != "organizer" and not others:
@@ -126,6 +144,8 @@ def set_role(db: Session, club: Club, name: str, kind: str) -> User:
     elif has:
         club.roles.remove(has)
     elif kind:
+        if user.suspended:
+            raise ServiceError(tr("This account is suspended."))
         club.roles.append(Role(user=user, role=kind))
     db.commit()
     return user

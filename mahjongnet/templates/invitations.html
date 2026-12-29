@@ -1,17 +1,31 @@
 {% extends "base.html" %}
 {% from "macros.html" import token %}
-{% block title %}{{ tr("Invitations") }} · {{ club.title if club else settings.name }}{% endblock %}
+{% block title %}{{ tr("Add people") if club else tr("Invitations") }} · {{ club.title if club else settings.name }}{% endblock %}
 {% set here = club.path ~ "/invitations" if club else "/invite" if friends else "/invitations" %}
+{% block scripts %}{% if club %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}{% endblock %}
+{% set invites = not club or may_invite_to(club, user) %}
 {% block content %}
 <p class="back"><a href="{{ club.path if club else "/" if friends else "/admin/overview" }}">{{ club.title if club else tr("Front page") if friends else tr("Admin page") }}</a></p>
-<h1>{{ tr("Invitations") }}</h1>
-{% if club %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they become a member of {club}, and make an account if they have none.", club=club.title) }}</p>
+{% if club %}
+<h1>{{ tr("Add people") }}</h1>
+<form class="card" method="post" action="{{ club.path }}/add">{{ token(csrf) }}
+  <h2>{{ tr("Somebody who has an account") }}</h2>
+  <label>{{ tr("Their username") }} <input name="username" required maxlength="80"{{ suggests(club.roles|map(attribute="user.username")|join(" ")) }}>
+    <span class="hint">{{ tr("Type @ and the first letters of a name.") }}</span></label>
+  <button>{{ tr("Add") }}</button>
+  <p class="hint">{{ tr("They become a member right away, and can leave again on the club's page.") }}{% if runs %} <a href="{{ club.path }}/settings">{{ tr("Change roles in the club settings") }}</a>{% endif %}</p>
+</form>
+{% if invites %}<h2>{{ tr("Somebody without an account") }}</h2>{% endif %}
+{% else %}<h1>{{ tr("Invitations") }}</h1>{% endif %}
+{% if not invites %}
+{% elif club %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they become a member of {club}, and make an account if they have none.", club=club.title) }}</p>
 {% elif friends %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account on this server.") }}</p>
 {% else %}<p>{{ tr("Send somebody a link, or let them scan its code. With it they can make an account and start clubs. Clubs then invite their own people.") }}</p>{% endif %}
 {% if friends and ours %}
 <p>{{ tr("To make them a member of your club as well, invite them there:") }}</p>
 <p class="actions">{% for c in ours %}<a class="button quiet" href="{{ c.path }}/invitations">{{ c.title }}</a>{% endfor %}</p>
 {% endif %}
+{% if invites %}
 <form class="card" method="post" action="{{ here }}">{{ token(csrf) }}
   {% if club and runs %}
   <fieldset><legend>{{ tr("Invite them as") }}</legend>
@@ -31,6 +45,7 @@
   </select></label>
   <button>{{ tr("Make a link") }}</button>
 </form>
+{% endif %}
 {% for i, address, qr in found %}
 <section class="card">
   <h2>{{ tr(INVITED[i.kind]) if club else tr("Just an account") if friends else tr("Can start clubs") }}</h2>

@@ -549,9 +549,33 @@ def delete_club(request: Request, sure: str = Form(""), club: Club = Depends(our
 @router.post("/c/{name}/people", dependencies=FORM)
 def club_people(request: Request, username: str = Form(""), role: str = Form(""), club: Club = Depends(our_club),
                 user: User = Depends(require_user), db: Session = Depends(get_db)):
-    clubs.set_role(db, club, username, role)
+    if clubs.own_role(club, user) == "organizer":
+        clubs.set_role(db, club, username, role)
+    else:                                                            # with an admin's powers
+        admins.set_club_role(db, user, club, username, role)
     flash(request, tr("Saved."))
     return go(f"{club.path}/settings" if clubs.role(club, user) == "organizer" else club.path)
+
+
+def adding_to(club: Club = Depends(a_club), user: User = Depends(require_user)) -> Club:
+    if not clubs.may_add_to(club, user):
+        raise NotAllowed(tr("Only the club's members can do that."))
+    return club
+
+
+@router.post("/c/{name}/add", dependencies=FORM)
+def add_member(request: Request, username: str = Form(""), club: Club = Depends(adding_to), db: Session = Depends(get_db)):
+    """Any member can do this for somebody who has an account."""
+    flash(request, tr("{name} is a member of the club now.", name=clubs.add_member(db, club, username).label))
+    return go(f"{club.path}/invitations")
+
+
+@router.post("/c/{name}/leave", dependencies=FORM)
+def leave_club(request: Request, sure: str = Form(""), club: Club = Depends(a_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    if sure and clubs.belongs(club, user):
+        clubs.set_role(db, club, user.username, "")
+        flash(request, tr("You've left the club."))
+    return go(club.path)
 
 
 # ---- invitations ----------------------------------------------------------------------------------
@@ -612,7 +636,7 @@ def inviting_to(club: Club = Depends(a_club), user: User = Depends(require_user)
 
 
 @router.get("/c/{name}/invitations")
-def club_invitations(request: Request, club: Club = Depends(inviting_to), user: User = Depends(require_user), db: Session = Depends(get_db)):
+def club_invitations(request: Request, club: Club = Depends(adding_to), user: User = Depends(require_user), db: Session = Depends(get_db)):
     return _invitations(request, db, user, club)
 
 

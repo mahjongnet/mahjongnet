@@ -14,7 +14,7 @@ from pathlib import Path
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from . import accounts
+from . import accounts, clubs
 from .accounts import clean_line
 from .config import settings
 from .errors import ServiceError
@@ -34,6 +34,7 @@ WHAT = {
     "suspended": later("suspended {name}"), "unsuspended": later("ended the suspension of {name}"),
     "password": later("reset the password of {name}"), "logged-out": later("logged {name} out everywhere"),
     "profile": later("changed the profile of {name}"), "emptied": later("emptied the profile of {name}"),
+    "club-added": later("added {name} to a club"), "club-removed": later("removed {name} from a club"), "club-role": later("changed the club role of {name}"),
     "deleted-club": later("deleted the club {name}"), "deleted-tournament": later("deleted the tournament {name}"),
     "blocked-server": later("blocked the server {name}"), "unblocked-server": later("no longer blocks the server {name}"),
     "deleted-game": later("deleted the casual game of {name}"),
@@ -110,6 +111,16 @@ def set_founder(db: Session, by: User, user: User, on: bool) -> None:
         user.can_start_clubs = on
         note(db, by, "clubs-on" if on else "clubs-off", user.username)
     db.commit()
+
+
+def set_club_role(db: Session, by: User, club: Club, name: str, role: str) -> User:
+    """Add somebody to any club, change their role there, or with "" remove them."""
+    before = {r.user_id: r.role for r in club.roles}
+    user = clubs.set_role(db, club, name, role)
+    if before.get(user.id, "") != role:
+        note(db, by, "club-role" if role and user.id in before else "club-added" if role else "club-removed", f"{user.username} (!{club.name})")
+        db.commit()
+    return user
 
 
 def _not_an_admin(user: User) -> None:

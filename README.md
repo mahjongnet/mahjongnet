@@ -133,7 +133,7 @@ Without HTTPS, phones still keep new hands while the connection is gone, but can
 
 A server is closed at first. The admin sends people a link that lets them start a club (Settings, Invitations and people),
 and each club's organizers invite their own players, referees and organizers. A club's members can also
-invite others to the club, and everyone with an account can invite others to the server; `open_invites = false` in `config.toml` stops that, and the links they've made. Following a tournament never needs an account.
+invite others to the club, and everyone with an account can invite others to the server; `open_invites = false` in `config.toml` stops that, and the links they've made. Members can always add people who already have an account to their club, and admins can add or remove anybody. Following a tournament never needs an account.
 
 To let everyone in, set these in `config.toml`:
 
