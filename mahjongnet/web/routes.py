@@ -12,16 +12,16 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import admin as admins
-from .. import accounts, achievements, apikeys, casual, changelog, clubs, following, invites, logos, nights, pace, play, rankings, ratelimit, statistics, theme, timetable, tournaments, urls, watching
+from .. import accounts, achievements, apikeys, casual, changelog, clubs, comments, elsewhere, following, invites, logos, nights, pace, partners, play, rankings, ratelimit, seasons, statistics, theme, timetable, tournaments, urls, watching
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
 from ..db import get_db
 from ..errors import NotAllowed, ServiceError
 from ..lang import catalogs, many, tr
-from ..models import CasualGame, Club, Entry, Invite, Role, Round, Tournament, User, utcnow
+from ..models import CasualGame, Club, Entry, Invite, Role, Round, Season, Tournament, User, utcnow
 from . import cheatsheet, sharing
-from .deps import FORM, address, current_user, flash, qr, render, require_user, safe_path, start_powers, start_session, unchanged
+from .deps import FORM, address, current_user, flash, forget_device, known_device, qr, render, require_user, safe_path, start_powers, start_session, unchanged
 
 router = APIRouter()
 
@@ -71,13 +71,13 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     now = watching.now(db)
     if same := unchanged(request, now):
         return same
-    recent, playing = (date.today() - timedelta(days=2)).isoformat(), [t.id for t in now.tournaments]
-    coming = db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None), Tournament.id.not_in(playing)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
-    past = db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     mine = [club for club in everyone if user and any(r.user_id == user.id for r in club.roles)]
+    recent, playing = (date.today() - timedelta(days=2)).isoformat(), [t.id for t in now.tournaments]
+    coming = [] if user else db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None), Tournament.id.not_in(playing)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
+    past = [] if user else db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     waiting = [(club, len(asking)) for club in mine if clubs.among(club, user, club.approving) and (asking := clubs.waiting(club))]
-    return render(request, "front.html", user, now=now, waiting=waiting, nights=nights.soon(db, mine), points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
+    return render(request, "front.html", user, now=now, waiting=waiting, events=nights.with_away(nights.upcoming(db, user, mine, playing), elsewhere.coming(db, user, 2)) if user else [], points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
 
 
 def _points(game: CasualGame) -> dict[int, int]:
@@ -90,22 +90,23 @@ def log_page(request: Request, page: int = Query(1, ge=1, le=100_000), user: Use
     return render(request, "log.html", user, records=records, page=page, more=more)
 
 
-def _rankings(request: Request, user: User | None, db: Session, club: Club | None, players: str, rules: str, by: str, order: str, page: int, **more):
-    by, up = by if by in rankings.COLUMNS else "total", order == "up"
-    found = rankings.board(db, club, players == "local", rules, by, up, page)
-    now = ({} if club else {"players": players}) | {"rules": found.ruleset, "by": by, "order": "up" if up else "down"}
+def _rankings(request: Request, user: User | None, db: Session, club: Club | None, players: str, rules: str, by: str, order: str, page: int, season: Season | None = None, **more):
+    by, up = by if by in rankings.COLUMNS else season.counts if season else "total", order == "up"
+    found = partners.board(db, rules, by, up, page) if players == "together" else rankings.board(db, club, players == "local", rules, by, up, page, season)
+    now = ({"season": season.id} if season else {} if club else {"players": players}) | {"rules": found.ruleset, "by": by, "order": "up" if up else "down"}
 
     def address(**changes) -> str:
         """The same page with something else chosen, from its first part on."""
         return f"{request.url.path}?{urlencode(now | changes)}"
-    return render(request, "rankings.html", user, club=club, players=players, board=found, by=by, order=now["order"], page=page, address=address, **more)
+    return render(request, "rankings.html", user, club=club, players=players, board=found, by=by, order=now["order"], page=page, address=address, season=season, season_over=season is not None and seasons.is_over(season), **more)
 
 
 @router.get("/leaderboard")
 def leaderboard_page(request: Request, players: str = "all", rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000),
                      user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
-    return _rankings(request, user, db, None, "local" if players == "local" else "all", rules, by, order, page, clubs=everyone)
+    servers = [p for p in partners.every(db) if p.data is not None]
+    return _rankings(request, user, db, None, players if players == "local" or players == "together" and servers else "all", rules, by, order, page, clubs=everyone, servers=servers)
 
 
 @router.get("/register")
@@ -134,6 +135,7 @@ def register(request: Request, username: str = Form(""), password: str = Form(""
         return again(e.message, e.status)
     if not invite:
         ratelimit.signups.count(address(request))
+    forget_device(request, db)
     start_session(request, user)
     flash(request, tr("Welcome, {name}!", name=user.label))
     return go(_after(invite) if invite else safe_path(next))
@@ -180,6 +182,7 @@ def login(request: Request, username: str = Form(""), password: str = Form(""), 
     ratelimit.wrong_passwords_account.clear(one)
     if user.suspended:
         return again(tr("This account is suspended.") + (" " + tr("Questions: {contact}", contact=settings.contact) if settings.contact else ""), 403)
+    forget_device(request, db)
     start_session(request, user)
     return go(safe_path(next))
 
@@ -206,13 +209,15 @@ def reset(request: Request, code: str, password: str = Form(""), db: Session = D
         accounts.set_password(db, person, password)
     except ServiceError as e:
         return _reset(request, person, code, e.status, error=e.message)
+    forget_device(request, db)
     start_session(request, person)
     flash(request, tr("Your new password is saved, and you're logged in."))
     return go("/")
 
 
 @router.post("/logout", dependencies=FORM)
-def logout(request: Request):
+def logout(request: Request, db: Session = Depends(get_db)):
+    forget_device(request, db)
     request.session.pop("uid", None)
     request.session.pop("powers", None)
     return go("/")
@@ -243,9 +248,12 @@ def stop_powers(request: Request, back: str = Form("/")):
 
 
 @router.post("/language", dependencies=FORM)
-def language(request: Request, code: str = Form(""), back: str = Form("/")):
+def language(request: Request, code: str = Form(""), back: str = Form("/"), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     if code in catalogs():
         request.session["language"] = code
+        if user and (device := known_device(request, user, db)):
+            device.language = code
+            db.commit()
     return go(safe_path(back))
 
 
@@ -265,6 +273,9 @@ def look(request: Request, mode: str | None = Form(None), color: str | None = Fo
     else:
         request.session.update(found)
     return Response(status_code=204) if "x-quiet" in request.headers else go(safe_path(back))
+
+
+# ---- settings -------------------------------------------------------------------------------------
 
 
 @router.get("/settings")
@@ -306,8 +317,14 @@ def change_password(request: Request, old: str = Form(""), new: str = Form(""), 
     if accounts.log_in(db, user.username, old) is None:
         ratelimit.wrong_passwords_account.count(key)
         raise ServiceError(tr("That isn't your password now."), 403)
+    device = known_device(request, user, db)
     accounts.set_password(db, user, new)
+    if device:
+        device.session_version = user.session_version
+        db.commit()
     start_session(request, user)
+    if device:
+        request.session["device"] = device.id
     flash(request, tr("Your password is changed, and you're logged out everywhere else."))
     return go("/settings")
 
@@ -487,15 +504,18 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
     role = clubs.role(club, user)
     recent = (date.today() - timedelta(days=2)).isoformat()
     current = [t for t in club.tournaments if not t.finished_at and (t.date >= recent or any(r.started_at and not r.closed_at for r in t.rounds))]
-    return render(request, "club.html", user, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
+    now = seasons.current(club)
+    return render(request, "club.html", user, season=now, top=seasons.top(db, now) if now else None, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
                   members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [],
                   nights=nights.soon(db, [club]), asked=clubs.application(club, user), waiting=clubs.waiting(club) if clubs.may_approve(club, user) else [], followers=following.count(db, club), follow=following.find(db, user, club))
 
 
 @router.get("/c/{name}/leaderboard")
-def club_leaderboard(request: Request, rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000), club: Club = Depends(a_club),
+def club_leaderboard(request: Request, season: int = 0, rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000), club: Club = Depends(a_club),
                      user: User | None = Depends(current_user), db: Session = Depends(get_db)):
-    return _rankings(request, user, db, club, "all", rules, by, order, page, runs_it=clubs.role(club, user) == "organizer")
+    if season and seasons.find(club, season) is None:
+        raise nothing()
+    return _rankings(request, user, db, club, "all", rules, by, order, page, seasons.find(club, season), runs_it=clubs.role(club, user) == "organizer")
 
 
 @router.get("/c/{name}/settings")
@@ -504,8 +524,8 @@ def club_settings(request: Request, club: Club = Depends(our_club), user: User =
 
 
 @router.post("/c/{name}/settings", dependencies=FORM)
-def change_club(request: Request, title: str = Form(""), description: str = Form(""), members: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
-    clubs.change(db, club, title, description, members)
+def change_club(request: Request, title: str = Form(""), description: str = Form(""), members: str = Form(""), talk: str = Form(""), club: Club = Depends(our_club), db: Session = Depends(get_db)):
+    clubs.change(db, club, title, description, members, talk)
     flash(request, tr("Saved."))
     return go(club.path)
 
@@ -749,13 +769,13 @@ def changes_page(request: Request, page: int = Query(1, ge=1, le=100_000), t: To
 
 
 @router.get("/tournament/{tid}")
-def tournament_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+def tournament_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     if for_software(request):
         return ap(serialize.tournament(t))
     if same := unchanged(request, t):
         return same
     board = tournaments.leaderboard(t)
-    return render(request, "tournament.html", user, t=t, role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, me=tournaments.entry_of(t, user),
+    return render(request, "tournament.html", user, t=t, talk=comments.of(db, t, user), role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, me=tournaments.entry_of(t, user),
                   picture=sharing.of_tournament(t, board), post=sharing.tournament_text(t, board), table=timetable.of(t), waiting=play.calls(t), absent=tournaments.absent(t))
 
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, clock, logo, post as post_text, timetable, token, share_button, share_data, status, leaderboard %}
+{% from "macros.html" import bell, calls, clock, logo, post as post_text, timetable, token, share_button, share_data, status, leaderboard, talking %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
 {% block scripts %}{% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}{% endblock %}
 {% block content %}
@@ -16,6 +16,7 @@
 <div class="card">
   <p><strong>{% if me.kind == "waiting" %}{{ tr("{name}, you're number {n} on the waiting list.", name=me.name, n=waiting.index(me) + 1) }}
     {%- else %}{{ tr("{name}, you're on the list.", name=me.name) }}{% endif %}</strong></p>
+  {% if not gets_notifications(user) %}<p><a href="/settings/notifications">{{ tr("Get a notification when your table is ready") }}</a></p>{% endif %}
   {% if t.fee and me.paid_at %}<p>{{ tr("Your entry fee is paid.") }}</p>{% endif %}
   {% if me.came_at %}<p>{{ tr("You're checked in.") }}</p>
   {% elif t.checking_in and me.kind != "withdrawn" %}<form method="post" action="{{ t.path }}/here">{{ token(csrf) }}<button class="wide">{{ tr("I'm here") }}</button></form>{% endif %}
@@ -37,6 +38,12 @@
   <p class="actions">{% if settings.open_signups %}<a class="button" href="/register?next={{ t.path|urlencode }}">{{ tr("Create an account") }}</a>{% endif %}
     <a class="button{% if settings.open_signups %} quiet{% endif %}" href="/login?next={{ t.path|urlencode }}">{{ tr("Log in") }}</a></p>
 </div>
+{% endif %}
+{% if signup_open(t) and t.elsewhere == "yes" and settings.federates and not user %}
+<details class="more"><summary>{{ tr("I have an account on another MahjongNet server") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/elsewhere">{{ token(csrf) }}
+    <label>{{ tr("Your address there") }} <input name="address" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="@budi@mahjong.example"></label>
+    <button>{{ tr("Next") }}</button></form></details>
 {% endif %}
 {% if role == "organizer" %}
 <nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
@@ -102,7 +109,7 @@
 {% if t.entries %}
 <ol class="names">
   {% for e in t.entries %}
-  <li value="{{ e.number }}">{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
+  <li value="{{ e.number }}">{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% elif e.actor %}<a href="{{ e.actor.url }}" rel="noopener">{{ e.name }}</a> <span class="meta">{{ e.actor.domain }}</span>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
   {% endfor %}
 </ol>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
@@ -112,6 +119,7 @@
     <p>{{ tr("Your name stays in the scores, like a guest's, but it no longer leads to your account.") }}</p>
     <button class="quiet">{{ tr("Take my account out") }}</button></form></details>
 {% endif %}
+{{ talking(talk, user, csrf, t.path) }}
 <h2>{{ tr("Rules") }}</h2>
 <dl class="rules">
   <dt>{{ tr("Ruleset") }}</dt><dd>{{ ruleset_name(t.ruleset) }} · <a href="/patterns/{{ t.ruleset }}?back={{ t.path }}">{{ tr("Patterns") }}</a></dd>

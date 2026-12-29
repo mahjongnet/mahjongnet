@@ -6,29 +6,32 @@ from __future__ import annotations
 
 import calendar
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import false, select, true
 from sqlalchemy.orm import Session
 
-from . import clubs, tournaments
+from . import clubs, push, tournaments
 from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
-from .lang import tr
-from .models import Attendance, Club, GameNight, Tournament, User, utcnow
+from .lang import day, later, tr
+from .models import Attendance, Club, Entry, GameNight, NightSeries, Round, SignUp, Tournament, User, utcnow
 
 SOON = 14                                                            # days
+AHEAD = 70                                                           # days for which one that repeats is in the calendar
+EVERY = {"week": later("Every week"), "two-weeks": later("Every two weeks"), "month": later("Every month, on the same weekday")}
 HOURS = 3                                                            # that a game night takes in people's own calendars if it doesn't say
 
 
 @dataclass(frozen=True)
 class Item:
     """Something in the calendar."""
-    of: Tournament | GameNight
+    of: Tournament | GameNight | SignUp
     is_night: bool
+    away: bool = False                                               # a tournament on another server
 
     @property
     def date(self) -> str:
@@ -63,11 +66,34 @@ def moved(first: date, by: int) -> str:
     return f"{at // 12}-{at % 12 + 1:02}"
 
 
-def of_month(db: Session, club: Club, first: date) -> list[Item]:
-    like = f"{first:%Y-%m}-%"
-    found = [Item(t, False) for t in db.scalars(select(Tournament).where(Tournament.club_id == club.id, Tournament.date.like(like)))]
-    found += [Item(n, True) for n in db.scalars(select(GameNight).where(GameNight.club_id == club.id, GameNight.date.like(like)))]
-    return sorted(found, key=lambda item: (item.date, item.of.time, item.is_night, item.of.id))
+def _in_order(tournaments: Iterable[Tournament], nights: Iterable[GameNight]) -> list[Item]:
+    return sorted([*(Item(t, False) for t in tournaments), *(Item(n, True) for n in nights)], key=lambda item: (item.date, item.of.time, item.is_night, item.of.id))
+
+
+def _entered(user: User | None):
+    return Tournament.entries.any(Entry.user_id == user.id) if user else false()
+
+
+def of_month(db: Session, first: date, of: Sequence[Club] | None, user: User | None = None) -> list[Item]:
+    """What there is in some clubs, or in all of them. `user`: also the tournaments that they signed up for."""
+    like, ids = f"{first:%Y-%m}-%", [club.id for club in of or ()]
+    return _in_order(db.scalars(select(Tournament).where(Tournament.date.like(like), true() if of is None else Tournament.club_id.in_(ids) | _entered(user))),
+                     db.scalars(select(GameNight).where(GameNight.date.like(like), true() if of is None else GameNight.club_id.in_(ids))))
+
+
+def upcoming(db: Session, user: User, of: Sequence[Club], but: Sequence[int], most: int = 2) -> list[Item]:
+    """What's next for somebody: in their clubs, and the tournaments that they signed up for. Or any tournament here, if they have no club. `but`: those that are shown already."""
+    ids, today = [club.id for club in of], date.today().isoformat()
+    lately = Tournament.rounds.any(Round.started_at.is_not(None)) & (Tournament.date >= (date.today() - timedelta(days=2)).isoformat())                    # it goes on tomorrow
+    theirs = Tournament.club_id.in_(ids) | _entered(user) if of else true()
+    return _in_order(db.scalars(select(Tournament).where(theirs, Tournament.finished_at.is_(None), (Tournament.date >= today) | lately, Tournament.id.not_in(but))
+                                .order_by(Tournament.date, Tournament.time, Tournament.id).limit(most)),
+                     db.scalars(select(GameNight).where(GameNight.club_id.in_(ids), GameNight.date >= today, ~GameNight.cancelled)
+                                .order_by(GameNight.date, GameNight.time, GameNight.id).limit(most)))[:most]
+
+
+def with_away(items: Sequence[Item], away: Sequence[SignUp], most: int = 2) -> list[Item]:
+    return sorted([*items, *(Item(s, False, True) for s in away)], key=lambda item: (item.date, item.of.time))[:most]
 
 
 def soon(db: Session, of: Sequence[Club], most: int = 3) -> list[GameNight]:
@@ -84,23 +110,28 @@ def find(club: Club, number: int) -> GameNight | None:
 def values_of(night: GameNight | None, again: bool = False) -> dict[str, str]:
     """What the form shows. `again`: for another one, a week later."""
     if night is None:
-        return dict.fromkeys(("title", "date", "time", "until", "place", "about"), "") | {"title": tr("Game night")}
+        return dict.fromkeys(("title", "date", "time", "until", "place", "about", "every", "ends"), "") | {"title": tr("Game night")}
     on = date.fromisoformat(night.date)
     while again and (on <= date.fromisoformat(night.date) or on < date.today()):
         on += timedelta(days=7)
-    return {"title": night.title, "date": on.isoformat(), "time": night.time, "until": night.until, "place": night.place, "about": night.about}
+    return {"title": night.title, "date": on.isoformat(), "time": night.time, "until": night.until, "place": night.place, "about": night.about, "every": "", "ends": ""}
+
+
+def _day(text: str) -> date:
+    try:
+        on = date.fromisoformat(text)
+        if not 1900 <= on.year <= 2200:
+            raise ValueError
+        return on
+    except ValueError:
+        raise ServiceError(tr("Pick a date.")) from None
 
 
 def _read(values: Mapping[str, str]) -> dict[str, str]:
     title = clean_line(values.get("title", ""), 100)
     if not title:
         raise ServiceError(tr("It needs a name."))
-    try:
-        on = date.fromisoformat(values.get("date", ""))
-        if not 1900 <= on.year <= 2200:
-            raise ValueError
-    except ValueError:
-        raise ServiceError(tr("Pick a date.")) from None
+    on = _day(values.get("date", ""))
     times = [values.get(key, "").strip()[:5] for key in ("time", "until")]
     if any(time and not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", time) for time in times):
         raise ServiceError(tr("Write the time like this: 19:00."))
@@ -110,26 +141,123 @@ def _read(values: Mapping[str, str]) -> dict[str, str]:
 
 
 def create(db: Session, club: Club, user: User, values: Mapping[str, str]) -> GameNight:
-    night = GameNight(club=club, created_by_id=user.id, **_read(values))
+    found, every = _read(values), values.get("every", "")
+    night = GameNight(club=club, created_by_id=user.id, **found)
     db.add(night)
+    if every in EVERY:
+        first, ends = _day(found["date"]), values.get("ends", "")
+        if ends and _day(ends) <= first:
+            raise ServiceError(tr("The last day has to be after the first one."))
+        if first < date.today() - timedelta(days=1):
+            raise ServiceError(tr("One that repeats can't start in the past."))
+        night.series = NightSeries(club=club, every=every, nth=(first.day - 1) // 7 + 1, last_date=found.pop("date"), ends=ends, details=found)
+        db.flush()
+        extend(db, night.series)
     db.commit()
     return night
 
 
-def change(db: Session, night: GameNight, values: Mapping[str, str]) -> None:
-    for key, value in _read(values).items():
-        setattr(night, key, value)
+def change(db: Session, night: GameNight, values: Mapping[str, str], those_after: bool = False, by: int | None = None) -> None:
+    """`those_after`: also all that come after it, if it repeats, except for their dates. `by`: who did it. They get no notification, as below."""
+    found = _read(values)
+    before = {n.id: (n.date, n.time, n.place) for n in [night, *(_after(night) if those_after else [])]}
+    also = _after(night) if those_after else []
+    night.date = found.pop("date")
+    for one in [night, *also]:
+        for key, value in found.items():
+            setattr(one, key, value)
+    if those_after and night.series:
+        night.series.details = found
+    moved = [n for n in [night, *also] if before[n.id] != (n.date, n.time, n.place)]
+    for n in moved:
+        for a in n.coming:
+            a.reminded_at = None
+    db.commit()
+    told = set()
+    for n in moved:                                                  # everyone once, about the first that they're coming to
+        if not n.cancelled and not is_over(n):
+            _tell(db, n, {a.user_id for a in n.coming} - told, lambda: " · ".join(filter(None, [tr("The time or the place has changed"), day(n.date), n.time, n.place])), by)
+            told |= {a.user_id for a in n.coming}
+
+
+def _tell(db: Session, night: GameNight, people: Iterable[int], say: Callable[[], str], by: int | None) -> None:
+    title = night.title
+    push.tell(db, people, "event", lambda: (title, say()), night.path, but=by)
+
+
+def _tell_gone(db: Session, title: str, on: str, club: Club, people: Iterable[int], by: int | None) -> None:
+    push.tell(db, people, "event", lambda: (title, f'{tr("This is cancelled.")} {day(on)}'), f"{club.path}/calendar?month={on[:7]}", but=by, tag=f"{club.path}/{on}")
+
+
+# ---- those that repeat ----------------------------------------------------------------------------
+
+
+def _next(series: NightSeries, on: date) -> date:
+    if series.every != "month":
+        return on + timedelta(days=14 if series.every == "two-weeks" else 7)
+    month = date.fromisoformat(moved(on.replace(day=1), 1) + "-01")
+    same = month + timedelta(days=(on.weekday() - month.weekday()) % 7 + 7 * (series.nth - 1))
+    return same if same.month == month.month else same - timedelta(days=7)                               # there's no fifth one
+
+
+def extend(db: Session, series: NightSeries) -> None:
+    """Puts the next ones into the calendar. One that was deleted isn't made again. The caller commits."""
+    until = date.today() + timedelta(days=AHEAD)
+    while (on := _next(series, date.fromisoformat(series.last_date))) <= until and (not series.ends or on.isoformat() <= series.ends):
+        series.last_date = on.isoformat()
+        if series.last_date >= _today():                             # the server may have been off for long
+            db.add(GameNight(club_id=series.club_id, series=series, date=series.last_date, **series.details))
+
+
+def extend_all(db: Session) -> None:
+    """Now and then: see chores.py."""
+    for series in db.scalars(select(NightSeries)).all():
+        extend(db, series)
+        if series.ends and _next(series, date.fromisoformat(series.last_date)).isoformat() > series.ends and not any(n.date >= _today() for n in series.nights):
+            _forget(db, series)
     db.commit()
 
 
-def cancel(db: Session, night: GameNight, off: bool) -> None:
-    night.cancelled = off
+def _forget(db: Session, series: NightSeries) -> None:
+    for night in list(series.nights):
+        night.series = None
+    db.delete(series)
+
+
+def _after(night: GameNight) -> list[GameNight]:
+    return [n for n in night.series.nights if (n.date, n.id) > (night.date, night.id)] if night.series else []
+
+
+def stop(db: Session, night: GameNight, by: int | None = None) -> int:
+    """It's the last one, and those after it are gone. How many people had said that they're coming to one of those."""
+    if night.series is None:
+        return 0
+    those, series = _after(night), night.series
+    first = {a.user_id: (n.title, n.date) for n in reversed(those) if not n.cancelled for a in n.coming}
+    people, club = {a.user_id for n in those for a in n.coming}, night.club
+    for n in those:
+        db.delete(n)
+    db.flush()
+    db.refresh(series)
+    _forget(db, series)
     db.commit()
+    for who, (title, on) in first.items():
+        _tell_gone(db, title, on, club, [who], by)
+    return len(people)
 
 
-def delete(db: Session, night: GameNight) -> None:
+def cancel(db: Session, night: GameNight, off: bool, by: int | None = None) -> None:
+    changed, night.cancelled = night.cancelled != off, off
+    db.commit()
+    if changed and not is_over(night):
+        _tell(db, night, [a.user_id for a in night.coming], lambda: f'{tr("This is cancelled.") if off else tr("It\'s on after all")} · {day(night.date)}', by)
+
+
+def delete(db: Session, night: GameNight, by: int | None = None) -> None:
+    title, on, club, people = night.title, night.date, night.club, [] if night.cancelled or is_over(night) else [a.user_id for a in night.coming]
     db.delete(night)
     db.commit()
+    _tell_gone(db, title, on, club, people, by)
 
 
 def come(db: Session, night: GameNight, user: User, on: bool) -> None:

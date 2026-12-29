@@ -5,10 +5,20 @@
 <p class="back"><a href="{{ club.path if club else "/" }}">{{ club.title if club else tr("Front page") }}</a></p>
 <h1>{{ tr("Leaderboard") }}</h1>
 <p><a href="{{ club.path if club else "" }}/hall-of-fame">★ {{ tr("Hall of fame") }}</a></p>
+{% if club and club.seasons %}
+<nav class="tabs" aria-label="{{ tr("Season") }}">
+  <a href="{{ club.path }}/leaderboard"{% if not season %} aria-current="page"{% endif %}>{{ tr("All time") }}</a>
+  {% for s in club.seasons[:5] + ([season] if season and season not in club.seasons[:5] else []) %}<a href="{{ s.path }}"{% if s == season %} aria-current="page"{% endif %}>{{ s.name }}</a>{% endfor %}
+</nav>
+{% if club.seasons|length > 5 %}<details class="more"><summary>{{ tr("Older") }}</summary><ul class="list">{% for s in club.seasons[5:] %}<li><a href="{{ s.path }}">{{ s.name }}</a></li>{% endfor %}</ul></details>{% endif %}
+{% endif %}
+{% if season %}<p>{{ season.starts|day }} – {{ season.ends|day }} {% if season_over %}<span class="mark">{{ tr("Finished") }}</span>{% endif %}
+  {% if season.least > 1 %}<br><span class="meta">{{ tr("Whoever has played at least {n} games gets a place. A tournament counts as one.", n=season.least) }}</span>{% endif %}</p>{% endif %}
 {% if not club %}
 <nav class="tabs" aria-label="{{ tr("Whose points") }}">
   <a href="{{ address(players="all") }}"{% if players == "all" %} aria-current="page"{% endif %}>{{ tr("All known players") }}</a>
   <a href="{{ address(players="local") }}"{% if players == "local" %} aria-current="page"{% endif %}>{{ tr("Players of this server") }}</a>
+  {% if servers %}<a href="{{ address(players="together") }}"{% if players == "together" %} aria-current="page"{% endif %}>{{ tr("With other servers") }}</a>{% endif %}
 </nav>
 {% endif %}
 {% if board.rulesets|length > 1 %}
@@ -26,9 +36,11 @@
   <tbody>
     {% for line in board.lines %}
     <tr><td class="rank">{{ line.rank or "–" }}</td>
-      <th scope="row">{% if line.user %}<a href="{{ line.user.path if line.user.local else line.user.ap_id }}">{{ line.name }}</a>{% else %}{{ line.name }}{% endif %}
+      <th scope="row">{% if line.user %}<a href="{{ line.user.path if line.user.local else line.user.ap_id }}">{{ line.name }}</a>{% elif line.server %}<a href="{{ line.actor.url if line.actor else line.address }}" rel="noopener">{{ line.name }}</a>{% else %}{{ line.name }}{% endif %}
         {% if line.user and not line.user.local %}<span class="meta">@{{ line.user.username }}@{{ line.user.domain }}</span>
-        {% elif not line.user %}<span class="meta">{{ tr("No account") }}{% if line.club and not club %} · {{ line.club.title }}{% endif %}</span>{% endif %}</th>
+        {% elif line.server %}<span class="meta">{% for part in line.server.split(".") %}{% if not loop.first %}<wbr>.{% endif %}{{ part }}{% endfor %}</span>
+        {% elif not line.user %}<span class="meta">{{ tr("No account") }}{% if line.club and not club %} · {{ line.club.title }}{% endif %}</span>{% endif %}
+        {% if season and line.played(by) < season.least %}<span class="meta">{{ tr("Games: {n} of {all}", n=line.played(by), all=season.least) }}</span>{% endif %}</th>
       {% for key in ("tournament", "casual", "total") %}<td>{% if key == by %}<strong>{{ line[key]|signed }}</strong>{% else %}{{ line[key]|signed }}{% endif %}</td>{% endfor %}</tr>
     {% endfor %}
   </tbody>
@@ -39,10 +51,12 @@
 {% endif %}
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 <p class="hint">{{ tr("Points from finished tournaments and casual games.") }}
+  {% if players == "together" %}{{ tr("On this server, and on these, which count for themselves:") }} {% for s in servers %}<a href="https://{{ s.domain }}/leaderboard" rel="noopener">{{ s.title or s.domain }}</a>{% if not loop.last %}, {% endif %}{% endfor %}. {{ tr("Only people with an account who can be followed are in it.") }}{% endif %}
   {% if club %}{{ tr("Only those of this club count here.") }}{% endif %}
   {{ tr("Each ruleset has its own list, because their points can't be compared.") }}
   {% if club or players == "all" %}{{ tr("People without an account are told apart by their names.") }}{% endif %}</p>
-{% if runs_it %}<p><a href="{{ club.path }}/guests">{{ tr("Has a guest made an account? Give them their old results") }}</a></p>{% endif %}
+{% if runs_it %}<p><a href="{{ club.path }}/seasons{% if season %}/{{ season.id }}{% endif %}">{{ tr("Change this season") if season else tr("Seasons") }}</a></p>
+<p><a href="{{ club.path }}/guests">{{ tr("Has a guest made an account? Give them their old results") }}</a></p>{% endif %}
 {% if not club and clubs %}
 <h2>{{ tr("Leaderboards of clubs") }}</h2>
 {{ club_list(clubs, "/leaderboard") }}

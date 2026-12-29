@@ -292,6 +292,11 @@ def remove_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), use
     casual.remove(db, game, user, hid, revision)
 
 
+@router.post("/games/{code}/hands/{hid}/restore", summary="Put back the last hand, which was removed a moment ago")
+def restore_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
+    return _saved(casual.restore(db, game, user, hid, revision))
+
+
 @router.post("/games/{code}/seats", summary="Change who plays from the next hand on")
 def change_seats(seats: Players, game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
     casual.change_seats(db, game, user, seats.players)
@@ -361,6 +366,11 @@ def correct_at_table(hid: int, table: GameTable = Depends(a_table), who: play.Wh
 @router.delete(AT + "/hands/{hid}", status_code=204, summary="Remove a hand. It stays in the history", dependencies=[Depends(writer)])
 def remove_at_table(hid: int, revision: int, table: GameTable = Depends(a_table), who: play.Who = Depends(who), db: Session = Depends(get_db)):
     play.remove(db, table, who, hid, revision)
+
+
+@router.post(AT + "/hands/{hid}/restore", summary="Put back the last hand, which was removed a moment ago", dependencies=[Depends(writer)])
+def restore_at_table(hid: int, revision: int, table: GameTable = Depends(a_table), who: play.Who = Depends(who), db: Session = Depends(get_db)):
+    return _saved(play.restore(db, table, who, hid, revision))
 
 
 @router.post(AT + "/done", summary="Finish the table before all its hands are played", dependencies=[Depends(writer)])

@@ -86,7 +86,7 @@ def _places(db: Session, where: Club | User) -> list[Place]:
 def of(db: Session, where: Club | User) -> list[Guest]:
     found: dict[str, Guest] = {}
     for place in _places(db, where):
-        if place.who.user_id is None:
+        if place.who.user_id is None and getattr(place.who, "actor_id", None) is None:
             found.setdefault(place.who.name.casefold(), Guest(place.who.name)).places.append(place)
     return [guest for _, guest in sorted(found.items())]
 

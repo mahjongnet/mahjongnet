@@ -9,7 +9,7 @@ from .. import casual, lang, tournaments, urls
 from ..config import HOME
 from ..lang import tr
 from ..links import linked
-from ..models import CasualGame, Club, Tournament, User
+from ..models import CasualGame, Club, RemoteActor, Tournament, User
 from ..scoring import riichi
 from ..web.deps import grouped, signed
 from . import PUBLIC
@@ -17,7 +17,8 @@ from . import PUBLIC
 VERSION = 1                                                          # of what docs/federation.md describes
 MOST_PLACES = 100
 CONTEXT = ["https://www.w3.org/ns/activitystreams", "https://w3id.org/security/v1",
-           {"mn": f"{HOME}/blob/main/docs/federation.md#", "mahjongnet": "mn:mahjongnet", "mahjongResult": {"@id": "mn:mahjongResult", "@type": "@json"}}]
+           {"mn": f"{HOME}/blob/main/docs/federation.md#", "mahjongnet": "mn:mahjongnet", "mahjongResult": {"@id": "mn:mahjongResult", "@type": "@json"},
+            "mahjongLeaderboards": {"@id": "mn:mahjongLeaderboards", "@type": "@json"}, "mahjongTournament": {"@id": "mn:mahjongTournament", "@type": "@json"}}]
 
 
 def time(at: datetime) -> str:
@@ -68,9 +69,15 @@ def instance_actor(public_key: str) -> dict:
 
 
 def tournament(t: Tournament) -> dict:
-    """Players aren't in it. They're in the result once it's over, if they allow that."""
+    """Of the players, only those from other servers are in it, for their servers. The others are in the result once it's over, if they allow that."""
+    now, places = {}, {s.player.id: s.rank for s in tournaments.leaderboard(t)} if t.finished_at else {}
+    if r := t.open_round:
+        now = {seat.entry_id: {"round": r.number, "table": seat.table} for seat in r.seats if seat.table}
+    players = [{"actor": e.actor.ap_id, "state": e.kind, **now.get(e.id, {}), **({"rank": places[e.id]} if e.id in places else {})} for e in t.entries if e.actor]
     return {"id": t.ap_id, "type": "Event", "name": t.name, "url": t.ap_id, "attributedTo": t.club.ap_id, "audience": t.club.ap_id,
             "startTime": f"{t.date}T00:00:00Z", "published": f"{t.created_at:%Y-%m-%dT%H:%M:%SZ}",
+            "mahjongTournament": {"date": t.date, "time": t.time, "ruleset": t.ruleset, "signup": t.elsewhere == "yes" and tournaments.signup_open(t), "drawn": bool(t.rounds),
+                                  "finished": t.finished_at is not None, "of": len(places) or sum(e.kind == "player" for e in t.entries), "players": players},
             **({"summary": _html(t.about)} if t.about else {}),
             **({"location": {"type": "Place", "name": t.place}} if t.place else {})}
 
@@ -86,9 +93,9 @@ def result_id(which: str, who: User | Club) -> str:
     return urls.result(which, who.path.lstrip("/"))
 
 
-def _place(rank: int, name: str, user: User | None, points: float) -> dict:
+def _place(rank: int, name: str, user: User | RemoteActor | None, points: float) -> dict:
     """People with an account who don't want to be followed stay unnamed. Guests are only a name that somebody wrote."""
-    if user and not user.can_be_followed:
+    if isinstance(user, User) and not user.can_be_followed:
         return {"rank": rank, "name": None, "points": points}
     return {"rank": rank, "name": name, "points": points, **({"actor": user.ap_id} if user else {})}
 
@@ -105,7 +112,7 @@ def result(thing: Tournament | CasualGame, who: User | Club, at: datetime) -> di
     """A game that's over, as a post that any software in the fediverse can show, with the numbers for other MahjongNet servers."""
     if isinstance(thing, Tournament):
         board = tournaments.leaderboard(thing)
-        places = [_place(s.rank, s.player.name, s.player.user, s.points) for s in board]
+        places = [_place(s.rank, s.player.name, s.player.user or s.player.actor, s.points) for s in board]
         mine = next((s.rank for s in board if s.player.user_id == who.id), None)
         found = {"kind": "tournament", "name": thing.name, "ruleset": thing.ruleset, "start": 0, "hands": thing.hands * len(thing.started)}
     else:

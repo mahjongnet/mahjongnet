@@ -37,6 +37,7 @@ WHAT = {
     "club-added": later("added {name} to a club"), "club-removed": later("removed {name} from a club"), "club-role": later("changed the club role of {name}"),
     "deleted-club": later("deleted the club {name}"), "deleted-tournament": later("deleted the tournament {name}"),
     "blocked-server": later("blocked the server {name}"), "unblocked-server": later("no longer blocks the server {name}"),
+    "partner": later("added {name} to the leaderboard with other servers"), "no-partner": later("took {name} off the leaderboard with other servers"),
     "deleted-game": later("deleted the casual game of {name}"),
 }
 

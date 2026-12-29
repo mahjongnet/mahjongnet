@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Tournaments on other servers") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Tournaments on other servers") }}</h1>
+{% if rows %}
+<ul class="list">{% for r in rows %}
+  <li><a href="{{ r.path }}"><strong>{{ r.name }}</strong> <span class="meta">{{ r.date|weekday }}, {{ r.date|day }}{% if r.time %}, {{ r.time }}{% endif %}{% if r.place %} · {{ r.place }}{% endif %} · {{ r.actor.title }}</span></a>
+    <span class="mark">{% if r.finished and r.rank %}{{ tr("Place {n} of {all}", n=r.rank, all=r.of) }}{% elif r.finished %}{{ tr("Finished") }}{% else %}{{ tr(STATES[r.state]) }}{% endif %}</span></li>{% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("You haven't signed up for any yet.") }}</p>{% endif %}
+{% if settings.federates %}
+<form class="card" method="get" action="/elsewhere">
+  <h2>{{ tr("Sign up for one") }}</h2>
+  <label>{{ tr("Web address of the tournament") }} <input name="url" type="url" required maxlength="1000" placeholder="https://mahjong.example/tournament/1">
+    <span class="hint">{{ tr("It only works if its organizers let people from other servers in.") }}</span></label>
+  <button>{{ tr("Next") }}</button></form>
+{% endif %}
+{% endblock %}

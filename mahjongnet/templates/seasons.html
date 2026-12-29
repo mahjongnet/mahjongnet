@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% set heading = tr("Change this season") if season else tr("Seasons") %}
+{% block title %}{{ heading }} · {{ club.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ season.path if season else club.path ~ "/leaderboard" }}">{{ season.name if season else tr("Leaderboard") }}</a></p>
+<h1>{{ heading }}</h1>
+{% if not season %}
+<p>{{ tr("In a season, everyone in the club starts from zero again. Whoever is first at the end is its champion, in the hall of fame. The points of all time stay as they are.") }}</p>
+{% if club.seasons %}
+<ul class="list">{% for s in club.seasons %}<li><a href="{{ s.path }}"><strong>{{ s.name }}</strong> <span class="meta">{{ s.starts|day }} – {{ s.ends|day }}</span></a> <a href="{{ club.path }}/seasons/{{ s.id }}">{{ tr("Edit") }}</a></li>{% endfor %}</ul>
+{% endif %}
+<h2>{{ tr("New season") }}</h2>
+{% endif %}
+<form class="card" method="post" action="{{ club.path }}/seasons{% if season %}/{{ season.id }}{% endif %}">{{ token(csrf) }}
+  <label>{{ tr("Name") }} <input name="title" value="{{ values.name }}" required maxlength="60"></label>
+  <div class="pair"><label>{{ tr("First day") }} <input type="date" name="starts" value="{{ values.starts }}" required></label>
+    <label>{{ tr("Last day") }} <input type="date" name="ends" value="{{ values.ends }}" required></label></div>
+  <label>{{ tr("What counts") }} <select name="counts">{% for key, label in counts.items() %}<option value="{{ key }}"{% if key == values.counts %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>
+  <label>{{ tr("Fewest games for a place (optional)") }} <input name="least" value="{{ values.least }}" inputmode="numeric" maxlength="3">
+    <span class="hint">{{ tr("So that nobody wins with one lucky game. A tournament counts as one.") }}</span></label>
+  {% if not season %}<p class="hint">{{ tr("Games that were already played between these days count, too.") }}</p>{% endif %}
+  <button>{{ tr("Save") if season else tr("Start the season") }}</button>
+</form>
+{% if season %}
+<details class="more"><summary>{{ tr("Delete the season") }}</summary><form class="card" method="post" action="{{ club.path }}/seasons/{{ season.id }}/delete">{{ token(csrf) }}
+  <p>{{ tr("Its leaderboard and its champion are gone. The games and their points stay.") }}</p><button class="danger">{{ tr("Delete the season") }}</button></form></details>
+{% endif %}
+{% endblock %}

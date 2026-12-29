@@ -5532,9 +5532,6 @@ msgstr "Malam mahjong"
 msgid "Game nights"
 msgstr "Malam mahjong"
 
-msgid "Game nights in your clubs"
-msgstr "Malam mahjong di klub Anda"
-
 msgid "New game night"
 msgstr "Malam mahjong baru"
 
@@ -5606,9 +5603,6 @@ msgstr "Jadi diadakan"
 
 msgid "Cancel it"
 msgstr "Batalkan acara"
-
-msgid "If it's cancelled, it stays in the calendar and says so. Nobody gets a message about it."
-msgstr "Jika dibatalkan, acara tetap ada di kalender dengan keterangan batal. Tidak ada yang menerima pesan tentang ini."
 
 msgid "Delete it"
 msgstr "Hapus acara"
@@ -5981,3 +5975,438 @@ msgstr "Yang berada di atas garis tebal maju ke final."
 
 msgid "Whoever is above the thick line goes to the semifinal."
 msgstr "Yang berada di atas garis tebal maju ke semifinal."
+
+msgid "Another hand has been entered since then. Look at it again first."
+msgstr "Permainan lain sudah dicatat setelah itu. Periksa dulu."
+
+msgid "This hand can't be put back any more. Enter it again."
+msgstr "Permainan ini tidak bisa dikembalikan lagi. Catat ulang."
+
+msgid "The last hand was removed."
+msgstr "Permainan terakhir sudah dihapus."
+
+msgid "Put it back"
+msgstr "Kembalikan"
+
+msgid "Hand {n} was put back"
+msgstr "Permainan {n} dikembalikan"
+
+msgid "A hand that was removed later was put back"
+msgstr "Permainan yang kemudian dihapus sempat dikembalikan"
+
+msgid "Every week"
+msgstr "Setiap minggu"
+
+msgid "Every two weeks"
+msgstr "Setiap dua minggu"
+
+msgid "Every month, on the same weekday"
+msgstr "Setiap bulan, pada hari yang sama"
+
+msgid "The last day has to be after the first one."
+msgstr "Hari terakhir harus setelah hari pertama."
+
+msgid "One that repeats can't start in the past."
+msgstr "Acara berulang tidak bisa dimulai di masa lalu."
+
+msgid "This is the last one now. One person had said they were coming to a later one."
+msgstr "Ini sekarang yang terakhir. Satu orang sudah bilang akan datang ke acara berikutnya."
+
+msgid "This is the last one now. {n} people had said they were coming to a later one."
+msgstr "Ini sekarang yang terakhir. {n} orang sudah bilang akan datang ke acara berikutnya."
+
+msgid "This is the last one now."
+msgstr "Ini sekarang yang terakhir."
+
+msgid "Stop repeating"
+msgstr "Berhenti mengulang"
+
+msgid "This one stays, and all that come after it are taken out of the calendar."
+msgstr "Yang ini tetap ada, dan semua yang setelahnya dihapus dari kalender."
+
+msgid "The others stay."
+msgstr "Yang lain tetap ada."
+
+msgid "Repeat it"
+msgstr "Ulangi"
+
+msgid "No, only once"
+msgstr "Tidak, hanya sekali"
+
+msgid "Last day, if it repeats (optional)"
+msgstr "Hari terakhir, kalau berulang (opsional)"
+
+msgid "Change all that come after it, too"
+msgstr "Ubah juga semua yang setelahnya"
+
+msgid "Everything but their dates."
+msgstr "Semuanya kecuali tanggalnya."
+
+msgid "What's next"
+msgstr "Acara berikutnya"
+
+msgid "Nothing is planned yet."
+msgstr "Belum ada rencana."
+
+msgid "Full calendar"
+msgstr "Kalender lengkap"
+
+msgid "All clubs"
+msgstr "Semua klub"
+
+msgid "Tournaments and casual games"
+msgstr "Turnamen dan sesi santai"
+
+msgid "Only tournaments"
+msgstr "Hanya turnamen"
+
+msgid "Only casual games"
+msgstr "Hanya sesi santai"
+
+msgid "Say on which day it starts, and on which it ends."
+msgstr "Isi hari mulai dan hari selesainya."
+
+msgid "It can't end before it starts."
+msgstr "Selesainya tidak bisa sebelum mulainya."
+
+msgid "The fewest games for a place are a number up to {n}."
+msgstr "Jumlah minimum permainan adalah angka sampai {n}."
+
+msgid "Choose what counts."
+msgstr "Pilih apa yang dihitung."
+
+msgid "A club can have {n} seasons at most."
+msgstr "Satu klub bisa punya paling banyak {n} musim."
+
+msgid "Season"
+msgstr "Musim"
+
+msgid "All time"
+msgstr "Sepanjang masa"
+
+msgid "Seasons"
+msgstr "Musim"
+
+msgid "Whoever has played at least {n} games gets a place. A tournament counts as one."
+msgstr "Yang sudah main minimal {n} kali mendapat peringkat. Satu turnamen dihitung satu."
+
+msgid "Games: {n} of {all}"
+msgstr "Main: {n} dari {all}"
+
+msgid "Change this season"
+msgstr "Ubah musim ini"
+
+msgid "Season champions"
+msgstr "Juara musim"
+
+msgid "Records"
+msgstr "Rekor"
+
+msgid "The whole leaderboard"
+msgstr "Klasemen lengkap"
+
+msgid "In a season, everyone in the club starts from zero again. Whoever is first at the end is its champion, in the hall of fame. The points of all time stay as they are."
+msgstr "Di setiap musim, semua orang di klub mulai dari nol lagi. Yang pertama di akhir musim menjadi juaranya, dan masuk balai kehormatan. Poin sepanjang masa tidak berubah."
+
+msgid "New season"
+msgstr "Musim baru"
+
+msgid "First day"
+msgstr "Hari pertama"
+
+msgid "Last day"
+msgstr "Hari terakhir"
+
+msgid "What counts"
+msgstr "Yang dihitung"
+
+msgid "Fewest games for a place (optional)"
+msgstr "Minimal main untuk dapat peringkat (opsional)"
+
+msgid "So that nobody wins with one lucky game. A tournament counts as one."
+msgstr "Supaya tidak ada yang juara hanya karena sekali beruntung. Satu turnamen dihitung satu."
+
+msgid "Games that were already played between these days count, too."
+msgstr "Permainan yang sudah dimainkan di antara hari-hari ini juga dihitung."
+
+msgid "Start the season"
+msgstr "Mulai musim"
+
+msgid "Delete the season"
+msgstr "Hapus musim"
+
+msgid "Its leaderboard and its champion are gone. The games and their points stay."
+msgstr "Klasemen dan juaranya hilang. Permainan dan poinnya tetap ada."
+
+msgid "Like"
+msgstr "Suka"
+
+msgid "Bravo"
+msgstr "Hebat"
+
+msgid "On fire"
+msgstr "Mantap"
+
+msgid "Funny"
+msgstr "Lucu"
+
+msgid "Wow"
+msgstr "Wow"
+
+msgid "This club has turned comments off."
+msgstr "Klub ini mematikan komentar."
+
+msgid "You can't comment here."
+msgstr "Anda tidak bisa berkomentar di sini."
+
+msgid "That's too long. A comment can have {n} characters."
+msgstr "Terlalu panjang. Komentar bisa berisi {n} huruf."
+
+msgid "There are too many comments here already."
+msgstr "Komentar di sini sudah terlalu banyak."
+
+msgid "That's many comments in a short time. Try again in {time}."
+msgstr "Komentar Anda terlalu banyak dalam waktu singkat. Coba lagi dalam {time}."
+
+msgid "Only whoever wrote it, and the organizers, can delete a comment."
+msgstr "Hanya penulisnya dan panitia yang bisa menghapus komentar."
+
+msgid "Comments"
+msgstr "Komentar"
+
+msgid "{n} older comment"
+msgstr "{n} komentar sebelumnya"
+
+msgid "{n} older comments"
+msgstr "{n} komentar sebelumnya"
+
+msgid "Your comment"
+msgstr "Komentar Anda"
+
+msgid "Say something…"
+msgstr "Tulis sesuatu…"
+
+msgid "Comment"
+msgstr "Kirim komentar"
+
+msgid "Everyone can read it."
+msgstr "Semua orang bisa membacanya."
+
+msgid "Log in to comment"
+msgstr "Masuk untuk berkomentar"
+
+msgid "Comments and reactions"
+msgstr "Komentar dan reaksi"
+
+msgid "Everyone with an account can comment"
+msgstr "Semua yang punya akun bisa berkomentar"
+
+msgid "No comments"
+msgstr "Tanpa komentar"
+
+msgid "On the pages of the club's tournaments, casual games and game nights. Organizers can delete what others wrote. If you turn them off, those that were written are only hidden."
+msgstr "Di halaman turnamen, sesi santai, dan malam mahjong klub. Panitia bisa menghapus tulisan orang lain. Kalau dimatikan, komentar yang sudah ada hanya disembunyikan."
+
+msgid "My table, when a round of a tournament starts"
+msgstr "Meja saya, saat babak turnamen dimulai"
+
+msgid "Game nights and tournaments that I'm coming to: a reminder, and when something changes"
+msgstr "Malam mahjong dan turnamen yang saya ikuti: pengingat, dan kalau ada perubahan"
+
+msgid "Comments on my casual games, on what I organize, and where I commented"
+msgstr "Komentar di sesi santai saya, di acara yang saya adakan, dan di tempat saya berkomentar"
+
+msgid "People who want to join my club, and answers when I ask to join one"
+msgstr "Orang yang ingin bergabung dengan klub saya, dan jawaban saat saya minta bergabung"
+
+msgid "This browser can't get notifications."
+msgstr "Browser ini tidak bisa menerima notifikasi."
+
+msgid "Today at {time}"
+msgstr "Hari ini pukul {time}"
+
+msgid "Today"
+msgstr "Hari ini"
+
+msgid "The time or the place has changed"
+msgstr "Waktu atau tempatnya berubah"
+
+msgid "You were on the waiting list, and now you have a place."
+msgstr "Anda tadinya di daftar tunggu, dan sekarang mendapat tempat."
+
+msgid "You play at table {n}"
+msgstr "Anda bermain di meja {n}"
+
+msgid "{name} would like to join."
+msgstr "{name} ingin bergabung."
+
+msgid "Notifications"
+msgstr "Notifikasi"
+
+msgid "Your phone or computer tells you when something happens here, also while this site isn't open."
+msgstr "Ponsel atau komputer Anda memberi tahu kalau ada sesuatu di sini, juga saat situs ini tidak dibuka."
+
+msgid "On this device"
+msgstr "Di perangkat ini"
+
+msgid "Turn on notifications"
+msgstr "Aktifkan notifikasi"
+
+msgid "Your browser asks whether you allow it."
+msgstr "Browser akan menanyakan izin Anda."
+
+msgid "They're on."
+msgstr "Notifikasi aktif."
+
+msgid "Send me one to try it"
+msgstr "Kirim satu untuk mencoba"
+
+msgid "Turn them off here"
+msgstr "Matikan di sini"
+
+msgid "You didn't allow notifications from this site. You can change that in your browser's settings for it, and then load this page again."
+msgstr "Anda tidak mengizinkan notifikasi dari situs ini. Anda bisa mengubahnya di pengaturan browser untuk situs ini, lalu muat ulang halaman ini."
+
+msgid "On an iPhone or iPad, this only works in the installed app. Install it, open it, and come back to this page there."
+msgstr "Di iPhone atau iPad, ini hanya berfungsi di aplikasi yang sudah dipasang. Pasang, buka, lalu kembali ke halaman ini di sana."
+
+msgid "It's on its way. If nothing shows up, look whether your device is set to silent or doesn't let your browser show notifications."
+msgstr "Sedang dikirim. Kalau tidak muncul, periksa apakah perangkat Anda dalam mode senyap atau tidak mengizinkan browser menampilkan notifikasi."
+
+msgid "That didn't work. Try again when you're online."
+msgstr "Tidak berhasil. Coba lagi saat Anda online."
+
+msgid "What you want to know about"
+msgstr "Yang ingin Anda ketahui"
+
+msgid "{n} device gets your notifications."
+msgstr "{n} perangkat menerima notifikasi Anda."
+
+msgid "{n} devices get your notifications."
+msgstr "{n} perangkat menerima notifikasi Anda."
+
+msgid "They go through the maker of your browser, encrypted so that only your device can read them. They stop when you log out."
+msgstr "Notifikasi dikirim lewat pembuat browser Anda dan dienkripsi, sehingga hanya perangkat Anda yang bisa membacanya. Notifikasi berhenti saat Anda keluar."
+
+msgid "Notifications work on this device."
+msgstr "Notifikasi berfungsi di perangkat ini."
+
+msgid "Try again in {time}."
+msgstr "Coba lagi dalam {time}."
+
+msgid "Get a reminder on this device"
+msgstr "Dapatkan pengingat di perangkat ini"
+
+msgid "Get a notification when your table is ready"
+msgstr "Dapatkan notifikasi saat meja Anda siap"
+
+msgid "If it's cancelled, it stays in the calendar and says so. Those who are coming get a notification if they have turned them on."
+msgstr "Kalau dibatalkan, acaranya tetap ada di kalender dengan keterangan itu. Yang akan datang mendapat notifikasi kalau sudah mengaktifkannya."
+
+msgid "Casual game"
+msgstr "Sesi santai"
+
+msgid "That's too many servers."
+msgstr "Servernya terlalu banyak."
+
+msgid "This server is blocked here."
+msgstr "Server ini diblokir di sini."
+
+msgid "With other servers"
+msgstr "Bersama server lain"
+
+msgid "On this server, and on these, which count for themselves:"
+msgstr "Di server ini, dan di server berikut yang menghitung sendiri:"
+
+msgid "Only people with an account who can be followed are in it."
+msgstr "Hanya orang yang punya akun dan bisa diikuti yang masuk di sini."
+
+msgid "Leaderboard with other servers"
+msgstr "Klasemen bersama server lain"
+
+msgid "The leaderboard gets a part where the points from here and from these servers are added up. Only choose servers that you trust: this one can't check their numbers. The other server has to add this one too, to show the same."
+msgstr "Klasemen mendapat bagian yang menjumlahkan poin dari sini dan dari server-server ini. Pilih hanya server yang Anda percaya: server ini tidak bisa memeriksa angkanya. Server lain juga harus menambahkan server ini supaya menampilkan hal yang sama."
+
+msgid "Updated: {time}"
+msgstr "Diperbarui: {time}"
+
+msgid "Added, but its leaderboard couldn't be fetched yet. It's tried again every hour."
+msgstr "Ditambahkan, tetapi klasemennya belum bisa diambil. Akan dicoba lagi setiap jam."
+
+msgid "added {name} to the leaderboard with other servers"
+msgstr "menambahkan {name} ke klasemen bersama server lain"
+
+msgid "took {name} off the leaderboard with other servers"
+msgstr "mengeluarkan {name} dari klasemen bersama server lain"
+
+msgid "Not on the list any more"
+msgstr "Tidak ada di daftar lagi"
+
+msgid "This tournament can't be found: {why}"
+msgstr "Turnamen ini tidak ditemukan: {why}"
+
+msgid "The other server can't be reached just now. Try again later, or tell the organizers."
+msgstr "Server lain sedang tidak bisa dihubungi. Coba lagi nanti, atau beri tahu panitia."
+
+msgid "This tournament doesn't exist any more."
+msgstr "Turnamen ini sudah tidak ada."
+
+msgid "Write your address on the other server like this: @budi@mahjong.example."
+msgstr "Tulis alamat Anda di server lain seperti ini: @budi@mahjong.example."
+
+msgid "Your account is on {server}, so you sign up there. Log in there if it asks you to, but never write its password on any other site."
+msgstr "Akun Anda ada di {server}, jadi Anda mendaftar di sana. Masuklah di sana kalau diminta, tetapi jangan pernah menulis kata sandinya di situs lain."
+
+msgid "Go to {server}"
+msgstr "Ke {server}"
+
+msgid "Tournaments on other servers"
+msgstr "Turnamen di server lain"
+
+msgid "You haven't signed up for any yet."
+msgstr "Anda belum mendaftar di satu pun."
+
+msgid "Sign up for one"
+msgstr "Daftar ke turnamen"
+
+msgid "Web address of the tournament"
+msgstr "Alamat web turnamen"
+
+msgid "It only works if its organizers let people from other servers in."
+msgstr "Ini hanya bisa kalau panitianya menerima orang dari server lain."
+
+msgid "See it on {server}"
+msgstr "Lihat di {server}"
+
+msgid "You sign up as {name}. Everyone on that server can see your name and your scores, with a link to your account here."
+msgstr "Anda mendaftar sebagai {name}. Semua orang di server itu bisa melihat nama dan skor Anda, dengan tautan ke akun Anda di sini."
+
+msgid "{server} has been asked. The answer usually takes less than a minute."
+msgstr "Permintaan sudah dikirim ke {server}. Jawabannya biasanya datang dalam satu menit."
+
+msgid "You're on the list."
+msgstr "Anda ada di daftar."
+
+msgid "You're on the waiting list."
+msgstr "Anda ada di daftar tunggu."
+
+msgid "The other server didn't accept it. Maybe sign-up was closed just then. Ask the organizers."
+msgstr "Server lain tidak menerimanya. Mungkin pendaftaran baru saja ditutup. Tanyakan kepada panitia."
+
+msgid "Tables, scores and results are there. You're not logged in on that server, but everyone can read them, and the code at your table lets you enter scores."
+msgstr "Meja, skor, dan hasil ada di sana. Anda tidak masuk di server itu, tetapi semua orang bisa membacanya, dan kode di meja Anda membuat Anda bisa memasukkan skor."
+
+msgid "Take it off my list"
+msgstr "Hapus dari daftar saya"
+
+msgid "Can people from other MahjongNet servers sign up too?"
+msgstr "Apakah orang dari server MahjongNet lain bisa mendaftar juga?"
+
+msgid "They use the account that they have there. Sign-up has to be open above."
+msgstr "Mereka memakai akun yang mereka punya di sana. Pendaftaran di atas harus dibuka."
+
+msgid "I have an account on another MahjongNet server"
+msgstr "Saya punya akun di server MahjongNet lain"
+
+msgid "Your address there"
+msgstr "Alamat Anda di sana"

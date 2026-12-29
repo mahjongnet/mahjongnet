@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Notifications") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("notify.js") }}" defer></script>{% endblock %}
+{% block content %}
+<p class="back"><a href="/settings">{{ tr("Settings") }}</a></p>
+<h1>{{ tr("Notifications") }}</h1>
+<p>{{ tr("Your phone or computer tells you when something happens here, also while this site isn't open.") }}</p>
+<section class="card" data-key="{{ key }}" data-known="{{ "1" if known }}">
+  <h2>{{ tr("On this device") }}</h2>
+  <noscript><p>{{ tr("This browser can't get notifications.") }}</p></noscript>
+  <div data-when="off" hidden><button type="button" class="wide" data-turn-on>{{ tr("Turn on notifications") }}</button>
+    <p class="hint">{{ tr("Your browser asks whether you allow it.") }}</p></div>
+  <div data-when="on" hidden><p><strong>{{ tr("They're on.") }}</strong></p>
+    <p class="actions"><button type="button" class="quiet" data-test>{{ tr("Send me one to try it") }}</button> <button type="button" class="plain" data-turn-off>{{ tr("Turn them off here") }}</button></p></div>
+  <p data-when="denied" hidden>{{ tr("You didn't allow notifications from this site. You can change that in your browser's settings for it, and then load this page again.") }}</p>
+  <p data-when="install" hidden>{{ tr("On an iPhone or iPad, this only works in the installed app. Install it, open it, and come back to this page there.") }} <a href="/install">{{ tr("Install the app") }}</a></p>
+  <p data-when="never" hidden>{{ tr("This browser can't get notifications.") }}</p>
+  <p class="hint" role="status" data-sent hidden>{{ tr("It's on its way. If nothing shows up, look whether your device is set to silent or doesn't let your browser show notifications.") }}</p>
+  <p class="flash error" role="alert" data-bad hidden>{{ tr("That didn't work. Try again when you're online.") }}</p>
+</section>
+<form class="card" method="post" action="/settings/notifications">{{ token(csrf) }}
+  <h2>{{ tr("What you want to know about") }}</h2>
+  {% for kind, name in kinds.items() %}<label class="choice"><input type="checkbox" name="kind" value="{{ kind }}"{% if kind not in (user.unwanted or []) %} checked{% endif %}> <span>{{ tr(name) }}</span></label>
+  {% endfor %}
+  <button>{{ tr("Save") }}</button>
+  <p class="hint">{% if devices %}{{ many("{n} device gets your notifications.", "{n} devices get your notifications.", devices) }} {% endif %}{{ tr("They go through the maker of your browser, encrypted so that only your device can read them. They stop when you log out.") }}</p>
+</form>
+{% endblock %}

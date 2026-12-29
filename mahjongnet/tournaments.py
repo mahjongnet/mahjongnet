@@ -14,12 +14,12 @@ from random import random
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import changelog, seating
+from . import changelog, push, seating
 from . import accounts
 from .accounts import clean_line, clean_text
 from .errors import ServiceError
-from .lang import later, tr
-from .models import AdminNote, Club, Entry, GameTable, KeyValue, Round, Seat, Tournament, User, utcnow
+from .lang import day, later, tr
+from .models import AdminNote, Club, Entry, GameTable, KeyValue, RemoteActor, Round, Seat, Tournament, User, utcnow
 from .scoring import mcr, orama, riichi, standings, zung_jung
 
 RULESETS = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
@@ -35,6 +35,7 @@ CHOICES = {
     "ruleset": RULESETS,
     "signup": {"closed": later("The organizers add everyone"), "accounts": later("People with an account can sign up"),
                "anyone": later("Anyone can sign up")},
+    "elsewhere": {"no": later("No"), "yes": later("Yes")},           # whether people from other servers can sign up as well
     "seating": SEATINGS,
     "finals": {"none": later("None: the last round decides"), "final": later("A final for the best four"), "semifinal": later("A semifinal for the best eight, then a final")},
     "carry": {"zero": later("Nothing: everyone starts from zero"), "half": later("Half of them"), "all": later("All of them")},
@@ -85,7 +86,7 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
-    return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
+    return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "elsewhere": t.elsewhere, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
             "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry, "finals": t.finals, "carry": t.carry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
@@ -146,7 +147,7 @@ def _read(values: Mapping[str, str]) -> dict:
         numbers[key] = int(text)
     chosen = read_choices(values)
     return {
-        "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "place": clean_line(values.get("place", ""), 120), **numbers,
+        "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "elsewhere": chosen["elsewhere"], "place": clean_line(values.get("place", ""), 120), **numbers,
         "fee": clean_line(values.get("fee", ""), 40), "seating": chosen["seating"], "finals": chosen["finals"], "carry": chosen["carry"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
         "ruleset": chosen["ruleset"],
@@ -161,7 +162,7 @@ def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep:
     # SQLite would use a deleted tournament's number again, and old links would lead here.
     number = max(int(last.value), db.scalar(select(func.max(Tournament.id))) or 0) + 1 if last else None
     t = Tournament(id=number, club=club, created_by_id=user.id, **read)
-    t.entries = [Entry(number=n, name=e.name, kind=e.kind, user_id=e.user_id) for n, e in enumerate(came, 1)]
+    t.entries = [Entry(number=n, name=e.name, kind=e.kind, user_id=e.user_id, actor_id=e.actor_id) for n, e in enumerate(came, 1)]
     db.add(t)
     db.flush()
     if keep:
@@ -188,12 +189,19 @@ def change(db: Session, t: Tournament, who: str, values: Mapping[str, str], keep
         raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(drawn)))
     if t.started and (changed := {key: [getattr(t, key), new[key]] for key in LOGGED if getattr(t, key) != new[key]}):
         changelog.note(t, who, "settings", **changed)
+    moved = any(new.get(key, getattr(t, key)) != getattr(t, key) for key in ("date", "time", "place"))
     for key, value in new.items():
         setattr(t, key, value)
     _fill(t)
     if keep:
         _keep(t)
-    db.commit()
+    if moved:
+        for entry in t.entries:
+            entry.reminded_at = None
+    _saved(db, t)
+    if moved and not t.finished_at:
+        push.tell(db, [e.user_id for e in t.entries if e.kind in ("player", "waiting")], "event",
+                  lambda: (t.name, " · ".join(filter(None, [tr("The time or the place has changed"), day(t.date), t.time, t.place]))), t.path)
 
 
 def _keep(t: Tournament) -> None:
@@ -213,10 +221,12 @@ def delete(db: Session, t: Tournament, user: User, sure: bool = False, name: str
         db.add(KeyValue(key=LAST, value=str(t.id)))
     elif t.id > int(last.value):
         last.value = str(t.id)
+    people, title, path = [] if t.started or t.finished_at or t.date < date.today().isoformat() else [e.user_id for e in t.entries if e.kind != "withdrawn"], t.name, t.club.path
     t.rounds.clear()
     db.flush()
     db.delete(t)
     db.commit()
+    push.tell(db, people, "event", lambda: (title, tr("This is cancelled.")), path, but=user.id, tag=title)
 
 
 # ---- players --------------------------------------------------------------------------------------
@@ -237,6 +247,15 @@ def _fill(t: Tournament, here: bool = False) -> None:
     free = (t.places or MOST_PLAYERS) - sum(e.kind == "player" for e in t.entries)
     for entry in [e for e in t.entries if e.kind == "waiting" and (e.came_at or not here)][:max(0, free)]:
         entry.kind = "player"
+        if entry.id and entry.user_id:                               # they didn't sign up just now
+            t.got_places = [*getattr(t, "got_places", []), entry.user_id]
+
+
+def _saved(db: Session, t: Tournament) -> None:
+    """Saves it, and tells those whom _fill gave a place."""
+    people, t.got_places = getattr(t, "got_places", []), []
+    db.commit()
+    push.tell(db, people, "event", lambda: (t.name, tr("You were on the waiting list, and now you have a place.")), t.path)
 
 
 _list = threading.Lock()
@@ -280,8 +299,36 @@ def sign_up(db: Session, t: Tournament, user: User | None, name: str) -> Entry:
         entry = Entry(number=max((e.number for e in t.entries), default=0) + 1, name=name, user_id=user.id if user else None, kind="waiting")
         t.entries.append(entry)
         _fill(t)
-        db.commit()
+        _saved(db, t)
         return entry
+
+
+def sign_up_from(db: Session, t: Tournament, actor: RemoteActor) -> Entry:
+    """Somebody with an account on another server does, which has said so."""
+    with alone(db):
+        if entry := next((e for e in t.entries if e.actor_id == actor.id), None):
+            return entry
+        if t.elsewhere != "yes" or not signup_open(t) or len(t.entries) >= MOST_PLAYERS:
+            raise ServiceError(tr("Sign-up for this tournament is closed. Ask the organizers."), 403)
+        taken, name = {e.name.casefold() for e in t.entries}, clean_line(actor.title, 60)
+        for name in (name, f"{name[:30]} ({actor.address})"[:120], f"{name[:30]} ({actor.id})"):
+            if name.casefold() not in taken:
+                break
+        entry = Entry(number=max((e.number for e in t.entries), default=0) + 1, name=name, actor_id=actor.id, kind="waiting")
+        t.entries.append(entry)
+        _fill(t)
+        _saved(db, t)
+        return entry
+
+
+def cancel_from(db: Session, t: Tournament, actor: RemoteActor) -> None:
+    """The same, but they can't come after all. Once tables are drawn, that's between them and the organizers."""
+    with alone(db):
+        entry = next((e for e in t.entries if e.actor_id == actor.id), None)
+        if entry and not t.rounds:
+            t.entries.remove(entry)
+            _fill(t)
+            _saved(db, t)
 
 
 def cancel(db: Session, t: Tournament, user: User) -> None:
@@ -294,7 +341,7 @@ def cancel(db: Session, t: Tournament, user: User) -> None:
             raise ServiceError(tr("The tables have been drawn already. Tell the organizers that you can't come."), 409)
         t.entries.remove(entry)
         _fill(t)
-        db.commit()
+        _saved(db, t)
 
 
 def leave(db: Session, t: Tournament, user: User) -> None:
@@ -357,7 +404,7 @@ def set_kind(db: Session, entry: Entry, who: str, kind: str) -> bool:
     entry.kind = kind
     if kind != "waiting":
         _fill(entry.tournament)
-    db.commit()
+    _saved(db, entry.tournament)
     return lost
 
 
@@ -373,7 +420,7 @@ def remove(db: Session, entry: Entry, who: str) -> bool:
     db.expire(entry, ["seats"])
     t.entries.remove(entry)
     _fill(t)
-    db.commit()
+    _saved(db, t)
     return lost
 
 
@@ -394,7 +441,7 @@ def leave_out(db: Session, t: Tournament) -> tuple[int, bool]:
         for entry in gone:
             entry.kind = "withdrawn"
         _fill(t, here=True)
-        db.commit()
+        _saved(db, t)
     return len(gone), lost
 
 
@@ -636,6 +683,8 @@ def start(db: Session, t: Tournament, number: int) -> Round:
     r.game_tables = [GameTable(number=n) for n in range(1, len(r.tables) + 1)]
     r.clock_left = t.minutes and t.minutes * 60                      # it's started by itself, once everyone has found their table
     db.commit()
+    for n, seats in enumerate(r.tables, 1):
+        push.tell(db, [seat.entry.user_id for seat in seats], "table", lambda: (tr("You play at table {n}", n=n), f"{t.name} · {round_name(r.number, r.stage)}"), f"{t.path}/round/{r.number}/table/{n}", tag=t.path)
     return r
 
 

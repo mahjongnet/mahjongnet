@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import party, patterns_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, seat_fields, club_choice %}
+{% from "macros.html" import party, patterns_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -28,6 +28,7 @@
     {% endfor %}
   </div>
   {% endif %}
+  {% if not why_not and not t.ended_at %}{{ undo(hands, undone, names_in(hands[-1]) if hands else [], t.ruleset) }}{% endif %}
   {% if t.ended_at or board|length > 4 %}
   <h2>{{ tr("Everyone so far") if not t.ended_at else tr("Final scores") }}</h2>
   <table class="board">
@@ -98,14 +99,14 @@
     {% if swap.at %}<time class="meta" datetime="{{ swap.at.isoformat() }}Z">{{ swap.at|clock }}</time>{% endif %}</p>
   {% endif %}
   <section class="hand">
-    <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+    <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}{% if hand.corrections %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
       {% if not why_not %}<button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result, "names": then}|tojson|forceescape }}" aria-label="{{ tr("Edit hand {n}", n=number) }}">{{ pencil() }}{{ tr("Edit") }}</button>{% endif %}</div>
     <p>{{ hand_text(hand.result, then, t.ruleset) }}</p>
     {{ scores_row(then, hand.changes) }}
     <details><summary>{{ tr("More") }}</summary>
       {{ hand_details(t.ruleset, hand.result, then) }}
       <p class="meta"><time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
-      {% for c in hand.history|reverse %}
+      {% for c in hand.corrections|reverse %}
       <p class="meta">{{ tr("Corrected by {name}", name=c.by) if c.by else tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at[11:16] }}</time>.
         {{ tr("Before: {what}", what=hand_text(c.result, then, t.ruleset)|trim) }}{% if c.value %} · {{ c.value|worth }}{% endif %}</p>
       {% endfor %}
@@ -125,6 +126,7 @@
   <p class="hint">{{ tr("Everyone can see what was changed after it was entered, by whom and when.") }}</p>
   {{ change_log(changes, t.ruleset) }}
 </div>
+{{ talking(talk, user, csrf, t.path) }}
 <details class="more"><summary>{{ tr("Let others follow the scores") }}</summary>
   <p>{{ tr("They scan this code or open the page's address, without an account. Only you can change anything.") if user and user.id == t.owner_id else tr("They scan this code or open the page's address, without an account.") }}</p>
   <div class="code">{{ qr|safe }}</div></details>

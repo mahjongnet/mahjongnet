@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ row.name }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/elsewhere">{{ tr("Tournaments on other servers") }}</a></p>
+<h1>{{ row.name }}</h1>
+<div data-live="sign-up" data-stamp="{{ row.state }}">
+<p>{{ row.date|weekday }}, {{ row.date|day }}{% if row.time %}, {{ row.time }}{% endif %}{% if row.place %} · {{ row.place }}{% endif %}<br>{{ row.actor.title }} <span class="meta">{{ row.actor.address }}</span></p>
+{% if row.table_number %}<p class="flash"><strong>{{ tr("You play at table {n}", n=row.table_number) }}</strong> <a href="{{ row.ap_id }}/round/{{ row.round_number }}/table/{{ row.table_number }}" rel="noopener">{{ tr("Open the table") }}</a></p>{% endif %}
+{% if row.finished %}<p><strong>{% if row.rank %}{{ tr("Place {n} of {all}", n=row.rank, all=row.of) }}{% else %}{{ tr("It's over.") }}{% endif %}</strong></p>
+{% elif row.state == "sent" %}<p>{{ tr("{server} has been asked. The answer usually takes less than a minute.", server=row.actor.domain) }}</p>
+{% elif row.state == "player" %}<p><strong>{{ tr("You're on the list.") }}</strong></p>
+{% elif row.state == "waiting" %}<p><strong>{{ tr("You're on the waiting list.") }}</strong></p>
+{% elif row.state == "refused" %}<p class="flash warn">{{ tr("The other server didn't accept it. Maybe sign-up was closed just then. Ask the organizers.") }}</p>
+{% else %}<p><strong>{{ tr(STATES[row.state]) }}</strong></p>{% endif %}
+</div>
+{% if not row.finished and row.state in COMING and not gets_notifications(user) %}<p><a href="/settings/notifications">{{ tr("Get a notification when your table is ready") }}</a></p>{% endif %}
+<p><a class="button{% if not row.table_number %} quiet{% endif %}" href="{{ row.ap_id }}" rel="noopener">{{ tr("See it on {server}", server=row.actor.domain) }}</a></p>
+<p class="hint">{{ tr("Tables, scores and results are there. You're not logged in on that server, but everyone can read them, and the code at your table lets you enter scores.") }}</p>
+{% if not row.finished %}
+<form method="post" action="{{ row.path }}/leave">{{ token(csrf) }}<button class="plain">{{ tr("I can't come") if row.state in COMING else tr("Take it off my list") }}</button></form>{% endif %}
+{% endblock %}

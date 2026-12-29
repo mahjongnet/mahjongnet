@@ -8,13 +8,15 @@ from collections.abc import Mapping
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import elsewhere, tournaments, urls
 from ..config import settings
-from ..models import Club, Follow, Follower, RemoteActor, User
+from ..errors import ServiceError
+from ..models import Club, Follow, Follower, RemoteActor, SignUp, Tournament, User
 from . import id_of, outbound, remote
 from .net import NetError, host_of
 from .signatures import SignatureError, verify
 
-KINDS = ("Follow", "Undo", "Accept", "Reject", "Create", "Update", "Delete")
+KINDS = ("Follow", "Undo", "Join", "Leave", "Accept", "Reject", "Create", "Update", "Delete")
 
 
 class Refused(Exception):
@@ -56,6 +58,8 @@ def handle(db: Session, activity: dict, sender: RemoteActor) -> None:
     kind, what = activity["type"], activity.get("object")
     if kind == "Follow":
         _on_follow(db, activity, sender)
+    elif kind in ("Join", "Leave"):
+        _on_join(db, activity, sender)
     elif kind == "Undo":
         code = id_of(what)
         followee = _here(db, id_of(what.get("object"))) if isinstance(what, dict) and what.get("type") == "Follow" else None
@@ -69,6 +73,8 @@ def handle(db: Session, activity: dict, sender: RemoteActor) -> None:
             follow.state = "accepted" if kind == "Accept" else "refused"
             if kind == "Accept":
                 sender.looked_at = None                              # so that the worker looks what they shared before
+        elif code and (row := db.scalar(select(SignUp).where(SignUp.code == code, SignUp.actor_id == sender.id))):
+            elsewhere.answered(db, row, kind == "Accept", activity.get("mahjongState"))
     elif kind == "Delete":
         if id_of(what) == sender.ap_id:
             remote.forget(db, [sender.id])
@@ -101,3 +107,20 @@ def _on_follow(db: Session, activity: dict, sender: RemoteActor) -> None:
         db.add(row)
     row.code = code
     outbound.answer(db, followee, "Accept", request, sender)
+
+
+def _on_join(db: Session, activity: dict, sender: RemoteActor) -> None:
+    """Somebody from another server signs up for a tournament here, or can't come after all."""
+    code, what = id_of(activity), id_of(activity.get("object"))
+    number = what.removeprefix(urls.tournament(0)[:-1])
+    t = db.get(Tournament, int(number)) if what != number and number.isascii() and number.isdigit() and len(number) < 16 else None
+    if t is None or host_of(code) != sender.domain or sender.kind != "person":
+        raise Refused(404, "There's no such tournament at this address")
+    if activity["type"] == "Leave":
+        return tournaments.cancel_from(db, t, sender)
+    request = {"id": code, "type": "Join", "actor": sender.ap_id, "object": t.ap_id}
+    try:
+        entry = tournaments.sign_up_from(db, t, sender)
+    except ServiceError:
+        return outbound.answer(db, t.club, "Reject", request, sender)
+    outbound.answer(db, t.club, "Accept", request, sender, mahjongState="waiting" if entry.kind == "waiting" else "player")

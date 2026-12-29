@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ event.name }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/elsewhere">{{ tr("Tournaments on other servers") }}</a></p>
+<h1>{{ event.name }}</h1>
+<p>{{ event.date|weekday }}, {{ event.date|day }}{% if event.time %}, {{ event.time }}{% endif %}{% if event.place %} · {{ event.place }}{% endif %}</p>
+<p>{{ club.title }} <span class="meta">{{ club.address }}</span>{% if event.ruleset in RULESETS %}<br>{{ ruleset_name(event.ruleset) }}{% endif %}</p>
+<p><a href="{{ event.ap_id }}" rel="noopener">{{ tr("See it on {server}", server=club.domain) }}</a></p>
+{% if event.finished %}<p class="quiet">{{ tr("It's over.") }}</p>
+{% elif not event.open %}<p class="flash warn">{{ tr("Sign-up for this tournament is closed. Ask the organizers.") }}</p>
+{% else %}
+<form class="card" method="post" action="/elsewhere">{{ token(csrf) }}<input type="hidden" name="url" value="{{ event.ap_id }}">
+  <p>{{ tr("You sign up as {name}. Everyone on that server can see your name and your scores, with a link to your account here.", name=user.label) }}</p>
+  <button class="wide">{{ tr("Sign up to play") }}</button></form>
+{% endif %}
+{% endblock %}

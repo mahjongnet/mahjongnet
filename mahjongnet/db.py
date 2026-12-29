@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 23
+SCHEMA_VERSION = 24
 log = logging.getLogger("uvicorn.error")
 
 
@@ -276,9 +276,44 @@ def _add_finals(conn) -> None:
         conn.exec_driver_sql(sql)
 
 
+def _add_company(conn) -> None:
+    things = "tournament_id INTEGER REFERENCES tournaments (id), game_id INTEGER REFERENCES casual_games (id), night_id INTEGER REFERENCES game_nights (id)"
+    for sql in (
+        "CREATE TABLE night_series (id INTEGER NOT NULL PRIMARY KEY, club_id INTEGER NOT NULL REFERENCES clubs (id), every VARCHAR NOT NULL, nth INTEGER NOT NULL, "
+        "last_date VARCHAR NOT NULL, ends VARCHAR NOT NULL, details JSON NOT NULL)",
+        "CREATE INDEX ix_night_series_club_id ON night_series (club_id)",
+        "CREATE TABLE seasons (id INTEGER NOT NULL PRIMARY KEY, club_id INTEGER NOT NULL REFERENCES clubs (id), name VARCHAR NOT NULL, starts VARCHAR NOT NULL, "
+        "ends VARCHAR NOT NULL, counts VARCHAR NOT NULL, least INTEGER NOT NULL)",
+        "CREATE INDEX ix_seasons_club_id ON seasons (club_id)",
+        "ALTER TABLE clubs ADD COLUMN talk BOOLEAN NOT NULL DEFAULT 1",
+        f"CREATE TABLE comments (id INTEGER NOT NULL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id), {things}, text TEXT NOT NULL, at DATETIME NOT NULL)",
+        f"CREATE TABLE reactions (id INTEGER NOT NULL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id), {things}, kind VARCHAR NOT NULL, "
+        "UNIQUE (user_id, tournament_id, kind), UNIQUE (user_id, game_id, kind), UNIQUE (user_id, night_id, kind))",
+        *(f"CREATE INDEX ix_{table}_{column} ON {table} ({column})" for table in ("comments", "reactions") for column in ("tournament_id", "game_id", "night_id")),
+        "ALTER TABLE entries ADD COLUMN actor_id INTEGER REFERENCES remote_actors (id)",
+        "CREATE INDEX ix_entries_actor_id ON entries (actor_id)",
+        "ALTER TABLE tournaments ADD COLUMN elsewhere VARCHAR NOT NULL DEFAULT 'no'",
+        "CREATE TABLE sign_ups (id INTEGER NOT NULL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id), actor_id INTEGER NOT NULL REFERENCES remote_actors (id), "
+        "ap_id VARCHAR NOT NULL, code VARCHAR NOT NULL UNIQUE, state VARCHAR NOT NULL, name VARCHAR NOT NULL, date VARCHAR NOT NULL, time VARCHAR NOT NULL, place VARCHAR NOT NULL, "
+        "finished BOOLEAN NOT NULL, rank INTEGER, of INTEGER NOT NULL, round_number INTEGER, table_number INTEGER, reminded_at DATETIME, looked_at DATETIME NOT NULL, created_at DATETIME NOT NULL, UNIQUE (user_id, ap_id))",
+        "CREATE INDEX ix_sign_ups_actor_id ON sign_ups (actor_id)",
+        "CREATE TABLE partners (domain VARCHAR NOT NULL PRIMARY KEY, title VARCHAR NOT NULL, data JSON, error VARCHAR NOT NULL, fetched_at DATETIME, asked_at DATETIME, created_at DATETIME NOT NULL)",
+        "CREATE TABLE devices (id INTEGER NOT NULL PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users (id), address VARCHAR NOT NULL UNIQUE, key VARCHAR NOT NULL, "
+        "auth VARCHAR NOT NULL, language VARCHAR NOT NULL, offset INTEGER NOT NULL, session_version INTEGER NOT NULL, created_at DATETIME NOT NULL)",
+        "CREATE INDEX ix_devices_user_id ON devices (user_id)",
+        "ALTER TABLE users ADD COLUMN unwanted JSON",
+        "ALTER TABLE attendances ADD COLUMN reminded_at DATETIME",
+        "ALTER TABLE entries ADD COLUMN reminded_at DATETIME",
+        "ALTER TABLE game_nights ADD COLUMN series_id INTEGER REFERENCES night_series (id)",
+        "CREATE INDEX ix_game_nights_series_id ON game_nights (series_id)",
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
-                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining, 23: _add_finals}
+                                    15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining, 23: _add_finals,
+                                    24: _add_company}
 
 
 class Base(DeclarativeBase):

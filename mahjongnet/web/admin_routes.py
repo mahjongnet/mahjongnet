@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import accounts, admin, clubs, following, urls
+from .. import accounts, admin, clubs, following, partners, urls
 from ..config import settings
 from ..db import get_db
 from ..lang import tr
@@ -94,13 +94,23 @@ def clubs_page(request: Request, page: int = PAGE, user: User = Depends(an_admin
 
 @router.get("/servers")
 def servers_page(request: Request, user: User = Depends(an_admin), db: Session = Depends(get_db)):
-    return render(request, "admin_servers.html", user, tab="servers", servers=following.servers(db), blocked=following.blocked(db))
+    return render(request, "admin_servers.html", user, tab="servers", servers=following.servers(db), blocked=following.blocked(db), partners=partners.every(db))
 
 
 @router.post("/servers", dependencies=FORM)
 def block_server(request: Request, domain: str = Form(""), why: str = Form(""), on: str = Form(""), user: User = Depends(an_admin), db: Session = Depends(get_db)):
     following.block(db, user, domain, why, bool(on))
     flash(request, tr("Saved."))
+    return go("/admin/servers")
+
+
+@router.post("/servers/partners", dependencies=FORM)
+def partner_server(request: Request, domain: str = Form(""), on: str = Form(""), user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    if on:
+        partner = partners.add(db, user, domain)
+        flash(request, tr("Added, but its leaderboard couldn't be fetched yet. It's tried again every hour.") if partner.error else tr("Saved."), "warn" if partner.error else "info")
+    else:
+        partners.remove(db, user, domain)
     return go("/admin/servers")
 
 

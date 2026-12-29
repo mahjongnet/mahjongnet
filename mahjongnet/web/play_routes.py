@@ -178,7 +178,7 @@ def table_page(request: Request, table: GameTable = Depends(a_table), who: play.
     if same := unchanged(request, t):
         return same
     code = next((c for c in play.codes(db, t) if c.number == table.number), None) if who.official else None
-    return render(request, "table.html", user, t=t, table=table, graph=grand.graph({s.entry_id: s.entry.name for s in table.seats}, [([s.entry_id for s in table.seats], h.changes) for h in table.hands]), who=who, why_not=play.why_not(table, who), changes=changelog.of_table(table),
+    return render(request, "table.html", user, t=t, table=table, graph=grand.graph({s.entry_id: s.entry.name for s in table.seats}, [([s.entry_id for s in table.seats], h.changes) for h in table.hands]), who=who, why_not=play.why_not(table, who), undone=play.undone(table.all_hands), changes=changelog.of_table(table),
                   can_claim=play.can_claim(table, who), may_call=play.may_call(table, who), waiting=play.calls(t), is_scorer=play.is_scorer(table, who), qr=qr(urls.table_code(code.code)) if code else "",
                   data=for_script(t, table.path, t.hands, [seat.entry.name for seat in table.seats]))
 
@@ -236,7 +236,13 @@ def correct_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = 
 
 @router.post("/tournament/{tid}/round/{n}/table/{m}/hands/{hid}/remove", dependencies=SCRIPT)
 def remove_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = Depends(who), data: dict = Depends(sent), db: Session = Depends(get_db)):
-    play.remove(db, table, who, hid, revision_in(data))
+    play.remove(db, table, who, hid, revision_in(data), bool(data.get("last")))
+    return JSONResponse({})
+
+
+@router.post("/tournament/{tid}/round/{n}/table/{m}/hands/{hid}/restore", dependencies=SCRIPT)
+def restore_hand(hid: int, table: GameTable = Depends(a_table), who: play.Who = Depends(who), data: dict = Depends(sent), db: Session = Depends(get_db)):
+    play.restore(db, table, who, hid, revision_in(data))
     return JSONResponse({})
 
 

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "macros.html" import talking %}
+{% block title %}{{ tr("Comments") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ thing.path }}">{{ tr("Back") }}</a></p>
+{{ talking(talk, user, csrf, thing.path) }}
+{% endblock %}

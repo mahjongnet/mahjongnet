@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("Sign up to play") }} · {{ t.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<h1>{{ tr("Sign up to play") }}</h1>
+<p>{{ tr("Your account is on {server}, so you sign up there. Log in there if it asks you to, but never write its password on any other site.", server=domain) }}</p>
+<p><a class="button wide" href="{{ to }}" rel="noopener">{{ tr("Go to {server}", server=domain) }}</a></p>
+{% endblock %}

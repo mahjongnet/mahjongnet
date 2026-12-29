@@ -7,6 +7,7 @@ import re
 import secrets
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import timedelta
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -21,6 +22,7 @@ from .tournaments import check_not_finished, others
 
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
 MOST_HANDS = 200                                                     # at one table, with those that are repeated
+UNDO = timedelta(minutes=10)                                         # for how long the page offers to put a hand back
 MOST_FLAGS = 10                                                      # open at one table
 
 
@@ -278,11 +280,48 @@ def correct(db: Session, table: GameTable, who: Who, hand_id: int, revision: int
     return hand
 
 
-def remove(db: Session, table: GameTable, who: Who, hand_id: int, revision: int) -> None:
-    """It stays in the history."""
+def check_last(hands: Sequence[Hand] | Sequence[CasualHand], hand: Hand | CasualHand) -> None:
+    """Undoing is only for the last hand, which another phone may have added to by now."""
+    if hands[-1] is not hand:
+        raise ServiceError(tr("Another hand has been entered since then. Look at it again first."), 409)
+
+
+def undone(hands: Sequence[Hand] | Sequence[CasualHand]) -> Hand | CasualHand | None:
+    """Of all hands, the one that can be put back: the last that was removed, if no hand after it counts."""
+    last = max((n for n, hand in enumerate(hands) if not hand.removed), default=-1)
+    found = max(hands[last + 1:], key=lambda hand: hand.removed_at or hand.created_at, default=None)
+    return found if found and found.removed_at and utcnow() - found.removed_at < UNDO else None
+
+
+def to_restore(hands: Sequence[Hand] | Sequence[CasualHand], hand_id: int, revision: int) -> Hand | CasualHand:
+    hand = undone(hands)
+    if hand is None or (hand.id, hand.revision) != (hand_id, revision):
+        raise ServiceError(tr("This hand can't be put back any more. Enter it again."), 409)
+    return hand
+
+
+def restore(db: Session, table: GameTable, who: Who, hand_id: int, revision: int) -> Hand:
+    """After it was removed by mistake."""
+    _lock(db, table)
+    _check(table, who)
+    hand = to_restore(table.all_hands, hand_id, revision)
+    before, result = _as_kept(hand), dict(hand.result)
+    hand.value, hand.changes = score(table.round.tournament, result, table.states[-1])
+    hand.result, hand.removed = result, False
+    hand.revision += 1
+    hand.history.append(HandChange(who=who.label, before=before, after=_as_kept(hand) | {"restored": True}))
+    _add_up(table)
+    db.commit()
+    return hand
+
+
+def remove(db: Session, table: GameTable, who: Who, hand_id: int, revision: int, last: bool = False) -> None:
+    """It stays in the history. `last`: only if no other came after it."""
     _lock(db, table)
     _check(table, who)
     hand, number = _hand(table, hand_id, revision)
+    if last:
+        check_last(table.hands, hand)
     hand.removed = True
     hand.revision += 1
     hand.history.append(HandChange(who=who.label, before=_as_kept(hand), after=None))

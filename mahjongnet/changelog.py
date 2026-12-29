@@ -16,7 +16,7 @@ PAGE = 100
 
 @dataclass(frozen=True)
 class Entry:
-    """One line. `what`: an Edit's, or "corrected", "removed" (a hand) or "penalty". `before` and `after` have a hand's result, value and changes."""
+    """One line. `what`: an Edit's, or "corrected", "removed" or "restored" (a hand) or "penalty". `before` and `after` have a hand's result, value and changes."""
     at: datetime
     who: str
     what: str
@@ -49,16 +49,18 @@ def of_casual(game: CasualGame) -> list[Entry]:
         names = [labels[n] for n in hand.seats]
         for n, change in enumerate(hand.history):
             last = n == len(hand.history) - 1
-            after = None if last and hand.removed else _kept(hand) if last else hand.history[n + 1]
-            found.append(Entry(datetime.fromisoformat(change["at"]), change.get("by") or game.owner.label, "corrected" if after else "removed",
-                               hand=numbers.get(hand.id), names=names, before=change, after=after))
+            after = None if change.get("gone") or last and hand.removed else _kept(hand) if last else hand.history[n + 1]
+            back = bool(change.get("restored"))
+            found.append(Entry(datetime.fromisoformat(change["at"]), change.get("by") or game.owner.label, "restored" if back else "corrected" if after else "removed",
+                               hand=numbers.get(hand.id), names=names, before=None if back else change, after=after))
     return _sorted(found)
 
 
 def _hands(table: GameTable) -> list[Entry]:
     names, numbers = [seat.entry.name for seat in table.seats], {hand.id: n for n, hand in enumerate(table.hands, 1)}
-    return [Entry(c.at, c.who, "corrected" if c.after else "removed", round=table.round.number, table=table.number, path=table.path,
-                  hand=numbers.get(hand.id), names=names, before=c.before, after=c.after) for hand in table.all_hands for c in hand.history]
+    back = [c for hand in table.all_hands for c in hand.history if c.after and "restored" in c.after]
+    return [Entry(c.at, c.who, "restored" if c in back else "corrected" if c.after else "removed", round=table.round.number, table=table.number, path=table.path,
+                  hand=numbers.get(hand.id), names=names, before=None if c in back else c.before, after=c.after) for hand in table.all_hands for c in hand.history]
 
 
 def _edits(t: Tournament) -> list[Entry]:

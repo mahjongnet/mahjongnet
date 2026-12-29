@@ -7,7 +7,7 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import accounts, ratelimit, urls
+from . import accounts, push, ratelimit, urls
 from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
@@ -56,12 +56,14 @@ def create(db: Session, user: User, name: str, title: str, description: str = ""
     return club
 
 
-def change(db: Session, club: Club, title: str, description: str, members: str = "") -> None:
-    """`members`: who can see the list of them, "everyone" or "members". Without it that stays as it is."""
+def change(db: Session, club: Club, title: str, description: str, members: str = "", talk: str = "") -> None:
+    """`members`: who can see the list of them, "everyone" or "members". `talk`: whether people can comment, "yes" or "no". Without them that stays as it is."""
     for key, value in _texts(title, description).items():
         setattr(club, key, value)
     if members in ("everyone", "members"):
         club.members_public = members == "everyone"
+    if talk in ("yes", "no"):
+        club.talk = talk == "yes"
     db.commit()
 
 
@@ -146,6 +148,7 @@ def join(db: Session, club: Club, user: User, text: str = "") -> bool:
         ratelimit.applications.count(user.id)
         club.applications.append(Application(user=user, text=clean_text(text, 300)))
         db.commit()
+        push.tell(db, [r.user_id for r in club.roles if among(club, r.user, club.approving)], "club", lambda: (club.title, tr("{name} would like to join.", name=user.label)), club.path, tag=f"{club.path}/{user.username}")
     return False
 
 
@@ -189,7 +192,7 @@ def set_role(db: Session, club: Club, name: str, kind: str) -> User:
     if kind and kind not in ROLES:
         raise ServiceError(tr("That can't be done."))
     user = _somebody(db, name)
-    has = next((r for r in club.roles if r.user_id == user.id), None)
+    has, asked = next((r for r in club.roles if r.user_id == user.id), None), False
     others = [r for r in club.roles if r.role == "organizer" and r is not has]
     if has and has.role == "organizer" and kind != "organizer" and not others:
         raise ServiceError(tr("A club needs at least one organizer. Make somebody else one first."))
@@ -201,6 +204,9 @@ def set_role(db: Session, club: Club, name: str, kind: str) -> User:
         if user.suspended:
             raise ServiceError(tr("This account is suspended."))
         club.roles.append(Role(user=user, role=kind))
+        asked = application(club, user) is not None
         forget(club, user)
     db.commit()
+    if asked:
+        push.tell(db, [user.id], "club", lambda: (club.title, tr("You're a member of the club now.")), club.path)
     return user

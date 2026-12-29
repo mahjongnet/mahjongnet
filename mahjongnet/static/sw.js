@@ -39,3 +39,20 @@ self.addEventListener("fetch", event => {
   else if (request.mode === "navigate") event.respondWith(other(request));
   else if (url.pathname.startsWith("/static/")) event.respondWith(file(request));
 });
+/* Notifications: see push.py. Browsers want each one shown. */
+self.addEventListener("push", event => {
+  let what = {};
+  try { what = event.data.json(); } catch { /* nothing that can be read */ }
+  event.waitUntil(self.registration.showNotification(what.title || "MahjongNet", {body: what.text || "", tag: what.tag || "", renotify: !!what.tag, icon: "/static/icon-192.png", badge: "/static/badge.png", data: {path: what.path || "/"}}));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.path || "/", location.origin);
+  event.waitUntil((async () => {
+    if (url.origin !== location.origin) return;
+    for (const client of await self.clients.matchAll({type: "window", includeUncontrolled: true})) {
+      try { await client.focus(); return await client.navigate(url.href); } catch { /* another one, or a new window */ }
+    }
+    await self.clients.openWindow(url.href);
+  })());
+});

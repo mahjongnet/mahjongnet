@@ -167,3 +167,69 @@ def test_breaking_a_record(boss, browser):
     assert re.search(r"New record: the highest hand ever in Klub Jakarta!", page)
     with SessionLocal() as db:
         assert db.scalars(select(CasualHand)).all() and db.scalars(select(CasualGame)).all()
+
+
+def test_the_front_page_shows_what_is_next(boss, browser):
+    """Only two things. The rest is in the calendar."""
+    today, sari = date.today(), browser("sari")
+    assert "Nothing is planned yet." in boss.get("/").text and "/calendar" in boss.get("/").text
+    later, t = a_night(boss, date=(today + timedelta(days=20)).isoformat()), a_tournament(boss, date=(today + timedelta(days=9)).isoformat())
+    first, off = a_night(boss, date=today.isoformat()), a_night(boss, date=(today + timedelta(days=1)).isoformat())
+    boss.submit(f"{off}/cancel", off="yes")
+    a_night(boss, date=(today - timedelta(days=1)).isoformat())
+    listed = lambda b: re.findall(r'<li><a href="(/c/jakarta/events/\d+|/tournament/\d+)"', b.get("/").text)
+    assert listed(boss) == [first, t]
+    assert "Coming tournaments" not in boss.get("/").text and listed(sari) == [t] and listed(browser()) == [t]          # without a club: any tournament
+    boss.submit(f"{t}/settings", date=today.isoformat())
+    month = f"{today + timedelta(days=20):%Y-%m}"
+    assert later in boss.get(f"/calendar?month={month}").text and later in sari.get(f"/calendar?month={month}").text and "All clubs" not in sari.get("/calendar").text
+    assert "All clubs" in boss.get("/calendar").text and browser().get("/calendar?whose=mine").status_code == 200
+
+
+# ---- game nights that repeat
+
+def dates():
+    with SessionLocal() as db:
+        return [n.date for n in db.scalars(select(GameNight).order_by(GameNight.date))]
+
+
+def test_repeating_every_week(boss):
+    path, first = a_night(boss, every="week"), date.fromisoformat(NIGHT["date"])
+    made = dates()
+    assert made == [(first + timedelta(days=7 * n)).isoformat() for n in range(len(made))] and len(made) == 10
+    assert "Every week" in boss.get(path).text and "Same again a week later" not in boss.get(path).text
+    second, third = (f"/c/jakarta/events/{n}" for n in (2, 3))
+    boss.submit(f"{second}/edit", **NIGHT | {"date": made[1], "place": "Kemang", "after": "1"})
+    boss.submit(f"{third}/delete")
+    with SessionLocal() as db:
+        nights.extend_all(db)                                        # nothing new, and what was deleted stays so
+        assert {n.id: n.place for n in db.scalars(select(GameNight))} == {1: NIGHT["place"]} | {n: "Kemang" for n in range(2, 11) if n != 3}
+        assert {n.date for n in db.scalars(select(GameNight))} == set(made) - {made[2]}
+    boss.submit(f"{path}/coming", come="yes")
+    boss.submit("/c/jakarta/events/5/coming", come="yes")
+    boss.submit(f"{second}/stop")
+    assert dates() == made[:2] and "One person had said they were coming to a later one." in boss.get(second).text
+    with SessionLocal() as db:
+        nights.extend_all(db)
+    assert dates() == made[:2]
+
+
+def test_repeating_until(boss):
+    first = date.fromisoformat(NIGHT["date"])
+    a_night(boss, every="two-weeks", ends=(first + timedelta(days=30)).isoformat())
+    assert len(dates()) == 3
+    for wrong in ({"ends": NIGHT["date"]}, {"date": "2020-01-01"}):
+        assert boss.submit("/c/jakarta/events/new", **NIGHT | {"every": "week"} | wrong).status_code == 400
+    assert len(dates()) == 3
+
+
+@pytest.mark.parametrize("first, then", [("2027-01-01", ["2027-02-05", "2027-03-05", "2027-04-02"]), ("2027-01-29", ["2027-02-26", "2027-03-26", "2027-04-30", "2027-05-28"]),
+                                         ("2027-01-31", ["2027-02-28", "2027-03-28", "2027-04-25", "2027-05-30"])])
+def test_the_same_weekday_each_month(first, then):
+    from mahjongnet.models import NightSeries
+    on = date.fromisoformat(first)
+    series, found = NightSeries(every="month", nth=(on.day - 1) // 7 + 1), []
+    for _ in then:
+        on = nights._next(series, on)
+        found.append(on.isoformat())
+    assert found == then

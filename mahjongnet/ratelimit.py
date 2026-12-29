@@ -53,6 +53,8 @@ invitations = Limiter(20, 86400)                                     # user: lin
 casual_games = Limiter(20, 3600)                                     # user: opening tables
 messages = Limiter(60, 3600)                                         # user
 new_conversations = Limiter(20, 86400)                               # user: people they never wrote with
+tries = Limiter(10, 3600)                                            # user: notifications to try whether they work
+comments = Limiter(30, 3600)                                         # user
 club_messages = Limiter(5, 86400)                                    # club: messages to everyone in it
 
 look_ups = Limiter(30, 3600)                                         # user: people and clubs on other servers

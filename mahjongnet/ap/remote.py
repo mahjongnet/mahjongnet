@@ -11,12 +11,12 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from ..accounts import clean_line, clean_text, instance_keys
 from ..config import settings
-from ..models import BlockedServer, Follow, Follower, RemoteActor, RemoteResult, utcnow
+from ..models import BlockedServer, Entry, Follow, Follower, RemoteActor, RemoteResult, SignUp, utcnow
 from .. import urls
 from . import ACCEPT, id_of, net
 from .net import NetError, host_of
@@ -40,6 +40,13 @@ def blocked(db: Session, host: str) -> bool:
 
 def is_here(address: str) -> bool:
     return host_of(address) == settings.domain
+
+
+def domain_in(text: str) -> str:
+    """Of an address that somebody typed: a domain, a page, or a person or club. "" if it can't be one."""
+    text = text.strip().lower()
+    host = host_of(text if "://" in text else f"https://{text.lstrip('@!').rpartition('@')[2]}")
+    return host if settings.allow_private or "." in host and ":" not in host else ""
 
 
 # ---- asking ---------------------------------------------------------------------------------------
@@ -97,7 +104,7 @@ def _plain(text) -> str:
     return clean_text(html.unescape(re.sub(r"<[^>]*>", "", text)), 1000)
 
 
-def _line(text, most: int) -> str:
+def line(text, most: int) -> str:
     return clean_line(html.unescape(text[:1000]), most) if isinstance(text, str) else ""
 
 
@@ -119,8 +126,8 @@ def store(db: Session, data: dict) -> RemoteActor:
         actor = RemoteActor(ap_id=ap_id)
         db.add(actor)
     actor.kind, actor.domain, actor.inbox = kind, host_of(ap_id), inbox
-    actor.name = _line(data.get("preferredUsername"), 64) or "?"
-    actor.title, actor.about = _line(data.get("name"), 80) or actor.name, _plain(data.get("summary"))
+    actor.name = line(data.get("preferredUsername"), 64) or "?"
+    actor.title, actor.about = line(data.get("name"), 80) or actor.name, _plain(data.get("summary"))
     actor.shared_inbox = _there(ends.get("sharedInbox"), ap_id) if isinstance(ends, dict) else ""
     actor.outbox, actor.url = _there(data.get("outbox"), ap_id), _there(data.get("url"), ap_id) or ap_id
     actor.public_key_pem = key["publicKeyPem"][:5000] if isinstance(key, dict) and isinstance(key.get("publicKeyPem"), str) and id_of(key.get("owner")) == ap_id else ""
@@ -181,7 +188,8 @@ def forget(db: Session, actors: list[int]) -> None:
     """They, and all that came from them. The caller commits."""
     for start in range(0, len(actors), 500):
         some = actors[start:start + 500]
-        for kind in (Follow, Follower, RemoteResult):
+        db.execute(update(Entry).where(Entry.actor_id.in_(some)).values(actor_id=None))                # their name stays, like a guest's
+        for kind in (Follow, Follower, RemoteResult, SignUp):
             db.execute(delete(kind).where(kind.actor_id.in_(some)))
         db.execute(delete(RemoteActor).where(RemoteActor.id.in_(some)))
 
@@ -189,7 +197,7 @@ def forget(db: Session, actors: list[int]) -> None:
 # ---- results --------------------------------------------------------------------------------------
 
 
-def _number(value, most: int = MOST_POINTS) -> int | float | None:
+def number(value, most: int = MOST_POINTS) -> int | float | None:
     return round(value, 2) if type(value) in (int, float) and abs(value) <= most else None           # NaN isn't
 
 
@@ -205,14 +213,14 @@ def _read(result: dict) -> dict | None:
     """Only what's known, each in its range."""
     kind, places = result.get("kind"), []
     for place in result["places"][:MOST_PLACES] if isinstance(result.get("places"), list) else []:
-        if isinstance(place, dict) and (rank := _number(place.get("rank"), 10_000)) and (points := _number(place.get("points"))) is not None:
-            places.append({"rank": int(rank), "name": _line(place.get("name"), 80), "points": points})
+        if isinstance(place, dict) and (rank := number(place.get("rank"), 10_000)) and (points := number(place.get("points"))) is not None:
+            places.append({"rank": int(rank), "name": line(place.get("name"), 80), "points": points})
     if kind not in ("tournament", "game") or not places:
         return None
     own = result.get("own")
-    own = {key: int(_number(own.get(key), 10_000) or 0) for key in ("rank", "of")} if isinstance(own, dict) else None
-    return {"kind": kind, "name": _line(result.get("name"), 80), "ruleset": _line(result.get("ruleset"), 30), "start": int(_number(result.get("start")) or 0),
-            "hands": int(_number(result.get("hands"), 10_000) or 0), "places": places, "own": own}
+    own = {key: int(number(own.get(key), 10_000) or 0) for key in ("rank", "of")} if isinstance(own, dict) else None
+    return {"kind": kind, "name": line(result.get("name"), 80), "ruleset": line(result.get("ruleset"), 30), "start": int(number(result.get("start")) or 0),
+            "hands": int(number(result.get("hands"), 10_000) or 0), "places": places, "own": own}
 
 
 def keep(db: Session, actor: RemoteActor, note: dict) -> None:

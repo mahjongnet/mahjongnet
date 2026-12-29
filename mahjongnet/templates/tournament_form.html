@@ -26,6 +26,9 @@
     "accounts": tr("They can also cancel by themselves."),
     "anyone": tr("The easiest for players, but anyone can write any name."),
   }) }}
+  {% if settings.federates or values.elsewhere == "yes" %}{{ choice("elsewhere", tr("Can people from other MahjongNet servers sign up too?"), values.elsewhere, {
+    "yes": tr("They use the account that they have there. Sign-up has to be open above."),
+  }) }}{% endif %}
   <div class="pair">{{ number("places", tr("Places (optional)"), values.places, false) }}</div>
   <p class="hint">{{ tr("Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out.") }}</p>
   {{ ruleset_choice(values, locked) }}

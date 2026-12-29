@@ -25,7 +25,12 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - celebrate a rare or very big hand on everyone's phone and the big screen, and follow the points hand by hand in a graph
 - collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
 - end a tournament with a final for the best four, and a semifinal before it if they like
-- keep a club calendar of tournaments and game nights, where people say whether they're coming
+- keep a club calendar of tournaments and game nights, where people say whether they're coming. Game nights can repeat by themselves
+- hold seasons in a club, each with a leaderboard from zero and a champion
+- comment on tournaments, casual games and game nights, and react to them. Clubs can turn that off
+- get notifications on a phone or computer: your table, reminders, messages and comments. This needs HTTPS
+- let people from other MahjongNet servers sign up for a tournament, and keep a leaderboard together with servers that the admins choose
+- take back the last hand for ten minutes, if it was a mistake
 - look at a club's statistics, and at the hall of fame with the records of a club or the whole server
 - plan the day with rounds and breaks. The timetable moves along when a round runs late, and shows which tables fall behind
 - reveal third, second and first place on the big screen, and copy the seating or the results as a text for WhatsApp
@@ -173,7 +178,11 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/rankings.py`, `statistics.py`, `achievements.py` | Everyone's points from finished games, how somebody plays, and what they've achieved |
 | `mahjongnet/grand.py` | Hands to celebrate, and the graph of a game's points |
 | `mahjongnet/nights.py`, `club_statistics.py` | A club's calendar with its game nights, and how much is played there |
-| `mahjongnet/records.py` | The hall of fame |
+| `mahjongnet/records.py`, `seasons.py` | The hall of fame, and a club's seasons |
+| `mahjongnet/comments.py` | Comments and reactions |
+| `mahjongnet/push.py`, `static/notify.js` | Notifications on phones and computers |
+| `mahjongnet/chores.py` | What's done in the background now and then |
+| `mahjongnet/elsewhere.py`, `partners.py` | Tournaments on other servers, and leaderboards together with them |
 | `mahjongnet/timetable.py`, `pace.py` | The timetable of a tournament's day, and which tables are falling behind |
 | `mahjongnet/web/`, `templates/`, `static/` | The pages |
 | `mahjongnet/guests.py` | Giving a guest's old results to the account that they have by now |

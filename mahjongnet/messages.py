@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.orm import Session
 
-from . import ratelimit
+from . import push, ratelimit
 from .accounts import clean_line
 from .errors import ServiceError
 from .lang import tr
@@ -115,6 +115,7 @@ def send(db: Session, user: User, person: User, text: str) -> None:
     ratelimit.messages.count(user.id)
     db.add(Message(sender_id=user.id, to_id=person.id, text=text))
     db.commit()
+    push.tell(db, [person.id], "message", lambda: (user.label, text), f"/messages/{user.username}")
 
 
 # ---- to everyone in a club ------------------------------------------------------------------------
@@ -138,6 +139,7 @@ def send_to_club(db: Session, sender: User, club: Club, text: str) -> int:
     ratelimit.club_messages.count(club.id)
     db.add_all([Message(sender_id=sender.id, to_id=person.id, text=text, club=club.name, at=now) for person in people])
     db.commit()
+    push.tell(db, [person.id for person in people], "message", lambda: (f"{sender.label} · {club.title}", text), f"/messages/{sender.username}")
     return len(people)
 
 

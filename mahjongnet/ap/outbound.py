@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import casual, urls, watching
-from ..models import CasualGame, Club, Delivery, Follow, Follower, RemoteActor, Shared, Tournament, User, utcnow
+from ..models import CasualGame, Club, Delivery, Follow, Follower, RemoteActor, Shared, SignUp, Tournament, User, utcnow
 from . import PUBLIC, serialize
 
 Followee = User | Club
@@ -39,8 +39,8 @@ def _new_id() -> str:
     return f"{urls.base()}/ap/activities/{secrets.token_urlsafe(16)}"
 
 
-def answer(db: Session, followee: Followee, kind: str, request: dict, to: RemoteActor) -> None:
-    send(db, followee, [to.inbox], {"id": _new_id(), "type": kind, "actor": followee.ap_id, "to": [to.ap_id], "object": request})
+def answer(db: Session, followee: Followee, kind: str, request: dict, to: RemoteActor, **more) -> None:
+    send(db, followee, [to.inbox], {"id": _new_id(), "type": kind, "actor": followee.ap_id, "to": [to.ap_id], "object": request, **more})
 
 
 def _follow(user: User, follow: Follow, to: RemoteActor) -> dict:
@@ -53,6 +53,19 @@ def follow(db: Session, user: User, follow: Follow, to: RemoteActor) -> None:
 
 def unfollow(db: Session, user: User, follow: Follow, to: RemoteActor) -> None:
     send(db, user, [to.inbox], {"id": _new_id(), "type": "Undo", "actor": user.ap_id, "to": [to.ap_id], "object": _follow(user, follow, to)})
+
+
+def _join(user: User, row: SignUp, to: RemoteActor) -> dict:
+    return {"id": f"{urls.base()}/ap/joins/{row.code}", "type": "Join", "actor": user.ap_id, "object": row.ap_id, "to": [to.ap_id]}
+
+
+def join(db: Session, user: User, row: SignUp, to: RemoteActor) -> None:
+    """To a tournament's club."""
+    send(db, user, [to.inbox], _join(user, row, to))
+
+
+def leave(db: Session, user: User, row: SignUp, to: RemoteActor) -> None:
+    send(db, user, [to.inbox], {"id": _new_id(), "type": "Leave", "actor": user.ap_id, "object": row.ap_id, "to": [to.ap_id]})
 
 
 # ---- to everyone who follows ----------------------------------------------------------------------

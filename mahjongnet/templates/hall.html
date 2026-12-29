@@ -9,7 +9,13 @@
 {% if hall.rulesets|length > 1 %}
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">{% for key in hall.rulesets %}<a href="{{ here }}?ruleset={{ key }}"{% if key == hall.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}</nav>
 {% elif hall.rulesets %}<p>{{ ruleset_name(hall.ruleset) }}</p>{% endif %}
+{% if champions %}
+<h2>{{ tr("Season champions") }}</h2>
+<ul class="list">{% for c in champions %}<li><span><a href="{{ c.season.path }}&amp;rules={{ c.ruleset }}"><strong>{{ c.season.name }}</strong></a>
+  <span class="meta">{% for line in c.lines %}{% if line.user %}<a href="{{ line.user.path if line.user.local else line.user.ap_id }}">{{ line.name }}</a>{% else %}{{ line.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %} · {{ ruleset_name(c.ruleset) }} · {{ c.lines[0][c.season.counts]|signed }}</span></span></li>{% endfor %}</ul>
+{% endif %}
 {% if hall.records %}
+{% if champions %}<h2>{{ tr("Records") }}</h2>{% endif %}
 <ul class="hall">
   {% for r in hall.records %}
   {% set title, one, more = kinds[r.kind] %}

@@ -16,7 +16,7 @@ from .ap import net, outbound, remote
 from .config import settings
 from .errors import ServiceError
 from .lang import tr
-from .models import BlockedServer, Club, Delivery, Follow, Follower, RemoteActor, RemoteResult, Shared, User
+from .models import BlockedServer, Club, Delivery, Follow, Follower, Partner, RemoteActor, RemoteResult, Shared, User
 
 Followee = User | Club | RemoteActor
 MOST, PER_PAGE = 500, 30
@@ -195,6 +195,9 @@ def block(db: Session, by: User, text: str, why: str, on: bool) -> None:
         db.add(BlockedServer(domain=domain, why=clean_line(why, 200)))
         db.flush()
         remote.forget(db, [n for n, host in db.execute(select(RemoteActor.id, RemoteActor.domain)) if remote.blocked(db, host)])
+        for partner in db.scalars(select(Partner)):
+            if remote.blocked(db, partner.domain):
+                db.delete(partner)
         for d in db.scalars(select(Delivery)):
             if remote.blocked(db, net.host_of(d.inbox)):
                 db.delete(d)

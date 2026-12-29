@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import re
+from datetime import date
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -108,3 +109,13 @@ def preferred(accept: str) -> str:
 def decimal(n: float, digits: int = 2) -> str:
     """A number with the language's decimal point."""
     return f"{n:.{digits}f}".replace(".", tr("."))
+
+
+MONTHS = (later("January"), later("February"), later("March"), later("April"), later("May"), later("June"), later("July"),
+          later("August"), later("September"), later("October"), later("November"), later("December"))
+
+
+def day(text: str) -> str:
+    """A date as people write it."""
+    d = date.fromisoformat(text)
+    return tr("{day} {month} {year}", day=d.day, month=tr(MONTHS[d.month - 1]), year=d.year)

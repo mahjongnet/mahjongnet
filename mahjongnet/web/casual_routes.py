@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import casual, changelog, grand, tournaments, urls
+from .. import casual, changelog, comments, grand, play, tournaments, urls
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
@@ -74,9 +74,9 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     labels = {p.id: p.label for p in game.players}
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
     graph = grand.graph(labels, [(hand.seats, hand.changes) for hand in game.hands])
-    response = render(request, "casual.html", user, t=game, board=board, graph=graph, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
+    response = render(request, "casual.html", user, t=game, talk=comments.of(db, game, user), board=board, graph=graph, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
-                      why_not=casual.why_not(game, user), bonus=bonus if any(bonus.values()) else {}, picture=sharing.of_game(game), post=sharing.game_text(game), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
+                      why_not=casual.why_not(game, user), undone=play.undone(game.all_hands), bonus=bonus if any(bonus.values()) else {}, picture=sharing.of_game(game), post=sharing.game_text(game), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, game.length or casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
     response.headers["X-Robots-Tag"] = "noindex"                     # only for those who were given the address
     return response
@@ -152,5 +152,11 @@ def correct_hand(hid: int, game: CasualGame = Depends(a_game), user: User = Depe
 
 @router.post("/play/{code}/hands/{hid}/remove", dependencies=SCRIPT)
 def remove_hand(hid: int, game: CasualGame = Depends(a_game), user: User = Depends(scorer), data: dict = Depends(sent), db: Session = Depends(get_db)):
-    casual.remove(db, game, user, hid, revision_in(data))
+    casual.remove(db, game, user, hid, revision_in(data), bool(data.get("last")))
+    return JSONResponse({})
+
+
+@router.post("/play/{code}/hands/{hid}/restore", dependencies=SCRIPT)
+def restore_hand(hid: int, game: CasualGame = Depends(a_game), user: User = Depends(scorer), data: dict = Depends(sent), db: Session = Depends(get_db)):
+    casual.restore(db, game, user, hid, revision_in(data))
     return JSONResponse({})

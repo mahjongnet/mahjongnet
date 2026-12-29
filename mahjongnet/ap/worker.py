@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select, update
 
 from ..config import settings
 from ..db import SessionLocal
-from ..models import Club, Delivery, Follow, Follower, RemoteActor, RemoteResult, User, utcnow
+from ..models import Club, Delivery, Entry, Follow, Follower, RemoteActor, RemoteResult, SignUp, User, utcnow
 from . import CONTENT_TYPE, net, outbound, remote
 from .net import NetError
 from .signatures import sign
@@ -75,6 +75,8 @@ def _tell_follower(db, d: Delivery) -> None:
     activity = json.loads(d.payload)
     if activity["type"] == "Follow":
         db.execute(update(Follow).where(Follow.code == activity["id"].rpartition("/")[2], Follow.state == "sent").values(state="refused"))
+    elif activity["type"] == "Join":
+        db.execute(update(SignUp).where(SignUp.code == activity["id"].rpartition("/")[2], SignUp.state == "sent").values(state="refused"))
 
 
 def _send_in_order(numbers: list[int]) -> None:
@@ -115,7 +117,7 @@ def look(most: int = 10) -> None:
 def tidy() -> None:
     with SessionLocal() as db:
         db.execute(delete(Delivery).where(Delivery.failed, Delivery.created_at < utcnow() - timedelta(days=14)))
-        used = select(Follow.actor_id).where(Follow.actor_id.is_not(None)).union(select(Follower.actor_id))
+        used = select(Follow.actor_id).where(Follow.actor_id.is_not(None)).union(select(Follower.actor_id), select(Entry.actor_id).where(Entry.actor_id.is_not(None)), select(SignUp.actor_id))
         remote.forget(db, list(db.scalars(select(RemoteActor.id).where(RemoteActor.id.not_in(used), RemoteActor.fetched_at < utcnow() - KEPT_UNUSED))))
         for actor in db.scalars(select(RemoteResult.actor_id).group_by(RemoteResult.actor_id).having(func.count() > remote.MOST_KEPT)).all():
             kept = select(RemoteResult.id).where(RemoteResult.actor_id == actor).order_by(RemoteResult.at.desc()).limit(remote.MOST_KEPT)

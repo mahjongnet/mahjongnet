@@ -1,16 +1,17 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, logo, pencil, post as post_text, token, way %}
+{% from "macros.html" import avatar, logo, pencil, post as post_text, talking, token, way %}
 {% block title %}{{ night.title }} · {{ club.title }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ club.path }}/calendar?month={{ night.date[:7] }}">{{ logo(club, 28) }}{{ club.title }}</a></p>
 <h1>{{ night.title }}</h1>
 {% if night.cancelled %}<p class="flash warn">{{ tr("This is cancelled.") }}</p>{% endif %}
-<p><strong>{{ night.date|weekday }}, {{ night.date|day }}{% if night.time %}, {{ night.time }}{% if night.until %}–{{ night.until }}{% endif %}{% endif %}</strong>{% if night.place %}<br>{{ night.place }}{% endif %}</p>
+<p><strong>{{ night.date|weekday }}, {{ night.date|day }}{% if night.time %}, {{ night.time }}{% if night.until %}–{{ night.until }}{% endif %}{% endif %}</strong>{% if night.place %}<br>{{ night.place }}{% endif %}
+  {% if night.series %}<br><span class="meta">{{ tr(every[night.series.every]) }}{% if night.series.ends %}, {{ tr("until {time}", time=night.series.ends|day) }}{% endif %}</span>{% endif %}</p>
 {% if night.about %}<p class="lines">{{ night.about|linked }}</p>{% endif %}
 {% if not over and not night.cancelled %}
 {% if user %}
 <form method="post" action="{{ night.path }}/coming">{{ token(csrf) }}
-  {% if me %}<p><strong>{{ tr("You're coming.") }}</strong></p><button class="plain" name="come" value="no">{{ tr("I can't come") }}</button>
+  {% if me %}<p><strong>{{ tr("You're coming.") }}</strong>{% if not gets_notifications(user) %} <a href="/settings/notifications">{{ tr("Get a reminder on this device") }}</a>{% endif %}</p><button class="plain" name="come" value="no">{{ tr("I can't come") }}</button>
   {% else %}<button class="wide" name="come" value="yes">{{ tr("I'm coming") }}</button>{% endif %}</form>
 {% else %}<p><a class="button" href="/login?next={{ night.path|urlencode }}">{{ tr("Log in to say you're coming") }}</a></p>{% endif %}
 <p><a class="button quiet" href="{{ night.path }}/calendar.ics">{{ way("calendar") }}{{ tr("Add to my calendar") }}</a></p>
@@ -22,14 +23,19 @@
 <p class="hint">{{ tr("Only the club's members, and who's coming too, see the names.") }}</p>
 {% else %}<p class="quiet">{{ tr("Only the club's members, and who's coming too, see the names.") }}</p>{% endif %}
 {% if post %}{{ post_text(post) }}{% endif %}
+{{ talking(talk, user, csrf, night.path) }}
 {% if role == "organizer" %}
 <h2>{{ tr("For organizers") }}</h2>
 <nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ night.path }}/edit">{{ pencil() }}{{ tr("Edit") }}</a>
-  <a class="button quiet" href="{{ club.path }}/events/new?copy={{ night.id }}">{{ tr("Same again a week later") }}</a></nav>
+  {% if not night.series %}<a class="button quiet" href="{{ club.path }}/events/new?copy={{ night.id }}">{{ tr("Same again a week later") }}</a>{% endif %}</nav>
 <form method="post" action="{{ night.path }}/cancel">{{ token(csrf) }}
   {% if night.cancelled %}<button class="quiet" name="off" value="no">{{ tr("It's on after all") }}</button>{% else %}<button class="plain" name="off" value="yes">{{ tr("Cancel it") }}</button>{% endif %}</form>
-<p class="hint">{{ tr("If it's cancelled, it stays in the calendar and says so. Nobody gets a message about it.") }}</p>
+<p class="hint">{{ tr("If it's cancelled, it stays in the calendar and says so. Those who are coming get a notification if they have turned them on.") }}</p>
+{% if night.series %}
+<details class="more"><summary>{{ tr("Stop repeating") }}</summary><form class="card" method="post" action="{{ night.path }}/stop">{{ token(csrf) }}
+  <p>{{ tr("This one stays, and all that come after it are taken out of the calendar.") }}</p><button class="danger">{{ tr("Stop repeating") }}</button></form></details>
+{% endif %}
 <details class="more"><summary>{{ tr("Delete it") }}</summary><form class="card" method="post" action="{{ night.path }}/delete">{{ token(csrf) }}
-  <p>{{ tr("It's gone from the calendar for good, with the list of who's coming.") }}</p><button class="danger">{{ tr("Delete it") }}</button></form></details>
+  <p>{{ tr("It's gone from the calendar for good, with the list of who's coming.") }}{% if night.series %} {{ tr("The others stay.") }}{% endif %}</p><button class="danger">{{ tr("Delete it") }}</button></form></details>
 {% endif %}
 {% endblock %}

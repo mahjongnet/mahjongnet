@@ -1,10 +1,16 @@
 {% extends "base.html" %}
-{% from "macros.html" import status, way %}
-{% block title %}{{ tr("Calendar") }} · {{ club.title }}{% endblock %}
-{% set here = club.path ~ "/calendar?month=" %}
+{% from "macros.html" import event_list, way %}
+{% block title %}{{ tr("Calendar") }} · {{ club.title if club else settings.name }}{% endblock %}
+{% set here = club.path ~ "/calendar?month=" if club else "/calendar?whose=" ~ whose ~ "&month=" %}
 {% block content %}
-<p class="back"><a href="{{ club.path }}">{{ club.title }}</a></p>
+<p class="back"><a href="{{ club.path if club else "/" }}">{{ club.title if club else tr("Front page") }}</a></p>
 <h1>{{ tr("Calendar") }}</h1>
+{% if mine %}
+<nav class="tabs" aria-label="{{ tr("Clubs") }}">
+  <a href="/calendar?month={{ first.strftime("%Y-%m") }}"{% if whose == "mine" %} aria-current="page"{% endif %}>{{ tr("Your clubs") }}</a>
+  <a href="/calendar?whose=all&amp;month={{ first.strftime("%Y-%m") }}"{% if whose == "all" %} aria-current="page"{% endif %}>{{ tr("All clubs") }}</a>
+</nav>
+{% endif %}
 {% if role == "organizer" %}<nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button" href="{{ club.path }}/events/new">{{ way("open") }}{{ tr("New game night") }}</a>
   <a class="button quiet" href="{{ club.path }}/new">{{ way("event") }}{{ tr("New tournament") }}</a></nav>{% endif %}
 <div class="month-of"><a class="button small quiet" href="{{ here }}{{ before }}" aria-label="{{ tr("The month before") }}">‹</a>
@@ -15,14 +21,6 @@
   <tbody>{% for week in weeks %}<tr>{% for d in week %}<td>{% if d in days %}<a href="#day-{{ d }}">{{ d }}</a>{% elif d %}{{ d }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table>
 {% if items %}
-<ul class="list">
-  {% for item in items %}
-  {% set one = item.of %}
-  <li{% if loop.first or loop.previtem.date != item.date %} id="day-{{ item.date[8:]|int }}"{% endif %}><a href="{{ one.path }}"><strong>{% if item.is_night and one.cancelled %}<s>{{ one.title }}</s>{% else %}{{ one.title if item.is_night else one.name }}{% endif %}</strong>
-    <span class="meta">{{ item.date|weekday }}, {{ item.date|day }}{% if one.time %}, {{ one.time }}{% endif %}{% if one.place %} · {{ one.place }}{% endif %}
-      {%- if item.is_night and one.coming and not one.cancelled %} · {{ many("{n} person is coming", "{n} people are coming", one.coming|length) }}{% endif %}</span></a>
-    {% if not item.is_night %}{{ status(one) }}{% elif one.cancelled %}<span class="mark warn">{{ tr("Cancelled") }}</span>{% endif %}</li>
-  {% endfor %}
-</ul>
+{{ event_list(items, not club, true) }}
 {% else %}<p class="quiet">{{ tr("Nothing is planned this month.") }}</p>{% endif %}
 {% endblock %}

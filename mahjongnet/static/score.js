@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- hands that haven't been sent
 
   const KEY = `mahjongnet:${path}`;
-  let queue = [];
+  let queue = [], sending = false;
   try { queue = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* only kept while the page is open */ }
   function keep() {
     try { queue.length ? localStorage.setItem(KEY, JSON.stringify(queue)) : localStorage.removeItem(KEY); } catch { /* as above */ }
@@ -40,11 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
     $("pending").replaceChildren(...queue.map((item, i) => {
       const el = $("pending-item").content.firstElementChild.cloneNode(true), n = done() + i + 1;
       el.firstElementChild.textContent = item.refused ? say(texts.refused, {n, why: item.refused}) : say(texts.waiting, {n});
-      el.lastElementChild.hidden = !item.refused;
+      const last = i === queue.length - 1 && !sending;               // on its way it may be saved already
+      el.lastElementChild.hidden = !item.refused && !last;
+      for (const button of el.querySelectorAll("[data-do]")) button.hidden = (button.dataset.do === "undo") === Boolean(item.refused);
       el.addEventListener("click", event => {
         const what = event.target.dataset.do;
         if (what === "again") { delete item.refused; }
-        else if (what === "drop" && confirm(texts.drop)) { queue.splice(queue.indexOf(item), 1); }
+        else if (what === "undo" && !sending || what === "drop" && confirm(texts.drop)) { queue.splice(queue.indexOf(item), 1); }
         else return;
         keep(); update(); send();
       });
@@ -56,7 +58,6 @@ document.addEventListener("DOMContentLoaded", () => {
     headers: {"Content-Type": "application/json", "X-MahjongNet": "1"}});
   const why = async response => { try { return (await response.json()).error; } catch { return response.status; } };
 
-  let sending = false;
   async function send() {
     if (sending) return;
     sending = true;
@@ -1072,11 +1073,11 @@ document.addEventListener("DOMContentLoaded", () => {
     return [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, "0")).join("");
   }
 
-  async function change(address, body) {
+  async function change(address, body, leave) {                      // `leave`: what's in the form is about another hand
     let response = null;
     try { response = await post(address, body); } catch { /* no connection */ }
     const problem = !response ? texts.offline : response.ok ? "" : String(await why(response));
-    if (!problem) clear();
+    if (!problem && !leave) clear();
     if (response) await Site.refresh(true);
     return problem;
   }
@@ -1101,7 +1102,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("click", async event => {
-    const {correct, remove} = event.target.closest("[data-correct], [data-remove]")?.dataset || {};
+    const button = event.target.closest("[data-correct], [data-remove], [data-undo], [data-restore]"), {correct, remove, undo, restore} = button?.dataset || {};
     if (correct) {
       editing = null;
       clear();
@@ -1146,6 +1147,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (remove && confirm(texts.remove)) {
       const {id, revision} = JSON.parse(remove);
       const problem = await change(`${path}/hands/${id}/remove`, {revision});
+      if (problem) alert(problem);
+    } else if (undo || restore) {
+      const {id, revision} = JSON.parse(undo || restore);
+      button.disabled = true;                                        // two taps aren't two hands
+      const problem = await change(`${path}/hands/${id}/${undo ? "remove" : "restore"}`, {revision, last: true}, editing?.id !== id);
+      button.disabled = false;
       if (problem) alert(problem);
     }
   });

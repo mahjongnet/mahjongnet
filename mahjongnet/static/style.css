@@ -636,3 +636,17 @@ form:has([name="joining"]:not([value="apply"]):checked) .asks { display: none; }
 form:has([name="finals"][value="none"]:checked) .takes { display: none; }
 .board tr.cut { border-bottom: 4px solid var(--link); }
 .fits.down > li.cut { border-bottom: .2em solid var(--link); }
+
+/* Comments and reactions */
+#talk { margin-top: 2rem; }
+.reactions { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
+.reactions button { min-width: 48px; font-variant-numeric: tabular-nums; }
+.reactions [aria-pressed=true] { background: var(--link); color: var(--link-ink); }
+.reactions button:disabled { opacity: 1; cursor: default; }
+.comment { display: flex; gap: .7rem; padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+.comment > div { flex: 1; min-width: 0; }
+.comment p { margin: 0; overflow-wrap: anywhere; }
+.comment form { margin: 0; }
+.comment form button.plain { padding-left: 0; }
+#talk > form:last-child { margin-top: 1rem; }
+#talk > form:last-child button { margin-top: .6rem; }

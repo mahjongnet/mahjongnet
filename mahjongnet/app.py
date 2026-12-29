@@ -19,6 +19,7 @@ from .accounts import instance_keys, use_https
 from .ap import wants_activitypub
 from .ap.routes import router as ap_router
 from .ap.worker import worker
+from .chores import chores
 from .config import settings
 from .db import SessionLocal, init_db
 from .errors import NotAllowed, ServiceError
@@ -29,11 +30,14 @@ from .web.casual_routes import router as casual_router
 from .web.deps import HERE, Language, LoginRequired, current_user, render, safe_path
 from .web.club_routes import router as club_router
 from .web.day_routes import router as day_router
+from .web.elsewhere_routes import router as elsewhere_router
 from .web.following_routes import router as following_router
 from .web.guest_routes import router as guest_router
 from .web.message_routes import router as message_router
 from .web.play_routes import router as play_router
+from .web.push_routes import router as push_router
 from .web.routes import router as web_router
+from .web.talk_routes import router as talk_router
 
 log = logging.getLogger("uvicorn.error")
 HEADERS = {
@@ -56,7 +60,9 @@ async def lifespan(app: FastAPI):
         use_https(db)
         admin.load(db)
     worker.start()
+    chores.start()
     yield
+    chores.stop()
     worker.stop()
 
 
@@ -122,6 +128,9 @@ def create_app() -> FastAPI:
     app.include_router(casual_router)
     app.include_router(message_router)
     app.include_router(following_router)
+    app.include_router(talk_router)
+    app.include_router(push_router)
+    app.include_router(elsewhere_router)
 
     @app.exception_handler(LoginRequired)
     async def login_required(request: Request, exc: LoginRequired):

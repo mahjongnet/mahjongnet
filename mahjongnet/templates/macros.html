@@ -42,6 +42,19 @@
 </ul>
 {% endmacro %}
 
+{# From a calendar: nights.Item. With `days`, the first of each day can be jumped to. #}
+{% macro event_list(items, with_club=false, days=false) %}
+<ul class="list">
+  {% for item in items %}
+  {% set one = item.of %}
+  <li{% if days and (loop.first or loop.previtem.date != item.date) %} id="day-{{ item.date[8:]|int }}"{% endif %}><a href="{{ one.path }}"><strong>{% if item.is_night and one.cancelled %}<s>{{ one.title }}</s>{% else %}{{ one.title if item.is_night else one.name }}{% endif %}</strong>
+    <span class="meta">{{ item.date|weekday }}, {{ item.date|day }}{% if one.time %}, {{ one.time }}{% endif %}{% if one.place %} · {{ one.place }}{% endif %}{% if with_club %} · {{ one.actor.title if item.away else one.club.title }}{% endif %}
+      {%- if item.is_night and one.coming and not one.cancelled %} · {{ many("{n} person is coming", "{n} people are coming", one.coming|length) }}{% endif %}</span></a>
+    {% if item.away %}<span class="mark">{{ one.actor.domain }}</span>{% elif not item.is_night %}{{ status(one) }}{% elif one.cancelled %}<span class="mark warn">{{ tr("Cancelled") }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
 {% macro night_list(nights, with_club=false) %}
 <ul class="list">{% for n in nights %}
   <li><a href="{{ n.path }}"><strong>{{ n.title }}</strong>
@@ -366,6 +379,7 @@
 {% set d = e.data %}
 {% if e.what == "corrected" %}{{ tr("Hand {n} was corrected", n=e.hand) if e.hand else tr("A hand that was removed later was corrected") }}
 {%- elif e.what == "removed" %}{{ tr("A hand was removed") }}
+{%- elif e.what == "restored" %}{{ tr("Hand {n} was put back", n=e.hand) if e.hand else tr("A hand that was removed later was put back") }}
 {%- elif e.what == "added" %}{{ tr("Hand {n} was entered by somebody else than who opened the table", n=e.hand) if e.hand else tr("A hand that was removed later was entered") }}
 {%- elif e.what == "seats" %}{{ tr("The players or their seats were changed") }}
 {%- elif e.what == "renamed" %}{{ tr("{old} is now called {new}", old=d.before, new=d.after) }}
@@ -387,6 +401,18 @@
 {%- elif e.what == "penalty" %}{{ tr("Penalty for {name}: {n} points", name=d.name, n=d.points) if d.off != "others" else tr("Penalty for {name}: {n} points to each of the others", name=d.name, n=d.points) }}. {{ d.reason }}
 {%- elif e.what == "lifted" %}{{ tr("The penalty for {name} was removed", name=d.name) }}. {{ d.reason }}
 {%- elif e.what == "settings" %}{{ tr("The settings were changed") }}{% endif %}
+{% endmacro %}
+
+{# The hand that was entered last, to take back at once, or the one that was just taken back. static/score.js does it. `undone`: from play.undone. #}
+{% macro undo(hands, undone, names, ruleset) %}
+{% if undone %}
+<div class="flash flagged last"><span>{{ tr("The last hand was removed.") }}</span>
+  <button type="button" class="small quiet" data-restore="{{ {"id": undone.id, "revision": undone.revision}|tojson|forceescape }}" data-when-sent>{{ tr("Put it back") }}</button></div>
+{% elif hands %}
+{% set hand = hands[-1] %}
+<div class="flash flagged last"><span>{{ tr("Hand {n}", n=hands|length) }}: {{ hand_text(hand.result, names, ruleset)|trim }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}</span>
+  <button type="button" class="small quiet" data-undo="{{ {"id": hand.id, "revision": hand.revision}|tojson|forceescape }}" data-when-sent>{{ tr("Undo") }}</button></div>
+{% endif %}
 {% endmacro %}
 
 {# Everything that was changed after the fact, the latest first. `places`: also say at which table. #}
@@ -426,6 +452,28 @@
 {% if page > 1 or more %}
 <p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ path }}page={{ page - 1 }}">{{ tr("Previous") }}</a>{% endif %}
   {% if more %}<a class="button quiet" href="{{ path }}page={{ page + 1 }}">{{ tr("Next") }}</a>{% endif %}</p>
+{% endif %}
+{% endmacro %}
+
+{# Comments and reactions. `talk`: from comments.of. `back`: the page. #}
+{% macro talking(talk, user, csrf, back) %}
+{% if talk %}
+<section id="talk">
+  <h2>{{ tr("Comments") }}{% if talk.comments %} ({{ talk.comments|length + talk.older }}){% endif %}</h2>
+  <form class="reactions" method="post" action="{{ talk.address }}/react">{{ token(csrf) }}
+    {% for key, (picture, name) in REACTIONS.items() %}<button class="small quiet" name="reaction" value="{{ key }}" title="{{ tr(name) }}" aria-pressed="{{ "true" if key in talk.mine else "false" }}"{% if not user %} disabled{% endif %}><span aria-hidden="true">{{ picture }}</span><span class="hidden">{{ tr(name) }}</span>{% if talk.counts[key] %} {{ talk.counts[key] }}{% endif %}</button>{% endfor %}</form>
+  {% if talk.older %}<p><a href="{{ talk.address }}">{{ many("{n} older comment", "{n} older comments", talk.older) }}</a></p>{% endif %}
+  {% for c in talk.comments %}
+  <article class="comment">{{ avatar(c.user) }}<div><p><a href="{{ c.user.path }}"><strong>{{ c.user.label }}</strong></a> <span class="meta">{{ moment(c.at) }}</span></p>
+    <p class="lines">{{ c.text|linked }}</p>
+    {% if user and (c.user_id == user.id or talk.can_delete) %}<form method="post" action="{{ talk.address }}/delete">{{ token(csrf) }}<button class="plain small" name="comment" value="{{ c.id }}">{{ tr("Delete") }}</button></form>{% endif %}</div></article>
+  {% endfor %}
+  {% if user %}
+  <form method="post" action="{{ talk.address }}">{{ token(csrf) }}
+    <label><span class="hidden">{{ tr("Your comment") }}</span><textarea name="text" rows="2" maxlength="1000" required placeholder="{{ tr("Say something…") }}"></textarea></label>
+    <button class="small">{{ tr("Comment") }}</button> <span class="meta">{{ tr("Everyone can read it.") }}</span></form>
+  {% else %}<p class="quiet"><a href="/login?next={{ back|urlencode }}">{{ tr("Log in to comment") }}</a></p>{% endif %}
+</section>
 {% endif %}
 {% endmacro %}
 

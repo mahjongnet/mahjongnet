@@ -56,6 +56,14 @@
   {% endfor %}
 </ul></details>
 {% endif %}
+{% if season %}
+<h2>{{ tr("Season") }}: {{ season.name }}</h2>
+{% if top.lines %}
+<table class="board"><thead class="hidden"><tr><th scope="col">{{ tr("Rank") }}</th><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Points") }}</th></tr></thead>
+  <tbody>{% for line in top.lines %}<tr><td class="rank">{{ line.rank }}</td><th scope="row">{{ line.name }}</th><td><strong>{{ line[season.counts]|signed }}</strong></td></tr>{% endfor %}</tbody></table>
+{% endif %}
+<p><a href="{{ season.path }}">{{ tr("The whole leaderboard") }}</a> <span class="meta">{{ tr("until {time}", time=season.ends|day) }}{% if top.lines %} · {{ ruleset_name(top.ruleset) }}{% endif %}</span></p>
+{% endif %}
 {% if nights %}
 <h2>{{ tr("Game nights") }}</h2>
 {{ night_list(nights) }}

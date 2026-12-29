@@ -61,6 +61,7 @@ without a body until something changes.
 | `POST /games/{code}/hands` | Enter a hand |
 | `PUT /games/{code}/hands/{id}` | Correct one |
 | `DELETE /games/{code}/hands/{id}?revision=1` | Remove one. It stays in the history |
+| `POST /games/{code}/hands/{id}/restore?revision=2` | Put back the last hand, up to ten minutes after it was removed |
 | `POST /games/{code}/seats` | `{"players": […]}`: who plays from the next hand on |
 | `POST /games/{code}/end`, `…/reopen` | |
 

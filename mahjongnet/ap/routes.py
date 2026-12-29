@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import __version__, accounts, clubs, following, ratelimit, urls, watching
+from .. import __version__, accounts, clubs, following, partners, ratelimit, urls, watching
 from ..config import HOME, settings
 from ..db import get_db
 from ..models import Club, User
@@ -70,6 +70,14 @@ def server_actor(db: Session = Depends(get_db)):
 @router.get("/ap/outbox")
 def server_outbox():
     return ap(serialize.collection(f"{urls.base()}/ap/outbox", []))
+
+
+@router.get("/ap/leaderboards")
+def leaderboards(db: Session = Depends(get_db)):
+    """For servers that have a leaderboard together with this one."""
+    if not settings.federates:
+        raise HTTPException(404, "This server doesn't connect with others")
+    return ap(partners.totals(db))
 
 
 def _followee(kind: str, name: str, db: Session = Depends(get_db)) -> User | Club:

@@ -1,5 +1,5 @@
 {% extends "admin_base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import moment, token %}
 {% block tab %}
 {% if not settings.reachable %}<p class="hint">{{ tr("Other servers can't reach this one, because its address isn't a domain name with HTTPS.") }}</p>
 {% elif not settings.federation %}<p class="hint">{{ tr("Connecting with other servers is turned off in the site settings.") }}</p>{% endif %}
@@ -11,6 +11,16 @@
   <form method="post" action="/admin/servers">{{ token(csrf) }}<input type="hidden" name="domain" value="{{ s.domain }}"><button class="small danger" name="on" value="1">{{ tr("Block") }}</button></form>
 </section>
 {% else %}<p class="quiet">{{ tr("Nobody here follows anybody on another server yet, or the other way round.") }}</p>{% endfor %}
+<section class="card">
+  <h2>{{ tr("Leaderboard with other servers") }}</h2>
+  <p class="hint">{{ tr("The leaderboard gets a part where the points from here and from these servers are added up. Only choose servers that you trust: this one can't check their numbers. The other server has to add this one too, to show the same.") }}</p>
+  {% if partners %}<ul class="list">{% for p in partners %}
+    <li><div><strong>{{ p.title or p.domain }}</strong> <span class="meta">{{ p.domain }}{% if p.fetched_at %} · {{ tr("Updated: {time}", time=moment(p.fetched_at)) }}{% endif %}{% if p.error %} · {{ tr("Last problem: {what}", what=p.error) }}{% endif %}</span></div>
+      <form method="post" action="/admin/servers/partners">{{ token(csrf) }}<input type="hidden" name="domain" value="{{ p.domain }}"><button class="small quiet" name="on" value="">{{ tr("Remove") }}</button></form></li>{% endfor %}</ul>{% endif %}
+  <form method="post" action="/admin/servers/partners">{{ token(csrf) }}
+    <label>{{ tr("Address") }} <input name="domain" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="mahjong.example"></label>
+    <button name="on" value="1">{{ tr("Add") }}</button></form>
+</section>
 <form class="card" method="post" action="/admin/servers">{{ token(csrf) }}
   <h2>{{ tr("Block a server") }}</h2>
   <p class="hint">{{ tr("Nothing is sent to it or taken from it any more, and what came from it is deleted. That also ends all following in both directions.") }}</p>

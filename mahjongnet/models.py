@@ -48,6 +48,7 @@ class User(Base):
     suspended: Mapped[bool] = mapped_column(default=False)           # by an admin: they can't log in
     seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
+    unwanted: Mapped[list | None] = mapped_column(JSON(none_as_null=True))                                  # kinds of notifications: see push.KINDS
     followable: Mapped[bool] = mapped_column(default=True)           # others can follow them, and see their name in results on other servers
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
@@ -97,6 +98,21 @@ class ApiKey(Base):
     user: Mapped[User] = relationship()
 
 
+class Device(Base):
+    """A browser that shows somebody notifications: see push.py."""
+    __tablename__ = "devices"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    address: Mapped[str] = mapped_column(unique=True)                # at the browser's maker
+    key: Mapped[str]
+    auth: Mapped[str]
+    language: Mapped[str]
+    offset: Mapped[int]                                              # minutes that its clock is ahead of UTC
+    session_version: Mapped[int]                                     # as with an ApiKey
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
 class Message(Base):
     """From one person to another: see messages.py."""
     __tablename__ = "messages"
@@ -138,6 +154,7 @@ class Club(Base):
     adding: Mapped[str] = mapped_column(default="members")           # who can add and invite people: one of clubs.WHO
     joining: Mapped[str] = mapped_column(default="added")            # how people get in by themselves: one of clubs.JOINING
     approving: Mapped[str] = mapped_column(default="organizers")     # who answers those who ask: one of clubs.WHO
+    talk: Mapped[bool] = mapped_column(default=True)                 # whether people can comment on what it holds
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
@@ -147,6 +164,8 @@ class Club(Base):
     invites: Mapped[list[Invite]] = relationship(back_populates="club", cascade="all, delete-orphan")
     tournaments: Mapped[list[Tournament]] = relationship(back_populates="club", order_by="Tournament.date.desc(), Tournament.id.desc()")
     nights: Mapped[list[GameNight]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="GameNight.date, GameNight.id")
+    seasons: Mapped[list[Season]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Season.starts.desc(), Season.id.desc()")
+    series: Mapped[list[NightSeries]] = relationship(back_populates="club", cascade="all, delete-orphan")
     casual_games: Mapped[list[CasualGame]] = relationship(back_populates="club", order_by="CasualGame.id")      # they stay if it's deleted
 
     @property
@@ -168,6 +187,52 @@ class ClubLogo(Base):
 
     club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), primary_key=True)
     data: Mapped[bytes] = mapped_column(LargeBinary)                 # a PNG made by logos.clean
+
+
+class Comment(Base):
+    """Under one of the three. Without relationships from here, so that a comment doesn't look like a change of the game: see _stamp."""
+    __tablename__ = "comments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    tournament_id: Mapped[int | None] = mapped_column(ForeignKey("tournaments.id"), index=True)
+    game_id: Mapped[int | None] = mapped_column(ForeignKey("casual_games.id"), index=True)
+    night_id: Mapped[int | None] = mapped_column(ForeignKey("game_nights.id"), index=True)
+    text: Mapped[str] = mapped_column(Text)
+    at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    user: Mapped[User] = relationship()
+
+
+class Reaction(Base):
+    __tablename__ = "reactions"
+    __table_args__ = (UniqueConstraint("user_id", "tournament_id", "kind"), UniqueConstraint("user_id", "game_id", "kind"), UniqueConstraint("user_id", "night_id", "kind"))
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    tournament_id: Mapped[int | None] = mapped_column(ForeignKey("tournaments.id"), index=True)
+    game_id: Mapped[int | None] = mapped_column(ForeignKey("casual_games.id"), index=True)
+    night_id: Mapped[int | None] = mapped_column(ForeignKey("game_nights.id"), index=True)
+    kind: Mapped[str]                                                # one of comments.REACTIONS
+
+
+class Season(Base):
+    """From one day to another, in which a club counts points anew: see seasons.py."""
+    __tablename__ = "seasons"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), index=True)
+    name: Mapped[str]
+    starts: Mapped[str]                                              # such as 2027-01-01. Both days belong to it
+    ends: Mapped[str]
+    counts: Mapped[str]                                              # which points: one of rankings.COLUMNS
+    least: Mapped[int]                                               # how many games somebody needs for a place
+
+    club: Mapped[Club] = relationship(back_populates="seasons")
+
+    @property
+    def path(self) -> str:
+        return f"{self.club.path}/leaderboard?season={self.id}"
 
 
 class Role(Base):
@@ -198,12 +263,29 @@ class Application(Base):
     user: Mapped[User] = relationship()
 
 
+class NightSeries(Base):
+    """A game night that repeats. Each of its evenings is a GameNight of its own, put into the calendar some weeks ahead: see nights.extend."""
+    __tablename__ = "night_series"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), index=True)
+    every: Mapped[str]                                               # one of nights.EVERY
+    nth: Mapped[int]                                                 # for months: 1 is the first Friday, or whatever day it is, and 5 the last
+    last_date: Mapped[str]                                           # up to which they've been made, also if some were moved or deleted since
+    ends: Mapped[str]                                                # the last day that there can be one, or empty
+    details: Mapped[dict] = mapped_column(JSON)                      # of those to come: title, time, until, place and about
+
+    club: Mapped[Club] = relationship(back_populates="series")
+    nights: Mapped[list[GameNight]] = relationship(back_populates="series", order_by="GameNight.date, GameNight.id")
+
+
 class GameNight(Base):
     """In a club's calendar: see nights.py."""
     __tablename__ = "game_nights"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), index=True)
+    series_id: Mapped[int | None] = mapped_column(ForeignKey("night_series.id"), index=True)
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     title: Mapped[str]
     date: Mapped[str]                                                # these three as with a tournament
@@ -215,6 +297,9 @@ class GameNight(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     club: Mapped[Club] = relationship(back_populates="nights")
+    series: Mapped[NightSeries | None] = relationship(back_populates="nights")
+    comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
+    reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
     coming: Mapped[list[Attendance]] = relationship(back_populates="night", cascade="all, delete-orphan", order_by="Attendance.at")
 
     @property
@@ -229,6 +314,7 @@ class Attendance(Base):
     night_id: Mapped[int] = mapped_column(ForeignKey("game_nights.id"), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
     at: Mapped[datetime] = mapped_column(default=utcnow)
+    reminded_at: Mapped[datetime | None]
 
     night: Mapped[GameNight] = relationship(back_populates="coming")
     user: Mapped[User] = relationship()
@@ -274,6 +360,7 @@ class Tournament(Base):
     hands: Mapped[int]                                               # in each round
     minutes: Mapped[int | None]                                      # for each round
     seating: Mapped[str]                                             # these four: see tournaments.CHOICES
+    elsewhere: Mapped[str] = mapped_column(default="no")             # "yes": people from other servers can sign up as well
     score_entry: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
     ranking: Mapped[dict] = mapped_column(JSON)                      # the options of scoring.standings
@@ -285,6 +372,8 @@ class Tournament(Base):
 
     club: Mapped[Club] = relationship(back_populates="tournaments")
     codes: Mapped[list[TableCode]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="TableCode.number")
+    comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
+    reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
     entries: Mapped[list[Entry]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Entry.number")
     rounds: Mapped[list[Round]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Round.number")
     edits: Mapped[list[Edit]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="Edit.id")
@@ -341,7 +430,10 @@ class Entry(Base):
     came_at: Mapped[datetime | None]                                 # when they checked in
     paid_at: Mapped[datetime | None]
     paid_to: Mapped[str] = mapped_column(default="")                 # who ticked that they've paid
+    reminded_at: Mapped[datetime | None]
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("remote_actors.id"), index=True)                # if they signed up from another server
 
+    actor: Mapped[RemoteActor | None] = relationship()
     tournament: Mapped[Tournament] = relationship(back_populates="entries")
     seats: Mapped[list[Seat]] = relationship(back_populates="entry")
     user: Mapped[User | None] = relationship()
@@ -498,9 +590,18 @@ class Hand(Base):
     table: Mapped[GameTable] = relationship(back_populates="all_hands")
     history: Mapped[list[HandChange]] = relationship(back_populates="hand", cascade="all, delete-orphan", order_by="HandChange.id")
 
+    @property
+    def corrections(self) -> list[HandChange]:
+        """Without those that only removed it or put it back."""
+        return [c for c in self.history if c.after and "restored" not in c.after]
+
+    @property
+    def removed_at(self) -> datetime | None:
+        return self.history[-1].at if self.removed and self.history else None
+
 
 class HandChange(Base):
-    """A correction. `before` and `after` have a hand's result, value and changes. No `after`: it was removed."""
+    """A correction. `before` and `after` have a hand's result, value and changes. No `after`: it was removed. With `restored` in it, it was put back."""
     __tablename__ = "hand_changes"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -569,6 +670,8 @@ class CasualGame(Base):
 
     owner: Mapped[User] = relationship()
     club: Mapped[Club | None] = relationship(back_populates="casual_games")
+    comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
+    reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
     players: Mapped[list[CasualPlayer]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualPlayer.id")
     all_hands: Mapped[list[CasualHand]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualHand.id")
     edits: Mapped[list[Edit]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="Edit.id")
@@ -633,9 +736,18 @@ class CasualHand(Base):
     revision: Mapped[int] = mapped_column(default=1)
     removed: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
-    history: Mapped[list] = mapped_column(JSON, default=list)        # corrections, each with `at` and what it was before
+    history: Mapped[list] = mapped_column(JSON, default=list)        # corrections, each with `at` and what it was before. `gone`: it was removed. `restored`: it was put back
 
     game: Mapped[CasualGame] = relationship(back_populates="all_hands")
+
+    @property
+    def corrections(self) -> list[dict]:
+        """Without those that only removed it or put it back."""
+        return [c for n, c in enumerate(self.history) if not c.get("gone") and not c.get("restored") and not (self.removed and n == len(self.history) - 1)]
+
+    @property
+    def removed_at(self) -> datetime | None:
+        return datetime.fromisoformat(self.history[-1]["at"]) if self.removed and self.history else None
 
 
 class AdminNote(Base):
@@ -719,6 +831,51 @@ class RemoteActor(Base):
     @property
     def path(self) -> str:
         return f"/remote/{self.id}"
+
+
+class SignUp(Base):
+    """Somebody here signed up for a tournament on another server: see elsewhere.py."""
+    __tablename__ = "sign_ups"
+    __table_args__ = (UniqueConstraint("user_id", "ap_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    actor_id: Mapped[int] = mapped_column(ForeignKey("remote_actors.id"), index=True)                      # the club
+    ap_id: Mapped[str]                                               # the tournament
+    code: Mapped[str] = mapped_column(unique=True)                   # in the id of what was sent
+    state: Mapped[str]                                               # one of elsewhere.STATES
+    name: Mapped[str]
+    date: Mapped[str]
+    time: Mapped[str]
+    place: Mapped[str]
+    finished: Mapped[bool] = mapped_column(default=False)
+    rank: Mapped[int | None]
+    of: Mapped[int] = mapped_column(default=0)                       # how many played
+    round_number: Mapped[int | None]                                 # where they play just now
+    table_number: Mapped[int | None]
+    reminded_at: Mapped[datetime | None]
+    looked_at: Mapped[datetime] = mapped_column(default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    user: Mapped[User] = relationship()
+    actor: Mapped[RemoteActor] = relationship()
+
+    @property
+    def path(self) -> str:
+        return f"/elsewhere/{self.id}"
+
+
+class Partner(Base):
+    """Another server whose totals count in a leaderboard together with this one: see partners.py."""
+    __tablename__ = "partners"
+
+    domain: Mapped[str] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(default="")
+    data: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    error: Mapped[str] = mapped_column(default="")
+    fetched_at: Mapped[datetime | None]
+    asked_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
 
 class Follow(Base):

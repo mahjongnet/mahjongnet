@@ -14,6 +14,11 @@
     <label class="choice"><input type="radio" name="members" value="{{ value }}"{% if (value == "everyone") == club.members_public %} checked{% endif %}> <span>{{ name }}</span></label>
     {% endfor %}
     <p class="hint">{{ tr("Everyone can always see the organizers and referees.") }}</p></fieldset>
+  <fieldset><legend>{{ tr("Comments and reactions") }}</legend>
+    {% for value, name in (("yes", tr("Everyone with an account can comment")), ("no", tr("No comments"))) %}
+    <label class="choice"><input type="radio" name="talk" value="{{ value }}"{% if (value == "yes") == club.talk %} checked{% endif %}> <span>{{ name }}</span></label>
+    {% endfor %}
+    <p class="hint">{{ tr("On the pages of the club's tournaments, casual games and game nights. Organizers can delete what others wrote. If you turn them off, those that were written are only hidden.") }}</p></fieldset>
   <button>{{ tr("Save") }}</button>
 </form>
 {% macro choices(name, options, now, hints={}) %}{% for value, label in options.items() %}

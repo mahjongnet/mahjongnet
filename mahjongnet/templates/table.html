@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, clock, party, patterns_link, score_graph, pencil, token, on_table, scores_row, change_log, hand_text, hand_details %}
+{% from "macros.html" import bell, calls, clock, party, patterns_link, score_graph, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, undo %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -27,6 +27,7 @@
     <div><span class="wind" data-wind="{{ s.seat }}">{{ tr(WINDS[(s.seat - state.deals) % 4]) }}</span><span class="who">{{ s.entry.name }}</span><strong>{{ (s.points or 0)|standing(t) }}</strong></div>
     {% endfor %}
   </div>
+  {% if not why_not %}{{ undo(hands, undone, names, t.ruleset) }}{% endif %}
   {% for f in table.open_flags %}
   <div class="flash warn flagged"><span>⚑ {% if f.hand and not f.hand.removed %}{{ tr("Hand {n}", n=hands.index(f.hand) + 1) }}: {% endif %}{{ f.note or tr("Somebody says this is wrong.") }}</span>
     {% if who.official %}<form method="post" action="{{ table.path }}/resolve/{{ f.id }}">{{ token(csrf) }}<button class="small quiet">{{ tr("Resolved") }}</button></form>{% endif %}</div>
@@ -75,14 +76,14 @@
   {% for hand in hands|reverse %}
   {% set number = hands|length - loop.index0 %}
   <section class="hand">
-    <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}{% if hand.history %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
+    <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}{% if hand.corrections %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
       {% if not why_not %}<button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result}|tojson|forceescape }}" aria-label="{{ tr("Edit hand {n}", n=number) }}">{{ pencil() }}{{ tr("Edit") }}</button>{% endif %}</div>
     <p>{{ hand_text(hand.result, names, t.ruleset) }}</p>
     {{ scores_row(names, hand.changes) }}
     <details><summary>{{ tr("More") }}</summary>
       {{ hand_details(t.ruleset, hand.result, names) }}
       <p class="meta">{{ tr("Entered by {name}", name=hand.created_by) }}, <time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
-      {% for c in hand.history|reverse %}
+      {% for c in hand.corrections|reverse %}
       <p class="meta">{{ tr("Corrected by {name}", name=c.who) }}, <time datetime="{{ c.at.isoformat() }}Z">{{ c.at|clock }}</time>.
         {{ tr("Before: {what}", what=hand_text(c.before.result, names, t.ruleset)|trim) }}{% if c.before.value %} · {{ c.before.value|worth }}{% endif %}</p>
       {% endfor %}

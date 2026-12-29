@@ -244,6 +244,7 @@
 </form>
 <div id="pending"></div>
 <template id="pending-item"><div class="flash warn flagged"><span></span><span class="row" hidden><button type="button" class="small" data-do="again">{{ tr("Try again") }}</button>
+  <button type="button" class="small quiet" data-do="undo">{{ tr("Undo") }}</button>
   <button type="button" class="small danger" data-do="drop">{{ tr("Throw away") }}</button></span></div></template>
 <noscript><p class="flash error">{{ tr("Entering scores needs JavaScript.") }}</p></noscript>
 <script type="application/json" id="score-data">{{ data|tojson }}</script>

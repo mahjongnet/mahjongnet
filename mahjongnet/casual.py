@@ -347,10 +347,10 @@ def _hand(game: CasualGame, hand_id: int, revision: int) -> tuple[CasualHand, in
     raise ServiceError(tr("This hand has been removed."), 409)
 
 
-def _remember(game: CasualGame, hand: CasualHand, user: User) -> None:
+def _remember(game: CasualGame, hand: CasualHand, user: User, **more) -> None:
     """`by`: only if it wasn't whoever opened the game."""
     by = {} if user.id == game.owner_id else {"by": _by(game, user)}
-    hand.history = [*hand.history, {"at": utcnow().isoformat(), "result": hand.result, "value": hand.value, "changes": hand.changes, **by}]
+    hand.history = [*hand.history, {"at": utcnow().isoformat(), "result": hand.result, "value": hand.value, "changes": hand.changes, **by, **more}]
     hand.revision += 1
 
 
@@ -375,10 +375,26 @@ def correct(db: Session, game: CasualGame, user: User, hand_id: int, revision: i
     return hand
 
 
-def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: int) -> None:
+def restore(db: Session, game: CasualGame, user: User, hand_id: int, revision: int) -> CasualHand:
+    """After it was removed by mistake."""
+    _start(db, game, user)
+    hand = play.to_restore(game.all_hands, hand_id, revision)
+    result = dict(hand.result)
+    value, changes = play.score(game, result, game.states[-1])
+    hand.history = [*hand.history[:-1], hand.history[-1] | {"gone": True}]                               # those from before this was kept don't say it
+    _remember(game, hand, user, restored=True)
+    hand.result, hand.value, hand.changes, hand.removed = result, value, changes, False
+    _save(db, game)
+    return hand
+
+
+def remove(db: Session, game: CasualGame, user: User, hand_id: int, revision: int, last: bool = False) -> None:
+    """It stays in the history. `last`: only if no other came after it."""
     _start(db, game, user)
     hand, number = _hand(game, hand_id, revision)
-    _remember(game, hand, user)
+    if last:
+        play.check_last(game.hands, hand)
+    _remember(game, hand, user, gone=True)
     hand.removed = True
     _rescore(game, user, number)
     _save(db, game)

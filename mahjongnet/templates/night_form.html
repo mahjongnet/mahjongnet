@@ -11,8 +11,15 @@
     <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
     <label>{{ tr("Until (optional)") }} <input type="time" name="until" value="{{ values.until }}"></label></div>
+  {% if not night %}
+  <div class="pair"><label>{{ tr("Repeat it") }} <select name="every"><option value="">{{ tr("No, only once") }}</option>
+      {% for key, label in every.items() %}<option value="{{ key }}"{% if key == values.every %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>
+    <label>{{ tr("Last day, if it repeats (optional)") }} <input type="date" name="ends" value="{{ values.ends }}"></label></div>
+  {% endif %}
   <label>{{ tr("More about it (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
     <span class="hint">{{ tr("Anyone can see this, also without an account.") }}</span></label>
+  {% if night and night.series %}<label class="choice"><input type="checkbox" name="after" value="1"> <span>{{ tr("Change all that come after it, too") }}
+    <span class="hint">{{ tr("Everything but their dates.") }}</span></span></label>{% endif %}
   <button>{{ tr("Save") if night else tr("Put it in the calendar") }}</button>
 </form>
 {% endblock %}

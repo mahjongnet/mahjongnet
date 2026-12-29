@@ -16,6 +16,7 @@
   <label>{{ tr("Address") }} <input name="address" required maxlength="1000" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="!klub@mahjong.example">
     <span class="hint">{% if settings.federates %}{{ tr("It's at the top of their page, also on other MahjongNet servers. You can paste the page's web address, too.") }}{% else %}{{ tr("It's at the top of their page.") }}{% endif %}</span></label>
   <button>{{ tr("Find") }}</button></form>
+{% if settings.federates %}<p><a href="/elsewhere">{{ tr("Tournaments on other servers") }}</a></p>{% endif %}
 {% if follows %}
 <details class="more"{% if follows|length <= 8 %} open{% endif %}><summary>{{ tr("You follow ({n})", n=follows|length) }}</summary>
 <ul class="list">{% for f in follows %}{% set whom = f.actor or f.club or f.user %}
