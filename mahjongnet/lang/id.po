@@ -6410,3 +6410,42 @@ msgstr "Saya punya akun di server MahjongNet lain"
 
 msgid "Your address there"
 msgstr "Alamat Anda di sana"
+
+msgid "End with a semifinal and a final for the best, if you like. Everyone can get a notification when their table is ready, and players from other MahjongNet servers can sign up, too."
+msgstr "Tutup dengan semifinal dan final untuk yang terbaik, kalau mau. Semua orang bisa mendapat notifikasi saat mejanya siap, dan pemain dari server MahjongNet lain juga bisa mendaftar."
+
+msgid "See you on Thursday"
+msgstr "Sampai jumpa hari Kamis"
+
+msgid "Put your game nights in the calendar once, and they repeat by themselves. People say whether they're coming, and get a reminder on their phone. Every season starts from zero, and its champion goes into the hall of fame."
+msgstr "Masukkan malam mahjong ke kalender sekali saja, lalu acaranya berulang sendiri. Orang-orang memberi tahu apakah mereka datang, dan mendapat pengingat di ponsel. Setiap musim mulai dari nol, dan juaranya masuk balai kehormatan."
+
+msgid "Game nights and tournaments in one calendar"
+msgstr "Malam mahjong dan turnamen dalam satu kalender"
+
+msgid "Who's coming tonight"
+msgstr "Siapa yang datang malam ini"
+
+msgid "A new season, a new chance"
+msgstr "Musim baru, kesempatan baru"
+
+msgid "Champions and records"
+msgstr "Para juara dan rekor"
+
+msgid "Cheer, tease and say thanks"
+msgstr "Beri semangat, bercanda, dan ucapkan terima kasih"
+
+msgid "How much your club plays"
+msgstr "Seberapa sering klub Anda bermain"
+
+msgid "Play with other clubs, near and far"
+msgstr "Bermain dengan klub lain, dekat maupun jauh"
+
+msgid "Anyone can run their own MahjongNet server, and they talk to each other. Sign up for a tournament on another server with the account you have, and compare yourself with players from everywhere."
+msgstr "Siapa pun bisa menjalankan server MahjongNet sendiri, dan server-server itu saling terhubung. Daftar ke turnamen di server lain dengan akun yang sudah Anda punya, dan bandingkan diri Anda dengan pemain dari mana-mana."
+
+msgid "A tournament on another server"
+msgstr "Turnamen di server lain"
+
+msgid "One leaderboard for several servers"
+msgstr "Satu klasemen untuk beberapa server"

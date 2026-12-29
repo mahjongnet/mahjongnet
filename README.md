@@ -74,6 +74,22 @@ the results in them are made up.
 
 ![The award ceremony on the big screen, with first, second and third place and confetti](mahjongnet/static/tour/ceremony.webp)
 
+**See you on Thursday**
+
+| A calendar for the club | Who's coming | A new season |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/calendar.webp" alt="A month with the club's game nights and tournaments" width="250"> | <img src="mahjongnet/static/tour/night.webp" alt="A game night that repeats every week, with who is coming" width="250"> | <img src="mahjongnet/static/tour/season.webp" alt="The leaderboard of a club's season" width="250"> |
+
+| Champions and records | Comments and reactions | How much the club plays |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/hall.webp" alt="The season's champion, the highest hand and other records" width="250"> | <img src="mahjongnet/static/tour/comments.webp" alt="Comments and reactions under a tournament" width="250"> | <img src="mahjongnet/static/tour/club-statistics.webp" alt="Tables, hands and players of a club, and tables each month" width="250"> |
+
+**Play with other servers**
+
+| A tournament on another server | One leaderboard for several servers |
+|:---:|:---:|
+| <img src="mahjongnet/static/tour/elsewhere.webp" alt="A tournament on another server, with the player's place on its list" width="250"> | <img src="mahjongnet/static/tour/together.webp" alt="A leaderboard with players of this server and of another" width="250"> |
+
 <details><summary>More screenshots</summary>
 
 **A tournament, as its organizer sees it**

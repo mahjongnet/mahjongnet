@@ -53,6 +53,7 @@
     {{ phone("check-in", tr("Who's here, and who has paid")) }}
     {{ phone("timetable", tr("A timetable that moves along when a round runs late")) }}
   </div>
+  <p>{{ tr("End with a semifinal and a final for the best, if you like. Everyone can get a notification when their table is ready, and players from other MahjongNet servers can sign up, too.") }}</p>
   <p>{{ tr("There's also seating and score sheets to print, results as a spreadsheet, penalties, and a history of every correction that everyone can see.") }}</p>
 </section>
 
@@ -68,6 +69,28 @@
   <div class="beside">
     {{ wide("club-leaderboard", tr("A club's leaderboard"), 940, 962) }}
     {{ wide("results", tr("Results to share"), 810, 1013) }}
+  </div>
+</section>
+
+<section>
+  <h2>{{ tr("See you on Thursday") }}</h2>
+  <p>{{ tr("Put your game nights in the calendar once, and they repeat by themselves. People say whether they're coming, and get a reminder on their phone. Every season starts from zero, and its champion goes into the hall of fame.") }}</p>
+  <div class="phones" role="group" tabindex="0" aria-label="{{ tr("See you on Thursday") }}">
+    {{ phone("calendar", tr("Game nights and tournaments in one calendar")) }}
+    {{ phone("night", tr("Who's coming tonight")) }}
+    {{ phone("season", tr("A new season, a new chance")) }}
+    {{ phone("hall", tr("Champions and records")) }}
+    {{ phone("comments", tr("Cheer, tease and say thanks")) }}
+    {{ phone("club-statistics", tr("How much your club plays")) }}
+  </div>
+</section>
+
+<section>
+  <h2>{{ tr("Play with other clubs, near and far") }}</h2>
+  <p>{{ tr("Anyone can run their own MahjongNet server, and they talk to each other. Sign up for a tournament on another server with the account you have, and compare yourself with players from everywhere.") }}</p>
+  <div class="phones two" role="group" tabindex="0" aria-label="{{ tr("Play with other clubs, near and far") }}">
+    {{ phone("elsewhere", tr("A tournament on another server")) }}
+    {{ phone("together", tr("One leaderboard for several servers")) }}
   </div>
 </section>
 

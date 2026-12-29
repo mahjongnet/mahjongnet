@@ -155,6 +155,10 @@ html { overflow-anchor: none; }                                       /* site.js
 button[data-bell] { white-space: normal; }
 .board thead th { font-size: .8rem; color: var(--faint); vertical-align: bottom; overflow-wrap: normal; }
 .board th:nth-child(2) { text-align: left; width: 60%; }
+@media (max-width: 30rem) {                       /* so that long names don't break inside a word */
+  .ranking { font-size: .9rem; }
+  .ranking th, .ranking td { padding: .5rem .3rem; }
+}
 .board tbody tr { border-top: 1px solid var(--rule); }
 .board .rank { font-weight: 700; color: var(--link); }
 .board .round { display: inline-block; margin-right: .7rem; font-weight: 400; }
@@ -545,6 +549,7 @@ main:has(.tour) { max-width: 66rem; }
 @media (min-width: 48rem) {
   .phones { display: grid; grid-template-columns: repeat(3, minmax(0, 17rem)); justify-content: space-evenly; gap: 2.2rem 1.5rem; margin-inline: 0; padding-inline: 0; overflow: visible; }
   .phones.four { grid-template-columns: repeat(4, minmax(0, 17rem)); }
+  .phones.two { grid-template-columns: repeat(2, minmax(0, 17rem)); }
   .beside { display: grid; grid-template-columns: 1.27fr 1fr; gap: 1.5rem; align-items: start; }
 }
 
