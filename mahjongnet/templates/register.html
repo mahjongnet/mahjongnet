@@ -11,7 +11,7 @@
 {% else %}<p>{{ tr("You need an account to run a club or its tournaments. Players don't.") }}</p>{% endif %}
 <form class="card" method="post" action="/register">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next or "/" }}">{% if invite %}<input type="hidden" name="invitation" value="{{ invite.code }}">{% endif %}
   <label>{{ tr("Username") }}
-    <span class="at"><span aria-hidden="true">@</span><input name="username" value="{{ username or "" }}" required pattern="@?[a-zA-Z0-9_]{2,32}" title="{{ tr("Use letters from a to z, without accents or spaces. Numbers and _ are fine too.") }}" autocomplete="username" autocapitalize="none" spellcheck="false"></span>
+    <span class="at"><span aria-hidden="true">@</span><input name="username" value="{{ username or "" }}" required pattern="\s*@?[a-zA-Z0-9_]{2,32}\s*" title="{{ tr("Use letters from a to z, without accents or spaces. Numbers and _ are fine too.") }}" autocomplete="username" autocapitalize="none" spellcheck="false"></span>
     <span class="hint">{{ tr("You log in with this name. For example budi or sari88, without spaces.") }}</span></label>
   <p class="flash warn">{{ tr("Choose your username carefully: it can never be changed. The name people see can be changed at any time, in Settings.") }}</p>
   <label>{{ tr("Name people see (optional)") }}

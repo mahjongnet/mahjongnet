@@ -560,6 +560,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const compare = () => again.setCustomValidity(again.value === field.value ? "" : again.dataset.differs);
       button.addEventListener("click", () => { twice.hidden = again.disabled = field.type === "text"; again.value = ""; compare(); });
       for (const el of [field, again]) el.addEventListener("input", compare);
+      field.form.addEventListener("click", compare, true);           // a password manager may have filled them in without a word
     }
     field.form.addEventListener("submit", () => show(false));        // or the browser would remember it as an ordinary text
   }
