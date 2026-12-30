@@ -496,3 +496,30 @@ def test_nothing_hides_a_page(browser):
     event = Event(browser, **RULES, red_fives="yes")
     Pages().feed(event.scorer().get(event.table()).text)
     assert not wrong
+
+
+def test_what_comes_on_top(browser):
+    """The hands of a game say what the winner got from the pot and for counters, and it's what was paid."""
+    import re
+    from mahjongnet.scoring import deals
+    from test_casual import opened, send as enter
+    b = browser("budi")
+    browser("sari")
+    path = opened(b, ruleset="riichi", uma="none", oka="none")
+    hands = [{"winner": None, "tenpai": [0, 1], "riichi": [0, 1]}, {"winner": 0, "discarder": 1, "riichi": [0], "patterns": {"pinfu": 1}, "fu": 30},
+             {"winner": 2, "discarder": 1, "riichi": [], "patterns": {"all-simples": 1, "open-hand": 1}, "fu": 30, "more": True}, {"winner": 0, "discarder": 1, "riichi": [], "patterns": {"all-simples": 1, "open-hand": 1}, "fu": 30}]
+    for n, hand in enumerate(hands, 1):
+        assert enter(b, path, n, **hand).status_code == 200, n
+    from html import unescape
+    listed = [re.sub(r"\s+", " ", re.sub("<[^>]+>", "", item)) for item in re.findall("<li>(.*?)</li>", unescape(b.get(path).text).split('id="hands"')[1], re.S)]
+    assert [item for item in listed if "points" in item] == ["Counters (honba) · +600 points (2 counters)", "Counters (honba) · +600 points (2 counters)",
+                                                             "Pot · +3000 points (3 riichi bets, with the winner's own)", "Counters (honba) · +300 points (1 counter)"]
+    states = deals.states("riichi", [riichi.read(hand) for hand in hands])
+    for state, hand in zip(states, hands):
+        result = riichi.read(hand)
+        value, changes = riichi.score(result, riichi.Options(), state)
+        top, declared = riichi.on_top(state, result), (state["same"] or result)["riichi"]
+        if result["winner"] is not None:
+            assert changes[result["winner"]] == value + top["bets"] + top["counters"] - 1000 * (result["winner"] in declared and not state["same"])
+    several = {**riichi.START, "bets": 0, "same": {"discarder": 1, "winners": [2], "riichi": [0, 3]}}
+    assert riichi.on_top(several, {"winner": 0}) == {"bets": 1000, "own": True, "counters": 0} and riichi.on_top(several, {"winner": 3, "riichi": []})["bets"] == 1000

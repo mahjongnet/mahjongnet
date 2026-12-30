@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import way %}
+{% from "macros.html" import modes, way %}
 {# Everything that isn't in the main menu itself. What's only somebody's own is behind their name. #}
 {% block title %}{{ tr("Menu") }} · {{ settings.name }}{% endblock %}
 {% block content %}
@@ -9,5 +9,6 @@
                                      ("/patterns", "list", tr("Patterns"), true), ("/tools", "tools", tr("Tools"), true), ("/venues", "pin", tr("Venues"), true), ("/invite", "invite", tr("Invite people"), may_invite_friends(user))) if shown %}
   <li><a href="{{ path }}">{{ way(sign) }}<strong>{{ name }}</strong></a></li>
   {% endfor %}
+  <li>{{ modes(csrf, here) }}</li>
 </ul>
 {% endblock %}

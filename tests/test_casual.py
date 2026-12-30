@@ -296,12 +296,12 @@ def test_choosing_a_club(people):
 def test_a_new_table_starts_like_the_last(people):
     budi, sari, _ = people
     first = budi.get("/play/new").text
-    assert "The same four" not in first and 'value="zung-jung" checked' in first and "the Chinese official rules" in first and '<details class="more">' in first
+    assert "The same four" not in first and 'value="zung-jung" checked' in first and "the Chinese official rules" in first and "data-stepped" in first and first.index("Draw lots") < first.index("Rules of play") < first.index("Uma")
     opened(budi, ruleset="riichi", uma="20-10", length="east")
     page = budi.get("/play/new").text
     for name, value in (("ruleset", "riichi"), ("uma", "20-10"), ("length", "east"), ("draw", "no")):
         assert f'name="{name}" value="{value}" checked' in page, name
-    assert '<details class="more" open>' in page and "the Chinese official rules" not in page                   # rules that aren't the usual ones are in sight
+    assert "the Chinese official rules" not in page and "data-stepped" not in budi.submit("/play/new", seat0="@budi").text                    # a mistake: all on one page
     assert "The same four as last time: budi, sari, Pak Joko, Dewi" in page and 'value="Pak Joko" list' not in page
     again = budi.get("/play/new?again=1").text
     assert re.findall(r'name="seat\d" value="([^"]*)"', again) == GUESTS and "The same four" not in again

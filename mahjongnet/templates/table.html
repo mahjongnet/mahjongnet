@@ -82,7 +82,7 @@
     <p>{{ hand_text(hand.result, names, t.ruleset) }}</p>
     {{ scores_row(names, hand.changes, hand.result, t.ruleset) }}
     <details><summary>{{ tr("More") }}</summary>
-      {{ hand_details(t.ruleset, hand.result, names) }}
+      {{ hand_details(t.ruleset, hand.result, names, states[number - 1]) }}
       <p class="meta">{{ tr("Entered by {name}", name=hand.created_by) }}, <time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
       {% for c in hand.corrections|reverse %}
       <p class="meta">{{ tr("Corrected by {name}", name=c.who) }}, <time datetime="{{ c.at.isoformat() }}Z">{{ c.at|clock }}</time>.

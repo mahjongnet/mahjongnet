@@ -401,7 +401,7 @@ function looks() {
     paint(value);
     save("color", value);
   });
-  document.querySelector(".modes").addEventListener("submit", event => { event.preventDefault(); light(event.submitter.value); });
+  for (const form of document.querySelectorAll(".modes")) form.addEventListener("submit", event => { event.preventDefault(); light(event.submitter.value); form.querySelector("button:not([value=" + event.submitter.value + "])").focus(); });
   for (const input of mode) input.addEventListener("change", () => light(input.value));
   let wait;
   color.addEventListener("input", () => {

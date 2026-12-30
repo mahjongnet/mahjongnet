@@ -126,7 +126,7 @@
     <p>{{ hand_text(hand.result, then, t.ruleset) }}</p>
     {{ scores_row(then, hand.changes, hand.result, t.ruleset) }}
     <details><summary>{{ tr("More") }}</summary>
-      {{ hand_details(t.ruleset, hand.result, then) }}
+      {{ hand_details(t.ruleset, hand.result, then, states[number - 1]) }}
       <p class="meta"><time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>
       {% for c in hand.corrections|reverse %}
       <p class="meta">{{ tr("Corrected by {name}", name=c.by) if c.by else tr("Corrected") }}, <time datetime="{{ c.at }}Z">{{ c.at|clock }}</time>.

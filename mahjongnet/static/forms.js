@@ -115,7 +115,7 @@ function steps(form) {
     }));
   }
   function show(n, move = true) {
-    if (n === last) review();                                        // while the others can still be read
+    if (check && n === last) review();                                        // while the others can still be read
     now = n;
     parts.forEach((part, i) => { part.hidden = i !== n; });
     where.textContent = bar.dataset.steps.replace("{n}", n + 1).replace("{all}", parts.length);
@@ -161,7 +161,7 @@ function steps(form) {
     if (kept.length) for (const box of form.querySelectorAll("[type=checkbox]")) box.checked = false;
     kept = kept.sort(([a], [b]) => (b === "ruleset") - (a === "ruleset"));                                                  // as that changes others
     for (const [name, text] of kept) {
-      const field = form.elements[name];
+      const field = form.elements.namedItem(name);                        // elements.length is how many there are
       if (!field) continue;
       if (field instanceof RadioNodeList || field.matches("[type=radio], [type=checkbox]")) {
         const box = [...form.querySelectorAll(`[name="${name}"]`)].find(el => el.value === text);

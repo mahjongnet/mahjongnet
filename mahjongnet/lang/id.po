@@ -7689,9 +7689,6 @@ msgstr "Untuk tempat main di dekatnya"
 msgid "For venues near you"
 msgstr "Untuk tempat main di dekat Anda"
 
-msgid "Lots for the seats, venue and scoring"
-msgstr "Undian tempat duduk, tempat main, dan penilaian"
-
 msgid "Name and description"
 msgstr "Nama dan deskripsi"
 
@@ -7715,3 +7712,18 @@ msgstr "Anda perlu kata sandi lama"
 
 msgid "Your name, a few words and a link"
 msgstr "Nama, sedikit tentang Anda, dan tautan"
+
+msgid "+{n} points"
+msgstr "+{n} poin"
+
+msgid "with the winner's own"
+msgstr "termasuk milik pemenang"
+
+msgid "the winner's own riichi bet"
+msgstr "taruhan riichi milik pemenang sendiri"
+
+msgid "{n} riichi bet"
+msgstr "{n} taruhan riichi"
+
+msgid "{n} riichi bets"
+msgstr "{n} taruhan riichi"

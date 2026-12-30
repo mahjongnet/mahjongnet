@@ -64,3 +64,12 @@ def test_the_stylesheet_of_a_colour(browser):
     assert answer.headers["content-type"].startswith("text/css") and "--link: light-dark(#1c5fb8, " in answer.text and "immutable" in answer.headers["cache-control"]
     assert b.get("/static/color/nothing.css").status_code == b.get("/static/color/12345.css").status_code == 404
     assert b.get("/static/style.css").status_code == 200
+
+
+def test_where_the_mode_is_changed(browser):
+    """In the menu behind somebody's name, and for everyone on the page of the main menu."""
+    visitor, budi = browser(), browser("budi")
+    def places(b, path):
+        return b.get(path).text.count('class="modes"')
+    assert (places(visitor, "/"), places(visitor, "/more"), places(budi, "/"), places(budi, "/more")) == (0, 1, 1, 2)
+    assert budi.get("/").text.index('class="modes"') > budi.get("/").text.index('class="menu"')

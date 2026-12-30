@@ -1,33 +1,38 @@
 {% extends "base.html" %}
 {% from "macros.html" import token, seat_fields, club_choice, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
+{# Two pages, made by static/forms.js. After a mistake everything is on one. #}
+{% set stepped = not error %}
 {% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
-{% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ static_url("people.js") }}" defer></script><script src="{{ static_url("forms.js") }}" defer></script>{% endblock %}
 {% block content %}
 <p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>
 <h1>{{ tr("New casual game") }}</h1>
 <p>{{ tr("One table, for as many hands as you like. You enter the scores, and can change who plays between hands.") }}</p>
-<form class="card" method="post" action="/play/new">{{ token(csrf) }}
-  <h2>{{ tr("Who sits where?") }}</h2>
+<form class="card" method="post" action="/play/new"{% if stepped %} data-stepped{% endif %}>{{ token(csrf) }}
+  {% if stepped %}<div class="steps" data-steps="{{ tr("Step {n} of {all}", n="{n}", all="{all}") }}" hidden><span data-where role="status"></span><progress max="2" value="1" aria-hidden="true"></progress></div>{% endif %}
+  <section data-part><h2 tabindex="-1">{{ tr("Who sits where?") }}</h2>
   {{ seat_fields(seats, known, user.username) }}
   {% if last and not again and not error %}<p><a href="/play/new?again=1{% if chosen %}&amp;club={{ chosen }}{% endif %}">{{ tr("The same four as last time: {names}", names=last.seated|map(attribute="label")|join(", ")) }}</a></p>{% endif %}
+  <fieldset><legend>{{ tr("Draw lots for the seats?") }}</legend>
+    {% for value, name, hint in (("no", tr("No"), tr("Everyone sits as written above.")), ("east", tr("Only for East"), tr("Chance decides who starts as East. The order around the table stays the same.")), ("all", tr("For all seats"), tr("Chance decides where everyone sits."))) %}
+    <label class="choice"><input type="radio" name="draw" value="{{ value }}"{% if value == draw %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
+    {% endfor %}
+    <p class="hint">{{ tr("You'll see the result when the table opens, before the first hand.") }}</p></fieldset>
   {% if clubs %}{{ club_choice(clubs, chosen) }}{% endif %}
+  {{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}
+  </section>
+  <section data-part><h2 tabindex="-1">{{ tr("Rules of play") }}</h2>
   {{ ruleset_choice(values, short=last is not none) }}
   <fieldset{{ only(["riichi"], values.ruleset) }}><legend>{{ tr("Length of the game") }}</legend>
     {% for value, name, hint in (("east", tr("East game"), tr("4 hands: the east round.")), ("south", tr("South game"), tr("8 hands: the east round and the south round.")), ("free", tr("Free (∞)"), tr("As many hands as you like, until you end the game."))) %}
     <label class="choice"><input type="radio" name="length" value="{{ value }}"{% if value == length %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
     {% endfor %}
     <p class="hint">{{ tr("Hands that are repeated because East won or was tenpai come on top.") }}</p></fieldset>
-  <details class="more"{% if special or venue or error %} open{% endif %}><summary>{{ tr("Lots for the seats, venue and scoring") }}</summary>
-  <fieldset><legend>{{ tr("Draw lots for the seats?") }}</legend>
-    {% for value, name, hint in (("no", tr("No"), tr("Everyone sits as written above.")), ("east", tr("Only for East"), tr("Chance decides who starts as East. The order around the table stays the same.")), ("all", tr("For all seats"), tr("Chance decides where everyone sits."))) %}
-    <label class="choice"><input type="radio" name="draw" value="{{ value }}"{% if value == draw %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
-    {% endfor %}
-    <p class="hint">{{ tr("You'll see the result when the table opens, before the first hand.") }}</p></fieldset>
-  {{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}
   {{ riichi_rules(values, casual=true) }}
   {{ hand_rules(values) }}
-  </details>
   <p class="hint">{{ tr("Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named.") }}</p>
-  <button>{{ tr("Open the table") }}</button>
+  </section>
+  {% if stepped %}<div class="onward"><button type="button" class="quiet" data-back hidden>{{ tr("Back") }}</button><button type="button" data-next hidden>{{ tr("Next") }}</button></div>{% endif %}
+  <button data-send>{{ tr("Open the table") }}</button>
 </form>
 {% endblock %}

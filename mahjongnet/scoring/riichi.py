@@ -282,6 +282,17 @@ def after(state: Mapping, result: Mapping) -> dict:
     return {"deals": state["deals"] + (not stays), "counters": state["counters"] + 1 if stays else 0, "bets": 0, "same": None}
 
 
+def on_top(state: Mapping, result: Mapping) -> dict:
+    """What a winner gets besides the hand's value, in points: the `counters`, and the `bets` they collect, with `own` if theirs is among them.
+    When several win on a tile, the first collects all bets, and the others only get their own back."""
+    if result["winner"] is None:
+        return {"bets": 0, "own": False, "counters": 0}
+    same = state["same"]
+    declared = same["riichi"] if same else result["riichi"]
+    own = result["winner"] in declared
+    return {"bets": BET * (own if same else state["bets"] + len(declared)), "own": own, "counters": 3 * COUNTER * state["counters"]}
+
+
 def collect(points: Mapping[Hashable, int], state: Mapping) -> dict[Hashable, int]:
     """Everyone's points at the end of a game: the bets that nobody won go to whoever is first."""
     best = max(points.values())
