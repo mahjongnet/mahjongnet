@@ -381,3 +381,27 @@ def test_managing_is_apart_from_scoring(browser):
         assert f'action="{path}/{action}"' in inside and page.count(f'action="{path}/{action}"') == 1
     assert inside.index("Yes, end the game") > inside.index("Delete the game") and 'class="ending"><summary>' in inside
     assert 'id="manage"' not in browser().get(path).text and 'id="counted"' in page
+
+
+def test_the_pot(browser):
+    """What has to lie on the table: the riichi bets that nobody has won yet."""
+    b = browser("budi")
+    browser("sari")
+    path = opened(b, ruleset="riichi", length="east")
+
+    def pot():
+        found = re.search(r'<div class="pot">(.*?)</div>', b.get(path).text, re.S)
+        return " ".join(re.sub(r"<.*?>", " ", found[1]).split()) if found else None
+    assert pot().startswith("Pot 0 points Riichi in this hand")
+    send(b, path, 1, winner=None, riichi=[1, 2], tenpai=[0, 1, 2])
+    assert pot().startswith("Pot 2000 points 2 riichi bets on the table Riichi in this hand is added when the hand is entered. Counters (honba) +300 points 1 counter × 300.")
+    send(b, path, 2, winner=None, riichi=[0], tenpai=[0])
+    assert pot().startswith("Pot 3000 points 3 riichi bets") and "+600 points 2 counters × 300." in pot() and "pays all 600." in pot() and "others pays 200." in pot()
+    send(b, path, 3, winner=1, discarder=2, riichi=[], han=1, fu=30)
+    assert pot().startswith("Pot 0 points Riichi in this hand")
+    for n in range(4, 7):
+        send(b, path, n, winner=None, riichi=[3] if n == 6 else [], tenpai=[3] if n == 6 else [])
+    assert pot().startswith("Pot 1000 points 1 riichi bet on")       # the last East was tenpai and stays
+    send(b, path, 7, winner=None, riichi=[2], tenpai=[2])
+    assert pot() == "Pot 2000 points 2 riichi bets on the table It goes to whoever is first when the game ends."
+    assert 'class="pot"' not in b.get(opened(b, ruleset="mcr")).text

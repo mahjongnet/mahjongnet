@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import way, party, rules_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice, venue_choice %}
+{% from "macros.html" import way, party, rules_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, pot, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice, venue_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -21,7 +21,7 @@
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
     <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span></p>
   {% if not t.ended_at %}
-  {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }} <a href="#manage">{{ tr("End the game") }}</a>{% endif %}</p>{% else %}{{ on_table(t, state) }}{% endif %}
+  {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }} <a href="#manage">{{ tr("End the game") }}</a>{% endif %}</p>{% if state.bets %}{{ pot(state, over=true) }}{% endif %}{% else %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
     {% for p in seated %}
     <div><span class="wind">{{ tr(WINDS[(p.seat - state.deals) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|standing(t) }}</strong></div>

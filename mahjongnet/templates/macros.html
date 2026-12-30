@@ -122,8 +122,21 @@
 {% if t.ruleset in ("mcr", "riichi") %}
 <p>{{ tr("{wind} round, hand {n}", wind=tr(WINDS[state.deals // 4 % 4]), n=state.deals % 4 + 1) }}
   {%- if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}
-  {%- if state.bets %} · {{ many("{n} riichi bet on the table", "{n} riichi bets on the table", state.bets) }}{% endif %}</p>
+</p>
 {% endif %}
+{% if t.ruleset == "riichi" %}{{ pot(state) }}{% endif %}
+{% endmacro %}
+
+{# The riichi bets that nobody has won yet, so that a table can count its sticks. `over`: no hand is left to win them with. #}
+{% macro pot(state, over=false) %}
+<div class="pot"><p><strong>{{ tr("Pot") }}</strong> <b>{{ many("{n} point", "{n} points", 1000 * state.bets) }}</b></p>
+  {% if state.bets %}<p>{{ many("{n} riichi bet on the table", "{n} riichi bets on the table", state.bets) }}</p>{% endif %}
+  {% if over %}<p>{{ tr("It goes to whoever is first when the game ends.") }}</p>
+  {% else %}<p class="meta">{{ tr("Riichi in this hand is added when the hand is entered.") }}</p>
+  {% if state.counters %}<details><summary><strong>{{ tr("Counters (honba)") }}</strong> <b>+{{ many("{n} point", "{n} points", 300 * state.counters) }}</b></summary>
+    <p>{{ many("{n} counter", "{n} counters", state.counters) }} × 300. {{ tr("The winner gets this on top, from the other players and not from the pot.") }}</p>
+    <p>{{ tr("Win on a discard: whoever discarded the tile pays all {n}.", n=300 * state.counters) }}</p>
+    <p>{{ tr("Self-drawn win: each of the three others pays {n}.", n=100 * state.counters) }}</p></details>{% endif %}{% endif %}</div>
 {% endmacro %}
 
 {% macro number(key, label, value, required=true, usually=false) %}

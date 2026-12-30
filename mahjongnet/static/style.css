@@ -443,6 +443,16 @@ button[data-bell] { white-space: normal; }
 .payments + dl { margin-top: 1rem; }
 .sticks svg { display: block; width: 8rem; max-width: 100%; margin-top: .3rem; }
 .beside summary { font-size: .875rem; }
+.pot { margin: .75rem 0; padding: .6rem .9rem; border-left: 4px solid var(--link); border-radius: .3rem .6rem .6rem .3rem; background: var(--wash); }
+.pot p { margin: 0; }
+.pot :is(p:first-child, summary) { display: flex; align-items: baseline; gap: .6rem; }
+.pot b { margin-left: auto; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.pot details { margin-top: .5rem; border-top: 1px solid var(--rule); }
+.pot summary { align-items: center; min-height: 44px; list-style: none; cursor: pointer; }
+.pot summary::-webkit-details-marker { display: none; }
+.pot summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid var(--link); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-.1rem, -.1rem); }
+.pot [open] > summary::after { transform: rotate(-135deg) translate(-.1rem, -.1rem); }
+.pot details p + p { margin-top: .4rem; }
 /* A part of the page in a block of its own, whose sections unfold. */
 .folds { margin: 1.25rem 0; padding: 0 1rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: .9rem; overflow: clip; }
 .folds > summary { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; min-height: 56px; margin: 0 -1rem; padding: .6rem 1rem; background: var(--wash); list-style: none; }

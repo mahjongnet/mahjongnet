@@ -7397,3 +7397,21 @@ msgstr "Taruhan adalah satu stik 1000. Honba ditandai dengan satu stik 100 dari 
 
 msgid "If you enter your hands here, all the points are worked out for you, and you don't need sticks."
 msgstr "Kalau permainan dicatat di sini, semua poin dihitung otomatis dan Anda tidak perlu stik."
+
+msgid "It goes to whoever is first when the game ends."
+msgstr "Diberikan kepada pemain yang memimpin saat sesi berakhir."
+
+msgid "Pot"
+msgstr "Pot"
+
+msgid "Riichi in this hand is added when the hand is entered."
+msgstr "Riichi di permainan ini ditambahkan setelah permainannya dicatat."
+
+msgid "The winner gets this on top, from the other players and not from the pot."
+msgstr "Pemenang mendapat tambahan ini dari pemain lain, bukan dari pot."
+
+msgid "Win on a discard: whoever discarded the tile pays all {n}."
+msgstr "Menang dari buangan: pembuang ubin membayar semuanya, {n}."
+
+msgid "Self-drawn win: each of the three others pays {n}."
+msgstr "Menang dengan mengambil sendiri: ketiga pemain lain masing-masing membayar {n}."
