@@ -51,7 +51,7 @@ def test_flags(browser):
 
 def test_how_to_play_riichi(browser):
     page = browser().get("/patterns/riichi").text
-    how, patterns = page.split('<h2 id="how">')[1].split('<h2 id="patterns">')
+    how, patterns = page.split('id="how"><summary>')[1].split('id="patterns"><summary>')
     for what in ("Riichi", "Dora", "Furiten", "East stays", "The end of the game", "Draws", "Several winners", "Tenbou"):
         assert f"<strong>{what}</strong>" in how, what
     sticks = [(int(points.replace(",", "")), int(chip), int(n)) for points, chip, n in re.findall(r'<tr><th scope="row">([\d,]+)<svg.*?</svg></th><td>(\d+)</td><td>(\d+)×', how, re.S)]

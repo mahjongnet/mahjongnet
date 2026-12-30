@@ -126,6 +126,26 @@ def test_the_big_screen(browser):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_what_stays_in_place():
+    """A tap leaves the page where it is, but not one on a link to another place on the page."""
+    site = (Path(mahjongnet.__file__).parent / "static" / "site.js").read_text(encoding="utf-8")
+    run = """
+        globalThis.document = {addEventListener() {}, querySelectorAll: () => []}; globalThis.addEventListener = () => {};
+        const waiting = []; globalThis.requestAnimationFrame = f => waiting.push(f);
+        const Site = new Function(require("fs").readFileSync(0, "utf8") + "; return Site;")(), found = [];
+        for (const fits of ["summary", "a[href^='#']"]) {
+          const el = {closest: what => what.split(", ").includes(fits) || what.includes("summary") ? el : null, getBoundingClientRect: () => ({top: 0}), parentElement: null};
+          Site.held = null;
+          Site.tapped({target: el});
+          found.push(Boolean(Site.held));
+        }
+        console.log(JSON.stringify(found));"""
+    done = subprocess.run([shutil.which("node"), "-e", run], input=site, capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == [True, False]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
 def test_a_wrong_clock_on_the_phone():
     """The time that's left follows the server's clock."""
     site = (Path(mahjongnet.__file__).parent / "static" / "site.js").read_text(encoding="utf-8")
