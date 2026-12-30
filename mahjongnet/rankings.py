@@ -5,6 +5,8 @@ their names: the same name in the same club is one person, or in games of the sa
 
 Where some win what others lose, a total says who plays well. In ORAMA nobody loses anything, so there it mostly says who has played the
 most, and what counts is the average of a hand.
+
+Uma and oka come once in a Riichi game, however many hands it has. They're in the totals, but not in the average of a hand.
 """
 
 from __future__ import annotations
@@ -38,6 +40,8 @@ class Line:
     games: int = 0
     tournament_hands: int | None = 0                                 # how many hands those points are from. None: another server doesn't say
     casual_hands: int | None = 0
+    tournament_table: int | None = 0                                 # those points without uma and oka. None: another server doesn't say
+    casual_table: int | None = 0
     rank: int | None = None
     actor: RemoteActor | None = None                                 # somebody with an account on another server
     address: str = ""                                                # the same, if this server only knows their id: see partners.py
@@ -56,7 +60,15 @@ class Line:
         return {"tournament": self.tournaments, "casual": self.games}.get(what, self.tournaments + self.games)
 
     def hands(self, what: str) -> int | None:
-        both = {"tournament": self.tournament_hands, "casual": self.casual_hands}
+        return self._sum(what, self.tournament_hands, self.casual_hands)
+
+    def table(self, what: str) -> int | None:
+        """The points an average is made of."""
+        return self._sum(what, self.tournament_table, self.casual_table)
+
+    @staticmethod
+    def _sum(what: str, tournament: int | None, casual: int | None) -> int | None:
+        both = {"tournament": tournament, "casual": casual}
         return both[what] if what in both else None if None in both.values() else sum(both.values())
 
     def value(self, what: str, average: bool) -> int | float | None:
@@ -64,7 +76,7 @@ class Line:
         points = getattr(self, what)
         if not average or points is None:
             return points
-        return round(points / hands, 1) if (hands := self.hands(what)) else None
+        return round(table / hands, 1) if (hands := self.hands(what)) and (table := self.table(what)) is not None else None
 
 
 @dataclass(frozen=True)
@@ -77,7 +89,7 @@ class Board:
     enough: int = 0                                                  # how many hands it takes to have a place then
 
 
-Result = tuple[int | None, int | None, str, Hashable, int, int]      # an account here or none, one elsewhere or none, a name, what tells it from others, points, and hands
+Result = tuple[int | None, int | None, str, Hashable, int, int, int]  # an account here or none, one elsewhere or none, a name, what tells it from others, points, hands, and the points without uma and oka
 
 # Finished games don't change, except if they're opened again, which gives them another stamp. There's only one server process.
 _known: dict[tuple[bool, int], tuple[str, list[Result]]] = {}
@@ -87,12 +99,12 @@ def _of_tournament(t: Tournament) -> list[Result]:
     names = Counter(e.name.casefold() for e in t.entries if e.user_id is None and e.actor_id is None and e.kind not in ("substitute", "waiting"))
     hands = Counter(seat.entry_id for r in t.started for table in r.game_tables for seat in table.seats for _ in table.hands)
     return [(s.player.user_id, s.player.actor_id, s.player.name, s.player.id if names[s.player.name.casefold()] > 1 else None,
-             round(s.points if t.ranking["ranking"] == "uma" else s.raw), hands[s.player.id])
+             round(s.points if t.ranking["ranking"] == "uma" else s.raw), hands[s.player.id], round(s.raw))
             for s in tournaments.totals(t, t.started) if any(n is not None for n in s.rounds)]
 
 
 def _of_game(game: CasualGame) -> list[Result]:
-    return [(s.player.user_id, None, s.player.name, None, s.points, s.hands) for s in casual.totals(game) if s.hands]
+    return [(s.player.user_id, None, s.player.name, None, s.points, s.hands, s.table) for s in casual.totals(game) if s.hands]
 
 
 def _results(db: Session, is_casual: bool, number: int, stamp: str) -> list[Result]:
@@ -125,7 +137,7 @@ def lines(db: Session, club: Club | None = None, local: bool = False, ruleset: s
     for is_casual, number, stamp, rules, club_id, owner, _ in rows:
         if rules != ruleset:
             continue
-        for user_id, actor_id, name, apart, points, hands in _results(db, is_casual, number, stamp):
+        for user_id, actor_id, name, apart, points, hands, table in _results(db, is_casual, number, stamp):
             if user_id is None and local:
                 continue
             actor = actors.get(actor_id)                             # their server may be blocked by now
@@ -137,8 +149,10 @@ def lines(db: Session, club: Club | None = None, local: bool = False, ruleset: s
             line = found[key]
             if is_casual:
                 line.casual, line.games, line.casual_hands = (line.casual or 0) + points, line.games + 1, line.casual_hands + hands
+                line.casual_table += table
             else:
                 line.tournament, line.tournaments, line.tournament_hands = (line.tournament or 0) + points, line.tournaments + 1, line.tournament_hands + hands
+                line.tournament_table += table
     if users:
         for user in db.scalars(select(User)):
             if user.id in users:

@@ -171,3 +171,40 @@ def test_a_tournament_by_average(event):  # noqa: F811
     with SessionLocal() as db:
         first = rankings.board(db, average=True).lines[0]
         assert (first.value("tournament", True), first.hands("total"), first.casual) == (210.0, 1, None)
+
+
+def riichi_games(browser):
+    """One hand and four hands. In each hand the first draws 1 han with 30 fu as the dealer: 500 from everybody."""
+    budi = browser("budi")
+    budi.submit("/new-club", title="Klub Bogor", name="bogor")
+    for names, hands, options in ((["@budi", "Ani", "Joko", "Dewi"], 1, {"uma": "30-10", "oka": "20"}), (["Eka", "Fitri", "Gita", "Hadi"], 4, {"uma": "15-5"})):
+        path = opened(budi, names, ruleset="riichi", club="bogor", **options)
+        with SessionLocal() as db:
+            who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+        for n in range(1, hands + 1):
+            assert send(budi, path, n, who=who, winner=0, discarder=None, han=1, fu=30, riichi=[]).status_code == 200
+        budi.submit(f"{path}/end", ended="1")
+    return budi
+
+
+def test_uma_and_oka_are_not_in_an_average(browser):
+    """They come once in a game, so that few hands would make a lot of them."""
+    budi = riichi_games(browser)
+    with SessionLocal() as db:
+        by_name = {line.name: line for line in rankings.board(db, average=True).lines}
+        first, longer = by_name["budi"], by_name["Eka"]
+        assert first.total == 1500 + 30_000 + 15_000 and first.value("total", True) == first.value("casual", True) == 1500.0
+        # With one more counter in each hand: 300 more.
+        assert longer.total == 4 * 1500 + 300 * (1 + 2 + 3) + 15_000 and longer.value("total", True) == 1950.0
+        assert sum(line.value("total", True) * line.hands("total") for line in by_name.values()) == 0
+    assert "Uma and oka are in the total" in budi.get("/leaderboard?show=average").text and "Uma and oka are in the total" not in budi.get("/leaderboard").text
+
+
+def test_a_riichi_tournament_by_average():
+    from types import SimpleNamespace as Some
+    from unittest.mock import patch
+    player = Some(id=7, user_id=None, actor_id=None, name="Ani", kind="player")
+    table = Some(seats=[Some(entry_id=7)], hands=[1, 2, 3, 4])
+    t = Some(entries=[player], started=[Some(game_tables=[table])], ranking={"ranking": "uma"})
+    with patch.object(rankings.tournaments, "totals", return_value=[Some(player=player, points=19_000.0, raw=4000.0, rounds=(19_000.0,))]):
+        assert rankings._of_tournament(t) == [(None, None, "Ani", None, 19_000, 4, 4000)]

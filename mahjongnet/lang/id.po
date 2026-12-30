@@ -7418,3 +7418,6 @@ msgstr "Putaran {wind}"
 
 msgid "Hand {n} of {all}"
 msgstr "Permainan {n} dari {all}"
+
+msgid "The average only counts points from the hands. Uma and oka are in the total."
+msgstr "Rata-rata hanya menghitung poin dari permainan. Uma dan oka masuk ke total."

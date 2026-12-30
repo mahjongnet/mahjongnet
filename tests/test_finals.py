@@ -61,7 +61,7 @@ def test_final(browser, carry, top):
     cup.boss.submit(f"{cup.path}/finish", done="1")
     with SessionLocal() as db:                                       # the leaderboard of all tournaments counts every point
         t = db.scalar(select(Tournament))
-        assert {name: points for _, _, name, _, points, _ in rankings._of_tournament(t)}["Player 1"] == 120
+        assert {name: points for _, _, name, _, points, *_ in rankings._of_tournament(t)}["Player 1"] == 120
         assert [who[0].player.number for _, who in tournaments.podium(t, tournaments.leaderboard(t))] == [top[2][1], top[1][1], 4]
     for page in ("", "/round/2", "/screen", "/changes", "/print", "/print/results", "/settings", "/results.xlsx"):
         assert cup.boss.get(cup.path + page).status_code == 200

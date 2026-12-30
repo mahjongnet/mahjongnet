@@ -55,6 +55,7 @@
   {% if board.more %}<a class="button quiet" href="{{ address(page=page + 1) }}">{{ tr("Next") }}</a>{% endif %}</p>
 {% endif %}
 {% if board.ruleset in BY_AVERAGE %}<p class="hint">{{ tr("Nobody loses points in {ruleset}, so the total mostly shows who has played the most. The average shows who plays best.", ruleset=RULESETS[board.ruleset]) }}{% if season %} {{ tr("The average also decides who wins the season.") }}{% endif %}</p>{% endif %}
+{% if board.average and board.ruleset == "riichi" %}<p class="hint">{{ tr("The average only counts points from the hands. Uma and oka are in the total.") }}</p>{% endif %}
 {% if board.enough > 1 %}<p class="hint">{{ tr("It takes {n} hands to get a place.", n=board.enough) }}</p>{% endif %}
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 <p class="hint">{{ tr("Points from finished tournaments and casual games.") }}

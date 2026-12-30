@@ -312,3 +312,31 @@ def test_averages_together(there):  # noqa: F811
         assert [line.name for line in partners.board(db, "zung-jung").lines] == ["Oki", "Tuti"]
     finished(b, club="jakarta")
     assert all(one["casual"]["hands"] > 0 for one in b.get("/ap/leaderboards").json()["mahjongLeaderboards"]["zung-jung"])
+
+
+def test_riichi_averages_together(there):  # noqa: F811
+    """Only with servers that say what the points are without uma and oka."""
+    from mahjongnet import accounts
+    log_in(there, "budi")
+    their_points(there, _tuti=17_000, _oki=16_000)
+    boards = there.things[f"{there.base}/ap/leaderboards"]["mahjongLeaderboards"]
+    people = boards["riichi"] = boards.pop("zung-jung")
+    people[0]["casual"] |= {"hands": 20, "table": 2000}
+    people[1]["casual"] |= {"hands": 20}
+    with SessionLocal() as db:
+        partners.add(db, accounts.find(db, "budi"), "other.example")
+        lines = partners.board(db, "riichi", average=True).lines
+        assert [(line.name, line.rank, line.total, line.value("total", True)) for line in lines] == [("Tuti", 1, 17_000, 100.0), ("Oki", None, 16_000, None)]
+
+
+def test_riichi_points_without_uma_are_told(there):  # noqa: F811
+    from test_rankings import send
+    from test_casual import opened
+    from mahjongnet.models import CasualGame
+    b = log_in(there, "budi")
+    path = opened(b, ["@budi", "Ani", "Joko", "Dewi"], ruleset="riichi", uma="30-10", oka="20")
+    with SessionLocal() as db:
+        who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+    assert send(b, path, 1, who=who, winner=0, discarder=None, han=1, fu=30, riichi=[]).status_code == 200
+    b.submit(f"{path}/end", ended="1")
+    assert b.get("/ap/leaderboards").json()["mahjongLeaderboards"]["riichi"][0]["casual"] == {"points": 46_500, "played": 1, "hands": 1, "table": 1500}

@@ -84,6 +84,7 @@ itself, and otherwise twice a day. To send somebody to their own server, link to
 ```
 
 `hands` is how many hands the points are from, for the average of a hand. Without it, that person has no average.
+In Riichi, `table` is the points without uma and oka, which the average is made from. Without it, there's no average either.
 
 A server only believes what comes from the server that an `id` is on, or is signed by whoever it belongs to. It doesn't check whether
 a result is true, so results from elsewhere only count in the

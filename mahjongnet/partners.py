@@ -36,10 +36,19 @@ def totals(db: Session) -> dict:
         people = []
         for line in sorted(rankings.lines(db, ruleset=ruleset)[2], key=lambda line: -line.played("total")):
             if address := _id(line):
-                people.append({"actor": address, "name": line.name} | {kind: {"points": getattr(line, kind), "played": line.played(kind)} | ({"hands": hands} if (hands := line.hands(kind)) else {}) for kind in KINDS if getattr(line, kind) is not None})
+                people.append({"actor": address, "name": line.name} | {kind: _counts(line, kind, ruleset) for kind in KINDS if getattr(line, kind) is not None})
         if people:
             found[ruleset] = people[:MOST_PEOPLE]
     return {"id": f"{urls.base()}/ap/leaderboards", "type": "Object", "name": settings.name, "mahjongLeaderboards": found}
+
+
+def _counts(line: rankings.Line, kind: str, ruleset: str) -> dict:
+    found = {"points": getattr(line, kind), "played": line.played(kind)}
+    if hands := line.hands(kind):
+        found["hands"] = hands
+    if ruleset == "riichi":
+        found["table"] = line.table(kind)
+    return found
 
 
 def _id(line: rankings.Line) -> str:
@@ -91,7 +100,8 @@ def _read(found: dict) -> dict:
             for kind in KINDS:
                 part = one.get(kind)
                 if isinstance(part, dict) and (points := remote.number(part.get("points"))) is not None and (played := remote.number(part.get("played"), 100_000)) and played >= 1:
-                    counts[kind] = [round(points), int(played), int(remote.number(part.get("hands"), 1_000_000) or 0)]                                     # an older server doesn't tell the hands
+                    table = remote.number(part.get("table")) if ruleset == "riichi" else points
+                    counts[kind] = [round(points), int(played), int(remote.number(part.get("hands"), 1_000_000) or 0), None if table is None else round(table)]                                     # an older server doesn't tell the hands, or the points without uma and oka
             if counts:
                 people[address] = {"name": remote.line(one.get("name"), 80) or "?", **counts}
         if people:
@@ -150,4 +160,6 @@ def board(db: Session, ruleset: str = "", by: str = "total", up: bool = False, p
                     setattr(line, count, getattr(line, count) + one[kind][1])
                     before, hands = line.hands(kind), one[kind][2] if len(one[kind]) > 2 else 0
                     setattr(line, f"{kind}_hands", before + hands if hands > 0 and before is not None else None)
+                    before, table = line.table(kind), one[kind][3] if len(one[kind]) > 3 else None if ruleset == "riichi" else one[kind][0]
+                    setattr(line, f"{kind}_table", None if before is None or table is None else before + table)
     return rankings.ordered(ruleset, rulesets, list(found.values()), by, up, page, average=average)

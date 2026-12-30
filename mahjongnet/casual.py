@@ -31,6 +31,7 @@ class Total:
     player: CasualPlayer
     points: int
     hands: int
+    table: int = 0                                                   # the points without uma and oka, which come once in a game however long it is
 
 
 def find(db: Session, code: str) -> CasualGame | None:
@@ -56,25 +57,31 @@ def totals(game: CasualGame) -> list[Total]:
         for player, change in zip(hand.seats, hand.changes):
             points[player] += change
             hands[player] += 1
-    if bonus := end_bonus(game):
-        for player, n in bonus.items():
-            points[player] += n
+    left, places = _at_the_end(game)
+    table = {player: n + left.get(player, 0) for player, n in points.items()}
+    points = {player: n + places.get(player, 0) for player, n in table.items()}
     order = sorted((p for p in game.players if hands[p.id] or p.seat is not None), key=lambda p: -points[p.id])
     ranks: dict[int, int] = {}
     for n, p in enumerate(order, 1):
         ranks.setdefault(points[p.id], n)
-    return [Total(ranks[points[p.id]], p, points[p.id], hands[p.id]) for p in order]
+    return [Total(ranks[points[p.id]], p, points[p.id], hands[p.id], table[p.id]) for p in order]
 
 
 def end_bonus(game: CasualGame) -> dict[int, int]:
     """What players get at the end of a Riichi game: the bets that are left, uma and oka. Only if the same four played all of it."""
+    left, places = _at_the_end(game)
+    return {n: left[n] + places[n] for n in left}
+
+
+def _at_the_end(game: CasualGame) -> tuple[dict[int, int], dict[int, int]]:
+    """See end_bonus: the bets, and uma and oka together."""
     who = {n for hand in game.hands for n in hand.seats}
     if game.ruleset != "riichi" or not game.ended_at or len(who) != 4:
-        return {}
+        return {}, {}
     points = {n: sum(change for hand in game.hands for player, change in zip(hand.seats, hand.changes) if player == n) for n in who}
     whole = riichi.collect(points, game.states[-1])
     places = standings.places(whole, riichi.Options(**game.scoring).bonus)
-    return {n: round(whole[n] - points[n] + places[n]) for n in who}
+    return {n: whole[n] - points[n] for n in who}, {n: round(places[n]) for n in who}
 
 
 # ---- who may do what ------------------------------------------------------------------------------
