@@ -14,6 +14,15 @@
 {% endif %}
 {% if season %}<p>{{ season.starts|day }} – {{ season.ends|day }} {% if season_over %}<span class="mark">{{ tr("Finished") }}</span>{% endif %}
   {% if season.least > 1 %}<br><span class="meta">{{ tr("Whoever has played at least {n} games gets a place. A tournament counts as one.", n=season.least) }}</span>{% endif %}</p>{% endif %}
+{% if board.rulesets|length > 1 %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in board.rulesets %}<a href="{{ address(rules=key, show=none) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav>
+{% elif board.rulesets %}<p>{{ ruleset_name(board.ruleset) }}</p>{% endif %}
+{% if board.lines %}
+{% set columns = {"total": tr("Everything"), "tournament": tr("Tournaments"), "casual": tr("Casual games")} %}
+{% set whose = {"all": tr("All known players"), "local": tr("Players of this server"), "together": tr("With other servers")} %}
+<details class="more"><summary>{{ tr("Average per hand") if board.average else tr("Total points") }}{% if by != "total" %} · {{ columns[by] }}{% endif %}{% if not club %} · {{ whose[players] }}{% endif %}</summary>
 {% if not club %}
 <nav class="tabs" aria-label="{{ tr("Whose points") }}">
   <a href="{{ address(players="all") }}"{% if players == "all" %} aria-current="page"{% endif %}>{{ tr("All known players") }}</a>
@@ -21,20 +30,18 @@
   {% if servers %}<a href="{{ address(players="together") }}"{% if players == "together" %} aria-current="page"{% endif %}>{{ tr("With other servers") }}</a>{% endif %}
 </nav>
 {% endif %}
-{% if board.rulesets|length > 1 %}
-<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
-  {% for key in board.rulesets %}<a href="{{ address(rules=key, show=none) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
-</nav>
-{% elif board.rulesets %}<p>{{ ruleset_name(board.ruleset) }}</p>{% endif %}
-{% if board.lines %}
 <nav class="tabs" aria-label="{{ tr("What to show") }}">
   <a href="{{ address(show="total") }}"{% if not board.average %} aria-current="page"{% endif %}>{{ tr("Total points") }}</a>
   <a href="{{ address(show="average") }}"{% if board.average %} aria-current="page"{% endif %}>{{ tr("Average per hand") }}</a>
 </nav>
+<nav class="tabs" aria-label="{{ tr("Points from") }}">
+  {% for key, label in columns.items() %}<a href="{{ address(by=key, order=none) }}"{% if key == by %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+</details>
 <table class="board ranking">
   <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
     {% for key, label in (("tournament", tr("Tournament")), ("casual", tr("Casual")), ("total", tr("Overall") if board.average else tr("Total"))) %}
-    <th scope="col"{% if key == by %} aria-sort="{{ "ascending" if order == "up" else "descending" }}"{% endif %}>
+    <th scope="col"{% if key != by %} class="lesser"{% endif %}{% if key == by %} aria-sort="{{ "ascending" if order == "up" else "descending" }}"{% endif %}>
       <a href="{{ address(by=key, order="up" if key == by and order == "down" else "down") }}">{{ label }}<span aria-hidden="true">{{ "▲" if key == by and order == "up" else "▼" if key == by else "↕" }}</span></a></th>
     {% endfor %}</tr></thead>
   <tbody>
@@ -46,7 +53,7 @@
         {% elif not line.user %}<span class="meta">{{ tr("No account") }}{% if line.club and not club %} · {{ line.club.title }}{% endif %}</span>{% endif %}
         {% if board.average and line.hands(by) %}<span class="meta">{{ many("{n} hand", "{n} hands", line.hands(by)) }}</span>{% endif %}
         {% if season and line.played(by) < season.least %}<span class="meta">{{ tr("Games: {n} of {all}", n=line.played(by), all=season.least) }}</span>{% endif %}</th>
-      {% for key in ("tournament", "casual", "total") %}{% set n = line.value(key, board.average) %}{% set n = n|average if board.average else n|signed %}<td>{% if key == by %}<strong>{{ n }}</strong>{% else %}{{ n }}{% endif %}</td>{% endfor %}</tr>
+      {% for key in ("tournament", "casual", "total") %}{% set n = line.value(key, board.average) %}{% set n = n|average if board.average else n|signed %}<td{% if key != by %} class="lesser"{% endif %}>{% if key == by %}<strong>{{ n }}</strong>{% else %}{{ n }}{% endif %}</td>{% endfor %}</tr>
     {% endfor %}
   </tbody>
 </table>
@@ -57,7 +64,14 @@
 {% if board.ruleset in BY_AVERAGE %}<p class="hint">{{ tr("Nobody loses points in {ruleset}, so the total mostly shows who has played the most. The average shows who plays best.", ruleset=RULESETS[board.ruleset]) }}{% if season %} {{ tr("The average also decides who wins the season.") }}{% endif %}</p>{% endif %}
 {% if board.average and board.ruleset == "riichi" %}<p class="hint">{{ tr("The average only counts points from the hands. Uma and oka are in the total.") }}</p>{% endif %}
 {% if board.enough > 1 %}<p class="hint">{{ tr("It takes {n} hands to get a place.", n=board.enough) }}</p>{% endif %}
-{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% else %}{% if not club %}
+<nav class="tabs" aria-label="{{ tr("Whose points") }}">
+  <a href="{{ address(players="all") }}"{% if players == "all" %} aria-current="page"{% endif %}>{{ tr("All known players") }}</a>
+  <a href="{{ address(players="local") }}"{% if players == "local" %} aria-current="page"{% endif %}>{{ tr("Players of this server") }}</a>
+  {% if servers %}<a href="{{ address(players="together") }}"{% if players == "together" %} aria-current="page"{% endif %}>{{ tr("With other servers") }}</a>{% endif %}
+</nav>
+{% endif %}
+<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 <p class="hint">{{ tr("Points from finished tournaments and casual games.") }}
   {% if players == "together" %}{{ tr("On this server, and on these, which count for themselves:") }} {% for s in servers %}<a href="https://{{ s.domain }}/leaderboard" rel="noopener">{{ s.title or s.domain }}</a>{% if not loop.last %}, {% endif %}{% endfor %}. {{ tr("Only people with an account who can be followed are in it.") }}{% endif %}
   {% if club %}{{ tr("Only those of this club count here.") }}{% endif %}

@@ -79,8 +79,9 @@
 </fieldset>
 {% endmacro %}
 
-{% macro ruleset_choice(values, locked=false) %}
-{{ choice("ruleset", tr("Ruleset"), values.ruleset, {
+{# `short`: for somebody who knows them. #}
+{% macro ruleset_choice(values, locked=false, short=false) %}
+{{ choice("ruleset", tr("Ruleset"), values.ruleset, {} if short else {
   "zung-jung": tr("Points are won from the other players."),
   "mcr": tr("Mahjong Competition Rules, the Chinese official rules: 81 patterns, and 8 points to win."),
   "riichi": tr("Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats. Red fives can be added."),
@@ -115,6 +116,13 @@
   "20": tr("Everyone starts with 25,000 but has to have 30,000 at the end. The first gets the 5,000 that each of the four is short of."),
 }, locked, values.ruleset) }}
 {% if casual %}<p class="hint"{{ only(["riichi"], values.ruleset) }}>{{ tr("Uma and oka are added when you end the game, if the same four have played all of it.") }}</p>{% endif %}
+{% endmacro %}
+
+{# A part of a page that unfolds, in a .folds. What's in it comes from {% call %}. #}
+{% macro fold(title, hint="", open=false) %}
+<details class="section"{% if open %} open{% endif %}><summary><span><strong>{{ title }}</strong>{% if hint %} <small>{{ hint }}</small>{% endif %}</span></summary>
+{{ caller() }}
+</details>
 {% endmacro %}
 
 {# Whose turn it is to deal, and what's on the table. `state`: for the next hand. #}
@@ -384,7 +392,7 @@
     {% for g in groups %}<optgroup label="{{ tr("Your club's venues") if g.ours else g.town }}">
     {% for v in g.venues %}<option value="{{ v.id }}"{% if v.id|string == chosen|string %} selected{% endif %}>{{ v.name }}{% if g.ours %}, {{ v.city }}{% endif %}</option>
     {% endfor %}</optgroup>{% endfor %}</select></label>{% endif %}
-  <p class="hint">{{ tr("Is it missing? Add it first, then you come back here.") }} <a href="/venues/new?back={{ back|urlencode }}">{{ tr("Add a venue") }}</a></p>
+  <p class="hint">{{ tr("Is it missing? Add it first, then you come back here.") if groups else tr("To say where you play, add the place first. Then you come back here.") }} <a href="/venues/new?back={{ back|urlencode }}">{{ tr("Add a venue") }}</a></p>
 </div>
 {% endmacro %}
 
@@ -557,7 +565,7 @@
   {% if user %}
   <form method="post" action="{{ talk.address }}">{{ token(csrf) }}
     <label><span class="hidden">{{ tr("Your comment") }}</span><textarea name="text" rows="2" maxlength="1000" required placeholder="{{ tr("Say something…") }}"></textarea></label>
-    <button class="small">{{ tr("Comment") }}</button> <span class="meta">{{ tr("Everyone can read it.") }}</span></form>
+    <button class="small quiet">{{ tr("Comment") }}</button> <span class="meta">{{ tr("Everyone can read it.") }}</span></form>
   {% else %}<p class="quiet"><a href="/login?next={{ back|urlencode }}">{{ tr("Log in to comment") }}</a></p>{% endif %}
 </section>
 {% endif %}

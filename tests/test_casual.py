@@ -293,6 +293,21 @@ def test_choosing_a_club(people):
     assert club_of_last() is None and budi.get(path).status_code == 200
 
 
+def test_a_new_table_starts_like_the_last(people):
+    budi, sari, _ = people
+    first = budi.get("/play/new").text
+    assert "The same four" not in first and 'value="zung-jung" checked' in first and "the Chinese official rules" in first and '<details class="more">' in first
+    opened(budi, ruleset="riichi", uma="20-10", length="east")
+    page = budi.get("/play/new").text
+    for name, value in (("ruleset", "riichi"), ("uma", "20-10"), ("length", "east"), ("draw", "no")):
+        assert f'name="{name}" value="{value}" checked' in page, name
+    assert '<details class="more" open>' in page and "the Chinese official rules" not in page                   # rules that aren't the usual ones are in sight
+    assert "The same four as last time: budi, sari, Pak Joko, Dewi" in page and 'value="Pak Joko" list' not in page
+    again = budi.get("/play/new?again=1").text
+    assert re.findall(r'name="seat\d" value="([^"]*)"', again) == GUESTS and "The same four" not in again
+    assert "The same four" not in sari.get("/play/new").text and sari.get("/play/new?again=1").status_code == 200
+
+
 def test_somebody_in_several_clubs_has_to_say(people):
     budi, *_ = people
     a_club(budi)

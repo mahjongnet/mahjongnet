@@ -817,7 +817,7 @@ def tournament_page(request: Request, t: Tournament = Depends(a_tournament), use
     if same := unchanged(request, t):
         return same
     board = tournaments.leaderboard(t)
-    return render(request, "tournament.html", user, t=t, talk=comments.of(db, t, user), role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, me=tournaments.entry_of(t, user),
+    return render(request, "tournament.html", user, t=t, talk=comments.of(db, t, user), role=clubs.role(t.club, user), values=tournaments.values_of(t), board=board, today=zones.today().isoformat(), me=tournaments.entry_of(t, user),
                   picture=sharing.of_tournament(t, board), post=sharing.tournament_text(t, board), table=timetable.of(t), waiting=play.calls(t), absent=tournaments.absent(t))
 
 

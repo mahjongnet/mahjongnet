@@ -41,12 +41,17 @@ def games_page(request: Request, user: User = Depends(require_user), db: Session
 
 
 def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, length: str = "free", draw: str = "no", venue: str = "", **ctx):
-    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, draw=draw if draw in casual.DRAWS else "no", values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), groups=venues.nearest(db, user), venue=venue, **ctx)
+    values = {**tournaments.DEFAULTS, **values}
+    special = any(values[key] != tournaments.DEFAULTS[key] for key in ("minimum", "listed_limit", "uma", "oka", "red_fives"))                    # rules that shouldn't go unnoticed
+    return render(request, "casual_new.html", user, special=special, last=casual.last_of(db, user), seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, draw=draw if draw in casual.DRAWS else "no", values=values, known=casual.known_names(db, user), groups=venues.nearest(db, user), venue=venue, **ctx)
 
 
 @router.get("/play/new")
-def new_page(request: Request, club: str = "", venue: str = "", user: User = Depends(require_user), db: Session = Depends(get_db)):
-    return _new(request, user, db, [f"@{user.username}", "", "", ""], {}, casual.usual_club(db, user, club), venue=venue)
+def new_page(request: Request, club: str = "", venue: str = "", again: bool = False, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """With the rules of their last table. `again`: with its players, too."""
+    last = casual.last_of(db, user)
+    seats = [p.written for p in last.seated] if again and last else [f"@{user.username}", "", "", ""]
+    return _new(request, user, db, seats, casual.values_of(last) if last else {}, casual.usual_club(db, user, club), casual.length_of(last) if last else "free", venue=venue, again=again)
 
 
 @router.post("/play/new", dependencies=FORM)

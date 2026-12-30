@@ -136,7 +136,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .pair { display: grid; gap: 1rem; }
 .more summary, .list summary { cursor: pointer; min-height: 44px; padding: .6rem 0; }
 .more > summary { color: var(--link); font-weight: 600; }
-.more fieldset, .more > label:not(.choice) { margin: 0 0 1rem; }
+.more fieldset, .more > :is(label:not(.choice), .where) { margin: 0 0 1rem; }
 
 .list { list-style: none; margin: .5rem 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; }
 .list:empty { display: none; }
@@ -160,6 +160,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
   background: var(--wash); color: var(--ink); font-weight: 700; }
 .avatar.big { width: 72px; height: 72px; font-size: 1.8rem; }
+h1.lineup { font-size: 1.3rem; }
 h1 .with-logo { color: inherit; text-decoration: none; }
 .result { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -218,6 +219,7 @@ button[data-bell] { white-space: normal; }
 @media (max-width: 30rem) {                       /* so that long names don't break inside a word */
   .ranking { font-size: .9rem; }
   .ranking th, .ranking td { padding: .5rem .3rem; }
+  .ranking .lesser { display: none; }             /* the box above the table has them */
 }
 .board tbody tr { border-top: 1px solid var(--rule); }
 .board .rank { font-weight: 700; color: var(--link); }
@@ -525,6 +527,8 @@ main:has(> #score:not([hidden])) .scores.total { display: none; }
 .folds > .hand:nth-of-type(1) { border-top: 0; }
 .folds > summary .count, .folds > .section > summary .count { padding: 0 .5rem; border-radius: 1rem; background: var(--wash); color: var(--faint); }
 .folds > .section[open] { padding-bottom: 1.25rem; }
+.folds .card { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.folds .section > * + form:not(.card), .folds .section > .list + p { margin-top: 1rem; }
 .gist { margin: .25rem 0 1rem; padding: .7rem .9rem; border-left: 4px solid var(--link); border-radius: .3rem .6rem .6rem .3rem; background: var(--wash); }
 .facts { display: grid; gap: 1rem; margin: 0; }
 .facts dt { font-weight: 700; }

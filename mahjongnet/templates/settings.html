@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import password, avatar, city_fields, token %}
+{% from "macros.html" import password, avatar, city_fields, fold, token %}
 {% block title %}{{ tr("Settings") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
@@ -10,8 +10,9 @@
   <a class="button quiet" href="/settings/keys">{{ tr("Apps and API keys") }}</a>
   <a class="button quiet" href="/install" data-install>{{ tr("Install the app") }}</a></p>
 {% set w = written or user %}
+<div class="folds">
+{% call fold(tr("Your profile"), tr("Your name, a few words and a link"), written is defined and written) %}
 <form class="card" method="post" action="/settings/profile">{{ token(csrf) }}
-  <h2>{{ tr("Your profile") }}</h2>
   <label>{{ tr("Name people see (optional)") }} <input name="display_name" value="{{ w.display_name }}" maxlength="80">
     <span class="hint">{{ tr("You can change this as often as you like. Your username, @{name}, can't be changed.", name=user.username) }}</span></label>
   <label>{{ tr("About you (optional)") }} <textarea name="about" rows="3" maxlength="500">{{ w.about }}</textarea></label>
@@ -19,8 +20,9 @@
   <p class="hint">{{ tr("Everyone can see your profile, also people without an account.") }}</p>
   <button>{{ tr("Save") }}</button>
 </form>
+{% endcall %}
+{% call fold(tr("Your picture"), tr("Everyone can see it")) %}
 <form class="card" method="post" action="/settings/avatar" enctype="multipart/form-data" data-logo="round">{{ token(csrf) }}
-  <h2>{{ tr("Your picture") }}</h2>
   <div data-preview>{{ avatar(user, true) }}</div>
   <label>{{ tr("Choose a picture") }} <input type="file" name="logo" accept="image/*" required>
     <span class="hint">{{ tr("Everyone can see it. The middle of it is used, and it's made smaller on your device before it's sent.") }}</span></label>
@@ -28,14 +30,16 @@
   <button>{{ tr("Save the picture") }}</button>
 </form>
 {% if user.avatar %}<form method="post" action="/settings/avatar/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove the picture") }}</button></form>{% endif %}
+{% endcall %}
+{% call fold(tr("Your city"), user.city or tr("For venues near you")) %}
 <form class="card" method="post" action="/settings/city" id="city">{{ token(csrf) }}
-  <h2>{{ tr("Your city") }}</h2>
   <p class="hint">{{ tr("Venues near you come first when you open a table. Only you can see this.") }}</p>
   {{ city_fields(user, towns) }}
   <button>{{ tr("Save") }}</button>
 </form>
+{% endcall %}
+{% call fold(tr("Time zone"), tr("For the times on all pages")) %}
 <form class="card" method="post" action="/settings/timezone" id="timezone">{{ token(csrf) }}
-  <h2>{{ tr("Time zone") }}</h2>
   <label>{{ tr("Show times as they are in") }} <select name="zone">
     <option value="">{{ tr("Automatic: as on this device") }}</option>
     {% for title, names in zones %}<optgroup label="{{ title }}">
@@ -45,16 +49,20 @@
   <p class="hint">{{ tr("Only you can see this. When an event starts is always shown by the clock of the place where it's held.") }}</p>
   <button>{{ tr("Save") }}</button>
 </form>
+{% endcall %}
+{% call fold(tr("Followers"), tr("Others can follow you") if user.followable else tr("Nobody can follow you")) %}
 <form class="card" method="post" action="/settings/following">{{ token(csrf) }}
-  <h2>{{ tr("Followers") }}</h2>
   <label class="choice"><input type="checkbox" name="followable" value="1"{% if user.followable %} checked{% endif %}> <span>{{ tr("Others can follow me") }}
     <span class="hint">{{ tr("They see your finished games in their list, also on other MahjongNet servers and on Mastodon. If you turn it off, your followers are removed, and results that other servers get don't have your name.") }}</span></span></label>
   <button>{{ tr("Save") }}</button>
 </form>
+{% endcall %}
+{% call fold(tr("Change your password"), tr("You need the old one for it")) %}
 <form class="card" method="post" action="/settings/password">{{ token(csrf) }}
-  <h2>{{ tr("Change your password") }}</h2>
   {{ password("old", tr("Password now")) }}
   {{ password("new", tr("New password"), true) }}
   <button>{{ tr("Change it") }}</button>
 </form>
+{% endcall %}
+</div>
 {% endblock %}

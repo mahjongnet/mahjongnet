@@ -638,11 +638,22 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("visibilitychange", () => document.hidden || (document.querySelector("[data-stamp]") && Site.refresh()));
 });
 
+/* Boxes that are closed open by themselves for what's in them. */
+function unfold(el) {
+  for (let box = el && el.closest("details:not([open])"); box; box = box.parentElement.closest("details:not([open])")) box.open = true;
+}
+document.addEventListener("invalid", event => unfold(event.target), true);                                 // or the browser couldn't show what's wrong
+function unfoldLinked() {                                            // for an address such as /settings#city
+  const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (!el || !el.closest("details:not([open])")) return;
+  unfold(el);
+  el.scrollIntoView({block: "center", behavior: "instant"});
+}
+document.addEventListener("DOMContentLoaded", unfoldLinked);
+addEventListener("hashchange", unfoldLinked);
+
 /* The patterns of a game's ruleset, on top of the page, so that nobody loses their place or a hand they've begun. Without a connection, or
    if somebody wants another tab, the link is only a link. */
-document.addEventListener("invalid", event => {                       // or the browser couldn't show what's wrong
-  for (let box = event.target.closest("details:not([open])"); box; box = box.parentElement.closest("details:not([open])")) box.open = true;
-}, true);
 
 document.addEventListener("click", async event => {
   const link = event.target.closest("a[data-patterns]");

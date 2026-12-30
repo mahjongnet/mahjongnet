@@ -466,9 +466,6 @@ msgstr "Satu pemain di setiap meja"
 msgid "Only referees and organizers"
 msgstr "Hanya wasit dan penyelenggara"
 
-msgid "More scoring rules"
-msgstr "Aturan skor lainnya"
-
 msgid "When people tie, look at"
 msgstr "Jika nilainya sama, bandingkan"
 
@@ -7673,3 +7670,48 @@ msgstr "Tiga besar"
 
 msgid "No casual tables are open in this club."
 msgstr "Tidak ada meja santai yang terbuka di klub ini."
+
+msgid "Also who sees the members, and comments"
+msgstr "Juga siapa yang melihat anggota, dan komentar"
+
+msgid "Everyone can see it"
+msgstr "Semua orang bisa melihatnya"
+
+msgid "Everything"
+msgstr "Semuanya"
+
+msgid "For the times on all pages"
+msgstr "Untuk jam di semua halaman"
+
+msgid "For venues near it"
+msgstr "Untuk tempat main di dekatnya"
+
+msgid "For venues near you"
+msgstr "Untuk tempat main di dekat Anda"
+
+msgid "Lots for the seats, venue and scoring"
+msgstr "Undian tempat duduk, tempat main, dan penilaian"
+
+msgid "Name and description"
+msgstr "Nama dan deskripsi"
+
+msgid "Nobody can follow you"
+msgstr "Tidak ada yang bisa mengikuti Anda"
+
+msgid "Others can follow you"
+msgstr "Orang lain bisa mengikuti Anda"
+
+msgid "Points from"
+msgstr "Poin dari"
+
+msgid "The same four as last time: {names}"
+msgstr "Empat pemain yang sama seperti terakhir kali: {names}"
+
+msgid "To say where you play, add the place first. Then you come back here."
+msgstr "Untuk menyebutkan tempat bermain, tambahkan dulu tempatnya. Setelah itu Anda kembali ke sini."
+
+msgid "You need the old one for it"
+msgstr "Anda perlu kata sandi lama"
+
+msgid "Your name, a few words and a link"
+msgstr "Nama, sedikit tentang Anda, dan tautan"

@@ -73,7 +73,7 @@ def test_pages(browser, monkeypatch):
     assert "+420" in page and "&lt;b&gt;Ani" in page and "Klub Bogor" in page and 'href="/c/bogor/leaderboard"' in page and "ORAMA" not in page
     assert 'aria-sort="descending"' in page and "Joko" not in guest.get("/leaderboard?players=local").text
     links = [link.replace("&amp;", "&") for link in re.findall(r'<a href="(/leaderboard\?[^"]+)"', page)]
-    assert len(links) == 7 and all(guest.get(link).status_code == 200 for link in links)
+    assert len(links) == 10 and all(guest.get(link).status_code == 200 for link in links)
     assert 'aria-sort="ascending"' in guest.get(next(link for link in links if "by=total&order=up" in link)).text
     assert guest.get('/leaderboard?players="><&rules=bridge&by=__class__&order=x').status_code == 200
     club = guest.get("/c/bogor/leaderboard").text
@@ -144,7 +144,7 @@ def test_a_total_stays_usual(browser):
     budi = hands_in(browser, (["@budi", "Ani", "Joko", "Dewi"], [(0, 10)]), ruleset="mcr")
     page = budi.get("/leaderboard").text
     assert "+54" in page and "Nobody loses points" not in page and "+54.0" in budi.get("/leaderboard?show=average").text
-    assert 'show=average&amp;' not in page.split("Ruleset")[0].split("Whose points")[-1]
+    assert 'show=average&amp;' not in page.split("What to show")[0].split("Whose points")[-1]
 
 
 def test_a_season_by_average(browser):

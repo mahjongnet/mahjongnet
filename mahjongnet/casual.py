@@ -17,7 +17,7 @@ from .errors import NotAllowed, ServiceError
 from .lang import tr
 from .models import AdminNote, CasualGame, CasualHand, CasualPlayer, Club, Role, User, utcnow
 from .scoring import riichi, standings
-from .tournaments import read_choices, scoring_of
+from .tournaments import CHOICES, read_choices, scoring_of
 
 MOST_HANDS = 200
 LENGTHS = {"free": None, "east": 4, "south": 8}                    # of a Riichi game, in hands. The first is the default
@@ -42,6 +42,21 @@ def games_of(db: Session, user: User, most: int = 50) -> Sequence[CasualGame]:
     """Those they opened or play in, the latest first."""
     query = select(CasualGame).where((CasualGame.owner_id == user.id) | CasualGame.players.any(CasualPlayer.user_id == user.id))
     return db.scalars(query.order_by(CasualGame.id.desc()).limit(most)).all()
+
+
+def last_of(db: Session, user: User) -> CasualGame | None:
+    """The table that they opened last. A new one starts with its rules."""
+    return db.scalar(select(CasualGame).where(CasualGame.owner_id == user.id).order_by(CasualGame.id.desc()).limit(1))
+
+
+def values_of(game: CasualGame) -> dict[str, str]:
+    """Its rules, as a form shows them."""
+    kept = {key: str(value) for key, value in game.scoring.items() if key in CHOICES}
+    return {"ruleset": game.ruleset} | {key: value for key, value in kept.items() if value in CHOICES[key]}
+
+
+def length_of(game: CasualGame) -> str:
+    return next((name for name, hands in LENGTHS.items() if hands == game.length), "free")
 
 
 def known_names(db: Session, user: User) -> list[str]:
@@ -132,7 +147,7 @@ def usual_club(db: Session, user: User, asked: str = "") -> str | None:
         return asked
     if len(ours) < 2:
         return "".join(ours)
-    last = db.scalar(select(CasualGame).where(CasualGame.owner_id == user.id).order_by(CasualGame.id.desc()).limit(1))
+    last = last_of(db, user)
     return None if last is None else "" if last.club is None else last.club.name if last.club.name in ours else None
 
 

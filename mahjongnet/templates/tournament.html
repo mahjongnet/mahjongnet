@@ -62,7 +62,7 @@
   {% if not gets_notifications(user) %}<p><a href="/settings/notifications">{{ tr("Get a notification when your table is ready") }}</a></p>{% endif %}
   {% if t.fee and me.paid_at %}<p>{{ tr("Your entry fee is paid.") }}</p>{% endif %}
   {% if me.came_at %}<p>{{ tr("You're checked in.") }}</p>
-  {% elif t.checking_in and me.kind != "withdrawn" %}<form method="post" action="{{ t.path }}/here">{{ token(csrf) }}<button class="wide">{{ tr("I'm here") }}</button></form>{% endif %}
+  {% elif t.checking_in and me.kind != "withdrawn" %}<form method="post" action="{{ t.path }}/here">{{ token(csrf) }}<button class="wide{% if t.date > today %} quiet{% endif %}">{{ tr("I'm here") }}</button></form>{% endif %}
   {% if not t.rounds %}<form method="post" action="{{ t.path }}/cancel">{{ token(csrf) }}<button class="plain">{{ tr("I can't come") }}</button></form>{% endif %}
 </div>
 {% elif signup_open(t) and (user or t.signup == "anyone") %}
@@ -160,7 +160,7 @@
 {% if t.entries %}
 <ol class="names">
   {% for e in t.entries %}
-  <li value="{{ e.number }}">{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% elif e.actor %}<a href="{{ e.actor.url }}" rel="noopener">{{ e.name }}</a> <span class="meta">{{ e.actor.domain }}</span>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
+  <li{% if t.rounds %} value="{{ e.number }}"{% endif %}>{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% elif e.actor %}<a href="{{ e.actor.url }}" rel="noopener">{{ e.name }}</a> <span class="meta">{{ e.actor.domain }}</span>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
   {% endfor %}
 </ol>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}

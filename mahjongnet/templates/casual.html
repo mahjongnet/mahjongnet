@@ -5,7 +5,7 @@
 {% set hands = t.hands %}
 {% set states = t.states %}
 {% set state = states[-1] %}
-{% block title %}{{ tr("Casual play") }} · {{ names|join(", ") }}{% endblock %}
+{% block title %}{{ names|join(", ") }} · {{ tr("Casual play") }}{% endblock %}
 {% block scripts %}
 {% include "score_scripts.html" %}
 {% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}
@@ -14,7 +14,7 @@
 {% block content %}
 {% set about %}<span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span>{% endset %}
 {% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
-<h1>{{ tr("Casual play") }}</h1>
+<h1 class="lineup">{{ names|join(", ") }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 <div data-live="top" data-stamp="{{ stamp(t) }}">
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
