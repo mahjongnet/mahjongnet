@@ -76,6 +76,12 @@ the results in them are made up.
 |:---:|:---:|:---:|
 | <img src="mahjongnet/static/tour/signup.webp" alt="A tournament's page with the places left and a sign-up form" width="250"> | <img src="mahjongnet/static/tour/check-in.webp" alt="The list of players with buttons for who arrived and who paid" width="250"> | <img src="mahjongnet/static/tour/timetable.webp" alt="The day's rounds with new times, because it runs late" width="250"> |
 
+**The whole hall in your pocket**
+
+| Keep a friend's table on top | Who sits where | One table, large |
+|:---:|:---:|:---:|
+| <img src="mahjongnet/static/tour/live.webp" alt="A round on a phone, with the clock and a friend's table above the others" width="250"> | <img src="mahjongnet/static/tour/live-names.webp" alt="The players by name, with their tables and winds" width="250"> | <img src="mahjongnet/static/tour/live-table.webp" alt="The four players around a table with their scores, and the last hand" width="250"> |
+
 **End with a drum roll**
 
 ![The award ceremony on the big screen, with first, second and third place and confetti](mahjongnet/static/tour/ceremony.webp)

@@ -58,6 +58,16 @@
 </section>
 
 <section>
+  <h2>{{ tr("The whole hall in your pocket") }}</h2>
+  <p>{{ tr("Players find their seat, and friends at home follow along, without an account. The clock and the scores keep up by themselves, and any phone can stand on a table as its scoreboard.") }}</p>
+  <div class="phones" role="group" tabindex="0" aria-label="{{ tr("The whole hall in your pocket") }}">
+    {{ phone("live", tr("Keep a friend's table on top")) }}
+    {{ phone("live-names", tr("Who sits where, by name")) }}
+    {{ phone("live-table", tr("One table, large")) }}
+  </div>
+</section>
+
+<section>
   <h2>{{ tr("End with a drum roll") }}</h2>
   <p>{{ tr("The big screen keeps the winners secret until you're ready. Then it reveals third, second and first place, one at a time.") }}</p>
   {{ wide("ceremony", tr("The award ceremony"), 1920, 1080) }}
