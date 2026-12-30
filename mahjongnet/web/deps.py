@@ -175,6 +175,11 @@ def worth(n: int) -> str:
     return tr("{n} point", n=n) if n == 1 else tr("{n} points", n=grouped(n))
 
 
+def average(n: float | None) -> str:
+    """Points of a hand, on average."""
+    return "–" if n is None else ("+" if n > 0 else "−" if n < 0 else "") + lang.decimal(abs(n), 1)
+
+
 def standing(n: int | None, t: Tournament | CasualGame) -> str:
     """Somebody's points in a game. In Riichi that's what they have on the table, until uma and oka are counted."""
     if t.ruleset != "riichi" or isinstance(t, CasualGame) and any(casual.end_bonus(t).values()):
@@ -294,7 +299,7 @@ COLORS = [("#0b6b4f", later("Green")), ("#1c5fb8", later("Blue")), ("#6b46c1", l
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters.update(day=day, weekday=weekday, linked=linked, signed=signed, grouped=grouped, worth=worth, standing=standing, on=lambda at: day(zones.local(at).date().isoformat()), clock=zones.clock, countdown=lambda n: f"{n // 60}:{n % 60:02}")
+templates.env.filters.update(day=day, weekday=weekday, linked=linked, signed=signed, average=average, grouped=grouped, worth=worth, standing=standing, on=lambda at: day(zones.local(at).date().isoformat()), clock=zones.clock, countdown=lambda n: f"{n // 60}:{n % 60:02}")
 templates.env.globals.update(
     tr=tr, many=lang.many, MONTHS=MONTHS, WEEKDAYS=WEEKDAYS, breaks=records.breaks, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, REACTIONS=comments.REACTIONS, round_name=tournaments.round_name, cut_of=tournaments.cut, second_board=tournaments.second_board, goes_on=tournaments.goes_on, who_plays=tournaments.who_plays, best_two=tournaments.best_two, above_the_line=tournaments.above_the_line, STAGE_SIZE=tournaments.STAGE_SIZE, new_opponents=seating.new_opponents, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},
@@ -315,7 +320,7 @@ def look(request: Request, user: User | None) -> dict:
 # The pages that everybody can open and that somebody may want to send to a friend, and which parts of the address after "?" belong to them.
 _SHARED = re.compile(r"/tournament/\d+(/timetable|/changes|/live(/\d+)?|/round/\d+(/table/\d+)?)?|/play/(?!new$|guests$)[^/]+|/c/[^/]+(/leaderboard|/calendar|/statistics|/hall-of-fame|/events/\d+)?"
                      r"|/u/[^/]+(/statistics|/collection|/achievements|/against/[^/]+)?|/leaderboard|/hall-of-fame|/log|/patterns(/[^/]+)?|/tour|/venues(/\d+)?")
-_KEPT = ("ruleset", "season", "month", "players", "by", "order", "page")
+_KEPT = ("ruleset", "rules", "show", "season", "month", "players", "by", "order", "page")
 
 
 def share_address(request: Request) -> str:

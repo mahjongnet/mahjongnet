@@ -181,10 +181,11 @@ def log(page: int = Query(1, ge=1, le=100_000), db: Session = Depends(get_db)):
 
 
 @router.get("/leaderboard", summary="Everyone's points from finished games")
-def leaderboard(ruleset: str = "", club: str = "", by: Literal["total", "tournament", "casual"] = "total", page: int = Query(1, ge=1, le=100_000), db: Session = Depends(get_db)):
-    found = rankings.board(db, a_club(club, db) if club else None, ruleset=ruleset, by=by, page=page)
-    return {"ruleset": found.ruleset, "rulesets": found.rulesets, "page": page, "more": found.more, "lines": [
-        {"rank": line.rank, "name": line.name, "username": _account(line.user), "tournament": line.tournament, "casual": line.casual, "total": line.total, "tournaments": line.tournaments, "games": line.games} for line in found.lines]}
+def leaderboard(ruleset: str = "", club: str = "", by: Literal["total", "tournament", "casual"] = "total", show: Literal["total", "average"] = "total", page: int = Query(1, ge=1, le=100_000), db: Session = Depends(get_db)):
+    found = rankings.board(db, a_club(club, db) if club else None, ruleset=ruleset, by=by, page=page, average=show == "average")
+    return {"ruleset": found.ruleset, "rulesets": found.rulesets, "show": show, "page": page, "more": found.more, "lines": [
+        {"rank": line.rank, "name": line.name, "username": _account(line.user), "tournament": line.tournament, "casual": line.casual, "total": line.total, "tournaments": line.tournaments, "games": line.games,
+         "hands": line.hands("total"), "average": line.value("total", True)} for line in found.lines]}
 
 
 # ---- people and clubs -----------------------------------------------------------------------------

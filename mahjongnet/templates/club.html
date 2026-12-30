@@ -63,7 +63,7 @@
 <h2>{{ tr("Season") }}: {{ season.name }}</h2>
 {% if top.lines %}
 <table class="board"><thead class="hidden"><tr><th scope="col">{{ tr("Rank") }}</th><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Points") }}</th></tr></thead>
-  <tbody>{% for line in top.lines %}<tr><td class="rank">{{ line.rank }}</td><th scope="row">{{ line.name }}</th><td><strong>{{ line[season.counts]|signed }}</strong></td></tr>{% endfor %}</tbody></table>
+  <tbody>{% for line in top.lines %}<tr><td class="rank">{{ line.rank }}</td><th scope="row">{{ line.name }}</th><td><strong>{{ tr("{n} per hand", n=line.value(season.counts, true)|average) if top.average else line[season.counts]|signed }}</strong></td></tr>{% endfor %}</tbody></table>
 {% endif %}
 <p><a href="{{ season.path }}">{{ tr("The whole leaderboard") }}</a> <span class="meta">{{ tr("until {time}", time=season.ends|day) }}{% if top.lines %} · {{ ruleset_name(top.ruleset) }}{% endif %}</span></p>
 {% endif %}

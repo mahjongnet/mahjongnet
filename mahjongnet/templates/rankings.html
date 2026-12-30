@@ -23,13 +23,17 @@
 {% endif %}
 {% if board.rulesets|length > 1 %}
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">
-  {% for key in board.rulesets %}<a href="{{ address(rules=key) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+  {% for key in board.rulesets %}<a href="{{ address(rules=key, show=none) }}"{% if key == board.ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
 </nav>
 {% elif board.rulesets %}<p>{{ ruleset_name(board.ruleset) }}</p>{% endif %}
 {% if board.lines %}
+<nav class="tabs" aria-label="{{ tr("What to show") }}">
+  <a href="{{ address(show="total") }}"{% if not board.average %} aria-current="page"{% endif %}>{{ tr("Total points") }}</a>
+  <a href="{{ address(show="average") }}"{% if board.average %} aria-current="page"{% endif %}>{{ tr("Average per hand") }}</a>
+</nav>
 <table class="board ranking">
   <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
-    {% for key, label in (("tournament", tr("Tournament")), ("casual", tr("Casual")), ("total", tr("Total"))) %}
+    {% for key, label in (("tournament", tr("Tournament")), ("casual", tr("Casual")), ("total", tr("Overall") if board.average else tr("Total"))) %}
     <th scope="col"{% if key == by %} aria-sort="{{ "ascending" if order == "up" else "descending" }}"{% endif %}>
       <a href="{{ address(by=key, order="up" if key == by and order == "down" else "down") }}">{{ label }}<span aria-hidden="true">{{ "▲" if key == by and order == "up" else "▼" if key == by else "↕" }}</span></a></th>
     {% endfor %}</tr></thead>
@@ -40,8 +44,9 @@
         {% if line.user and not line.user.local %}<span class="meta">@{{ line.user.username }}@{{ line.user.domain }}</span>
         {% elif line.server %}<span class="meta">{% for part in line.server.split(".") %}{% if not loop.first %}<wbr>.{% endif %}{{ part }}{% endfor %}</span>
         {% elif not line.user %}<span class="meta">{{ tr("No account") }}{% if line.club and not club %} · {{ line.club.title }}{% endif %}</span>{% endif %}
+        {% if board.average and line.hands(by) %}<span class="meta">{{ many("{n} hand", "{n} hands", line.hands(by)) }}</span>{% endif %}
         {% if season and line.played(by) < season.least %}<span class="meta">{{ tr("Games: {n} of {all}", n=line.played(by), all=season.least) }}</span>{% endif %}</th>
-      {% for key in ("tournament", "casual", "total") %}<td>{% if key == by %}<strong>{{ line[key]|signed }}</strong>{% else %}{{ line[key]|signed }}{% endif %}</td>{% endfor %}</tr>
+      {% for key in ("tournament", "casual", "total") %}{% set n = line.value(key, board.average) %}{% set n = n|average if board.average else n|signed %}<td>{% if key == by %}<strong>{{ n }}</strong>{% else %}{{ n }}{% endif %}</td>{% endfor %}</tr>
     {% endfor %}
   </tbody>
 </table>
@@ -49,6 +54,8 @@
 <p class="actions">{% if page > 1 %}<a class="button quiet" href="{{ address(page=page - 1) }}">{{ tr("Previous") }}</a>{% endif %}
   {% if board.more %}<a class="button quiet" href="{{ address(page=page + 1) }}">{{ tr("Next") }}</a>{% endif %}</p>
 {% endif %}
+{% if board.ruleset in BY_AVERAGE %}<p class="hint">{{ tr("Nobody loses points in {ruleset}, so the total mostly shows who has played the most. The average shows who plays best.", ruleset=RULESETS[board.ruleset]) }}{% if season %} {{ tr("The average also decides who wins the season.") }}{% endif %}</p>{% endif %}
+{% if board.enough > 1 %}<p class="hint">{{ tr("It takes {n} hands to get a place.", n=board.enough) }}</p>{% endif %}
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 <p class="hint">{{ tr("Points from finished tournaments and casual games.") }}
   {% if players == "together" %}{{ tr("On this server, and on these, which count for themselves:") }} {% for s in servers %}<a href="https://{{ s.domain }}/leaderboard" rel="noopener">{{ s.title or s.domain }}</a>{% if not loop.last %}, {% endif %}{% endfor %}. {{ tr("Only people with an account who can be followed are in it.") }}{% endif %}

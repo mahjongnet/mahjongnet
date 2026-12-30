@@ -41,7 +41,7 @@ a query string. Check with `GET /me` that it works. Keep the key where other app
 | `GET /rulesets/{ruleset}` | `zung-jung`, `mcr`, `riichi` or `orama-108`: options, patterns and tiles |
 | `GET /now` | What's being played now |
 | `GET /log` | What's over |
-| `GET /leaderboard?ruleset=&club=&by=&page=` | `by`: `total`, `tournament` or `casual` |
+| `GET /leaderboard?ruleset=&club=&by=&show=&page=` | `by`: `total`, `tournament` or `casual`. `show`: ranked by the `total` of the points or the `average` of a hand |
 | `GET /tournaments?finished=true` | Without `finished`: all of them |
 | `GET /tournaments/{id}` | With its players, rounds, clock and leaderboard |
 | `GET /tournaments/{id}/rounds/{n}/tables/{m}` | A table with its hands |

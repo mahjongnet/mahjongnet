@@ -79,9 +79,11 @@ itself, and otherwise twice a day. To send somebody to their own server, link to
 
 ```json
 {"id": "https://example.com/ap/leaderboards", "type": "Object", "name": "MahjongNet", "mahjongLeaderboards": {
-  "zung-jung": [{"actor": "https://example.com/u/budi", "name": "Budi", "tournament": {"points": 210, "played": 2}, "casual": {"points": -40, "played": 1}}]
+  "zung-jung": [{"actor": "https://example.com/u/budi", "name": "Budi", "tournament": {"points": 210, "played": 2, "hands": 64}, "casual": {"points": -40, "played": 1, "hands": 9}}]
 }}
 ```
+
+`hands` is how many hands the points are from, for the average of a hand. Without it, that person has no average.
 
 A server only believes what comes from the server that an `id` is on, or is signed by whoever it belongs to. It doesn't check whether
 a result is true, so results from elsewhere only count in the

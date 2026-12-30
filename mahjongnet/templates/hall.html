@@ -12,7 +12,7 @@
 {% if champions %}
 <h2>{{ tr("Season champions") }}</h2>
 <ul class="list">{% for c in champions %}<li><span><a href="{{ c.season.path }}&amp;rules={{ c.ruleset }}"><strong>{{ c.season.name }}</strong></a>
-  <span class="meta">{% for line in c.lines %}{% if line.user %}<a href="{{ line.user.path if line.user.local else line.user.ap_id }}">{{ line.name }}</a>{% else %}{{ line.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %} · {{ ruleset_name(c.ruleset) }} · {{ c.lines[0][c.season.counts]|signed }}</span></span></li>{% endfor %}</ul>
+  <span class="meta">{% for line in c.lines %}{% if line.user %}<a href="{{ line.user.path if line.user.local else line.user.ap_id }}">{{ line.name }}</a>{% else %}{{ line.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %} · {{ ruleset_name(c.ruleset) }} · {{ tr("{n} per hand", n=c.lines[0].value(c.season.counts, true)|average) if c.average else c.lines[0][c.season.counts]|signed }}</span></span></li>{% endfor %}</ul>
 {% endif %}
 {% if hall.records %}
 {% if champions %}<h2>{{ tr("Records") }}</h2>{% endif %}

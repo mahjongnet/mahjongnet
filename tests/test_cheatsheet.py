@@ -47,3 +47,30 @@ def test_back_to_the_game(browser):
 def test_flags(browser):
     page = browser().get("/patterns").text
     assert {re.sub(".*#", "", use) for use in re.findall(r'<svg class="flag[^>]*><use href="([^"]+)"', page)} >= set(RULES)
+
+
+def test_how_to_play_riichi(browser):
+    page = browser().get("/patterns/riichi").text
+    how, patterns = page.split('<h2 id="how">')[1].split('<h2 id="patterns">')
+    for what in ("Riichi: betting", "Dora:", "Furiten:", "East stays", "sudden death", "payments for tenpai", "on the same tile"):
+        assert what in how, what
+    sticks = [(int(points.replace(",", "")), int(chip), int(n)) for points, chip, n in re.findall(r'<tr><th scope="row">([\d,]+)<svg.*?</svg></th><td>(\d+)</td><td>(\d+)×', how, re.S)]
+    assert len(sticks) == 4 and sum(points * n for points, _, n in sticks) == riichi.START_POINTS and sum(chip * n for _, chip, n in sticks) == 250
+    assert '<li id="riichi">' in patterns and '<li id="' not in how
+    assert 'id="how"' not in browser().get("/patterns/mcr").text
+
+
+def test_what_it_says_is_what_is_scored():
+    """The numbers in templates/how_riichi.html."""
+    start = riichi.START
+    draw = lambda *tenpai: riichi.score({"winner": None, "riichi": [], "tenpai": list(tenpai)}, state=start)[1]  # noqa: E731
+    assert (draw(0), draw(0, 1), draw(0, 1, 2), draw(), draw(0, 1, 2, 3)) == ([3000, -1000, -1000, -1000], [1500, 1500, -1500, -1500], [1000, 1000, 1000, -3000], [0] * 4, [0] * 4)
+    after = lambda tenpai: riichi.after(start, {"winner": None, "riichi": [1], "tenpai": tenpai})  # noqa: E731
+    assert (after([0])["deals"], after([1])["deals"], after([1])["counters"], after([1])["bets"]) == (0, 1, 1, 1)
+    # Seats 1 and 3 win on a tile of seat 0, with two counters and a bet from before. Seats 2 and 3 have declared riichi.
+    state = start | {"counters": 2, "bets": 1}
+    first = {"winner": 1, "discarder": 0, "responsible": "discarder", "riichi": [2, 3], "more": True, "han": 1, "fu": 30}
+    second = {"winner": 3, "discarder": 0, "responsible": "discarder", "riichi": [], "han": 1, "fu": 30}
+    one = riichi.score(dict(first), state=state)[1]
+    two = riichi.score(dict(second), state=riichi.after(state, first))[1]
+    assert [a + b for a, b in zip(one, two)] == [-3200, 1600 + 2000, -1000, 1600]

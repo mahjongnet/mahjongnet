@@ -73,7 +73,7 @@ def test_pages(browser, monkeypatch):
     assert "+420" in page and "&lt;b&gt;Ani" in page and "Klub Bogor" in page and 'href="/c/bogor/leaderboard"' in page and "ORAMA" not in page
     assert 'aria-sort="descending"' in page and "Joko" not in guest.get("/leaderboard?players=local").text
     links = [link.replace("&amp;", "&") for link in re.findall(r'<a href="(/leaderboard\?[^"]+)"', page)]
-    assert len(links) == 5 and all(guest.get(link).status_code == 200 for link in links)
+    assert len(links) == 7 and all(guest.get(link).status_code == 200 for link in links)
     assert 'aria-sort="ascending"' in guest.get(next(link for link in links if "by=total&order=up" in link)).text
     assert guest.get('/leaderboard?players="><&rules=bridge&by=__class__&order=x').status_code == 200
     club = guest.get("/c/bogor/leaderboard").text
@@ -97,3 +97,77 @@ def test_the_ruleset_that_is_played_most(browser):
     assert board(ruleset="mcr")[0][3] == 54
     page = budi.get("/leaderboard?rules=mcr").text
     assert re.search('aria-current="page">(<svg.*?</svg> ?)?MCR', page) and "+54" in page
+
+
+def hands_in(browser, *games, ruleset="orama-108", club="bogor"):
+    """Finished games of a club's four. Each is a list of who wins how many points, which they draw themselves."""
+    budi = browser("budi")
+    if budi.get("/c/bogor").status_code == 404:
+        budi.submit("/new-club", title="Klub Bogor", name="bogor")
+    for names, hands in games:
+        path = opened(budi, names, ruleset=ruleset, club=club)
+        with SessionLocal() as db:
+            who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+        for n, (winner, points) in enumerate(hands, 1):
+            assert send(budi, path, n, who=who, winner=winner, discarder=None, points=points).status_code == 200
+        budi.submit(f"{path}/end", ended="1")
+    return budi
+
+
+def test_averages(browser):
+    """In ORAMA whoever plays the most has the most points, even if others play better."""
+    often, rarely = ["@budi", "Ani", "Joko", "Dewi"], ["Eka", "Fitri", "Gita", "Hadi"]
+    budi = hands_in(browser, (often, [(0, 10), (1, 10)] * 10), (rarely, [(0, 10)] * 16), (["Wati", "Yanti", "Zaki", "Umar"], [(0, 10)] * 2))
+    with SessionLocal() as db:
+        usual, total = rankings.board(db), rankings.board(db, average=False)
+        assert usual.average and usual.enough == 16 and not total.average and total.enough == 0
+        by_name = {line.name: line for line in usual.lines}
+        assert (by_name["Eka"].rank, by_name["Eka"].total, by_name["Eka"].hands("total")) == (1, 16 * by_name["Wati"].total // 2, 16)
+        assert by_name["budi"].hands("casual") == 20 and by_name["budi"].value("total", True) == by_name["Eka"].value("total", True) / 2 and by_name["budi"].rank == 2
+        assert by_name["Wati"].rank is None and by_name["Wati"].value("total", True) == by_name["Eka"].value("total", True)         # too few hands
+    page = budi.get("/leaderboard").text
+    assert "Average per hand" in page and "It takes 16 hands" in page and "16 hands</span>" in page and "Overall" in page and "Nobody loses points" in page
+    total = budi.get("/leaderboard?show=total").text
+    assert "It takes" not in total and "Overall" not in total and budi.get("/leaderboard?show=x").status_code == 200
+    assert budi.get("/leaderboard?by=casual&order=up").text.index("budi") < budi.get("/leaderboard?by=casual&order=up").text.index("Eka")
+
+
+def test_few_hands_so_far(browser):
+    """Somebody is first from the start."""
+    hands_in(browser, (["@budi", "Ani", "Joko", "Dewi"], [(0, 10)] * 3))
+    with SessionLocal() as db:
+        found = rankings.board(db)
+        assert found.enough == 3 and found.lines[0].rank == 1
+
+
+def test_a_total_stays_usual(browser):
+    budi = hands_in(browser, (["@budi", "Ani", "Joko", "Dewi"], [(0, 10)]), ruleset="mcr")
+    page = budi.get("/leaderboard").text
+    assert "+54" in page and "Nobody loses points" not in page and "+54.0" in budi.get("/leaderboard?show=average").text
+    assert 'show=average&amp;' not in page.split("Ruleset")[0].split("Whose points")[-1]
+
+
+def test_a_season_by_average(browser):
+    from datetime import date, timedelta
+    budi = hands_in(browser, (["@budi", "Ani", "Joko", "Dewi"], [(0, 10), (1, 10)] * 10), (["Eka", "Fitri", "Gita", "Hadi"], [(0, 10)] * 16))
+    today = date.today()
+    budi.submit("/c/bogor/seasons", title="Musim 1", starts=(today - timedelta(days=9)).isoformat(), ends=(today + timedelta(days=9)).isoformat(), counts="total", least="")
+    club, page = budi.get("/c/bogor").text, budi.get("/c/bogor/leaderboard?season=1").text
+    assert " per hand" in club and club.index("Eka") < club.index("Ani</th>") and "also decides who wins the season" in page
+    from mahjongnet.models import Season
+    with SessionLocal() as db:
+        db.scalar(select(Season)).ends = (today - timedelta(days=1)).isoformat()
+        for game in db.scalars(select(CasualGame)):
+            game.created_at -= timedelta(days=3)
+        db.commit()
+    hall = budi.get("/c/bogor/hall-of-fame").text
+    assert "Eka" in hall.split("Season champions")[1].split("</ul>")[0] and " per hand" in hall
+
+
+def test_a_tournament_by_average(event):  # noqa: F811
+    assert event.boss.post(f"{event.path}/round/1/table/1/hands", json={"id": "phone-hand-1", **WIN}, headers={"X-MahjongNet": "1"}).status_code == 200
+    event.boss.submit(f"{event.path}/round/1/close", sure="1")
+    event.boss.submit(f"{event.path}/finish", done="1")
+    with SessionLocal() as db:
+        first = rankings.board(db, average=True).lines[0]
+        assert (first.value("tournament", True), first.hands("total"), first.casual) == (210.0, 1, None)

@@ -36,7 +36,7 @@ def totals(db: Session) -> dict:
         people = []
         for line in sorted(rankings.lines(db, ruleset=ruleset)[2], key=lambda line: -line.played("total")):
             if address := _id(line):
-                people.append({"actor": address, "name": line.name} | {kind: {"points": getattr(line, kind), "played": line.played(kind)} for kind in KINDS if getattr(line, kind) is not None})
+                people.append({"actor": address, "name": line.name} | {kind: {"points": getattr(line, kind), "played": line.played(kind)} | ({"hands": hands} if (hands := line.hands(kind)) else {}) for kind in KINDS if getattr(line, kind) is not None})
         if people:
             found[ruleset] = people[:MOST_PEOPLE]
     return {"id": f"{urls.base()}/ap/leaderboards", "type": "Object", "name": settings.name, "mahjongLeaderboards": found}
@@ -91,7 +91,7 @@ def _read(found: dict) -> dict:
             for kind in KINDS:
                 part = one.get(kind)
                 if isinstance(part, dict) and (points := remote.number(part.get("points"))) is not None and (played := remote.number(part.get("played"), 100_000)) and played >= 1:
-                    counts[kind] = [round(points), int(played)]
+                    counts[kind] = [round(points), int(played), int(remote.number(part.get("hands"), 1_000_000) or 0)]                                     # an older server doesn't tell the hands
             if counts:
                 people[address] = {"name": remote.line(one.get("name"), 80) or "?", **counts}
         if people:
@@ -125,7 +125,7 @@ def refresh_all(db: Session) -> None:
                 refresh(db, partner)
 
 
-def board(db: Session, ruleset: str = "", by: str = "total", up: bool = False, page: int = 1) -> rankings.Board:
+def board(db: Session, ruleset: str = "", by: str = "total", up: bool = False, page: int = 1, average: bool | None = None) -> rankings.Board:
     """Everybody's points on all these servers together."""
     partners = [p for p in every(db) if p.data]
     own = rankings.board(db)
@@ -148,4 +148,6 @@ def board(db: Session, ruleset: str = "", by: str = "total", up: bool = False, p
                 if kind in one:
                     setattr(line, kind, (getattr(line, kind) or 0) + one[kind][0])
                     setattr(line, count, getattr(line, count) + one[kind][1])
-    return rankings.ordered(ruleset, rulesets, list(found.values()), by, up, page)
+                    before, hands = line.hands(kind), one[kind][2] if len(one[kind]) > 2 else 0
+                    setattr(line, f"{kind}_hands", before + hands if hands > 0 and before is not None else None)
+    return rankings.ordered(ruleset, rulesets, list(found.values()), by, up, page, average=average)

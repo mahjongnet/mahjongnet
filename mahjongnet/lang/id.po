@@ -7082,3 +7082,204 @@ msgstr "Siapa duduk di mana, menurut nama"
 
 msgid "One table, large"
 msgstr "Satu meja, tampil besar"
+
+msgid "Total points"
+msgstr "Total poin"
+
+msgid "Average per hand"
+msgstr "Rata-rata per permainan"
+
+msgid "Overall"
+msgstr "Keseluruhan"
+
+msgid "{n} per hand"
+msgstr "{n} per permainan"
+
+msgid "Nobody loses points in {ruleset}, so the total mostly shows who has played the most. The average shows who plays best."
+msgstr "Di {ruleset} tidak ada yang kehilangan poin, jadi totalnya lebih menunjukkan siapa yang paling sering bermain. Rata-rata menunjukkan siapa yang bermain paling baik."
+
+msgid "The average also decides who wins the season."
+msgstr "Rata-rata ini juga menentukan juara musim."
+
+msgid "It takes {n} hands to get a place."
+msgstr "Perlu {n} permainan untuk mendapat peringkat."
+
+msgid "The most points win. In ORAMA 108 it's the best average per hand, because nobody loses points there."
+msgstr "Poin terbanyak menang. Di ORAMA 108, yang menang adalah rata-rata per permainan tertinggi, karena di sana tidak ada yang kehilangan poin."
+
+msgid "0 or 4"
+msgstr "0 atau 4"
+
+msgid "After 9 comes 1. Winds go East, South, West, North, and then East again. Dragons go white, green, red, and then white again."
+msgstr "Setelah 9 kembali ke 1. Urutan angin: Timur, Selatan, Barat, Utara, lalu kembali ke Timur. Urutan naga: putih, hijau, merah, lalu kembali ke putih."
+
+msgid "After each win by East and each draw, one more counter (honba) is put on the table. They're all taken away when somebody else wins without East."
+msgstr "Setiap kali Timur menang atau permainan berakhir seri, honba bertambah satu. Semua honba dihapus saat pemain lain menang dan Timur tidak ikut menang."
+
+msgid "After every kong, one more indicator is turned over (kan dora)."
+msgstr "Setiap kali ada kong, satu indikator lagi dibuka (kan dora)."
+
+msgid "An east game is over when everybody has been East once, and a south game after twice. If East stays in the last hand, it's repeated too, also when they're in the lead. The game goes on if somebody falls below zero."
+msgstr "Sesi satu putaran (Timur saja) selesai setelah semua pemain pernah menjadi Timur satu kali, dan sesi dua putaran (Timur dan Selatan) setelah dua kali. Kalau Timur bertahan di permainan terakhir, permainan itu juga diulang, sekalipun ia sedang memimpin. Sesi tetap berlanjut walaupun poin seorang pemain di bawah nol."
+
+msgid "At least one tile has to be left in the wall."
+msgstr "Minimal harus tersisa satu ubin di dinding."
+
+msgid "At the start of a hand, one tile of the dead wall is turned over: the indicator. The tile that comes after it is the dora. Every dora in the winner's hand is worth 1 han."
+msgstr "Di awal permainan, satu ubin di dinding mati dibuka sebagai indikator. Ubin yang berada tepat setelahnya adalah dora. Setiap dora di tangan pemenang bernilai 1 han."
+
+msgid "Being furiten doesn't matter here. Somebody who is furiten can be tenpai."
+msgstr "Furiten tidak berpengaruh di sini. Pemain yang furiten tetap bisa tenpai."
+
+msgid "Counters are paid to every winner: 300 points for each counter, each time."
+msgstr "Honba dibayarkan kepada setiap pemenang: masing-masing 300 poin per honba."
+
+msgid "Dora aren't a yaku. A hand that has nothing but dora can't win."
+msgstr "Dora bukan yaku. Tangan yang hanya punya dora tidak bisa menang."
+
+msgid "Dora: bonus tiles"
+msgstr "Dora: ubin bonus"
+
+msgid "Draws: payments for tenpai"
+msgstr "Seri: pembayaran untuk tenpai"
+
+msgid "Each counter makes a win worth 300 points more. Whoever discarded the tile pays all 300. If the winner drew it, each of the others pays 100."
+msgstr "Setiap honba menambah nilai kemenangan sebesar 300 poin. Pembuang ubin membayar 300 poin itu seluruhnya. Kalau pemenang mengambil sendiri ubinnya, setiap pemain lain membayar 100."
+
+msgid "Each of the others pays"
+msgstr "Setiap pemain lain membayar"
+
+msgid "Each of them gets"
+msgstr "Masing-masing mendapat"
+
+msgid "East is the dealer. They get half as much again for a win, but also pay double when somebody else draws the winning tile."
+msgstr "Timur adalah bandar. Kalau menang, ia mendapat satu setengah kali lipat, tetapi ia juga membayar dua kali lipat saat pemain lain mengambil sendiri ubin kemenangannya."
+
+msgid "East stays: repeats and counters"
+msgstr "Timur bertahan: pengulangan dan honba"
+
+msgid "Every winner who declared riichi gets their own 1000 points back. All other bets go to the winner whose turn comes first after whoever discarded the tile."
+msgstr "Setiap pemenang yang mendeklarasikan riichi mendapat kembali 1000 poinnya sendiri. Semua taruhan lain menjadi milik pemenang yang gilirannya paling dekat setelah pembuang ubin."
+
+msgid "From then on you can't change your hand. You discard every tile that you draw, unless you win with it. A concealed kong is only possible if it doesn't change what you're waiting for."
+msgstr "Sejak itu tangan Anda tidak boleh diubah. Setiap ubin yang Anda ambil harus dibuang, kecuali Anda menang dengannya. Kong tertutup hanya boleh kalau tidak mengubah ubin yang Anda tunggu."
+
+msgid "Furiten: when you can't win on a discard"
+msgstr "Furiten: saat Anda tidak bisa menang dari buangan"
+
+msgid "How to play Riichi"
+msgstr "Cara bermain Riichi"
+
+msgid "If East is one of the winners, they stay East."
+msgstr "Kalau Timur termasuk pemenang, ia tetap menjadi Timur."
+
+msgid "If East wins, or is tenpai when the wall runs out, they stay East and the hand is repeated. Otherwise the next player becomes East."
+msgstr "Kalau Timur menang, atau tenpai saat dinding habis, ia tetap menjadi Timur dan permainan diulang. Kalau tidak, pemain berikutnya menjadi Timur."
+
+msgid "If somebody wins on the tile that you declare riichi with, it doesn't count, and you keep your 1000 points."
+msgstr "Kalau ada yang menang dengan ubin yang Anda buang saat mendeklarasikan riichi, riichi itu tidak berlaku dan 1000 poin tetap milik Anda."
+
+msgid "If the indicator is the first tile here, the second is the dora:"
+msgstr "Kalau indikatornya ubin pertama di sini, ubin kedua adalah dora:"
+
+msgid "If the wall runs out and nobody has won, everybody says whether they're tenpai, and those who are show their hand. The players who aren't (noten) pay 3000 points in all to those who are:"
+msgstr "Kalau dinding habis dan tidak ada yang menang, setiap pemain menyebutkan apakah ia tenpai, dan yang tenpai membuka tangannya. Pemain yang tidak tenpai (noten) membayar total 3000 poin kepada yang tenpai:"
+
+msgid "If two or three players say ron to the same discard, they all win. Whoever discarded the tile pays each of them the full value of their hand."
+msgstr "Kalau dua atau tiga pemain menyatakan ron untuk buangan yang sama, semuanya menang. Pembuang ubin membayar nilai penuh tangan setiap pemenang."
+
+msgid "If you change your hand so that it waits for other tiles, you aren't furiten any more."
+msgstr "Kalau Anda mengubah tangan sehingga menunggu ubin lain, Anda tidak furiten lagi."
+
+msgid "If you don't take a tile that you could win on, you're furiten until you draw or take your next tile. After riichi, it's until the end of the hand."
+msgstr "Kalau Anda melewatkan buangan yang bisa membuat Anda menang, Anda furiten sampai mengambil ubin berikutnya. Setelah riichi, furiten berlaku sampai permainan berakhir."
+
+msgid "If you win, you get your 1000 points back. If somebody else wins, they get them. After a draw they stay on the table for the next winner."
+msgstr "Kalau Anda menang, 1000 poin itu kembali kepada Anda. Kalau pemain lain menang, poin itu menjadi miliknya. Setelah seri, poin itu tetap di meja untuk pemenang berikutnya."
+
+msgid "If you've discarded a tile that would complete your hand now, you're furiten. Then you can't win on anybody's discard, but you can still win with a tile that you draw yourself."
+msgstr "Kalau Anda pernah membuang ubin yang sekarang bisa melengkapi tangan Anda, Anda furiten. Anda tidak bisa menang dari buangan siapa pun, tetapi tetap bisa menang dengan ubin yang Anda ambil sendiri."
+
+msgid "If your hand is concealed and needs only one more tile to win (that's called tenpai), you can declare riichi. Say it, turn your discard sideways, and put 1000 points on the table."
+msgstr "Kalau tangan Anda tertutup dan hanya kurang satu ubin untuk menang (disebut tenpai), Anda boleh mendeklarasikan riichi. Ucapkan “riichi”, letakkan ubin buangan Anda menyamping, dan taruh 1000 poin di meja."
+
+msgid "It counts for all the tiles that you're waiting for. With these two tiles, you're waiting for 3 and 6 of dots. If you've discarded a 3, you can't win on a 6 either:"
+msgstr "Ini berlaku untuk semua ubin yang Anda tunggu. Dengan dua ubin ini, Anda menunggu 3 dan 6 koin. Kalau Anda pernah membuang 3, Anda juga tidak bisa menang dari buangan 6:"
+
+msgid "It's worth 1 han, and it's a yaku. So a hand that has nothing else can win."
+msgstr "Riichi bernilai 1 han dan termasuk yaku. Jadi, tangan yang tidak punya yaku lain pun bisa menang."
+
+msgid "On this page"
+msgstr "Di halaman ini"
+
+msgid "On this site, east and south games always end on time, like at tournaments. To play with sudden death, choose “Free” as the length when you open a table, and end the game yourselves."
+msgstr "Di situs ini, sesi satu atau dua putaran selalu berakhir sesuai panjangnya, seperti di turnamen. Untuk bermain dengan sudden death, pilih “Bebas” sebagai panjang sesi saat membuka meja, lalu akhiri sendiri sesinya."
+
+msgid "Repeated hands don't count towards the length of the game. That's why one round can take more than four hands."
+msgstr "Permainan yang diulang tidak dihitung dalam panjang sesi. Karena itu satu putaran bisa lebih dari empat permainan."
+
+msgid "Riichi bets stay on the table, and there's one more counter. If East wasn't tenpai, the next player becomes East."
+msgstr "Taruhan riichi tetap di meja, dan honba bertambah satu. Kalau Timur tidak tenpai, pemain berikutnya menjadi Timur."
+
+msgid "Riichi: betting on your hand"
+msgstr "Riichi: bertaruh pada tangan sendiri"
+
+msgid "Riichi: how to play, and patterns"
+msgstr "Riichi: cara bermain dan daftar pola"
+
+msgid "Several players win on the same tile"
+msgstr "Beberapa pemain menang dengan ubin yang sama"
+
+msgid "Some groups play that only the first in turn wins, or that the hand is a draw if three players win. This site pays everybody, like the European rules."
+msgstr "Ada kelompok yang hanya memenangkan pemain dengan giliran terdekat, atau menganggap permainan seri kalau tiga pemain menang. Situs ini membayar semua pemenang, sesuai aturan Eropa."
+
+msgid "Sudden death is a house rule: if nobody has 30,000 points at the end of the south round, a west round follows. It's over as soon as somebody has 30,000 points at the end of a hand."
+msgstr "Sudden death adalah aturan tambahan: kalau tidak ada yang mencapai 30.000 poin di akhir putaran Selatan, permainan dilanjutkan ke putaran Barat. Sesi selesai begitu ada yang mencapai 30.000 poin di akhir sebuah permainan."
+
+msgid "Tenpai"
+msgstr "Tenpai"
+
+msgid "That's why each player's discards lie in order in front of them. A tile that somebody has discarded is safe against them."
+msgstr "Karena itu buangan setiap pemain disusun berurutan di depannya. Ubin yang pernah dibuang seorang pemain aman dibuang terhadap pemain itu."
+
+msgid "The end of the game, and sudden death"
+msgstr "Akhir sesi dan sudden death"
+
+msgid "Whoever declared riichi has to show their hand."
+msgstr "Pemain yang mendeklarasikan riichi wajib membuka tangannya."
+
+msgid "Whoever wins after declaring riichi also looks at the tiles below the indicators (ura dora), which count in the same way."
+msgstr "Pemain yang menang setelah mendeklarasikan riichi juga melihat ubin di bawah indikator (ura dora), yang dihitung dengan cara yang sama."
+
+msgid "You draw and discard as in other kinds of mahjong. Riichi, dora and furiten are what makes this one special."
+msgstr "Anda mengambil dan membuang ubin seperti di mahjong lain. Riichi, dora, dan furiten adalah ciri khasnya."
+
+msgid "Your discard also counts if somebody else took it for a set."
+msgstr "Buangan Anda tetap dihitung walaupun sudah diambil pemain lain untuk membentuk set."
+
+msgid "Tenbou: the scoring sticks"
+msgstr "Tenbou: stik poin"
+
+msgid "At the table, points are paid with sticks, called tenbou. The dots show what a stick is worth. Poker chips work just as well, if a chip of 1 stands for 100 points."
+msgstr "Di meja, poin dibayar dengan stik yang disebut tenbou. Titik-titiknya menunjukkan nilai stik. Koin poker juga bisa dipakai, dengan koin bernilai 1 untuk 100 poin."
+
+msgid "Everybody usually starts with 25,000 points, which is 250 in chips:"
+msgstr "Biasanya setiap pemain mulai dengan 25.000 poin, atau 250 dalam koin poker:"
+
+msgid "Stick"
+msgstr "Stik"
+
+msgid "Chip"
+msgstr "Koin poker"
+
+msgid "How many"
+msgstr "Jumlah"
+
+msgid "A riichi bet is one stick of 1000. Counters are sticks of 100 that East puts beside them. Those still belong to East."
+msgstr "Taruhan riichi adalah satu stik 1000. Honba ditandai dengan stik 100 yang diletakkan Timur di sampingnya. Stik itu tetap milik Timur."
+
+msgid "If you enter the hands on this site, it works out all the points, and you don't need any sticks."
+msgstr "Kalau permainan dicatat di situs ini, semua poin dihitung otomatis dan Anda tidak perlu stik."
+
+msgid "These are the colors of sets that are common in Indonesia. Other sets can have other colors, or none, but the dots are the same."
+msgstr "Ini warna set yang umum di Indonesia. Set lain bisa berbeda warna atau tanpa warna, tetapi titik-titiknya sama."

@@ -19,6 +19,7 @@
   <label>{{ tr("What counts") }} <select name="counts">{% for key, label in counts.items() %}<option value="{{ key }}"{% if key == values.counts %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>
   <label>{{ tr("Fewest games for a place (optional)") }} <input name="least" value="{{ values.least }}" inputmode="numeric" maxlength="3">
     <span class="hint">{{ tr("So that nobody wins with one lucky game. A tournament counts as one.") }}</span></label>
+  <p class="hint">{{ tr("The most points win. In ORAMA 108 it's the best average per hand, because nobody loses points there.") }}</p>
   {% if not season %}<p class="hint">{{ tr("Games that were already played between these days count, too.") }}</p>{% endif %}
   <button>{{ tr("Save") if season else tr("Start the season") }}</button>
 </form>

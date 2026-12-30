@@ -4,11 +4,15 @@
 {% block title %}{{ tr("Patterns") }}: {{ RULESETS[ruleset] }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <p class="back">{% if back %}<a href="{{ back }}">{{ tr("Back to the game") }}</a>{% else %}<a href="/">{{ tr("Front page") }}</a>{% endif %}</p>
-<h1>{{ tr("Patterns") }}</h1>
+<h1>{{ tr("Riichi: how to play, and patterns") if ruleset == "riichi" else tr("Patterns") }}</h1>
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">
   {% for key in RULESETS %}<a href="/patterns/{{ key }}{% if back %}?back={{ back }}{% endif %}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
 </nav>
-{% for text in about %}<p>{{ text }}</p>{% endfor %}
+{% if ruleset == "riichi" %}
+<nav class="actions" aria-label="{{ tr("On this page") }}"><a class="button small quiet" href="#how">{{ tr("How to play Riichi") }}</a><a class="button small quiet" href="#patterns">{{ tr("Patterns") }}</a></nav>
+<h2 id="how">{{ tr("How to play Riichi") }}</h2>
+<p>{{ tr("You draw and discard as in other kinds of mahjong. Riichi, dora and furiten are what makes this one special.") }}</p>
+{% else %}{% for text in about %}<p>{{ text }}</p>{% endfor %}{% endif %}
 <div class="sheet">
 <details class="section"><summary>{{ tr("The tiles, and what a hand is made of") }}</summary>
   <dl class="suits">
@@ -24,6 +28,13 @@
   </dl>
   <p>{{ tr("A hand that wins has four sets and a pair. Only a few special hands are made differently. A set is open if one of its tiles was somebody's discard, and concealed if not.") }}</p>
 </details>
+{% if ruleset == "riichi" %}
+{% include "how_riichi.html" %}
+</div>
+<h2 id="patterns">{{ tr("Patterns") }}</h2>
+{% for text in about %}<p>{{ text }}</p>{% endfor %}
+<div class="sheet">
+{% endif %}
 {% for name, rows in groups %}
 <details class="section"{% if loop.first %} open{% endif %}><summary>{{ name }} <small>{{ rows|length }}</small></summary>
   <ul>

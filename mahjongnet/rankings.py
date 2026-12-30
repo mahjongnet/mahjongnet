@@ -2,6 +2,9 @@
 
 Points of different rulesets aren't comparable, so each has a leaderboard of its own. People without an account are only known by
 their names: the same name in the same club is one person, or in games of the same owner if they aren't for a club.
+
+Where some win what others lose, a total says who plays well. In ORAMA nobody loses anything, so there it mostly says who has played the
+most, and what counts is the average of a hand.
 """
 
 from __future__ import annotations
@@ -19,6 +22,8 @@ from .models import CasualGame, Club, RemoteActor, Season, Tournament, User
 
 COLUMNS = ("tournament", "casual", "total")
 PER_PAGE = 100
+BY_AVERAGE = ("orama-108",)                                         # the rulesets in which that's usual
+ENOUGH = 16                                                          # hands for a place by average, or as many as anybody has played if that's fewer
 
 
 @dataclass
@@ -31,6 +36,8 @@ class Line:
     casual: int | None = None
     tournaments: int = 0                                             # how many they played
     games: int = 0
+    tournament_hands: int | None = 0                                 # how many hands those points are from. None: another server doesn't say
+    casual_hands: int | None = 0
     rank: int | None = None
     actor: RemoteActor | None = None                                 # somebody with an account on another server
     address: str = ""                                                # the same, if this server only knows their id: see partners.py
@@ -48,6 +55,17 @@ class Line:
         """How many games count for one of the columns. A tournament is one."""
         return {"tournament": self.tournaments, "casual": self.games}.get(what, self.tournaments + self.games)
 
+    def hands(self, what: str) -> int | None:
+        both = {"tournament": self.tournament_hands, "casual": self.casual_hands}
+        return both[what] if what in both else None if None in both.values() else sum(both.values())
+
+    def value(self, what: str, average: bool) -> int | float | None:
+        """What a column shows."""
+        points = getattr(self, what)
+        if not average or points is None:
+            return points
+        return round(points / hands, 1) if (hands := self.hands(what)) else None
+
 
 @dataclass(frozen=True)
 class Board:
@@ -55,9 +73,11 @@ class Board:
     rulesets: Sequence[str]                                          # that have been played
     lines: Sequence[Line]
     more: bool
+    average: bool = False                                            # of a hand, instead of all points
+    enough: int = 0                                                  # how many hands it takes to have a place then
 
 
-Result = tuple[int | None, int | None, str, Hashable, int]           # an account here or none, one elsewhere or none, a name, what tells it from others, and points
+Result = tuple[int | None, int | None, str, Hashable, int, int]      # an account here or none, one elsewhere or none, a name, what tells it from others, points, and hands
 
 # Finished games don't change, except if they're opened again, which gives them another stamp. There's only one server process.
 _known: dict[tuple[bool, int], tuple[str, list[Result]]] = {}
@@ -65,13 +85,14 @@ _known: dict[tuple[bool, int], tuple[str, list[Result]]] = {}
 
 def _of_tournament(t: Tournament) -> list[Result]:
     names = Counter(e.name.casefold() for e in t.entries if e.user_id is None and e.actor_id is None and e.kind not in ("substitute", "waiting"))
+    hands = Counter(seat.entry_id for r in t.started for table in r.game_tables for seat in table.seats for _ in table.hands)
     return [(s.player.user_id, s.player.actor_id, s.player.name, s.player.id if names[s.player.name.casefold()] > 1 else None,
-             round(s.points if t.ranking["ranking"] == "uma" else s.raw))
+             round(s.points if t.ranking["ranking"] == "uma" else s.raw), hands[s.player.id])
             for s in tournaments.totals(t, t.started) if any(n is not None for n in s.rounds)]
 
 
 def _of_game(game: CasualGame) -> list[Result]:
-    return [(s.player.user_id, None, s.player.name, None, s.points) for s in casual.totals(game) if s.hands]
+    return [(s.player.user_id, None, s.player.name, None, s.points, s.hands) for s in casual.totals(game) if s.hands]
 
 
 def _results(db: Session, is_casual: bool, number: int, stamp: str) -> list[Result]:
@@ -104,7 +125,7 @@ def lines(db: Session, club: Club | None = None, local: bool = False, ruleset: s
     for is_casual, number, stamp, rules, club_id, owner, _ in rows:
         if rules != ruleset:
             continue
-        for user_id, actor_id, name, apart, points in _results(db, is_casual, number, stamp):
+        for user_id, actor_id, name, apart, points, hands in _results(db, is_casual, number, stamp):
             if user_id is None and local:
                 continue
             actor = actors.get(actor_id)                             # their server may be blocked by now
@@ -115,9 +136,9 @@ def lines(db: Session, club: Club | None = None, local: bool = False, ruleset: s
                     users[user_id] = found[key]
             line = found[key]
             if is_casual:
-                line.casual, line.games = (line.casual or 0) + points, line.games + 1
+                line.casual, line.games, line.casual_hands = (line.casual or 0) + points, line.games + 1, line.casual_hands + hands
             else:
-                line.tournament, line.tournaments = (line.tournament or 0) + points, line.tournaments + 1
+                line.tournament, line.tournaments, line.tournament_hands = (line.tournament or 0) + points, line.tournaments + 1, line.tournament_hands + hands
     if users:
         for user in db.scalars(select(User)):
             if user.id in users:
@@ -126,20 +147,25 @@ def lines(db: Session, club: Club | None = None, local: bool = False, ruleset: s
 
 
 def board(db: Session, club: Club | None = None, local: bool = False, ruleset: str = "", by: str = "total", up: bool = False, page: int = 1,
-          season: Season | None = None) -> Board:
-    """`season`: only what was played in it, and those who played too little have no place. `local`: only people with an account on this server. `ruleset`: the one that's played the most if it's empty. `up`: the fewest points first."""
-    return ordered(*lines(db, club, local, ruleset, season), by, up, page, season.least if season else 0)
+          season: Season | None = None, average: bool | None = None) -> Board:
+    """`season`: only what was played in it, and those who played too little have no place. `local`: only people with an account on this server. `ruleset`: the one that's played the most if it's empty. `up`: the fewest points first.
+    `average`: by the average of a hand. None: as is usual for the ruleset."""
+    return ordered(*lines(db, club, local, ruleset, season), by, up, page, season.least if season else 0, average)
 
 
-def ordered(ruleset: str, rulesets: Sequence[str], found: Sequence[Line], by: str, up: bool, page: int, least: int = 0) -> Board:
-    """One page, with everybody's place. `least`: how many games it takes to have one."""
+def ordered(ruleset: str, rulesets: Sequence[str], found: Sequence[Line], by: str, up: bool, page: int, least: int = 0, average: bool | None = None) -> Board:
+    """One page, with everybody's place. `least`: how many games it takes to have one. `average`: see board."""
     by = by if by in COLUMNS else "total"
-    with_points = sorted((line for line in found if getattr(line, by) is not None and line.played(by) >= least), key=lambda line: (-getattr(line, by), line.name.casefold()))
-    ranks: dict[int, int] = {}
+    average = ruleset in BY_AVERAGE if average is None else average
+    points = {id(line): line.value(by, average) for line in found}
+    enough = min(ENOUGH, max((line.hands(by) or 0 for line in found), default=0)) if average else 0
+    counts = {id(line) for line in found if points[id(line)] is not None and line.played(by) >= least and (not average or line.hands(by) >= enough)}
+    with_points = sorted((line for line in found if id(line) in counts), key=lambda line: (-points[id(line)], line.name.casefold()))
+    ranks: dict[float, int] = {}
     for n, line in enumerate(with_points, 1):
-        line.rank = ranks.setdefault(getattr(line, by), n)
+        line.rank = ranks.setdefault(points[id(line)], n)
     if up:
-        with_points.sort(key=lambda line: getattr(line, by))
-    without = sorted((line for line in found if getattr(line, by) is None or line.played(by) < least), key=lambda line: (-line.played(by), line.name.casefold()))             # last either way
+        with_points.sort(key=lambda line: points[id(line)])
+    without = sorted((line for line in found if id(line) not in counts), key=lambda line: (-((line.hands(by) or 0) if average else line.played(by)), line.name.casefold()))             # last either way
     shown = [*with_points, *without][(page - 1) * PER_PAGE:page * PER_PAGE + 1]
-    return Board(ruleset, rulesets, shown[:PER_PAGE], len(shown) > PER_PAGE)
+    return Board(ruleset, rulesets, shown[:PER_PAGE], len(shown) > PER_PAGE, average, enough)

@@ -105,23 +105,24 @@ def log_page(request: Request, page: int = Query(1, ge=1, le=100_000), club: lis
     return render(request, "log.html", user, records=records, page=page, more=more, held=held, choices=names, chosen=chosen, address=address, toggled=toggled)
 
 
-def _rankings(request: Request, user: User | None, db: Session, club: Club | None, players: str, rules: str, by: str, order: str, page: int, season: Season | None = None, **more):
+def _rankings(request: Request, user: User | None, db: Session, club: Club | None, players: str, rules: str, by: str, order: str, page: int, season: Season | None = None, show: str = "", **more):
     by, up = by if by in rankings.COLUMNS else season.counts if season else "total", order == "up"
-    found = partners.board(db, rules, by, up, page) if players == "together" else rankings.board(db, club, players == "local", rules, by, up, page, season)
-    now = ({"season": season.id} if season else {} if club else {"players": players}) | {"rules": found.ruleset, "by": by, "order": "up" if up else "down"}
+    average = {"average": True, "total": False}.get(show)            # or what's usual for the ruleset
+    found = partners.board(db, rules, by, up, page, average) if players == "together" else rankings.board(db, club, players == "local", rules, by, up, page, season, average)
+    now = ({"season": season.id} if season else {} if club else {"players": players}) | {"rules": found.ruleset, "by": by, "order": "up" if up else "down"} | ({} if average is None else {"show": show})
 
     def address(**changes) -> str:
         """The same page with something else chosen, from its first part on."""
-        return f"{request.url.path}?{urlencode(now | changes)}"
-    return render(request, "rankings.html", user, club=club, players=players, board=found, by=by, order=now["order"], page=page, address=address, season=season, season_over=season is not None and seasons.is_over(season), **more)
+        return f"{request.url.path}?{urlencode({key: value for key, value in (now | changes).items() if value is not None})}"
+    return render(request, "rankings.html", user, club=club, players=players, board=found, by=by, order=now["order"], page=page, address=address, season=season, BY_AVERAGE=rankings.BY_AVERAGE, season_over=season is not None and seasons.is_over(season), **more)
 
 
 @router.get("/leaderboard")
-def leaderboard_page(request: Request, players: str = "all", rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000),
+def leaderboard_page(request: Request, players: str = "all", rules: str = "", show: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000),
                      user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     everyone = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(200)).all()
     servers = [p for p in partners.every(db) if p.data is not None]
-    return _rankings(request, user, db, None, players if players == "local" or players == "together" and servers else "all", rules, by, order, page, clubs=everyone, servers=servers)
+    return _rankings(request, user, db, None, players if players == "local" or players == "together" and servers else "all", rules, by, order, page, show=show, clubs=everyone, servers=servers)
 
 
 @router.get("/register")
@@ -544,11 +545,11 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
 
 
 @router.get("/c/{name}/leaderboard")
-def club_leaderboard(request: Request, season: int = 0, rules: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000), club: Club = Depends(a_club),
+def club_leaderboard(request: Request, season: int = 0, rules: str = "", show: str = "", by: str = "", order: str = "", page: int = Query(1, ge=1, le=100_000), club: Club = Depends(a_club),
                      user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     if season and seasons.find(club, season) is None:
         raise nothing()
-    return _rankings(request, user, db, club, "all", rules, by, order, page, seasons.find(club, season), runs_it=clubs.role(club, user) == "organizer")
+    return _rankings(request, user, db, club, "all", rules, by, order, page, seasons.find(club, season), show, runs_it=clubs.role(club, user) == "organizer")
 
 
 @router.get("/c/{name}/settings")

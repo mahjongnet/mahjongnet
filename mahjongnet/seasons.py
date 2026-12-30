@@ -27,6 +27,7 @@ class Champion:
     season: Season
     ruleset: str
     lines: list[rankings.Line]                                       # several if they have the same points
+    average: bool = False                                            # whether that was the average of a hand
 
 
 def find(club: Club, number: int) -> Season | None:
@@ -99,7 +100,7 @@ def delete(db: Session, season: Season) -> None:
 def top(db: Session, season: Season, most: int = 3) -> rankings.Board:
     """Of the ruleset that was played the most."""
     board = rankings.board(db, season.club, by=season.counts, season=season)
-    return rankings.Board(board.ruleset, board.rulesets, [line for line in board.lines if line.rank and line.rank <= most][:most], False)
+    return rankings.Board(board.ruleset, board.rulesets, [line for line in board.lines if line.rank and line.rank <= most][:most], False, board.average, board.enough)
 
 
 def champions(db: Session, club: Club) -> list[Champion]:
@@ -108,6 +109,7 @@ def champions(db: Session, club: Club) -> list[Champion]:
     for season in club.seasons:
         if is_over(season):
             for ruleset in rankings.board(db, club, by=season.counts, season=season).rulesets:
-                if lines := [line for line in rankings.board(db, club, ruleset=ruleset, by=season.counts, season=season).lines if line.rank == 1]:
-                    found.append(Champion(season, ruleset, lines))
+                board = rankings.board(db, club, ruleset=ruleset, by=season.counts, season=season)
+                if lines := [line for line in board.lines if line.rank == 1]:
+                    found.append(Champion(season, ruleset, lines, board.average))
     return found

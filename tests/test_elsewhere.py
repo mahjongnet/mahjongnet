@@ -296,3 +296,19 @@ def test_two_servers(tmp_path):
         two.stop()
     for name in ("one", "two"):
         assert "Traceback" not in (tmp_path / f"{name}.log").read_text(errors="replace")
+
+
+def test_averages_together(there):  # noqa: F811
+    """Only with servers that say how many hands their points are from."""
+    from mahjongnet import accounts
+    b = log_in(there, "budi")
+    their_points(there, _tuti=700, _oki=900)
+    people = there.things[f"{there.base}/ap/leaderboards"]["mahjongLeaderboards"]["zung-jung"]
+    people[0]["casual"]["hands"] = 20
+    with SessionLocal() as db:
+        partners.add(db, accounts.find(db, "budi"), "other.example")
+        lines = partners.board(db, "zung-jung", average=True).lines
+        assert [(line.name, line.rank, line.value("total", True)) for line in lines] == [("Tuti", 1, 35.0), ("Oki", None, None)]
+        assert [line.name for line in partners.board(db, "zung-jung").lines] == ["Oki", "Tuti"]
+    finished(b, club="jakarta")
+    assert all(one["casual"]["hands"] > 0 for one in b.get("/ap/leaderboards").json()["mahjongLeaderboards"]["zung-jung"])
