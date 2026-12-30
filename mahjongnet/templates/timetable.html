@@ -5,8 +5,8 @@
 <p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
 <h1>{{ tr("Timetable") }}</h1>
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list|length %}
-<p>{{ many("{n} player", "{n} players", playing) }}: {{ many("{n} table", "{n} tables", playing // 4) }}{% if playing % 4 %}, {{ many("{n} person sits out each round", "{n} people sit out each round", playing % 4) }}{% endif %}.
-  {{ many("{n} round", "{n} rounds", t.all_rounds) }}. <a href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
+<p>{{ many("{n} player", "{n} players", playing) }}: {{ many("{n} table", "{n} tables", playing // 4) }}{% if playing % 4 and not t.knockout %}, {{ many("{n} person sits out each round", "{n} people sit out each round", playing % 4) }}{% endif %}.
+  {{ many("{n} round", "{n} rounds", t.all_rounds) }}.{% if t.knockout and not t.started %} {{ tr("How many a knockout has depends on how many people play.") }}{% endif %} <a href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a></p>
 {% if table %}
 <div data-live="timetable" data-stamp="{{ stamp(t) }}">
 {% if table.over %}<p class="flash warn">{{ tr("It ends {n} minutes too late.", n=table.over) }}

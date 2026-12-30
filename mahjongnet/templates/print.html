@@ -44,14 +44,14 @@
 {% if what == "tables" %}
 <div class="tables">
   {% for table in r.tables %}
-  <section class="table"><h2>{{ tr("Table {n}", n=table[0].table) }}</h2>
+  <section class="table"><h2>{{ tr("Table {n}", n=table[0].table) }}{% if 0 < r.main_tables < table[0].table %} <small>{{ tr("Second chance") }}</small>{% endif %}</h2>
     <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}</span></li>{% endfor %}</ol></section>
   {% endfor %}
 </div>
-{% if r.sitting_out %}<p>{{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}</p>{% endif %}
+{% if r.sitting_out %}{% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %}<p>{{ tr("Go on without playing: {names}", names=names) if t.knockout and r.number == 1 else tr("Sitting out: {names}", names=names) }}</p>{% endif %}
 {% elif what == "names" %}
 <ul class="find">
-  {% for seat in seats %}<li><span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}</span> <strong>{% if seat.table %}{{ tr("Table {n}", n=seat.table) }} · {{ tr(WINDS[seat.seat]) }}{% else %}{{ tr("Sits out") }}{% endif %}</strong></li>{% endfor %}
+  {% for seat in seats %}<li><span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}</span> <strong>{% if seat.table %}{{ tr("Table {n}", n=seat.table) }} · {{ tr(WINDS[seat.seat]) }}{% else %}{{ tr("Goes on without playing") if t.knockout and r.number == 1 else tr("Sits out") }}{% endif %}</strong></li>{% endfor %}
 </ul>
 {% elif what == "sheets" %}
 {% for table in r.tables %}{{ sheet(table[0].table, table) }}{% endfor %}
@@ -59,6 +59,8 @@
 {{ sheet(0, none) }}
 {% else %}
 {{ leaderboard(t, board) }}
+{% if second_board(t) %}<h2>{{ tr("Second chance") }}</h2>
+{{ leaderboard(t, second_board(t), true) }}{% endif %}
 {% endif %}
 {% endif %}
 {% endblock %}

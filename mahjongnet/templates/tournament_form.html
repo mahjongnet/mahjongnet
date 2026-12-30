@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
 {% set heading = tr("Tournament settings") if t else tr("New tournament") %}
-{% set drawn = t is not none and t.rounds|selectattr("stage")|list|length > 0 %}
+{% set drawn = t is not none and (t.rounds|selectattr("stage")|list|length > 0 or t.knockout and t.started|length > 0) %}
 {% set locked = t is not none and t.started|length > 0 %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
 {% block content %}
@@ -58,12 +58,17 @@
   {{ choice("finals", tr("Final"), values.finals, {
     "final": tr("After the rounds above, they play one more for places 1 to 4. The others keep their places."),
     "semifinal": tr("Two tables of four, and the best two of each go to the final. For 12 players or more."),
+    "knockout": tr("The best two at each table go on to the next round, until one table plays the final. The number of rounds above doesn't count: 16 players need 3 and 32 need 4."),
   }, drawn) }}
   <div class="takes">{{ choice("carry", tr("Points people take into the final"), values.carry, {
     "zero": tr("The most exciting: any of them can win."),
     "half": tr("Something in between. With a semifinal, they are halved before each of the two."),
     "all": tr("The fairest: the whole day counts."),
   }, drawn) }}</div>
+  <div class="chance">{{ choice("second_chance", tr("Do those who are out go on playing?"), values.second_chance, {
+    "yes": tr("In a second chance, which has its own ranking. Everyone starts from zero there. The seating above is for this."),
+    "no": tr("They can go home, or watch."),
+  }) }}</div>
   {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
   <details class="more"{% if error %} open{% endif %}{{ only(["zung-jung", "mcr", "orama-108"], values.ruleset) }}><summary>{{ tr("More scoring rules") }}</summary>
     {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked, values.ruleset) }}

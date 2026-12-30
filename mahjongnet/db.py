@@ -20,7 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 26
+SCHEMA_VERSION = 27
 log = logging.getLogger("uvicorn.error")
 
 
@@ -328,10 +328,15 @@ def _add_venues(conn) -> None:
             conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {level} VARCHAR NOT NULL DEFAULT ''")
 
 
+def _add_knockout(conn) -> None:
+    conn.exec_driver_sql("ALTER TABLE tournaments ADD COLUMN second_chance VARCHAR NOT NULL DEFAULT 'yes'")
+    conn.exec_driver_sql("ALTER TABLE rounds ADD COLUMN main_tables INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
                                     15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining, 23: _add_finals,
-                                    24: _add_company, 25: _add_zones, 26: _add_venues}
+                                    24: _add_company, 25: _add_zones, 26: _add_venues, 27: _add_knockout}
 
 
 class Base(DeclarativeBase):

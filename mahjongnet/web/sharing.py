@@ -74,9 +74,9 @@ def round_text(r: Round) -> str:
     t = r.tournament
     if not r.started_at:
         return ""
-    tables = [[bold(tr("Table {n}", n=seats[0].table)),
+    tables = [[bold(tr("Table {n}", n=seats[0].table) + (f" · {tr('Second chance')}" if 0 < r.main_tables < seats[0].table else "")),
                *(f"{seat.entry.name}: {standing(seat.points, t)}" if r.closed_at else f"{tr(WINDS[seat.seat])}: {seat.entry.name}" for seat in seats)] for seats in r.tables]
-    return _text([bold(f"{t.name} · {tournaments.round_name(r.number, r.stage)}")], *tables, [tr("Sitting out: {names}", names=", ".join(s.entry.name for s in r.sitting_out)) if r.sitting_out else ""],
+    return _text([bold(f"{t.name} · {tournaments.round_name(r.number, r.stage)}")], *tables, [(tr("Go on without playing: {names}", names=names) if r.main_tables and r.number == 1 else tr("Sitting out: {names}", names=names)) if (names := ", ".join(s.entry.name for s in r.sitting_out)) else ""],
                  [f"{tr('Scores')}: {settings.base_url}{t.path}/round/{r.number}"])
 
 
@@ -86,12 +86,13 @@ def tournament_text(t: Tournament, board) -> str:
     if t.started:
         what = of_tournament(t, board)
         ranking = t.ranking["ranking"]
-        return _text([bold(t.name), what["headline"]], _places([(s.rank, s.player.name, ranked(s.points, ranking)) for s in board]), [link]) if what else ""
+        return _text([bold(t.name), what["headline"]], _places([(s.rank, s.player.name, ranked(s.points, ranking)) for s in board]),
+                     [bold(tr("Second chance")), *_places([(s.rank, s.player.name, ranked(s.points, ranking)) for s in second])] if (second := tournaments.second_board(t)) else [], [link]) if what else ""
     playing = sum(e.kind == "player" for e in t.entries)
     table = timetable.of(t)
     return _text([bold(t.name), t.club.title],
                  [f"📅 {day(t.date)}{f', {t.time}' if t.time else ''}", f"📍 {t.place}" if t.place else "",
-                  f"🀄 {tournaments.RULESETS[t.ruleset]} · {' + '.join([many('{n} round', '{n} rounds', t.rounds_planned), *(tr(tournaments.STAGES[s]) for s in t.last_stages)])}", f"💰 {tr('Entry fee: {fee}', fee=t.fee)}" if t.fee else "",
+                  f"🀄 {tournaments.RULESETS[t.ruleset]} · {tr('Knockout') if t.knockout else ' + '.join([many('{n} round', '{n} rounds', t.rounds_planned), *(tr(tournaments.STAGES[s]) for s in t.last_stages)])}", f"💰 {tr('Entry fee: {fee}', fee=t.fee)}" if t.fee else "",
                   f"👥 {tr('Places left: {n} of {all}.', n=max(0, t.places - playing), all=t.places)}" if t.places else ""],
                  [f"{timetable.shown(row.start)} {title(row)}" for row in table.rows] if table else [],
                  [f"{tr('Sign up to play') if tournaments.signup_open(t) else tr('Follow it here')}: {link}"])

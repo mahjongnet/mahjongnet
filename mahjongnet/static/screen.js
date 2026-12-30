@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const all = () => [...document.querySelectorAll("[data-view]")];
   /* What there is of what was chosen. Between rounds there's no seating, so then it's the rest. */
   function views() {
-    const chosen = all().filter(el => choice === "all" || el.dataset.view === choice);
+    const chosen = all().filter(el => choice === "all" || el.dataset.view === choice || choice === "board" && el.dataset.view === "second");
     return chosen.length ? chosen : all();
   }
   /* Lays out a part that's shown in the largest size with which everything fits, or else in several pages. How many. */

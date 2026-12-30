@@ -131,6 +131,23 @@ def seat(tables: Iterable[Sequence[Hashable]], rounds: Iterable[Seating] = (), r
     return Seating([_seats(table, past, rng) for table in tables])
 
 
+def going_on(players: int) -> int:
+    """In a knockout, how many of them play in the next round: the best two of each table and whoever had no opponents, and then the best of the others,
+    until all tables are full. With odd numbers of players that can be too many, and then not all who came second."""
+    tables, free = divmod(players, 4)
+    sure = 2 * tables + free
+    size = -(-sure // 4) * 4
+    return size if size - sure <= tables and size < players else max(4, size - 4)
+
+
+def knockout(players: int) -> list[int]:
+    """How many play in each round, until there are four in the final."""
+    sizes = [players]
+    while sizes[-1] > 4:
+        sizes.append(going_on(sizes[-1]))
+    return sizes
+
+
 def meeting_again(seating: Seating, rounds: Iterable[Seating]) -> list[tuple[Hashable, Hashable]]:
     """Pairs at the same table who've played each other before."""
     past = _Past(rounds)

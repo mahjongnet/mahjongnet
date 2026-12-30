@@ -66,9 +66,12 @@
 {% set next = t.rounds|length + 1 %}{% set stage = t.stage_at(next) %}
 <form class="card" method="post" action="{{ t.path }}/round/{{ next }}/draw">{{ token(csrf) }}
   <h2>{{ round_name(next, stage) }}</h2>
-  {% if stage %}<input type="hidden" name="seating" value="score"><p>{{ tr("The best two at each table go to the final.") if stage == "final" and t.finals == "semifinal" else tr("The best four on the leaderboard play it.") if stage == "final" else tr("The best eight on the leaderboard play it.") }} {{ tr("Correct any wrong scores first.") }}</p>
-  {% else %}<label>{{ tr("Seating") }} <select name="seating">
-    {% for key, label in DRAWS.items() %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  {% set seated = not t.knockout or t.started and t.second_chance == "yes" %}
+  {% if t.knockout %}<p>{{ tr("The best two at each table go on, and then the best of the others until all tables are full.") }}{% if t.started %} {{ tr("Correct any wrong scores first.") }}{% elif playing|length % 4 %} {{ tr("Not all tables can be full now. Substitutes fill the last one, or else chance decides who goes on without playing.") }}{% endif %}</p>{% endif %}
+  {% if t.knockout and not seated %}<input type="hidden" name="seating" value="random">
+  {% elif stage and not t.knockout %}<input type="hidden" name="seating" value="score"><p>{{ tr("The best two at each table go to the final.") if stage == "final" and t.finals == "semifinal" else tr("The best four on the leaderboard play it.") if stage == "final" else tr("The best eight on the leaderboard play it.") }} {{ tr("Correct any wrong scores first.") }}</p>
+  {% else %}<label>{{ tr("Seating in the second chance") if t.knockout else tr("Seating") }} <select name="seating">
+    {% for key, label in DRAWS.items() if not t.knockout or key != "ladder" %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
   </select></label>{% endif %}
   {% if absent %}<p class="flash warn">{{ many("{n} person hasn't checked in yet: {names}.", "{n} people haven't checked in yet: {names}.", absent|length, names=absent[:12]|map(attribute="name")|join(", ") ~ (" …" if absent|length > 12 else "")) }}
     <a href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a></p>{% endif %}
@@ -90,6 +93,8 @@
 {{ clock(t.open_round) }}
 <h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
 {{ leaderboard(t, board) }}
+{% if second_board(t) %}<h2>{{ tr("Second chance") }}</h2>
+{{ leaderboard(t, second_board(t), true) }}{% endif %}
 {% if t.open_round %}<p class="hint">{{ tr("{what} is being played, so these places can still change. This page updates by itself.", what=round_name(t.open_round.number, t.open_round.stage)) }}</p>{% endif %}
 <p><a href="{{ t.path }}/penalties">{{ tr("Penalties") }}</a> · <a href="{{ t.path }}/changes">{{ tr("Change log") }}</a> · <a href="{{ t.path }}/screen">{{ tr("Big screen") }}</a></p>
 <h2>{{ tr("Rounds") }}</h2>
@@ -123,7 +128,8 @@
 <h2>{{ tr("Rules") }}</h2>
 <dl class="rules">
   <dt>{{ tr("Ruleset") }}</dt><dd>{{ rules_link(t.ruleset, t.path) }}</dd>
-  <dt>{{ tr("Rounds") }}</dt><dd>{{ t.rounds_planned }}</dd>
+  <dt>{{ tr("Rounds") }}</dt><dd>{{ tr("Knockout") if t.knockout else t.rounds_planned }}</dd>
+  {% if t.knockout %}<dt>{{ tr("Second chance") }}</dt><dd>{{ tr(CHOICES.second_chance[t.second_chance]) }}</dd>{% endif %}
   {% if t.last_stages %}<dt>{{ tr("Final") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) }}</dd>
   <dt>{{ tr("Points people take into the final") }}</dt><dd>{{ tr(CHOICES.carry[t.carry]) }}</dd>{% endif %}
   <dt>{{ tr("Hands in each round") }}</dt><dd>{{ t.hands }}</dd>

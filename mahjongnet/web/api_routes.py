@@ -106,7 +106,7 @@ def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
 
 
 def _tournament(t: Tournament) -> dict:
-    return {"id": t.id, "url": urls.tournament(t.id), "name": t.name, "date": t.date, "time": t.time, "place": t.place, "venue": _venue(t.venue), "club": _club(t.club), "ruleset": t.ruleset, "rounds_planned": t.all_rounds, "finals": t.finals,
+    return {"id": t.id, "url": urls.tournament(t.id), "name": t.name, "date": t.date, "time": t.time, "place": t.place, "venue": _venue(t.venue), "club": _club(t.club), "ruleset": t.ruleset, "rounds_planned": t.all_rounds, "finals": t.finals, "second_chance": t.knockout and t.second_chance == "yes",
             "rounds_started": len(t.started), "round_open": t.open_round.number if t.open_round else None, "players": sum(e.kind == "player" for e in t.entries), "finished_at": _at(t.finished_at)}
 
 
@@ -116,7 +116,7 @@ def _seats(table: GameTable) -> list[dict]:
 
 def _round(r: Round) -> dict:
     clock = None if r.seconds_left is None else {"running": r.clock_ends is not None, "ends_at": _at(r.clock_ends), "seconds_left": r.seconds_left}
-    return {"number": r.number, "stage": r.stage, "started_at": _at(r.started_at), "closed_at": _at(r.closed_at), "clock": clock, "sitting_out": [s.entry_id for s in r.sitting_out],
+    return {"number": r.number, "stage": r.stage, "knockout_tables": r.main_tables, "started_at": _at(r.started_at), "closed_at": _at(r.closed_at), "clock": clock, "sitting_out": [s.entry_id for s in r.sitting_out],
             "tables": [{"number": table.number, "seats": _seats(table), "hands_played": len(table.hands), "done": table.done} for table in r.game_tables]}
 
 
@@ -352,7 +352,8 @@ def one_tournament(request: Request, t: Tournament = Depends(a_tournament), user
         return Response(status_code=304, headers=headers)
     return JSONResponse({**_tournament(t), "about": t.about, "options": t.scoring, "ranking": t.ranking, "hands": t.hands, "minutes": t.minutes, "signup_open": tournaments.signup_open(t), "role": clubs.role(t.club, user) or None,
                          "entries": [{"id": e.id, "number": e.number, "name": e.name, "username": _account(e.user), "kind": e.kind} for e in t.entries], "rounds": [_round(r) for r in t.started],
-                         "leaderboard": [{"rank": s.rank, "entry": s.player.id, "name": s.player.name, "points": s.points, "raw": s.raw, "rounds": s.rounds} for s in tournaments.leaderboard(t)]}, headers=headers)
+                         "leaderboard": [{"rank": s.rank, "entry": s.player.id, "name": s.player.name, "points": s.points, "raw": s.raw, "rounds": s.rounds} for s in tournaments.leaderboard(t)],
+                         "second_chance_leaderboard": [{"rank": s.rank, "entry": s.player.id, "name": s.player.name, "points": s.points, "raw": s.raw, "rounds": s.rounds} for s in tournaments.second_board(t)]}, headers=headers)
 
 
 def who(table: GameTable = Depends(a_table), user: User | None = Depends(viewer), x_scorer_key: str = Header("", description="From /tables/{code}/claim")) -> play.Who:

@@ -146,6 +146,7 @@ def sheets(t: Tournament, money: bool) -> list[tuple[str, list[list]]]:
         for s in tournaments.leaderboard(t):
             total = s.points if t.ranking["ranking"] == "uma" else s.raw
             rows.append([s.rank, s.player.number, s.player.name, *([_number(s.points)] if match else []), _number(total), *map(_number, s.rounds)])
+        second = [[s.rank, s.player.number, s.player.name, *([_number(s.points)] if match else []), _number(s.points if t.ranking["ranking"] == "uma" else s.raw), *map(_number, s.rounds)] for s in tournaments.second_board(t)]
         tables = [[tr("Round"), tr("Table"), tr("Wind"), tr("Number"), tr("Name"), tr("Points")]]
         hands = [[tr("Round"), tr("Table"), tr("Hand"), tr("Winner"), tr("Winning tile from"), tr("Hand value"), *winds]]
         for r in t.started:
@@ -157,7 +158,7 @@ def sheets(t: Tournament, money: bool) -> list[tuple[str, list[list]]]:
                     winner, discarder = hand.result["winner"], hand.result.get("discarder")
                     hands.append([r.number, table.number, n, tr("Nobody won") if winner is None else names[winner],
                                   None if winner is None else tr("self-drawn") if discarder is None else names[discarder], hand.value or None, *hand.changes])
-        found += [(tr("Results"), rows), (tr("Tables"), tables), (tr("Hands"), hands)]
+        found += [(tr("Results"), rows), *([(tr("Second chance"), [rows[0], *second])] if second else []), (tr("Tables"), tables), (tr("Hands"), hands)]
         if penalties := [[r.number, p.entry.name, p.points, p.reason] for r in t.started for p in r.penalties if not p.removed_by]:
             found.append((tr("Penalties"), [[tr("Round"), tr("Name"), tr("Points"), tr("Reason")], *penalties]))
     fee = money and bool(t.fee)

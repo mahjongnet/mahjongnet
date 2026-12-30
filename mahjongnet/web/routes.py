@@ -833,11 +833,12 @@ def tournament_settings(request: Request, venue: str = "", t: Tournament = Depen
 def change_tournament(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user),
                       values: dict = Depends(form_values), who: str = Depends(signed_by), db: Session = Depends(get_db)):
     try:
-        tournaments.change(db, t, who, values, bool(values.get("keep")))
+        lost = tournaments.change(db, t, who, values, bool(values.get("keep")))
     except ServiceError as e:
         return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=t.club, t=t, groups=venues.nearest(db, user, t.club),
                       values={**tournaments.values_of(t), **values})
     flash(request, tr("Saved."))
+    _lost(request, lost)
     return go(t.path)
 
 

@@ -101,7 +101,7 @@ def fits(t: Tournament) -> tuple[int, int]:
     """With how many rounds, or with how many minutes for each, it would be over in time. 0 if there's no way."""
     plan, start, until = t.plan, minute(t.time), minute(t.plan["until"])
     room = until - start + (DAY if until <= start else 0)
-    rounds = next((n for n in range(t.all_rounds - 1, 0, -1) if length(plan, n) <= room), 0)
+    rounds = 0 if t.knockout else next((n for n in range(t.all_rounds - 1, 0, -1) if length(plan, n) <= room), 0)
     minutes = next((n for n in range(plan["minutes"] // 5 * 5, 9, -5) if length(plan, t.all_rounds, n) <= room), 0)
     return rounds, minutes
 

@@ -7,7 +7,10 @@
 {% set organizer = role == "organizer" and not r.started_at %}
 {% if not r.started_at %}
 <p><span class="mark warn">{{ tr("Not started") }}</span> {{ tr("Only the club's organizers and referees can see this.") }}</p>
-{% if r.stage %}<p>{{ tr("The best eight, as the leaderboard is now. The best two only meet in the final.") if r.stage == "semifinal" else tr("The best two of each table in the semifinal.") if t.finals == "semifinal" else tr("The best four, as the leaderboard is now.") }}</p>
+{% if t.knockout %}<p>{{ tr("The best two at each table go on, and then the best of the others until all tables are full.") }}</p>
+{% if by_lot %}<p class="flash warn">{{ tr("Some were exactly equal, so chance decided who plays.") }}</p>{% endif %}
+{% if again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
+{% elif r.stage %}<p>{{ tr("The best eight, as the leaderboard is now. The best two only meet in the final.") if r.stage == "semifinal" else tr("The best two of each table in the semifinal.") if t.finals == "semifinal" else tr("The best four, as the leaderboard is now.") }}</p>
 {% if by_lot %}<p class="flash warn">{{ tr("Some were exactly equal, so chance decided who plays.") }}</p>{% endif %}
 {% elif again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
 {% else %}
@@ -48,9 +51,12 @@
 {% endif %}
 {% endif %}
 {% set climbs = r.climbs %}
+{% set groups = [(tr("Knockout"), r.tables[:r.main_tables]), (tr("Second chance"), r.tables[r.main_tables:])] if 0 < r.main_tables < r.tables|length else [("", r.tables)] %}
+{% for label, tables in groups %}
+{% if label %}<h2>{{ label }}</h2>{% endif %}
 <div class="tables">
-  {% for table in r.tables %}
-  {% set game = r.game_tables[loop.index0] if r.started_at else none %}
+  {% for table in tables %}
+  {% set game = r.game_tables[table[0].table - 1] if r.started_at else none %}
   <section class="table"><h2>
     {% if game %}<a href="{{ game.path }}">{{ tr("Table {n}", n=table[0].table) }}</a>
     <span>{% if game.open_call and role and not r.closed_at %}<span class="mark warn">{{ tr("Referee!") }}</span> {% endif %}{% if game.open_flags and role %}<span class="mark warn">⚑ {{ game.open_flags|length }}</span> {% endif %}
@@ -64,10 +70,13 @@
     </ol></section>
   {% endfor %}
 </div>
-{% if r.stage == "semifinal" %}<p>{{ tr("The best two at each table go to the final.") }}</p>{% endif %}
+{% endfor %}
+{% if t.knockout %}{% if r.stage != "final" and r.started_at %}<p>{{ tr("The best two at each table go on, and then the best of the others until all tables are full.") }}</p>{% endif %}
+{% elif r.stage == "semifinal" %}<p>{{ tr("The best two at each table go to the final.") }}</p>{% endif %}
 <p class="hint">{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}</p>
 {% if r.sitting_out %}
-<p>{{ tr("Sitting out: {names}", names=r.sitting_out|map(attribute="entry.name")|join(", ")) }}</p>
+{% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %}
+<p>{{ tr("Go on without playing: {names}", names=names) if t.knockout and r.number == 1 else tr("Sitting out: {names}", names=names) }}</p>
 {% endif %}
 {% if role == "organizer" and r.started_at and not t.finished_at %}
 {% if not r.closed_at %}
@@ -96,9 +105,10 @@
 </form>
 <form class="card" method="post" action="{{ t.path }}/round/{{ r.number }}/draw">{{ token(csrf) }}
   <h2>{{ tr("Draw again") }}</h2>
-  {% if r.stage %}<input type="hidden" name="seating" value="score"><p class="hint">{{ tr("The same players, with other winds.") }}</p>
-  {% else %}<label>{{ tr("Seating") }} <select name="seating">
-    {% for key, label in DRAWS.items() %}<option value="{{ key }}"{% if key == r.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  {% if t.knockout and (r.number == 1 or t.second_chance == "no") %}<input type="hidden" name="seating" value="random">{% if r.number > 1 %}<p class="hint">{{ tr("The same players, perhaps at other tables.") }}</p>{% endif %}
+  {% elif r.stage and not t.knockout %}<input type="hidden" name="seating" value="score"><p class="hint">{{ tr("The same players, with other winds.") }}</p>
+  {% else %}<label>{{ tr("Seating in the second chance") if t.knockout else tr("Seating") }} <select name="seating">
+    {% for key, label in DRAWS.items() if not t.knockout or key != "ladder" %}<option value="{{ key }}"{% if key == r.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
   </select></label>{% endif %}
   <button class="quiet">{{ tr("Draw the tables") }}</button>
 </form>

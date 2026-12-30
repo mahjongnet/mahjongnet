@@ -218,9 +218,6 @@ msgstr "Kata sandi"
 msgid "Name people see (optional)"
 msgstr "Nama yang dilihat orang (opsional)"
 
-msgid "At least 8 characters. Tap the eye to check what you typed."
-msgstr "Minimal 8 karakter. Ketuk ikon mata untuk memeriksa yang Anda ketik."
-
 msgid "Have an account?"
 msgstr "Sudah punya akun?"
 
@@ -6378,8 +6375,8 @@ msgstr "Saya punya akun di server MahjongNet lain"
 msgid "Your address there"
 msgstr "Alamat Anda di sana"
 
-msgid "End with a semifinal and a final for the best, if you like. Everyone can get a notification when their table is ready, and players from other MahjongNet servers can sign up, too."
-msgstr "Tutup dengan semifinal dan final untuk yang terbaik, kalau mau. Semua orang bisa mendapat notifikasi saat mejanya siap, dan pemain dari server MahjongNet lain juga bisa mendaftar."
+msgid "End with a semifinal and a final for the best, or play a knockout, with a second chance for those who are out. Everyone can get a notification when their table is ready, and players from other MahjongNet servers can sign up, too."
+msgstr "Tutup dengan semifinal dan final untuk yang terbaik, atau mainkan sistem gugur, dengan kesempatan kedua bagi yang gugur. Semua orang bisa mendapat notifikasi saat mejanya siap, dan pemain dari server MahjongNet lain juga bisa mendaftar."
 
 msgid "See you on Thursday"
 msgstr "Sampai jumpa hari Kamis"
@@ -6789,8 +6786,74 @@ msgstr "Ketuk lokasinya di peta, atau tempel koordinatnya, plus code-nya, atau t
 msgid "Paste its coordinates, its plus code or a long link from a map app."
 msgstr "Tempel koordinatnya, plus code-nya, atau tautan panjang dari aplikasi peta."
 
+msgid "Do those who are out go on playing?"
+msgstr "Apakah yang gugur tetap bermain?"
+
+msgid "Everyone starts each round from zero. The points are from the last round of the knockout that somebody played."
+msgstr "Setiap babak dimulai dari nol. Poinnya berasal dari babak gugur terakhir yang dimainkan masing-masing."
+
+msgid "Go on without playing: {names}"
+msgstr "Lolos tanpa bermain: {names}"
+
+msgid "Goes on without playing"
+msgstr "Lolos tanpa bermain"
+
+msgid "How many a knockout has depends on how many people play."
+msgstr "Jumlah babak sistem gugur bergantung pada jumlah pemain."
+
+msgid "In a second chance, which has its own ranking. Everyone starts from zero there. The seating above is for this."
+msgstr "Di kesempatan kedua, yang punya peringkat sendiri. Di sana semua mulai dari nol. Pengaturan tempat duduk di atas berlaku untuk ini."
+
+msgid "Knockout"
+msgstr "Sistem gugur"
+
+msgid "Knockout from the first round"
+msgstr "Sistem gugur sejak babak pertama"
+
+msgid "Not all tables can be full now. Substitutes fill the last one, or else chance decides who goes on without playing."
+msgstr "Saat ini tidak semua meja bisa penuh. Pemain cadangan mengisi meja terakhir. Kalau tidak cukup, undian menentukan siapa yang lolos tanpa bermain."
+
+msgid "One of them is in the knockout and the other isn't. If somebody left, mark them as withdrawn, and draw again."
+msgstr "Salah satunya masih di sistem gugur, yang lain tidak. Kalau ada yang pergi, tandai sebagai mundur, lalu undi lagi."
+
+msgid "Only for those who are out of the knockout, and only with the points from their games after that."
+msgstr "Hanya untuk yang sudah gugur, dan hanya dengan poin dari permainan mereka setelah itu."
+
+msgid "Seating in the second chance"
+msgstr "Tempat duduk di kesempatan kedua"
+
+msgid "Second chance"
+msgstr "Kesempatan kedua"
+
+msgid "The best two at each table go on to the next round, until one table plays the final. The number of rounds above doesn't count: 16 players need 3 and 32 need 4."
+msgstr "Dua terbaik di setiap meja lolos ke babak berikutnya, sampai tersisa satu meja di final. Jumlah babak di atas tidak berlaku: 16 pemain perlu 3 babak dan 32 pemain perlu 4."
+
+msgid "The best two at each table go on, and then the best of the others until all tables are full."
+msgstr "Dua terbaik di setiap meja lolos, lalu yang terbaik dari sisanya sampai semua meja penuh."
+
+msgid "The final has been played, so there are no more rounds."
+msgstr "Final sudah dimainkan, jadi tidak ada babak lagi."
+
+msgid "The first round has started, so it's too late to change to or from a knockout."
+msgstr "Babak pertama sudah dimulai, jadi sistem gugur tidak bisa lagi dipilih atau dibatalkan."
+
+msgid "The same players, perhaps at other tables."
+msgstr "Pemainnya sama, mungkin di meja lain."
+
+msgid "They can go home, or watch."
+msgstr "Mereka boleh pulang atau menonton."
+
+msgid "Whoever is above the thick line goes on."
+msgstr "Yang berada di atas garis tebal lolos."
+
+msgid "Those who are first at their table come first, then those who are second."
+msgstr "Urutannya: juara setiap meja dulu, lalu peringkat kedua setiap meja."
+
 msgid "Use letters from a to z, without accents or spaces. Numbers and _ are fine too."
 msgstr "Pakai huruf a sampai z, tanpa aksen atau spasi. Angka dan _ juga boleh."
 
 msgid "Show the password"
 msgstr "Tampilkan kata sandi"
+
+msgid "At least 8 characters. Tap the eye to check what you typed."
+msgstr "Minimal 8 karakter. Ketuk ikon mata untuk memeriksa yang Anda ketik."

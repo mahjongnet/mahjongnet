@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import JSON, ForeignKey, LargeBinary, Text, UniqueConstraint, event
 from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
+from . import seating
 from .config import settings
 from .db import Base
 from .scoring import deals
@@ -410,6 +411,7 @@ class Tournament(Base):
     rounds_planned: Mapped[int]                                      # without the semifinal and the final
     finals: Mapped[str] = mapped_column(default="none")              # what comes after them: see tournaments.CHOICES
     carry: Mapped[str] = mapped_column(default="zero")               # how much of their points people take into those
+    second_chance: Mapped[str] = mapped_column(default="yes")        # whether those who are out of a knockout go on playing
     hands: Mapped[int]                                               # in each round
     minutes: Mapped[int | None]                                      # for each round
     seating: Mapped[str]                                             # these four: see tournaments.CHOICES
@@ -445,14 +447,33 @@ class Tournament(Base):
         return {"final": ("final",), "semifinal": ("semifinal", "final")}.get(self.finals, ())
 
     @property
+    def knockout(self) -> bool:
+        return self.finals == "knockout"
+
+    @property
+    def bracket(self) -> list[int]:
+        """How many play in each round of a knockout. Before the first is drawn it depends on who has signed up."""
+        if drawn := [len(r.main) for r in self.rounds]:
+            return drawn[:-1] + seating.knockout(drawn[-1])
+        kinds = [e.kind for e in self.entries]
+        players, missing = kinds.count("player"), -kinds.count("player") % 4
+        if players < 4 or self.places and self.signup != "closed":    # people are still coming
+            return seating.knockout(self.places or 4)
+        return seating.knockout(players + missing if kinds.count("substitute") >= missing else players)
+
+    @property
     def all_rounds(self) -> int:
         """How many are planned, with the semifinal and the final."""
+        if self.knockout:
+            return len(self.bracket)
         return self.rounds_planned + len(self.last_stages)
 
     def stage_at(self, number: int) -> str:
         """Whether a round is the "semifinal" or the "final", also before it's drawn. Empty for the others."""
         if r := next((r for r in self.rounds if r.number == number), None):
             return r.stage
+        if self.knockout:
+            return {0: "final", 1: "semifinal"}.get(len(self.bracket) - number, "")
         return dict(enumerate(self.last_stages, self.rounds_planned + 1)).get(number, "")
 
     @property
@@ -502,6 +523,7 @@ class Round(Base):
     number: Mapped[int]
     seating: Mapped[str]                                             # how it was drawn
     stage: Mapped[str] = mapped_column(default="")                   # "semifinal" or "final", in which only the best play
+    main_tables: Mapped[int] = mapped_column(default=0)              # in a knockout, how many tables it has. Those after them are the second chance
     started_at: Mapped[datetime | None]                              # until then only officials see it
     closed_at: Mapped[datetime | None]                               # from then on only officials change its scores
     clock_left: Mapped[int | None]                                   # seconds, while the clock isn't running
@@ -525,6 +547,11 @@ class Round(Base):
             if seat.table:
                 found.setdefault(seat.table, []).append(seat)
         return list(found.values())
+
+    @property
+    def main(self) -> list[Seat]:
+        """Who's in a knockout. In its first round that's also whoever goes on without playing."""
+        return [seat for seat in self.seats if 0 < seat.table <= self.main_tables or not seat.table and self.number == 1]
 
     @property
     def sitting_out(self) -> list[Seat]:

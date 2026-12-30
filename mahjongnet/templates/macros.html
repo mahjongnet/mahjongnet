@@ -231,23 +231,26 @@
 {% endmacro %}
 
 {# `board`: from tournaments.leaderboard. #}
-{% macro leaderboard(t, board) %}
+{# `second`: it's the one of a knockout's second chance. #}
+{% macro leaderboard(t, board, second=false) %}
 <table class="board">
   <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th>
     {% set ranking = t.ranking.ranking %}{% set match = ranking in ("square-root", "table-points") %}
     {% if match %}<th scope="col">{{ tr("Match points") }}</th>{% endif %}<th scope="col">{{ tr("Raw points") if t.ruleset == "zung-jung" else tr("Points") }}</th></tr></thead>
   <tbody>
-    {% set cut = cut_of(t, board) %}
+    {% set cut = none if second else cut_of(t, board) %}
     {% for s in board %}
     <tr{% if s.player.id == cut %} class="cut"{% endif %}><td class="rank">{{ s.rank }}</td>
       <th scope="row">{{ s.player.name }}{% if s.player.kind == "withdrawn" %} <span class="mark">{{ tr("Withdrawn") }}</span>{% endif %}
-        <span class="meta">{% for points in s.rounds %}{% if points is not none or not t.started[loop.index0].stage %}<span class="round">{{ ranked(points, ranking) }}</span>{% endif %}{% endfor %}</span></th>
+        <span class="meta">{% for points in s.rounds %}{% if points is not none or not t.knockout and not t.started[loop.index0].stage %}<span class="round">{{ ranked(points, ranking) }}</span>{% endif %}{% endfor %}</span></th>
       {% if match %}<td><strong>{{ ranked(s.points, ranking) }}</strong></td>{% endif %}
       <td>{{ (s.points if ranking == "uma" else s.raw)|round|int|signed }}</td></tr>
     {% endfor %}
   </tbody>
 </table>
-{% if cut_of(t, board) %}<p class="hint">{{ tr("Whoever is above the thick line goes to the semifinal.") if t.finals == "semifinal" else tr("Whoever is above the thick line goes to the final.") }} {{ tr("Between equals, the better single round decides.") }}</p>
+{% if second %}<p class="hint">{{ tr("Only for those who are out of the knockout, and only with the points from their games after that.") }}</p>
+{% elif t.knockout %}<p class="hint">{% if cut_of(t, board) %}{{ tr("Whoever is above the thick line goes on.") }} {{ tr("Those who are first at their table come first, then those who are second.") }} {% endif %}{{ tr("Everyone starts each round from zero. The points are from the last round of the knockout that somebody played.") }}</p>
+{% elif cut_of(t, board) %}<p class="hint">{{ tr("Whoever is above the thick line goes to the semifinal.") if t.finals == "semifinal" else tr("Whoever is above the thick line goes to the final.") }} {{ tr("Between equals, the better single round decides.") }}</p>
 {% elif t.started and t.started[-1].stage %}<p class="hint">{{ tr("The final decides the first four places.") if t.started[-1].stage == "final" else tr("The best two at each table go to the final.") }}
   {{ {"zero": tr("Everyone in it started from zero, so others can have more points."), "half": tr("Everyone in it kept half of their points, so others can have more."), "all": tr("Everyone in it kept their points.")}[t.carry] }}</p>{% endif %}
 {% endmacro %}
@@ -473,7 +476,7 @@
   {% for e in changes %}
   <li><strong>{{ edit_text(e)|trim }}</strong>
     {% if e.what == "seats" %}<span>{{ tr("Before: {what}", what=e.data.before|join(", ")) }}</span><span>{{ tr("After: {what}", what=e.data.after|join(", ")) }}</span>{% endif %}
-    {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"), "finals": tr("Final"), "carry": tr("Points people take into the final"),
+    {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"), "finals": tr("Final"), "carry": tr("Points people take into the final"), "second_chance": tr("Second chance"),
       "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"), "score_entry": tr("Who enters scores")} %}
     {% for key, (old, new) in e.data.items() %}<span>{{ labels[key] }}: {{ tr(CHOICES[key][old]) if key in CHOICES else old or "–" }} → {{ tr(CHOICES[key][new]) if key in CHOICES else new or "–" }}</span>{% endfor %}{% endif %}
     {% if e.before %}<span>{{ tr("Before: {what}", what="") }}{{ logged_hand(e.before, e.names, ruleset) }}</span>{% endif %}

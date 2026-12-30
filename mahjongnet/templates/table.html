@@ -12,7 +12,7 @@
 {% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.path }}/round/{{ r.number }}">{{ round_name(r.number, r.stage) }} · {{ t.name }}</a></p>
-<h1>{{ tr("Table {n}", n=table.number) }}</h1>
+<h1>{{ tr("Table {n}", n=table.number) }}{% if 0 < r.main_tables < table.number %} <span class="mark">{{ tr("Second chance") }}</span>{% endif %}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 {% if who.official and not r.closed_at and not t.finished_at %}{{ calls(waiting, csrf, "") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
 <div data-live="top" data-stamp="{{ stamp(t) }}">
