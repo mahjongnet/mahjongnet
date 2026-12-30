@@ -7419,29 +7419,14 @@ msgstr "Permainan {n} dari {all}"
 msgid "The average only counts points from the hands. Uma and oka are in the total."
 msgstr "Rata-rata hanya menghitung poin dari permainan. Uma dan oka masuk ke total."
 
-msgid "A hand of 14 tiles. Find the one that you need the least."
-msgstr "Tangan berisi 14 ubin. Temukan yang paling tidak Anda perlukan."
-
-msgid "Another one"
-msgstr "Pilihan lain"
-
 msgid "Dora: {n}"
 msgstr "Dora: {n}"
 
 msgid "Each of the others"
 msgstr "Masing-masing pemain lain"
 
-msgid "Easy"
-msgstr "Mudah"
-
 msgid "Hand calculator"
 msgstr "Kalkulator tangan"
-
-msgid "Hard"
-msgstr "Sulit"
-
-msgid "How hard"
-msgstr "Tingkat kesulitan"
 
 msgid "How many points is this hand worth?"
 msgstr "Berapa poin nilai tangan ini?"
@@ -7451,9 +7436,6 @@ msgstr "Berapa poinnya? Tebak dulu, lalu lihat cara menghitungnya."
 
 msgid "Jokers have a yellow frame."
 msgstr "Joker berbingkai kuning."
-
-msgid "Medium"
-msgstr "Sedang"
 
 msgid "Next hand"
 msgstr "Tangan berikutnya"
@@ -7476,9 +7458,6 @@ msgstr "Set yang terpisah di sebelah kiri adalah set terbuka atau kong."
 msgid "Tap the tile that you'd throw."
 msgstr "Ketuk ubin yang akan Anda buang."
 
-msgid "That's possible, but there's a better one."
-msgstr "Itu bisa, tetapi ada yang lebih baik."
-
 msgid "That's right!"
 msgstr "Benar!"
 
@@ -7500,9 +7479,6 @@ msgstr "Pemenang"
 msgid "The winner's KANG are in it: {n} points."
 msgstr "Sudah termasuk KANG pemenang: {n} poin."
 
-msgid "There are four of each tile, and those in your hand are taken off."
-msgstr "Setiap ubin ada empat, dikurangi yang sudah ada di tangan Anda."
-
 msgid "This breaks up something that you need."
 msgstr "Ini merusak susunan yang Anda perlukan."
 
@@ -7515,23 +7491,14 @@ msgstr "Ubin mana yang dibuang?"
 msgid "Whoever discarded it"
 msgstr "Pembuang ubin"
 
-msgid "Why?"
-msgstr "Mengapa?"
-
 msgid "Won on a discard"
 msgstr "Menang dari buangan"
-
-msgid "You want four sets and a pair as soon as possible. Points don't matter here, and nobody has thrown anything yet."
-msgstr "Anda ingin secepatnya membentuk empat set dan satu pasangan. Poin tidak dihitung di sini, dan belum ada yang membuang ubin."
 
 msgid "You win with {n} tile"
 msgstr "Anda menang dengan {n} ubin"
 
 msgid "You win with {n} tiles"
 msgstr "Anda menang dengan {n} ubin"
-
-msgid "Your answer"
-msgstr "Jawaban Anda"
 
 msgid "{n} tile helps you"
 msgstr "{n} ubin membantu Anda"
@@ -7542,23 +7509,11 @@ msgstr "{n} ubin membantu Anda"
 msgid "Practice with puzzles, or look up what a hand is worth"
 msgstr "Berlatih dengan teka-teki, atau hitung nilai sebuah tangan"
 
-msgid "After the best move you're still {n} tile away from a ready hand."
-msgstr "Setelah langkah terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
-
-msgid "After the best move you're still {n} tiles away from a ready hand."
-msgstr "Setelah langkah terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
-
 msgid "Declare a kong first"
 msgstr "Buat kong dulu"
 
-msgid "With four of the same tile you can declare a concealed kong instead, and draw another tile."
-msgstr "Dengan empat ubin yang sama, Anda bisa membuat kong tertutup sebagai gantinya, lalu mengambil satu ubin lagi."
-
 msgid "the kong"
 msgstr "kong"
-
-msgid "You also draw another tile at once, without throwing anything first."
-msgstr "Anda langsung mengambil satu ubin lagi, tanpa membuang ubin lebih dulu."
 
 msgid "Another hand"
 msgstr "Hitung tangan lain"
@@ -7577,3 +7532,99 @@ msgstr "Tangan Anda yang terakhir belum selesai dihitung."
 
 msgid "Pick the tiles or take a photo, and see what the hand is worth."
 msgstr "Pilih ubinnya atau ambil foto, lalu lihat berapa nilai tangannya."
+
+msgid "All tiles are of one suit. It only takes a few throws, but it's hard to see what helps."
+msgstr "Semua ubin dari satu jenis. Hanya perlu beberapa buangan, tetapi sulit melihat ubin mana yang membantu."
+
+msgid "Without honors"
+msgstr "Tanpa angin dan naga"
+
+msgid "How it counts"
+msgstr "Cara penilaiannya"
+
+msgid "It's already close."
+msgstr "Tangan ini sudah dekat."
+
+msgid "Kind of hand"
+msgstr "Jenis tangan"
+
+msgid "Normal"
+msgstr "Biasa"
+
+msgid "Now you're further away."
+msgstr "Sekarang Anda lebih jauh."
+
+msgid "Same hand again"
+msgstr "Ulangi tangan ini"
+
+msgid "Seven pairs and thirteen orphans count too. Points and safe tiles don't."
+msgstr "Tujuh Pasangan dan 13 Pusaka juga dihitung. Poin dan ubin aman tidak."
+
+msgid "Short"
+msgstr "Singkat"
+
+msgid "That was the best choice."
+msgstr "Itu pilihan terbaik."
+
+msgid "That's possible, but there was a better one."
+msgstr "Itu bisa, tetapi ada yang lebih baik."
+
+msgid "The efficiency compares the tiles that helped you after each throw with those after the best one."
+msgstr "Efisiensi membandingkan jumlah ubin yang membantu setelah setiap buangan Anda dengan jumlahnya setelah buangan terbaik."
+
+msgid "The tile with a frame is the one you drew."
+msgstr "Ubin yang berbingkai adalah yang baru Anda ambil."
+
+msgid "The wall is empty."
+msgstr "Dinding sudah habis."
+
+msgid "Throw a tile and you draw the next one, until your hand is ready to win. Get there with as few throws as you can."
+msgstr "Buang satu ubin, lalu Anda mengambil ubin berikutnya, sampai tangan Anda siap menang. Usahakan dengan sesedikit mungkin buangan."
+
+msgid "What counts is how close the hand is, and then how many tiles bring it closer. If several are as good, each is right. Your hand and what you threw are taken off the four of each tile."
+msgstr "Yang dinilai adalah seberapa dekat tangan Anda, lalu berapa banyak ubin yang membuatnya lebih dekat. Jika beberapa pilihan sama baiknya, semuanya benar. Ubin di tangan dan yang sudah Anda buang dikurangi dari empat ubin setiap jenis."
+
+msgid "What you threw"
+msgstr "Yang Anda buang"
+
+msgid "With four of the same tile you can declare a concealed kong and draw another tile at once. It's always right unless it breaks something up."
+msgstr "Dengan empat ubin yang sama, Anda bisa membuat kong tertutup dan langsung mengambil satu ubin lagi. Itu selalu benar, kecuali jika merusak susunan."
+
+msgid "You threw it"
+msgstr "Anda membuang ini"
+
+msgid "You threw one of the tiles that you now need. In Riichi that's furiten: you could only win by drawing the tile yourself."
+msgstr "Anda pernah membuang salah satu ubin yang kini Anda perlukan. Di Riichi itu disebut furiten: Anda hanya bisa menang dengan mengambil ubinnya sendiri."
+
+msgid "Your choice"
+msgstr "Pilihan Anda"
+
+msgid "Your hand is ready!"
+msgstr "Tangan Anda siap menang!"
+
+msgid "Your hand is {n} tile away from being ready."
+msgstr "Tangan Anda kurang {n} ubin lagi untuk siap menang."
+
+msgid "Your hand is {n} tiles away from being ready."
+msgstr "Tangan Anda kurang {n} ubin lagi untuk siap menang."
+
+msgid "efficiency"
+msgstr "efisiensi"
+
+msgid "{n} of {all} were the best"
+msgstr "{n} dari {all} adalah yang terbaik"
+
+msgid "{n} throw"
+msgstr "{n} buangan"
+
+msgid "{n} throws"
+msgstr "{n} buangan"
+
+msgid "{n} tile is left in the wall."
+msgstr "Tersisa {n} ubin di dinding."
+
+msgid "{n} tiles are left in the wall."
+msgstr "Tersisa {n} ubin di dinding."
+
+msgid "Play a hand until it's ready to win, and see which throws were the best."
+msgstr "Mainkan satu tangan sampai siap menang, dan lihat buangan mana yang terbaik."

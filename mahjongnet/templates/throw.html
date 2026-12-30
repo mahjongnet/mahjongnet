@@ -1,32 +1,54 @@
 {% extends "base.html" %}
 {% from "macros.html" import tile %}
-{% from "tools_macros.html" import so_far, tally %}
 {% block title %}{{ tr("Which tile do you throw?") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("throw.js") }}" defer></script>{% endblock %}
+{# What a throw leads to. #}
+{% macro after(t, name, class, keeps) %}
+<li class="{{ class }}">{{ tile(TILE[t.tile]) }}
+  <div><strong>{{ name }}{% if t.kong %}: {{ tr("the kong") }}{% endif %}</strong>
+    <span>{% if not keeps %}{{ tr("This breaks up something that you need.") }}{% elif t.away %}{{ many("{n} tile helps you", "{n} tiles help you", t.count) }}{% else %}{{ many("You win with {n} tile", "You win with {n} tiles", t.count) }}{% endif %}</span>
+    {% if keeps %}<span class="helps">{% for i in t.helps %}{{ tile(TILE[i]) }}{% endfor %}</span>{% endif %}</div></li>
+{% endmacro %}
 {% block content %}
 <p class="back"><a href="/tools">{{ tr("Tools") }}</a></p>
 <h1>{{ tr("Which tile do you throw?") }}</h1>
-<nav class="tabs" aria-label="{{ tr("How hard") }}">
+<nav class="tabs" aria-label="{{ tr("Kind of hand") }}">
   {% for key, name in LEVELS.items() %}<a href="/tools/throw?level={{ key }}"{% if key == level %} aria-current="page"{% endif %}>{{ tr(name) }}</a>{% endfor %}
 </nav>
-<section class="card ask">
-  <p>{{ tr("You want four sets and a pair as soon as possible. Points don't matter here, and nobody has thrown anything yet.") }}</p>
-  {% if not mine %}
-  <form method="get" class="rack"><input type="hidden" name="level" value="{{ level }}"><input type="hidden" name="n" value="{{ n }}">{{ so_far(right, of) }}
-    {% for t in hand %}<button name="a" value="{{ t }}">{{ tile(t) }}</button>{% endfor %}
-    {% for t in kongs %}<button class="quiet kong" name="a" value="kong-{{ t }}">{{ tile(t) }}<span>{{ tr("Declare a kong first") }}</span></button>{% endfor %}</form>
-  <p class="hint">{{ tr("Tap the tile that you'd throw.") }}{% if kongs %} {{ tr("With four of the same tile you can declare a concealed kong instead, and draw another tile.") }}{% endif %}</p>
+<section class="card ask" id="trainer">
+  {% set last = game.moves[-1] if game.moves else none %}
+  {% if not last %}<p>{{ tr("Throw a tile and you draw the next one, until your hand is ready to win. Get there with as few throws as you can.") }}
+    {% if level == "short" %}{{ tr("It's already close.") }}{% elif level == "suit" %}{{ tr("All tiles are of one suit. It only takes a few throws, but it's hard to see what helps.") }}{% endif %}</p>{% endif %}
+  {% if game.kongs %}<div class="tiles">{% for i in game.kongs %}<span class="meld">{% for _ in range(4) %}{{ tile(TILE[i]) }}{% endfor %}</span>{% endfor %}</div>{% endif %}
+  {% if game.drawn is not none %}
+  <form method="get" class="rack"><input type="hidden" name="level" value="{{ level }}"><input type="hidden" name="n" value="{{ n }}"><input type="hidden" name="m" value="{{ made }}">
+    {% for i in game.hand %}<button name="a" value="{{ TILE[i] }}">{{ tile(TILE[i]) }}</button>{% endfor %}
+    <button class="drawn" name="a" value="{{ TILE[game.drawn] }}">{{ tile(TILE[game.drawn]) }}</button>
+    {% set all = game.hand + (game.drawn,) %}
+    {% for i in all|unique if all|select("equalto", i)|list|length == 4 %}<button class="quiet kong" name="a" value="k{{ TILE[i] }}">{{ tile(TILE[i]) }}<span>{{ tr("Declare a kong first") }}</span></button>{% endfor %}</form>
+  <p class="hint">{% if last %}{{ tr("The tile with a frame is the one you drew.") }}{% else %}{{ tr("Tap the tile that you'd throw.") }}{% endif %} {{ many("{n} tile is left in the wall.", "{n} tiles are left in the wall.", game.left) }}</p>
   {% else %}
-  <div class="rack">{% for t in hand %}<span class="{% if t == TILE[best.tile] %}yes{% elif t == TILE[mine.tile] %}no{% endif %}">{{ tile(t) }}</span>{% endfor %}</div>
-  <p role="status"><strong>{% if mine is sameas best %}{{ tr("That's right!") }}{% elif mine.away == best.away %}{{ tr("That's possible, but there's a better one.") }}{% else %}{{ tr("Not quite.") }}{% endif %}</strong></p>
-  <form method="get"><input type="hidden" name="level" value="{{ level }}">{{ so_far(right, of) }}<button class="wide" autofocus>{{ tr("Next hand") }}</button></form>
-  <h2>{{ tr("Why?") }}</h2>
-  <ul class="throws">{% for t in shown %}
-    <li{% if t is sameas best %} class="yes"{% elif t is sameas mine %} class="no"{% endif %}>{{ tile(TILE[t.tile]) }}
-      <div><strong>{{ tr("The best one") if t is sameas best else tr("Your answer") if t is sameas mine else tr("Another one") }}{% if t.kong %}: {{ tr("the kong") }}{% endif %}</strong>
-        <span>{% if t.away > best.away %}{{ tr("This breaks up something that you need.") }}{% elif t.away %}{{ many("{n} tile helps you", "{n} tiles help you", t.count) }}{% else %}{{ many("You win with {n} tile", "You win with {n} tiles", t.count) }}{% endif %}{% if t.kong and t.away == best.away %}. {{ tr("You also draw another tile at once, without throwing anything first.") }}{% endif %}</span>
-        {% if t.away == best.away %}<span class="helps">{% for i in t.helps %}{{ tile(TILE[i]) }}{% endfor %}</span>{% endif %}</div></li>{% endfor %}</ul>
-  <p class="hint">{{ tr("There are four of each tile, and those in your hand are taken off.") }}{% if best.away %} {{ many("After the best move you're still {n} tile away from a ready hand.", "After the best move you're still {n} tiles away from a ready hand.", best.away) }}{% endif %}</p>
+  <div class="rack">{% for i in game.hand %}<span>{{ tile(TILE[i]) }}</span>{% endfor %}</div>
+  <div role="status">
+    <h2>{% if game.ready %}{{ tr("Your hand is ready!") }}{% else %}{{ tr("The wall is empty.") }}{% endif %}</h2>
+    <p>{% if game.efficiency is not none %}<strong class="big">{{ game.efficiency }}%</strong> {{ tr("efficiency") }} · {% endif %}{{ many("{n} throw", "{n} throws", game.thrown|length) }} ·
+      {{ tr("{n} of {all} were the best", n=game.moves|selectattr("good")|list|length, all=game.moves|length) }}</p>
+    {% if game.ready and game.thrown|select("in", last.throw.helps)|list %}<p class="hint">{{ tr("You threw one of the tiles that you now need. In Riichi that's furiten: you could only win by drawing the tile yourself.") }}</p>{% endif %}</div>
+  <form method="get" class="row"><input type="hidden" name="level" value="{{ level }}"><button class="grow">{{ tr("Next hand") }}</button><button class="quiet" name="n" value="{{ n }}">{{ tr("Same hand again") }}</button></form>
   {% endif %}
-  {{ tally(right, of) }}
+  {% if last %}
+  <div{% if game.drawn is not none %} role="status"{% endif %}>
+    <h2 class="said {{ "yes" if last.good else "so" if last.keeps else "no" }}">{% if last.good %}{{ tr("That was the best choice.") }}{% elif last.keeps %}{{ tr("That's possible, but there was a better one.") }}{% else %}{{ tr("Now you're further away.") }}{% endif %}</h2>
+    <ul class="throws">{{ after(last.throw, tr("You threw it") if not last.throw.kong else tr("Your choice"), "yes" if last.good else "no", last.keeps) }}
+      {% if not last.good %}{{ after(last.best, tr("The best one"), "yes", true) }}{% endif %}</ul>
+    {% if last.throw.away %}<p class="hint">{{ many("Your hand is {n} tile away from being ready.", "Your hand is {n} tiles away from being ready.", last.throw.away) }}</p>{% endif %}</div>
+  <h3>{{ tr("What you threw") }}</h3>
+  <ol class="river">{% for move in game.moves %}<li class="{{ "yes" if move.good else "so" if move.keeps else "no" }}">{{ tile(TILE[move.throw.tile]) }}<small>{{ move.score }}/{{ move.best.count }}</small></li>{% endfor %}</ol>
+  {% endif %}
+  <details class="more"><summary>{{ tr("How it counts") }}</summary>
+    <p class="hint">{{ tr("What counts is how close the hand is, and then how many tiles bring it closer. If several are as good, each is right. Your hand and what you threw are taken off the four of each tile.") }}
+      {{ tr("Seven pairs and thirteen orphans count too. Points and safe tiles don't.") }}
+      {{ tr("With four of the same tile you can declare a concealed kong and draw another tile at once. It's always right unless it breaks something up.") }}
+      {{ tr("The efficiency compares the tiles that helped you after each throw with those after the best one.") }}</p></details>
 </section>
 {% endblock %}

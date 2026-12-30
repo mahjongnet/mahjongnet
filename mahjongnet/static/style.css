@@ -907,3 +907,16 @@ body:has(dialog.patterns) { overflow: hidden; }
 .throws div > span { display: block; }
 .throws .helps { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .4rem; }
 .throws .helps .tile { width: 22px; height: 31px; }
+.rack .drawn { outline: 3px solid var(--link); outline-offset: 2px; }
+.said { padding-left: .6rem; border-left: 5px solid; }
+.said.yes { border-color: light-dark(#12924a, #3ccf78); }
+.said.so { border-color: light-dark(#b77900, #f0b429); }
+.said.no { border-color: light-dark(#d0142c, #ff4b4b); }
+.ask .big { font-size: 1.6rem; }
+.river { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem .35rem; margin: 0; padding: 0; }
+.river li { width: 36px; text-align: center; border-bottom: 4px solid; }
+.river .tile { display: block; width: 26px; height: 37px; margin: 0 auto; }
+.river small { font-size: .7rem; }
+.river .yes { border-color: light-dark(#12924a, #3ccf78); }
+.river .so { border-color: light-dark(#b77900, #f0b429); }
+.river .no { border-color: light-dark(#d0142c, #ff4b4b); }

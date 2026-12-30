@@ -73,19 +73,17 @@ def test_helping_tiles():
     assert (TILES[first.tile], first.away, first.count) == ("1z", 0, 8)
 
 
-@pytest.mark.parametrize("level", practice.LEVELS)
-def test_puzzles(level):
-    target = list(practice.LEVELS).index(level)
-    for n in range(40):
-        p = practice.puzzle(level, n)
-        good = [t for t in p.throws if t.away == target]
-        fours = [tile for tile, n in Counter(p.hand).items() if n == 4]
-        assert len(p.hand) == 14 and max(Counter(p.hand).values()) <= 4 and len(p.throws) == len(set(p.hand)) + len(fours)
-        assert [TILES[t.tile] for t in p.throws if t.kong] == fours and p.throws[0].away == target and len(good) > 1
-        if good[0].kong:
-            assert good[0].count >= max(t.count for t in good)
-        else:
-            assert good[0].count >= good[1].count + 2 and not any(t.kong for t in good)
+def test_other_hands_help():
+    now, helps = shape.helping(counts("1133m5577p2299s6z"))                                   # seven pairs, ready
+    assert (now, [TILES[i] for i in helps]) == (0, ["6z"])
+    now, helps = shape.helping(counts("19m19p19s1234567z"))
+    assert now == 0 and len(helps) == 13
+    assert shape.helping(counts("1111m33m5577p229s"))[0] == 2                                  # four of a tile are one pair
+
+
+def test_thrown_tiles_are_gone():
+    hand = counts("123456789m2355p1z")
+    assert shape.throws(hand)[0].count == 8 and shape.throws(hand, thrown=(NUMBER["1p"], NUMBER["1p"], NUMBER["9s"]))[0].count == 6
 
 
 def test_kongs():
@@ -100,33 +98,80 @@ def test_kongs():
         rest = Counter(rng.sample([i for i in wall if i != kong], 10))
         laid, same = [rest[i] for i in range(34)], [rest[i] for i in range(34)]
         same[33] = 3
-        now, helps = shape.helping(laid, kong)
+        now, helps = shape.helping(laid, (kong,))
         # With the triplet, more ways are open (it could be the pair), so it's never further away.
         assert shape.away(same) <= now <= shape.away(same) + 1 and kong not in helps
 
 
-def test_kong_page(browser):
-    n = next(n for n in range(200) if practice.puzzle("easy", n).throws[0].kong)
-    b, tile = browser(), TILES[practice.puzzle("easy", n).throws[0].tile]
-    page = b.get(f"/tools/throw?level=easy&n={n}").text
-    assert page.count('name="a" value="') == 15 and f'value="kong-{tile}"' in page
-    right = b.get(f"/tools/throw?level=easy&n={n}&a=kong-{tile}").text
-    assert "right!" in right and "The best one: the kong" in right and "without throwing anything first" in right
-    wrong = b.get(f"/tools/throw?level=easy&n={n}&a={tile}").text
-    assert "right!" not in wrong and "The best one: the kong" in wrong and "Your answer" in wrong
+def best_moves(level, n):
+    """Every hand to its end, always with the best throw."""
+    moves, game = [], practice.play_out(level, n, [])
+    while game.drawn is not None:
+        best = practice._throws(tuple(sorted((*game.hand, game.drawn))), game.thrown, game.kongs)[0]
+        moves.append((best.tile, best.kong))
+        game = practice.play_out(level, n, moves)
+    return moves, game
+
+
+@pytest.mark.parametrize("level", practice.LEVELS)
+def test_games(level):
+    for n in range(12):
+        start = practice.play_out(level, n, [])
+        assert len(start.hand) == 13 and start.drawn is not None and not start.ready
+        moves, game = best_moves(level, n)
+        assert game.ready and game.efficiency == 100 and all(m.good for m in game.moves) and len(game.moves) == len(moves)
+        assert len(game.hand) == 13 - 3 * len(game.kongs) and game.moves[-1].throw.count > 0
+        wall = practice._dealt(level, n)
+        assert sorted((*game.hand, *game.thrown, *[k for k in game.kongs for _ in range(4)])) == sorted(wall[:len(wall) - game.left])
+        if level in ("suits", "suit"):
+            assert max(wall) < 27 and (level == "suits") == (len(set(wall)) == 27)
+    drawn = []                                                       # throwing whatever comes goes on until the wall is empty, or it's ready
+    while (game := practice.play_out("normal", 1, drawn)).drawn is not None:
+        drawn.append((game.drawn, False))
+    assert not game.ready and game.left == 0 and len(drawn) == 136 - 13
+
+
+def test_moves():
+    def throw(away, count, kong=False):
+        return shape.Throw(0, away, (), count, kong)
+    best = throw(1, 20)
+    assert practice.Move(throw(1, 20), best).good                                              # as good as the best
+    assert not practice.Move(throw(1, 15), best).good and practice.Move(throw(1, 15), best).score == 15
+    assert practice.Move(throw(2, 60), best).score == 0 and not practice.Move(throw(2, 60), best).keeps
+    assert practice.Move(throw(1, 15, True), best).good and practice.Move(throw(1, 15, True), best).score == 20
+    assert not practice.Move(throw(2, 60, True), best).good
+
+
+def text(page):
+    return " ".join(re.sub(r"<[^>]+>", " ", page.split("<h1")[1].split("<footer")[0]).replace("&#39;", "'").split())
 
 
 def test_throw_pages(browser):
-    b, p = browser(), practice.puzzle("medium", 7)
-    page = b.get("/tools/throw?level=medium&n=7").text
-    assert page.count('name="a" value="') == 14 + any(t.kong for t in p.throws) and "The best one" not in page
-    best, worst = (("kong-" if t.kong else "") + TILES[t.tile] for t in (p.throws[0], p.throws[-1]))
-    right = b.get(f"/tools/throw?level=medium&n=7&a={best}&right=1&of=2").text
-    assert "right!" in right and "Right so far: 2 of 3" in right and 'name="right" value="2"' in right and "The best one" in right
-    wrong = b.get(f"/tools/throw?level=medium&n=7&a={worst}").text
-    assert "Right so far: 0 of 1" in wrong and "Your answer" in wrong and "The best one" in wrong
-    assert 'name="a" value="' in b.get("/tools/throw?level=medium&n=7&a=xx").text      # not a tile of this hand
+    b, address = browser(), "/tools/throw?level=short&n=3"
+    page = b.get(address).text
+    assert page.count('name="a" value="') >= 14 and 'class="drawn"' in page and "What you threw" not in page
+    moves, game = best_moves("short", 3)
+    names = [("k" if kong else "") + TILES[tile] for tile, kong in moves]
+    first = b.get(f"{address}&a={names[0]}")
+    assert "That was the best choice." in text(first.text) and f'name="m" value="{names[0]}"' in first.text
+    end = b.get(f"{address}&m={''.join(names)}").text
+    assert "Your hand is ready!" in text(end) and "100% efficiency" in text(end) and 'class="drawn"' not in end and "Same hand again" in end
+    throws = practice._throws(tuple(sorted((*(start := practice.play_out("short", 3, [])).hand, start.drawn))), (), ())
+    worst = TILES[throws[-1].tile]
+    wrong = text(b.get(f"{address}&a={worst}").text)
+    assert "Now you're further away." in wrong and "The best one" in wrong
+    for odd in ("&m=zzz", "&a=9z", "&a=<b>", f"&m={names[0]}&a=k1z"):
+        assert b.get(address + odd).status_code == 200
     assert b.get("/tools/throw?level=x").status_code == 404 and b.get("/tools/throw?n=-1").status_code >= 400
+
+
+def test_kong_page(browser):
+    n, start = next((n, g) for n in range(3000) for g in [practice.play_out("suit", n, [])] if max(Counter((*g.hand, g.drawn)).values()) == 4)
+    tile = TILES[next(t for t, k in Counter((*start.hand, start.drawn)).items() if k == 4)]
+    b = browser()
+    assert f'value="k{tile}"' in b.get(f"/tools/throw?level=suit&n={n}").text
+    page = b.get(f"/tools/throw?level=suit&n={n}&a=k{tile}").text
+    assert "the kong" in text(page) and 'class="meld"' in page
 
 
 # ---- how many points ------------------------------------------------------------------------------

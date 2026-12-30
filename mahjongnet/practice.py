@@ -19,7 +19,7 @@ from .scoring import mcr, riichi, shape, tiles
 from .scoring.tiles import HONOR, TILES
 
 QUESTIONS = 1_000_000
-LEVELS = {"easy": later("Easy"), "medium": later("Medium"), "hard": later("Hard")}                # the hand is ready after the right throw, or one or two tiles away
+LEVELS = {"short": later("Short"), "normal": later("Normal"), "suits": later("Without honors"), "suit": later("One suit")}
 # What tiles don't show, for each ruleset: those that somebody can tick.
 LUCKY = {"zung-jung": tiles.LUCKY, "mcr": tuple(key for key in mcr.LUCKY if key != "flower"),
          "riichi": tuple(key for key in riichi.LUCKY if key not in riichi.BONUS), "orama-108": ()}
@@ -159,33 +159,88 @@ def question(ruleset: str, number: int) -> Question:
 # ---- which tile to throw? -------------------------------------------------------------------------
 
 
+# ---- which tile to throw --------------------------------------------------------------------------
+
+
 @dataclass(frozen=True)
-class Puzzle:
-    hand: list[str]
-    throws: list[shape.Throw]                                        # the best first, and none is as good as that one
+class Move:
+    throw: shape.Throw
+    best: shape.Throw
+
+    @property
+    def keeps(self) -> bool:
+        """Whether the hand is as close to winning as it can be."""
+        return self.throw.away == self.best.away
+
+    @property
+    def good(self) -> bool:
+        """Several can be the best. A kong always is, unless it breaks something up, as it brings another tile at once."""
+        return self.keeps and (self.throw.kong or self.throw.count == self.best.count)
+
+    @property
+    def score(self) -> int:
+        """Of `best.count`."""
+        return self.best.count if self.good else self.throw.count if self.keeps else 0
 
 
-@lru_cache(500)
-def puzzle(level: str, number: int) -> Puzzle:
-    """14 tiles, of which several can be thrown without getting further away, but one of them leaves clearly more tiles that help.
-    Now and then four are the same. Then a kong is the best, or clearly not."""
-    rng, target = Random(f"{level} {number}"), list(LEVELS).index(level)
-    four = rng.random() < .15
+@dataclass(frozen=True)
+class Game:
+    """A hand that's played alone, until it's ready. Nobody else throws or takes anything."""
+    hand: tuple[int, ...]                                            # sorted, without the tile that was drawn last
+    drawn: int | None                                                # None once it's over
+    kongs: tuple[int, ...]
+    thrown: tuple[int, ...]
+    left: int                                                        # tiles in the wall
+    moves: tuple[Move, ...]
+
+    @property
+    def ready(self) -> bool:
+        return bool(self.moves) and _done(self.moves[-1].throw)
+
+    @property
+    def efficiency(self) -> int | None:
+        """The tiles that helped after each throw, in percent of those that could have. 100 only if every throw was among the best."""
+        most = sum(m.best.count for m in self.moves)
+        return 100 * sum(m.score for m in self.moves) // most if most else None
+
+
+def _done(throw: shape.Throw) -> bool:
+    return throw.away == 0 and throw.count > 0                       # if all the tiles that win are gone, it goes on
+
+
+def _dealt(level: str, number: int) -> list[int]:
+    """All the tiles, of which the first 14 are the hand. It isn't ready yet, whatever is thrown."""
+    rng = Random(f"{level} {number}")
+    suit = 9 * rng.randrange(3)
+    wall = [i for i in {"suit": range(suit, suit + 9), "suits": range(27)}.get(level, range(34)) for _ in range(4)]
     while True:
-        sets = _sets(rng, 4, .8, range(34) if rng.random() < .4 else range(27))
-        if sets is None:
-            continue
-        hand = [i for kind, tile in sets for i in ([tile] * 2 if kind == "pair" else _tiles_of(kind, tile))]
-        for at in rng.sample(range(14), target + 1):                 # some of them haven't come yet
-            hand[at] = rng.randrange(34) if rng.random() < .3 else min(26, max(0, hand[at] + rng.choice((-2, -1, 1, 2))))
-        counts = [hand.count(i) for i in range(34)]
-        if (max(counts) == 4) != four or max(counts) > 4 or shape.away(counts) != target or shape.away_from_others(counts) <= target:
-            continue
-        throws = shape.throws(counts)
-        good = [t for t in throws if t.away == target]
-        if good[0].kong:                                             # it's as good as every throw, and brings a tile
-            clear = len(good) > 1
-        else:                                                        # a kong with a few tiles less that help would be hard to compare
-            clear = len(good) >= 2 + bool(target) and good[0].count >= good[1].count + 2 and not any(t.kong for t in good)
-        if clear:
-            return Puzzle([TILES[i] for i in sorted(hand)], throws)
+        rng.shuffle(wall)
+        counts = [wall[:14].count(i) for i in range(34)]
+        now = min(shape.away(counts), shape.away_from_others(counts))
+        if now == 1 if level == "short" else now >= 1:
+            return wall
+
+
+@lru_cache(5_000)
+def _throws(hand: tuple[int, ...], thrown: tuple[int, ...], kongs: tuple[int, ...]) -> list[shape.Throw]:
+    return shape.throws([hand.count(i) for i in range(34)], thrown, kongs)
+
+
+def play_out(level: str, number: int, moves: Sequence[tuple[int, bool]]) -> Game:
+    """The game after these moves: a tile, and whether it's a kong. It stops before one that can't be made."""
+    wall = _dealt(level, number)
+    hand, rest, kongs, thrown, made = wall[:14], wall[14:], (), (), []
+    drawn: int | None = hand[-1]
+    for tile, kong in moves:
+        found = _throws(tuple(sorted(hand)), thrown, kongs) if drawn is not None else []
+        throw = next((t for t in found if (t.tile, t.kong) == (tile, kong)), None)
+        if throw is None:
+            break
+        made.append(Move(throw, found[0]))
+        for _ in range(4 if kong else 1):
+            hand.remove(tile)
+        kongs, thrown = (*kongs, tile) if kong else kongs, thrown if kong else (*thrown, tile)
+        drawn = rest.pop(0) if rest and not _done(throw) else None
+        if drawn is not None:
+            hand.append(drawn)
+    return Game(tuple(sorted(hand if drawn is None else hand[:-1])), drawn, kongs, thrown, len(rest), tuple(made))

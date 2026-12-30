@@ -23,7 +23,7 @@ class Throw:
     tile: int
     away: int                                                        # after throwing it, or after the kong and before its extra tile
     helps: tuple[int, ...]                                           # the tiles that bring the hand closer then
-    count: int                                                       # how many of those there still are, as far as the hand shows
+    count: int                                                       # how many of those can still be drawn, as far as the player can see
     kong: bool = False                                               # instead of throwing it, all four are laid down
 
 
@@ -96,31 +96,37 @@ def away_from_others(counts: Sequence[int]) -> int:
     return min(6 - pairs + max(0, 7 - kinds), 13 - sum(n > 0 for n in ends) - any(n >= 2 for n in ends))
 
 
-def helping(counts: Sequence[int], kong: int | None = None) -> tuple[int, tuple[int, ...]]:
-    """How far 13 tiles are away, and which tiles bring them closer. `kong`: a tile of which all four are laid down, besides 10 others."""
-    parts, laid = _suits(counts), NOTHING if kong is None else A_SET
+def helping(counts: Sequence[int], kongs: Sequence[int] = ()) -> tuple[int, tuple[int, ...]]:
+    """How far 13 tiles are away, and which tiles bring them closer. `kongs`: tiles of which all four are laid down, each in place of three of
+    the 13. Without any, seven pairs and thirteen orphans count too. Four of the same tile aren't two pairs."""
+    parts, laid = _suits(counts), NOTHING
+    for _ in kongs:
+        laid = _join(laid, A_SET)
     left, right = _join(parts[0], parts[1]), _join(parts[2], parts[3])
     now, found = _away(_join(_join(left, right), laid)), []
+    if not kongs:
+        now = min(now, away_from_others(counts))
     for n, (start, end) in enumerate(SUITS):
         others = _join(_join(parts[n ^ 1], right if n < 2 else left), laid)          # everything but this suit
         for i in range(start, end):
-            if counts[i] < 4 and i != kong:
-                more = list(counts[start:end])
-                more[i - start] += 1
-                if _away(_join(others, _parts(tuple(more)))) < now:
+            if counts[i] < 4 and i not in kongs:
+                more = list(counts)
+                more[i] += 1
+                if _away(_join(others, _parts(tuple(more[start:end])))) < now or not kongs and away_from_others(more) < now:
                     found.append(i)
     return now, tuple(found)
 
 
-def throws(counts: Sequence[int]) -> list[Throw]:
+def throws(counts: Sequence[int], thrown: Sequence[int] = (), kongs: Sequence[int] = ()) -> list[Throw]:
     """What happens after throwing each of 14 tiles, or declaring a kong, the best first: the closest to winning, and then the one that most tiles
-    help. If a kong is as good as a throw it's better, as it brings another tile at once."""
+    help. If a kong is as good as a throw it's better, as it brings another tile at once. `thrown`: what the player has thrown before."""
     found = []
     for i in range(34):
         if counts[i]:
             for kong in (False, True) if counts[i] == 4 else (False,):
                 rest = list(counts)
                 rest[i] -= 4 if kong else 1
-                now, helps = helping(rest, i if kong else None)
-                found.append(Throw(i, now, helps, sum(4 - rest[tile] for tile in helps), kong))
+                now, helps = helping(rest, (*kongs, i) if kong else kongs)
+                gone = (*thrown, i) if not kong else thrown
+                found.append(Throw(i, now, helps, sum(4 - rest[tile] - gone.count(tile) for tile in helps), kong))
     return sorted(found, key=lambda t: (t.away, -t.count, not t.kong, t.tile))

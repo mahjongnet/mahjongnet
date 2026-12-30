@@ -1,10 +1,11 @@
 """The tools: a hand calculator, and two kinds of questions to practice with. They need no account, and keep nothing.
 
-A question's number, the answer and how many were right so far are in the address."""
+A question's number, the answer and how many were right so far are in the address, and so are the throws of a hand that's played."""
 
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import asdict
 from types import SimpleNamespace
 from typing import Annotated
@@ -15,7 +16,7 @@ from .. import practice, tournaments
 from ..lang import tr
 from ..models import User
 from ..scoring import deals
-from ..scoring.tiles import TILES
+from ..scoring.tiles import NUMBER, TILES
 from .deps import WINDS, current_user, render
 from .play_routes import for_script
 from .routes import go, nothing
@@ -70,14 +71,11 @@ def practice_page(request: Request, ruleset: str = Depends(a_ruleset), n: Number
 
 
 @router.get("/throw")
-def throw_page(request: Request, level: str = "easy", n: Number = None, a: str = "", right: Count = 0, of: Count = 0, user: User | None = Depends(current_user)):
+def throw_page(request: Request, level: str = "normal", n: Number = None, m: Annotated[str, Query(max_length=500)] = "", a: str = "", user: User | None = Depends(current_user)):
+    """`m`: the moves so far, such as 5mk1z2p, where k is a kong. `a`: the next one."""
     if level not in practice.LEVELS:
         raise nothing()
     n = random.randrange(practice.QUESTIONS) if n is None else n
-    puzzle = practice.puzzle(level, n)
-    best, mine = puzzle.throws[0], next((t for t in puzzle.throws if a == ("kong-" if t.kong else "") + TILES[t.tile]), None)
-    if mine:
-        right, of = right + (mine is best), of + 1
-    # The best ones, and if they aren't among them the answer and the kong.
-    shown = [t for i, t in enumerate(puzzle.throws) if i < 3 or t is mine or t.kong] if mine else []
-    return render(request, "throw.html", user, level=level, n=n, hand=puzzle.hand, best=best, mine=mine, shown=shown, kongs=[TILES[t.tile] for t in puzzle.throws if t.kong], right=right, of=of, TILE=TILES, LEVELS=practice.LEVELS)
+    game = practice.play_out(level, n, [(NUMBER[tile], bool(kong)) for kong, tile in re.findall(r"(k?)([1-9][mpsz])", m + a) if tile in NUMBER])
+    made = "".join(("k" if move.throw.kong else "") + TILES[move.throw.tile] for move in game.moves)
+    return render(request, "throw.html", user, level=level, n=n, game=game, made=made, TILE=TILES, LEVELS=practice.LEVELS)
