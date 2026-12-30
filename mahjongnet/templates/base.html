@@ -33,6 +33,7 @@
         <a href="{{ user.path }}">{{ way("person") }}{{ tr("Your profile") }}</a>
         <a href="/play"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t7z"/></svg>{{ tr("Your games") }}</a>
         <a href="/calendar">{{ way("calendar") }}{{ tr("Calendar") }}</a>
+        <a href="/tools">{{ way("tools") }}{{ tr("Tools") }}</a>
         <a href="/settings/notifications">{{ way("bell") }}{{ tr("Notifications") }}</a>
         <a href="/settings">{{ way("settings") }}{{ tr("Settings") }}</a>
         {% if user.powers %}<a href="/admin/overview">{{ way("admin") }}{{ tr("Admin page") }}</a>

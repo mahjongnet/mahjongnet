@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import tiles_row %}
+{% from "tools_macros.html" import ruleset_tabs, worth_of, so_far, tally %}
+{% block title %}{{ tr("Practice scoring") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="/tools">{{ tr("Tools") }}</a></p>
+<h1>{{ tr("Practice scoring") }}</h1>
+{{ ruleset_tabs("practice", ruleset) }}
+{% set d = q.data %}{% set orama = ruleset == "orama-108" %}
+<section class="card ask">
+  {{ tiles_row(q.worth.result.tiles) }}
+  <p class="marks"><span class="mark">{% if orama %}{{ "ZI-MO" if d.self_draw else "HU" }}{% else %}{{ tr("Self-drawn") if d.self_draw else tr("Won on a discard") }}{% endif %}</span>
+    <span class="mark">{{ tr("Own wind: {wind}", wind=tr(WINDS[d.seat])) }}</span>
+    {% if ruleset != "zung-jung" %}<span class="mark">{{ tr("{wind} round", wind=tr(WINDS[d.table])) }}</span>{% endif %}
+    {% if d.declared %}<span class="mark">{{ tr("Riichi declared") }}</span>{% endif %}
+    {% if ruleset == "riichi" and d.lucky %}<span class="mark">{{ tr("Dora: {n}", n=d.lucky|length) }}</span>{% endif %}</p>
+  <p class="hint">{% if d.tiles.melds %}{{ tr("Sets that stand apart on the left are open, or a kong.") }} {% endif %}{% if d.tiles.win %}{{ tr("The tile with a frame won.") }}{% elif d.tiles.jokers %}{{ tr("Jokers have a yellow frame.") }}{% endif %}</p>
+  <h2>{{ tr("How many points is this hand worth?") }}</h2>
+  {% if answer is none %}
+  <form method="get" class="answers"><input type="hidden" name="n" value="{{ n }}">{{ so_far(right, of) }}
+    {% for c in q.choices %}<button class="quiet" name="a" value="{{ c }}">{{ c|grouped }}</button>{% endfor %}</form>
+  {% else %}
+  <div class="answers">{% for c in q.choices %}<span class="answer{% if c == q.worth.points %} yes{% elif c == answer %} no{% endif %}">{{ "✓ " if c == q.worth.points else "✗ " if c == answer }}{{ c|grouped }}</span>{% endfor %}</div>
+  <p role="status"><strong>{{ tr("That's right!") if answer == q.worth.points else tr("Not quite.") }}</strong></p>
+  <form method="get">{{ so_far(right, of) }}<button class="wide" autofocus>{{ tr("Next hand") }}</button></form>
+  {{ worth_of(q.worth, ruleset) }}
+  {% endif %}
+  {{ tally(right, of) }}
+</section>
+<p><a href="/patterns/{{ ruleset }}">{{ tr("Patterns and their points") }}</a></p>
+{% endblock %}

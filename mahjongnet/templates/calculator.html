@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "macros.html" import tile %}
+{% from "tools_macros.html" import ruleset_tabs %}
+{% set orama = ruleset == "orama-108" %}{% set riichi = ruleset == "riichi" %}
+{% block title %}{{ tr("Hand calculator") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("tiles.js") }}" defer></script><script src="{{ static_url("tools.js") }}" defer></script>{% endblock %}
+{% block content %}
+<p class="back"><a href="/tools">{{ tr("Tools") }}</a></p>
+<h1>{{ tr("Hand calculator") }}</h1>
+{{ ruleset_tabs("calculator", ruleset) }}
+<form class="card" id="calculator" data-path="/tools/calculator/{{ ruleset }}" data-left="{{ tr("Tiles still to add: {n}", n="{n}") }}" data-offline="{{ tr("No connection. Try again in a moment.") }}">
+  <h2>{{ tr("The tiles") }}</h2>
+  <p class="hint">{% if orama %}{{ tr("Tap a tile in the hand to take it out. Jokers have a yellow frame.") }}{% else %}{{ tr("Add the winning tile last. Tap a tile in the hand to take it out.") }}{% endif %}</p>
+  <div id="in-hand" class="tiles" aria-live="polite"></div>
+  <div class="picks adding">
+    <label class="pick wide"><input type="radio" name="add" value="tile" checked><span>{{ tr("Tiles in the hand") }}</span></label>
+    <label class="pick"><input type="radio" name="add" value="sequence"><span>{{ tr("CHI: open sequence") if orama else tr("Open sequence") }}</span></label>
+    <label class="pick"><input type="radio" name="add" value="triplet"><span>{{ tr("PONG: open triplet") if orama else tr("Open triplet") }}</span></label>
+    <label class="pick"><input type="radio" name="add" value="kong"><span>{{ tr("Open KANG") if orama else tr("Open kong") }}</span></label>
+    <label class="pick"><input type="radio" name="add" value="closed"><span>{{ tr("Concealed KANG") if orama else tr("Concealed kong") }}</span></label>
+  </div>
+  <p class="hint" id="lowest" hidden>{{ tr("Tap the lowest tile of the CHI.") if orama else tr("Tap the sequence's lowest tile.") }}</p>
+  <div class="palette" id="add-tiles">
+    {% for i in TILES %}<button type="button" data-tile="{{ i }}">{{ tile(i) }}</button>{% endfor %}
+    {% if orama %}<button type="button" data-tile="1r" hidden>{{ tile("1r") }}</button><button type="button" data-tile="1b" hidden>{{ tile("1b") }}</button>{% endif %}
+  </div>
+  {% if orama %}
+  <label>{{ tr("Which tile was the joker?") }} <select name="joker"><option value="">{{ tr("The winner had no jokers") }}</option>
+    {% for i in TILES %}<option value="{{ i }}">{{ tile_name(i) }}</option>{% endfor %}<option value="r">{{ tr("The red flowers") }}</option><option value="b">{{ tr("The black flowers") }}</option></select>
+    <span class="hint">{{ tr("Then tap that tile above for each joker in the hand.") }}</span></label>
+  {% endif %}
+  {% if ruleset in ("mcr", "orama-108") %}
+  <div class="palette blossoms" role="group" aria-label="{{ tr("Flowers") }}">{% for i in FLOWERS %}<button type="button" data-flower="{{ i }}" aria-pressed="false">{{ tile(i) }}</button>{% endfor %}</div>
+  {% endif %}
+  <div id="winning" hidden><p><strong>{{ tr("Which tile won?") }}</strong></p><div class="tiles"></div></div>
+  <button type="button" class="quiet small" id="empty">{{ tr("Start again") }}</button>
+
+  <h2>{{ tr("How it was won") }}</h2>
+  <div class="picks">
+    <label class="pick"><input type="radio" name="how" value="discard" checked><span>{{ "HU" if orama else tr("Won on a discard") }}</span></label>
+    <label class="pick"><input type="radio" name="how" value="draw"><span>{{ "ZI-MO" if orama else tr("Self-drawn") }}</span></label>
+  </div>
+  {% for name, label in (("seat", tr("The winner's wind")), ("table", tr("The wind of the round"))) if name == "seat" or ruleset != "zung-jung" %}
+  <fieldset><legend>{{ label }}</legend><div class="picks four">
+    {% for w in WINDS %}<label class="pick"><input type="radio" name="{{ name }}" value="{{ loop.index0 }}"{% if loop.first %} checked{% endif %}><span>{{ tr(w) }}</span></label>{% endfor %}</div></fieldset>
+  {% endfor %}
+  {% if riichi %}
+  <label class="choice"><input type="checkbox" name="declared"> <span>{{ tr("Riichi declared") }}</span></label>
+  <div class="pair"><label>{{ tr("How many dora were there?") }} <select name="dora">{% for n in range(21) %}<option>{{ n }}</option>{% endfor %}</select></label>
+    <label>{{ tr("How many red fives were there?") }} <select name="red-five">{% for n in range(4) %}<option>{{ n }}</option>{% endfor %}</select></label></div>
+  {% endif %}
+  {% if lucky %}
+  <details class="more"><summary>{{ tr("Was it a lucky win, such as on the last tile?") }}</summary>
+    <div class="chips">{% for p in lucky %}<label class="chip"><input type="checkbox" name="lucky" value="{{ p.key }}"><span>{{ tr(p.name) }} <small>{{ pattern_label(ruleset, p) }}</small></span></label>{% endfor %}</div></details>
+  {% endif %}
+  <div class="preview"><p class="worth" id="in-short" role="status"></p></div>
+</form>
+<section class="card" id="worth" hidden></section>
+<noscript><p class="flash warn">{{ tr("The calculator needs JavaScript.") }}</p></noscript>
+<p><a href="/patterns/{{ ruleset }}">{{ tr("Patterns and their points") }}</a></p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import tile %}
+{% block title %}{{ tr("Tools") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Tools") }}</h1>
+<nav class="tools" aria-label="{{ tr("Tools") }}">
+  {% for path, tiles, name, about in (("calculator", ["1p", "2p", "3p"], tr("Hand calculator"), tr("Pick the tiles and see what the hand is worth.")),
+                                      ("practice", ["7z", "7z", "7z"], tr("Practice scoring"), tr("How many points? Guess first, then see how it's counted.")),
+                                      ("throw", ["4s", "5s", "9m"], tr("Which tile do you throw?"), tr("A hand of 14 tiles. Find the one that you need the least."))) %}
+  <a class="card" href="/tools/{{ path }}"><span class="like" aria-hidden="true">{% for t in tiles %}{{ tile(t) }}{% endfor %}</span>
+    <span><strong>{{ name }}</strong><span class="hint">{{ about }}</span></span></a>
+  {% endfor %}
+</nav>
+{% endblock %}

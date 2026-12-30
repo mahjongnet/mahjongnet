@@ -1,0 +1,29 @@
+{# Of the pages of the tools. #}
+{% from "macros.html" import token %}
+
+{% macro ruleset_tabs(tool, ruleset) %}
+<nav class="tabs" aria-label="{{ tr("Ruleset") }}">
+  {% for key in RULESETS %}<a href="/tools/{{ tool }}/{{ key }}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav>
+{% endmacro %}
+
+{# What a hand is worth, why, and who pays. `w`: a Worth, see practice.py. #}
+{% macro worth_of(w, ruleset) %}
+{% set r = w.result %}
+<p class="worth"><strong>{{ w.points|worth }}</strong>{% if r.han %} <span>{{ limit_name(r.han, r.fu) or tr("{han} han, {fu} fu", han=r.han, fu=r.fu) }}</span>{% endif %}</p>
+<ul class="tool-sums">
+  {% for name, n in pattern_points(ruleset, r.patterns) %}<li><span>{{ tr(name) }}</span><b>{{ n or "" }}</b></li>
+  {% else %}<li><span>{{ tr("No patterns: a chicken hand.") }}</span></li>{% endfor %}
+</ul>
+<dl class="tool-sums">
+  <div><dt>{{ tr("The winner") }}</dt><dd>{{ w.changes[r.winner]|signed }}</dd></div>
+  {% for who, n in w.others %}
+  <div><dt>{{ {"discarder": tr("Whoever discarded it"), "east": tr("East"), "rest": tr("Each of the others"), "each": tr("Each of the others")}[who] }}</dt><dd>{{ n|signed }}</dd></div>
+  {% endfor %}
+</dl>
+{% if r.kongs and r.kongs[r.winner]|sum %}<p class="hint">{{ tr("The winner's KANG are in it: {n} points.", n=6 * r.kongs[r.winner][0] + 3 * r.kongs[r.winner][1]) }}</p>{% endif %}
+{% endmacro %}
+
+{# How many were right so far, for a form that goes on. #}
+{% macro so_far(right, of) %}<input type="hidden" name="right" value="{{ right }}"><input type="hidden" name="of" value="{{ of }}">{% endmacro %}
+{% macro tally(right, of) %}{% if of %}<p class="tally">{{ tr("Right so far: {n} of {all}", n=right, all=of) }}</p>{% endif %}{% endmacro %}

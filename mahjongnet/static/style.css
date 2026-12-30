@@ -872,3 +872,37 @@ body:has(dialog.patterns) { overflow: hidden; }
 .middle span { font-size: .85rem; color: var(--faint); }
 .middle strong { font-size: 1.2rem; }
 @media (min-width: 40rem) { .side { padding: 1.5rem; font-size: 1.3rem; } .side strong { font-size: 2.6rem; } }
+
+/* The tools: a hand calculator, and questions to practice with. */
+.tools { display: grid; gap: 1rem; margin: 1rem 0; }
+.tools .card { grid-template-columns: auto 1fr; align-items: center; margin: 0; color: var(--ink); text-decoration: none; }
+.tools .card:hover { border-color: var(--link); }
+.tools .like { display: flex; gap: 2px; }
+.tools .like .tile { width: 24px; height: 34px; }
+.tools strong { color: var(--link); }
+.ask .tiles .tile { width: 32px; height: 45px; }
+.ask .meld { flex-wrap: wrap; row-gap: .3rem; }
+.ask h2 { font-size: 1.15rem; }
+.marks { display: flex; flex-wrap: wrap; gap: .4rem; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.answer { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1px solid var(--rule); border-radius: .6rem; color: var(--faint); font-weight: 600; }
+.answer.yes { background: light-dark(#3ccf78, #08713a); border-color: transparent; color: var(--ink); }
+.answer.no { background: light-dark(#ff7b6e, #ab211d); border-color: transparent; color: var(--ink); }
+.worth { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; margin: 0; }
+.worth strong { font-size: 1.4rem; }
+.preview .worth { margin: 0; }
+.tool-sums { list-style: none; margin: .5rem 0 0; padding: 0; font-variant-numeric: tabular-nums; }
+.tool-sums :is(li, div) { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; border-top: 1px solid var(--rule); }
+.tool-sums dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.tally { color: var(--faint); font-weight: 600; }
+.rack { display: grid; grid-template-columns: repeat(7, 1fr); gap: .6rem .3rem; justify-items: center; }
+.rack > :is(button, span) { display: block; width: 100%; max-width: 52px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 5px; }
+.rack .tile { width: 100%; height: auto; aspect-ratio: 30 / 42; }
+.rack .yes, .throws .yes > .tile { outline: 3px solid light-dark(#12924a, #3ccf78); outline-offset: 2px; border-radius: 5px; }
+.rack .no, .throws .no > .tile { outline: 3px solid light-dark(#d0142c, #ff4b4b); outline-offset: 2px; border-radius: 5px; }
+.throws { list-style: none; margin: 0; padding: 0; }
+.throws li { display: flex; gap: 1rem; align-items: flex-start; padding: .75rem .3rem; border-top: 1px solid var(--rule); }
+.throws li > .tile { flex: none; width: 36px; height: 50px; }
+.throws div > span { display: block; }
+.throws .helps { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .4rem; }
+.throws .helps .tile { width: 22px; height: 31px; }

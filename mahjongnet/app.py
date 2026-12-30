@@ -38,6 +38,7 @@ from .web.play_routes import router as play_router
 from .web.push_routes import router as push_router
 from .web.routes import router as web_router
 from .web.talk_routes import router as talk_router
+from .web.tools_routes import router as tools_router
 from .web.venue_routes import router as venue_router
 
 log = logging.getLogger("uvicorn.error")
@@ -133,6 +134,7 @@ def create_app() -> FastAPI:
     app.include_router(message_router)
     app.include_router(following_router)
     app.include_router(talk_router)
+    app.include_router(tools_router)
     app.include_router(push_router)
     app.include_router(elsewhere_router)
 

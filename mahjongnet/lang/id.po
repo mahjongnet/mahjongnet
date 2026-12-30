@@ -7418,3 +7418,150 @@ msgstr "Permainan {n} dari {all}"
 
 msgid "The average only counts points from the hands. Uma and oka are in the total."
 msgstr "Rata-rata hanya menghitung poin dari permainan. Uma dan oka masuk ke total."
+
+msgid "A hand of 14 tiles. Find the one that you need the least."
+msgstr "Tangan berisi 14 ubin. Temukan yang paling tidak Anda perlukan."
+
+msgid "After the best throw you're still {n} tile away from a ready hand."
+msgstr "Setelah buangan terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
+
+msgid "After the best throw you're still {n} tiles away from a ready hand."
+msgstr "Setelah buangan terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
+
+msgid "Another one"
+msgstr "Pilihan lain"
+
+msgid "Dora: {n}"
+msgstr "Dora: {n}"
+
+msgid "Each of the others"
+msgstr "Masing-masing pemain lain"
+
+msgid "Easy"
+msgstr "Mudah"
+
+msgid "Hand calculator"
+msgstr "Kalkulator tangan"
+
+msgid "Hard"
+msgstr "Sulit"
+
+msgid "How hard"
+msgstr "Tingkat kesulitan"
+
+msgid "How many points is this hand worth?"
+msgstr "Berapa poin nilai tangan ini?"
+
+msgid "How many points? Guess first, then see how it's counted."
+msgstr "Berapa poinnya? Tebak dulu, lalu lihat cara menghitungnya."
+
+msgid "Jokers have a yellow frame."
+msgstr "Joker berbingkai kuning."
+
+msgid "Medium"
+msgstr "Sedang"
+
+msgid "Next hand"
+msgstr "Tangan berikutnya"
+
+msgid "No connection. Try again in a moment."
+msgstr "Tidak ada koneksi. Coba lagi sebentar lagi."
+
+msgid "Not quite."
+msgstr "Belum tepat."
+
+msgid "Pick the tiles and see what the hand is worth."
+msgstr "Pilih ubinnya dan lihat berapa nilai tangannya."
+
+msgid "Practice scoring"
+msgstr "Latihan menghitung skor"
+
+msgid "Right so far: {n} of {all}"
+msgstr "Benar sejauh ini: {n} dari {all}"
+
+msgid "Riichi declared"
+msgstr "Riichi dinyatakan"
+
+msgid "Sets that stand apart on the left are open, or a kong."
+msgstr "Set yang terpisah di sebelah kiri adalah set terbuka atau kong."
+
+msgid "Tap the tile that you'd throw."
+msgstr "Ketuk ubin yang akan Anda buang."
+
+msgid "That's possible, but there's a better one."
+msgstr "Itu bisa, tetapi ada yang lebih baik."
+
+msgid "That's right!"
+msgstr "Benar!"
+
+msgid "The best one"
+msgstr "Yang terbaik"
+
+msgid "The calculator needs JavaScript."
+msgstr "Kalkulator ini memerlukan JavaScript."
+
+msgid "The tile with a frame won."
+msgstr "Ubin yang berbingkai adalah ubin kemenangan."
+
+msgid "The tiles"
+msgstr "Ubinnya"
+
+msgid "The wind of the round"
+msgstr "Angin putaran"
+
+msgid "The winner"
+msgstr "Pemenang"
+
+msgid "The winner's KANG are in it: {n} points."
+msgstr "Sudah termasuk KANG pemenang: {n} poin."
+
+msgid "The winner's wind"
+msgstr "Angin pemenang"
+
+msgid "Then tap that tile above for each joker in the hand."
+msgstr "Lalu ketuk ubin itu di atas untuk setiap joker di tangan."
+
+msgid "There are four of each tile, and those in your hand are taken off."
+msgstr "Setiap ubin ada empat, dikurangi yang sudah ada di tangan Anda."
+
+msgid "This breaks up something that you need."
+msgstr "Ini merusak susunan yang Anda perlukan."
+
+msgid "Tools"
+msgstr "Alat bantu"
+
+msgid "Which tile do you throw?"
+msgstr "Ubin mana yang dibuang?"
+
+msgid "Which tile was the joker?"
+msgstr "Ubin mana yang menjadi joker?"
+
+msgid "Whoever discarded it"
+msgstr "Pembuang ubin"
+
+msgid "Why?"
+msgstr "Mengapa?"
+
+msgid "Won on a discard"
+msgstr "Menang dari buangan"
+
+msgid "You want four sets and a pair as soon as possible. Points don't matter here, and nobody has thrown anything yet."
+msgstr "Anda ingin secepatnya membentuk empat set dan satu pasangan. Poin tidak dihitung di sini, dan belum ada yang membuang ubin."
+
+msgid "You win with {n} tile"
+msgstr "Anda menang dengan {n} ubin"
+
+msgid "You win with {n} tiles"
+msgstr "Anda menang dengan {n} ubin"
+
+msgid "Your answer"
+msgstr "Jawaban Anda"
+
+msgid "{n} tile helps you"
+msgstr "{n} ubin membantu Anda"
+
+msgid "{n} tiles help you"
+msgstr "{n} ubin membantu Anda"
+
+msgid "Practice with puzzles, or look up what a hand is worth"
+msgstr "Berlatih dengan teka-teki, atau hitung nilai sebuah tangan"
