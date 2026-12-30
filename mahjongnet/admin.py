@@ -39,7 +39,7 @@ WHAT = {
     "blocked-server": later("blocked the server {name}"), "unblocked-server": later("no longer blocks the server {name}"),
     "partner": later("added {name} to the leaderboard with other servers"), "no-partner": later("took {name} off the leaderboard with other servers"),
     "venue": later("changed the venue {name}"), "venue-owner": later("changed who owns the venue {name}"), "deleted-venue": later("deleted the venue {name}"),
-    "deleted-game": later("deleted the casual game of {name}"),
+    "deleted-game": later("deleted the casual game of {name}"), "backup": later("downloaded a backup of everything"),
 }
 
 

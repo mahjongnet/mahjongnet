@@ -1,0 +1,27 @@
+{% extends "admin_base.html" %}
+{% from "macros.html" import backup_warning, moment, password, token %}
+{% macro size(copy) %}{{ tr("{n} MB", n="%.1f"|format(copy.megabytes)|replace(".", tr("."))) }}{% endmacro %}
+{% block tab %}
+{% if not error %}{{ backup_warning(health) }}{% endif %}
+<p>{{ tr("A backup has everything on this site: accounts, clubs, tournaments, games, pictures and messages.") }}
+  {% if health.downloaded %}<br><span class="meta">{{ tr("Last download:") }} {{ health.downloaded.who }}, {{ moment(health.downloaded.at) }}</span>{% endif %}</p>
+<form class="card" method="post" action="/admin/backups">{{ token(csrf) }}
+  <h2>{{ tr("Download a backup") }}</h2>
+  <label>{{ tr("From when") }} <select name="which"><option value="">{{ tr("Now") }}</option>
+    {% for copy in health.copies %}<option value="{{ copy.on.isoformat() }}"{% if which == copy.on.isoformat() %} selected{% endif %}>{{ copy.on.isoformat()|day }} · {{ size(copy) }}</option>{% endfor %}</select></label>
+  {{ password("password", tr("Your password")) }}
+  <fieldset><legend>{{ tr("Lock the file (optional)") }}</legend>
+    <p class="hint">{{ tr("Choose a password for the file, if others can get at the place where you keep it. Nobody can open it without that password, and nobody can find it out for you, so write it down.") }}</p>
+    <label>{{ tr("Password for the file") }} <input type="password" name="lock" minlength="8" maxlength="1000" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label>
+    <label>{{ tr("The same password again") }} <input type="password" name="again" maxlength="1000" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label></fieldset>
+  <button>{{ tr("Download") }}</button>
+  <p class="hint">{{ tr("Keep it somewhere private, but not on the server: it has everyone's private messages. All admins can see in the admin log who downloaded one.") }}</p></form>
+<h2>{{ tr("On the server") }}</h2>
+<p>{{ tr("The server makes a copy every night. It keeps those of the last 7 days, and then one of each week and each month.") }}</p>
+{% if health.copies %}<ul class="list">{% for copy in health.copies %}<li><div><strong>{{ copy.on.isoformat()|day }}</strong> <span class="meta">{{ size(copy) }}</span></div></li>{% endfor %}</ul>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+<h2>{{ tr("Putting one back") }}</h2>
+<p>{{ tr("That replaces everything on the site, so there's no button for it. Whoever looks after the server stops it and runs this command there:") }}</p>
+<pre><code>{{ ".venv/bin/python -m mahjongnet restore" }} {{ tr("FILE") }}</code></pre>
+<p class="hint">{{ tr("The file config.toml isn't in a backup. Keep a copy of it, too.") }}</p>
+{% endblock %}

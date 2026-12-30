@@ -1,6 +1,7 @@
 {% extends "admin_base.html" %}
-{% from "macros.html" import admin_notes %}
+{% from "macros.html" import admin_notes, backup_warning %}
 {% block tab %}
+{{ backup_warning(health, true) }}
 <div class="numbers">
   {% for label, n, more in ((tr("People"), numbers.people, tr("{n} new in 30 days", n=numbers.new)), (tr("Here this week"), numbers.active, ""), (tr("Clubs"), numbers.clubs, ""),
                             (tr("Tournaments"), numbers.tournaments, ""), (tr("Casual games"), numbers.games, "")) %}

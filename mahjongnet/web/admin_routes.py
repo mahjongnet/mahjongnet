@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Form, Query, Request
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
+from starlette.background import BackgroundTask
 
-from .. import accounts, admin, clubs, following, partners, urls
+from .. import accounts, admin, backups, clubs, following, partners, ratelimit, urls
 from ..config import settings
 from ..db import get_db
+from ..errors import ServiceError
 from ..lang import tr
 from ..models import Club, User
-from .deps import FORM, flash, qr, render
+from .deps import FORM, address, flash, log, qr, render
 from .routes import admin as an_admin
 from .routes import go, nothing
 
@@ -28,7 +31,7 @@ def somebody(name: str, _: User = Depends(an_admin), db: Session = Depends(get_d
 
 @router.get("/overview")
 def overview(request: Request, user: User = Depends(an_admin), db: Session = Depends(get_db)):
-    return render(request, "admin_overview.html", user, tab="overview", numbers=admin.numbers(db), notes=admin.notes(db, most=10)[0], WHAT=admin.WHAT)
+    return render(request, "admin_overview.html", user, tab="overview", health=backups.health(db), numbers=admin.numbers(db), notes=admin.notes(db, most=10)[0], WHAT=admin.WHAT)
 
 
 @router.get("/log")
@@ -112,6 +115,55 @@ def partner_server(request: Request, domain: str = Form(""), on: str = Form(""),
     else:
         partners.remove(db, user, domain)
     return go("/admin/servers")
+
+
+def _backups(request: Request, db: Session, user: User, status: int = 200, **ctx):
+    response = render(request, "admin_backups.html", user, status=status, tab="backups", health=backups.health(db), **ctx)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.get("/backups")
+def backups_page(request: Request, user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    return _backups(request, db, user)
+
+
+@router.post("/backups", dependencies=FORM)
+def download_backup(request: Request, password: str = Form(""), which: str = Form(""), new_password: str = Form("", alias="lock"), again: str = Form(""),
+                    user: User = Depends(an_admin), db: Session = Depends(get_db)):
+    """Somebody who finds an admin's phone unlocked can't do it, as it asks for the password again."""
+    key = (user.username, address(request))
+    if wait := ratelimit.wrong_passwords_account.wait(key):
+        return _backups(request, db, user, 429, error=tr("Too many wrong passwords. Try again in {time}.", time=ratelimit.minutes(wait)), which=which)
+    if accounts.log_in(db, user.username, password) is None:
+        ratelimit.wrong_passwords_account.count(key)
+        return _backups(request, db, user, 403, error=tr("That isn't your password now."), which=which)
+    if new_password or again:
+        try:
+            if new_password != again:
+                raise ServiceError(tr("The two passwords aren't the same."))
+            accounts.check_password(new_password, user.username)
+        except ServiceError as e:
+            return _backups(request, db, user, e.status, error=e.message, which=which)
+    if wait := ratelimit.backups.wait(user.id):
+        return _backups(request, db, user, 429, error=tr("That's many downloads in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), which=which)
+    ratelimit.backups.count(user.id)
+    try:
+        found = backups.for_download(which, new_password)
+    except backups.BackupError as e:
+        log.error("A backup for a download couldn't be made: %s", e)
+        return _backups(request, db, user, 500, error=tr("The backup couldn't be made. Maybe the server's disk is full."), which=which)
+    if found is None:
+        raise nothing()
+    path, name = found
+    try:
+        admin.note(db, user, "backup")
+        db.commit()
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    log.warning("@%s downloads a backup", user.username)
+    return FileResponse(path, media_type="application/octet-stream", filename=name, headers={"Cache-Control": "no-store"}, background=BackgroundTask(path.unlink, missing_ok=True))
 
 
 @router.get("/settings")

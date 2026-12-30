@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import logging
 import os
-import shutil
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import closing
@@ -358,21 +357,28 @@ def _on_connect(connection, _record) -> None:
         connection.execute(f"PRAGMA {pragma}")
 
 
-def _back_up(version: int) -> Path:
-    """A copy of the database beside it, before an upgrade changes it. Without one there's no upgrade."""
-    source = Path(settings.db)
-    path = source.with_name(f"{source.name}.version-{version}.{datetime.now():%Y-%m-%d-%H%M%S}.bak")
+def copy(source: Path, path: Path) -> None:
+    """A checked copy of a database, also while it's in use. Only the server can read it: it has everyone's password hashes."""
     part = path.with_name(path.name + ".part")
     try:
         part.unlink(missing_ok=True)
-        os.close(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))                     # it has everyone's password hashes
+        os.close(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
         with closing(sqlite3.connect(source, timeout=15)) as old, closing(sqlite3.connect(part)) as new:
             old.backup(new)                                          # also what's still in the -wal file
             new.execute("PRAGMA journal_mode=DELETE")
             if new.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                 raise sqlite3.DatabaseError("the copy is damaged")
-        shutil.copymode(source, part)
         part.replace(path)
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def _back_up(version: int) -> Path:
+    """A copy of the database beside it, before an upgrade changes it. Without one there's no upgrade."""
+    source = Path(settings.db)
+    path = source.with_name(f"{source.name}.version-{version}.{datetime.now():%Y-%m-%d-%H%M%S}.bak")
+    try:
+        copy(source, path)
     except (OSError, sqlite3.Error) as e:
         raise SystemExit(f"mahjongnet: the database has to be upgraded, but can't be backed up to {path}: {e}. Nothing was changed.") from None
     log.warning("The database is being upgraded from version %s to %s. A copy of the old one is in %s", version, SCHEMA_VERSION, path)

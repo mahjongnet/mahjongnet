@@ -6,6 +6,9 @@ __pycache__/
 *.db-shm
 *.secret
 *.bak
+*-backups/
+*.db.gz*
+*.restoring
 .pytest_cache/
 dist/
 config.toml

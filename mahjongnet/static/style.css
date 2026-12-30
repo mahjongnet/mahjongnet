@@ -712,6 +712,7 @@ dialog.patterns .folds > summary { top: 3.75rem; margin: 0 -.8rem; padding-inlin
 @media (max-width: 30rem) { .day .now .meta { grid-column: 2 / -1; } }         /* it says more than the others, and the round needs its place */
 .behind h2 { margin: 0 0 .3rem; font-size: 1rem; }
 .behind ul { margin: 0; padding-left: 1.2rem; }
+pre { overflow-x: auto; padding: .7rem .9rem; background: var(--wash); border-radius: .6rem; }
 #post pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 
 /* The tour. On a phone its pictures of phones are in a row that can be swiped, with a bit of the next one in sight. */

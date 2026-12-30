@@ -26,3 +26,4 @@ proxy_headers = false       # true if a web server such as Caddy or nginx on the
 host = "127.0.0.1"
 port = 8000
 db = "mahjongnet.db"
+backups = ""                # the folder for the nightly copies of the database, such as one on another disk. "": one beside it

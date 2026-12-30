@@ -99,7 +99,7 @@ def test_no_upgrade_without_a_copy(tmp_path):
     path = tmp_path / "old.db"
     with sqlite3.connect(path) as old:
         old.executescript(Path(__file__).with_name("schema1.sql").read_text() + "PRAGMA user_version=1;")
-    run = "import sqlite3, mahjongnet.db as d\ndef no(*a): raise OSError('disk full')\nd.shutil.copymode = no\nd.init_db()"
+    run = "import mahjongnet.db as d\ndef no(*a): raise OSError('disk full')\nd.copy = no\nd.init_db()"
     done = subprocess.run([sys.executable, "-c", run], env=os.environ | {"MAHJONGNET_DB": str(path)}, capture_output=True, text=True)
     assert done.returncode and "Nothing was changed" in done.stderr
     assert sqlite3.connect(path).execute("PRAGMA user_version").fetchone() == (1,) and not list(tmp_path.glob("*.bak"))

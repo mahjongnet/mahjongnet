@@ -154,7 +154,23 @@ Run the tests with `.venv/Scripts/python -m pytest`.
 
 1. Copy `config.example.toml` to `config.toml`. Set `base_url` to your `https://` address (a domain name always gets https) and `proxy_headers` to true. **The address can't change** once other servers have seen yours.
 2. Put a web server that does HTTPS, such as Caddy or nginx, in front of it.
-3. Run one server process only, and back up the database file regularly.
+3. Run one server process only, and keep backups somewhere else: see below.
+
+### Backups
+
+Every night the server puts a checked copy of the database into the folder `mahjongnet-backups` beside it (`backups` in `config.toml`
+names another one). It keeps the last 7, then one for each of 4 weeks and 12 months. That doesn't help if the disk breaks, so
+**download one regularly**: Admin page, Backups. Keep a copy of `config.toml`, and of `mahjongnet.secret` if there is one, too.
+
+To make one now, or to put one back, run these where `config.toml` is, as the user that runs the server:
+
+```
+.venv/bin/python -m mahjongnet backup
+.venv/bin/python -m mahjongnet restore FILE
+```
+
+`restore` shows what's in the file and asks before it changes anything. The server has to be stopped for it. It also opens files that were locked with a
+password, and keeps a copy of the database from before.
 
 When a new version changes the database, it first saves a copy beside it, such as
 `mahjongnet.db.version-4.2026-12-28-193000.bak`. To go back, stop the server, put that file in the place of `mahjongnet.db`,

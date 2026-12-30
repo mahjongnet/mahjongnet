@@ -7760,3 +7760,78 @@ msgstr "Bermain tanpa internet? Setelahnya, undi dan mulai babak-babaknya di sin
 
 msgid "Without an end time, it counts as over 4 hours after it starts."
 msgstr "Tanpa waktu selesai, acara dianggap selesai 4 jam setelah dimulai."
+
+msgid "Backups"
+msgstr "Cadangan data"
+
+msgid "Download a backup"
+msgstr "Unduh cadangan data"
+
+msgid "Download"
+msgstr "Unduh"
+
+msgid "downloaded a backup of everything"
+msgstr "mengunduh cadangan semua data"
+
+msgid "A backup has everything on this site: accounts, clubs, tournaments, games, pictures and messages."
+msgstr "Cadangan data berisi semua yang ada di situs ini: akun, klub, turnamen, sesi, gambar, dan pesan."
+
+msgid "Last download:"
+msgstr "Unduhan terakhir:"
+
+msgid "From when"
+msgstr "Dari kapan"
+
+msgid "{n} MB"
+msgstr "{n} MB"
+
+msgid "Your password"
+msgstr "Kata sandi Anda"
+
+msgid "Lock the file (optional)"
+msgstr "Kunci berkasnya (opsional)"
+
+msgid "Password for the file"
+msgstr "Kata sandi untuk berkasnya"
+
+msgid "Choose a password for the file, if others can get at the place where you keep it. Nobody can open it without that password, and nobody can find it out for you, so write it down."
+msgstr "Buat kata sandi untuk berkasnya jika orang lain bisa menjangkau tempat Anda menyimpannya. Tanpa kata sandi itu tidak ada yang bisa membukanya, dan tidak ada yang bisa mencarikannya untuk Anda, jadi catatlah."
+
+msgid "Keep it somewhere private, but not on the server: it has everyone's private messages. All admins can see in the admin log who downloaded one."
+msgstr "Simpan di tempat pribadi, tetapi jangan di server: isinya termasuk pesan pribadi semua orang. Semua admin bisa melihat di Catatan admin siapa yang mengunduhnya."
+
+msgid "On the server"
+msgstr "Di server"
+
+msgid "The server makes a copy every night. It keeps those of the last 7 days, and then one of each week and each month."
+msgstr "Server membuat salinan setiap malam. Yang disimpan adalah salinan 7 hari terakhir, lalu satu untuk setiap minggu dan setiap bulan."
+
+msgid "Putting one back"
+msgstr "Memulihkan data"
+
+msgid "That replaces everything on the site, so there's no button for it. Whoever looks after the server stops it and runs this command there:"
+msgstr "Ini mengganti semua yang ada di situs, jadi tidak ada tombolnya. Orang yang mengurus server menghentikan servernya dan menjalankan perintah ini di sana:"
+
+msgid "FILE"
+msgstr "BERKAS"
+
+msgid "The file config.toml isn't in a backup. Keep a copy of it, too."
+msgstr "Berkas config.toml tidak termasuk dalam cadangan. Simpan juga salinannya."
+
+msgid "The last backup didn't work: {what}"
+msgstr "Pencadangan terakhir gagal: {what}"
+
+msgid "The server hasn't made a backup for two days."
+msgstr "Sudah dua hari server tidak membuat cadangan data."
+
+msgid "Nobody has downloaded a backup for over a week."
+msgstr "Sudah lebih dari seminggu tidak ada yang mengunduh cadangan data."
+
+msgid "Nobody has downloaded a backup yet. If the server's disk breaks, everything is lost."
+msgstr "Belum ada yang mengunduh cadangan data. Jika disk server rusak, semuanya hilang."
+
+msgid "The backup couldn't be made. Maybe the server's disk is full."
+msgstr "Cadangan data tidak bisa dibuat. Mungkin disk server penuh."
+
+msgid "That's many downloads in a short time. Try again in {time}."
+msgstr "Terlalu banyak unduhan dalam waktu singkat. Coba lagi dalam {time}."

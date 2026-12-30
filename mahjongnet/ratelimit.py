@@ -64,5 +64,8 @@ api_key = Limiter(300, 60)                                           # key
 api_address = Limiter(300, 60)                                       # address: requests to the API without a key
 
 
+backups = Limiter(10, 3600)                                          # user: each is a copy of the whole database
+
+
 def minutes(seconds: int) -> str:
     return many("{n} minute", "{n} minutes", max(1, math.ceil(seconds / 60)))

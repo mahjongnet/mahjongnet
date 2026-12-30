@@ -608,3 +608,14 @@
 <form class="follow" method="post" action="{{ path }}/follow">{{ token(csrf) }}{% if follow and follow.state != "refused" %}<button class="small quiet" name="on" value="">{{ tr("Stop following") }}</button>
   {%- else %}<button class="small{% if quiet %} quiet{% endif %}" name="on" value="1">{{ tr("Follow") }}</button>{% endif %}</form>
 {% endmacro %}
+
+{# What's wrong with the backups, if anything is. `health`: from backups.health. #}
+{% macro backup_warning(health, link=false) %}
+{% if health.problem or health.late and health.copies or health.remind %}
+<p class="flash{% if health.problem or health.late and health.copies %} warn{% endif %}">{% if health.problem %}{{ tr("The last backup didn't work: {what}", what=health.problem) }}
+  {% elif health.late and health.copies %}{{ tr("The server hasn't made a backup for two days.") }}
+  {% elif health.downloaded %}{{ tr("Nobody has downloaded a backup for over a week.") }}
+  {% else %}{{ tr("Nobody has downloaded a backup yet. If the server's disk breaks, everything is lost.") }}{% endif %}
+  {%+ if link %} <a href="/admin/backups">{{ tr("Backups") }}</a>{% endif %}</p>
+{% endif %}
+{% endmacro %}

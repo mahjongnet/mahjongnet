@@ -6,13 +6,13 @@ import logging
 import threading
 import time
 
-from . import elsewhere, nights, partners, push
+from . import backups, elsewhere, nights, partners, push
 from .db import SessionLocal
 
 log = logging.getLogger("uvicorn.error")
 FIRST, REST = 60, 60                                                 # seconds. Nothing happens at once, as in tests
 OFTEN, SELDOM = 60, 3600
-CHORES = {push.remind: OFTEN, elsewhere.refresh_all: OFTEN, nights.extend_all: SELDOM, partners.refresh_all: SELDOM}
+CHORES = {push.remind: OFTEN, elsewhere.refresh_all: OFTEN, nights.extend_all: SELDOM, partners.refresh_all: SELDOM, backups.nightly: SELDOM}
 
 
 class Chores:

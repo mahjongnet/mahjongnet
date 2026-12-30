@@ -37,6 +37,7 @@ DEFAULTS: dict[str, Any] = {
     "host": "127.0.0.1",
     "port": 8000,
     "db": "mahjongnet.db",
+    "backups": "",                # the folder for the nightly copies of the database. Empty: one beside it
     "secret": "",
     "proxy_headers": False,
     "allow_private": False,       # only for trying out several servers on one computer: other servers can be anywhere, also without HTTPS
@@ -95,6 +96,7 @@ class Settings:
     host: str
     port: int
     db: str
+    backups: str
     secret: str
     proxy_headers: bool
     allow_private: bool
