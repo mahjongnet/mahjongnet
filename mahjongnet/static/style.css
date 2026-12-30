@@ -481,7 +481,6 @@ button[data-bell] { white-space: normal; }
 .sheet .facts dd { margin: .15rem 0 0; }
 .sheet .facts .like { margin-top: .4rem; }
 .sheet .facts .like .tile { width: 28px; height: 40px; }
-.button[aria-expanded=true] { background: var(--link); color: var(--link-ink); }
 dialog.patterns .folds { padding-inline: .8rem; margin: .75rem 0; }
 dialog.patterns .folds > summary { top: 3.75rem; margin: 0 -.8rem; padding-inline: .8rem; }
 

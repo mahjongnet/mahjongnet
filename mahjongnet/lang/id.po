@@ -7116,9 +7116,6 @@ msgstr "Masing-masing mendapat"
 msgid "How to play Riichi"
 msgstr "Cara bermain Riichi"
 
-msgid "On this page"
-msgstr "Di halaman ini"
-
 msgid "Riichi: how to play, and patterns"
 msgstr "Riichi: cara bermain dan daftar pola"
 

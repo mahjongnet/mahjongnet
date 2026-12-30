@@ -520,18 +520,6 @@ function logo(form) {
   });
 }
 document.addEventListener("click", Site.tapped, true);
-/* A button that opens a box further down and goes there, or closes it. Without this it only goes there. */
-for (const button of document.querySelectorAll("a[data-opens]")) {
-  const box = document.getElementById(button.hash.slice(1)), says = () => button.setAttribute("aria-expanded", box.open);
-  button.addEventListener("click", event => {
-    event.preventDefault();
-    box.open = !box.open;
-    if (box.open) box.scrollIntoView({block: "start"});
-  });
-  box.addEventListener("toggle", says);
-  if (location.hash === button.hash) box.open = true;
-  says();
-}
 document.addEventListener("submit", Site.leaving);
 /* The menu behind somebody's name closes like other menus do. Without this it's still a button that opens and closes it. */
 function menu() {

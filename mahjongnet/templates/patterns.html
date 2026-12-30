@@ -9,7 +9,6 @@
   {% for key in RULESETS %}<a href="/patterns/{{ key }}{% if back %}?back={{ back }}{% endif %}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
 </nav>
 {% if ruleset == "riichi" %}
-<nav class="actions" aria-label="{{ tr("On this page") }}"><a class="button small quiet" href="#how" data-opens>{{ tr("How to play Riichi") }}</a><a class="button small quiet" href="#patterns" data-opens>{{ tr("Patterns") }}</a></nav>
 <details class="sheet folds" id="how"><summary><h2>{{ tr("How to play Riichi") }}</h2></summary>
 <p>{{ tr("You draw and discard as in other kinds of mahjong. Riichi, dora and furiten are what makes this one special.") }}</p>
 {% else %}{% for text in about %}<p>{{ text }}</p>{% endfor %}
