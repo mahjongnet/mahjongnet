@@ -108,7 +108,9 @@ def may_assign(venue: Venue, user: User | None) -> bool:
 
 
 def clubs_for(db: Session, user: User, venue: Venue | None = None) -> list[Club]:
-    """The clubs that somebody can say it belongs to: those that they run, and the one that it has."""
+    """The clubs that somebody can say it belongs to: those that they run, and the one that it has. An admin who uses their powers has them all."""
+    if user.powers:
+        return list(db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title))))
     theirs = [role.club for role in clubs.of_user(db, user) if role.role == "organizer"]
     return [*([venue.club] if venue and venue.club and venue.club not in theirs else []), *theirs]
 
@@ -174,10 +176,10 @@ def save(db: Session, user: User, venue: Venue | None, values: Mapping[str, str]
         before = venue.spot
         for key, value in new.items():
             setattr(venue, key, value)
-        venue.club = club
+        given, venue.club = club is not venue.club, club
         if venue.spot != before:
             _renamed(db, venue)
-        _note(db, user, venue, "venue")
+        _note(db, user, venue, "venue", given and club is not None and clubs.own_role(club, user) != "organizer")
     db.commit()
     return venue
 
@@ -197,8 +199,9 @@ def assign(db: Session, user: User, venue: Venue, name: str) -> User:
     return person
 
 
-def _note(db: Session, user: User, venue: Venue, what: str) -> None:
-    if user.powers and venue.owner_id != user.id:
+def _note(db: Session, user: User, venue: Venue, what: str, always: bool = False) -> None:
+    """`always`: even if it's their own venue."""
+    if user.powers and (always or venue.owner_id != user.id):
         admin.note(db, user, what, venue.name)
 
 

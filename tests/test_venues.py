@@ -301,3 +301,22 @@ def test_steps_of_the_form(boss):
     assert page.count("data-part>") == 6 and "data-stepped" in page and "forms.js" in page
     wrong = boss.submit("/c/jakarta/new", name="", date="2027-01-09")    # everything on one page, to see what's wrong
     assert wrong.status_code == 400 and "data-stepped" not in wrong.text and "Seating, ranking and scoring" in wrong.text
+
+
+def test_an_admin_gives_it_to_any_club(browser):
+    """With their powers on, also one that they don't run."""
+    from conftest import PASSWORD
+    admin, boss = browser("admin1"), browser("budi")
+    a_club(boss)
+    path = add(boss)
+    assert admin.submit(f"{path}/edit", **CAFE | {"club": "jakarta"}).status_code == 403
+    own = add(admin, name="Teh Naga")
+    assert '<option value="jakarta"' not in admin.get(f"{own}/edit").text and admin.submit(f"{own}/edit", **CAFE | {"name": "Teh Naga", "club": "jakarta"}).status_code == 400
+    admin.submit("/admin", password=PASSWORD, next="/")
+    for place, name in ((path, "Kopi Naga"), (own, "Teh Naga")):
+        assert '<option value="jakarta"' in admin.get(f"{place}/edit").text
+        assert admin.submit(f"{place}/edit", **CAFE | {"name": name, "club": "jakarta"}).status_code == 303
+        assert place in browser().get("/c/jakarta").text
+    assert boss.submit(f"{own}/edit", **CAFE | {"name": "Teh Naga", "club": "jakarta", "about": "Baru"}).status_code == 303      # its organizers can change it now
+    with SessionLocal() as db:
+        assert [n.about for n in db.scalars(select(AdminNote).where(AdminNote.what == "venue"))] == ["Kopi Naga", "Teh Naga"]
