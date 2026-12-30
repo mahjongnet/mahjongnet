@@ -167,8 +167,10 @@ class Puzzle:
 
 @lru_cache(500)
 def puzzle(level: str, number: int) -> Puzzle:
-    """14 tiles, of which several can be thrown without getting further away, but one of them leaves clearly more tiles that help."""
+    """14 tiles, of which several can be thrown without getting further away, but one of them leaves clearly more tiles that help.
+    Now and then four are the same. Then a kong is the best, or clearly not."""
     rng, target = Random(f"{level} {number}"), list(LEVELS).index(level)
+    four = rng.random() < .15
     while True:
         sets = _sets(rng, 4, .8, range(34) if rng.random() < .4 else range(27))
         if sets is None:
@@ -177,9 +179,13 @@ def puzzle(level: str, number: int) -> Puzzle:
         for at in rng.sample(range(14), target + 1):                 # some of them haven't come yet
             hand[at] = rng.randrange(34) if rng.random() < .3 else min(26, max(0, hand[at] + rng.choice((-2, -1, 1, 2))))
         counts = [hand.count(i) for i in range(34)]
-        if max(counts) > 4 or shape.away(counts) != target or shape.away_from_others(counts) <= target:
+        if (max(counts) == 4) != four or max(counts) > 4 or shape.away(counts) != target or shape.away_from_others(counts) <= target:
             continue
         throws = shape.throws(counts)
         good = [t for t in throws if t.away == target]
-        if len(good) >= 2 + bool(target) and good[0].count >= good[1].count + 2:
+        if good[0].kong:                                             # it's as good as every throw, and brings a tile
+            clear = len(good) > 1
+        else:                                                        # a kong with a few tiles less that help would be hard to compare
+            clear = len(good) >= 2 + bool(target) and good[0].count >= good[1].count + 2 and not any(t.kong for t in good)
+        if clear:
             return Puzzle([TILES[i] for i in sorted(hand)], throws)

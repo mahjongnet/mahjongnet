@@ -890,14 +890,15 @@ body:has(dialog.patterns) { overflow: hidden; }
 .answer.no { background: light-dark(#ff7b6e, #ab211d); border-color: transparent; color: var(--ink); }
 .worth { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; margin: 0; }
 .worth strong { font-size: 1.4rem; }
-.preview .worth { margin: 0; }
 .tool-sums { list-style: none; margin: .5rem 0 0; padding: 0; font-variant-numeric: tabular-nums; }
 .tool-sums :is(li, div) { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; border-top: 1px solid var(--rule); }
 .tool-sums dd { margin: 0; font-weight: 600; white-space: nowrap; }
 .tally { color: var(--faint); font-weight: 600; }
 .rack { display: grid; grid-template-columns: repeat(7, 1fr); gap: .6rem .3rem; justify-items: center; }
 .rack > :is(button, span) { display: block; width: 100%; max-width: 52px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 5px; }
+.rack > .kong { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .75rem; max-width: none; min-height: 60px; border: 1px solid var(--link); border-radius: .6rem; }
 .rack .tile { width: 100%; height: auto; aspect-ratio: 30 / 42; }
+.rack .kong .tile { width: 32px; }
 .rack .yes, .throws .yes > .tile { outline: 3px solid light-dark(#12924a, #3ccf78); outline-offset: 2px; border-radius: 5px; }
 .rack .no, .throws .no > .tile { outline: 3px solid light-dark(#d0142c, #ff4b4b); outline-offset: 2px; border-radius: 5px; }
 .throws { list-style: none; margin: 0; padding: 0; }

@@ -1,5 +1,6 @@
 """The tools: the hand calculator, scoring practice, and which tile to throw."""
 
+import json
 import random
 import re
 from collections import Counter
@@ -8,10 +9,9 @@ from functools import lru_cache
 import pytest
 
 from mahjongnet import practice, tournaments
+from mahjongnet.errors import ScoreError
 from mahjongnet.scoring import shape
 from mahjongnet.scoring.tiles import NUMBER, TILES
-
-SCRIPT = {"x-mahjongnet": "1"}
 
 
 def counts(text):
@@ -79,15 +79,48 @@ def test_puzzles(level):
     for n in range(40):
         p = practice.puzzle(level, n)
         good = [t for t in p.throws if t.away == target]
-        assert len(p.hand) == 14 and max(Counter(p.hand).values()) <= 4 and len(p.throws) == len(set(p.hand))
-        assert p.throws[0].away == target and len(good) > 1 and good[0].count >= good[1].count + 2
+        fours = [tile for tile, n in Counter(p.hand).items() if n == 4]
+        assert len(p.hand) == 14 and max(Counter(p.hand).values()) <= 4 and len(p.throws) == len(set(p.hand)) + len(fours)
+        assert [TILES[t.tile] for t in p.throws if t.kong] == fours and p.throws[0].away == target and len(good) > 1
+        if good[0].kong:
+            assert good[0].count >= max(t.count for t in good)
+        else:
+            assert good[0].count >= good[1].count + 2 and not any(t.kong for t in good)
+
+
+def test_kongs():
+    best = shape.throws(counts("1111z234m567p34s99s"))[0]
+    assert (TILES[best.tile], best.kong, best.away, [TILES[i] for i in best.helps]) == ("1z", True, 0, ["2s", "5s"])
+    split = shape.throws(counts("234444m567p34s99s1z"))                                       # the fourth 4 is in the run
+    assert not split[0].kong and TILES[split[0].tile] == "1z" and next(t for t in split if t.kong).away > split[0].away
+    # Four laid down count like any other set: like three of an honor that can't help anything else.
+    rng = random.Random(8)
+    for _ in range(100):
+        kong, wall = rng.randrange(27), [i for i in range(27) for _ in range(4)]
+        rest = Counter(rng.sample([i for i in wall if i != kong], 10))
+        laid, same = [rest[i] for i in range(34)], [rest[i] for i in range(34)]
+        same[33] = 3
+        now, helps = shape.helping(laid, kong)
+        # With the triplet, more ways are open (it could be the pair), so it's never further away.
+        assert shape.away(same) <= now <= shape.away(same) + 1 and kong not in helps
+
+
+def test_kong_page(browser):
+    n = next(n for n in range(200) if practice.puzzle("easy", n).throws[0].kong)
+    b, tile = browser(), TILES[practice.puzzle("easy", n).throws[0].tile]
+    page = b.get(f"/tools/throw?level=easy&n={n}").text
+    assert page.count('name="a" value="') == 15 and f'value="kong-{tile}"' in page
+    right = b.get(f"/tools/throw?level=easy&n={n}&a=kong-{tile}").text
+    assert "right!" in right and "The best one: the kong" in right and "without throwing anything first" in right
+    wrong = b.get(f"/tools/throw?level=easy&n={n}&a={tile}").text
+    assert "right!" not in wrong and "The best one: the kong" in wrong and "Your answer" in wrong
 
 
 def test_throw_pages(browser):
     b, p = browser(), practice.puzzle("medium", 7)
     page = b.get("/tools/throw?level=medium&n=7").text
-    assert page.count('name="a" value="') == 14 and "The best one" not in page
-    best, worst = TILES[p.throws[0].tile], TILES[p.throws[-1].tile]
+    assert page.count('name="a" value="') == 14 + any(t.kong for t in p.throws) and "The best one" not in page
+    best, worst = (("kong-" if t.kong else "") + TILES[t.tile] for t in (p.throws[0], p.throws[-1]))
     right = b.get(f"/tools/throw?level=medium&n=7&a={best}&right=1&of=2").text
     assert "right!" in right and "Right so far: 2 of 3" in right and 'name="right" value="2"' in right and "The best one" in right
     wrong = b.get(f"/tools/throw?level=medium&n=7&a={worst}").text
@@ -118,33 +151,16 @@ def test_questions(ruleset, browser):
 # ---- the calculator -------------------------------------------------------------------------------
 
 
-def worth(b, ruleset, **data):
-    answer = b.post(f"/tools/calculator/{ruleset}", json=data, headers=SCRIPT)
-    assert answer.status_code == 200
-    return " ".join(re.sub(r"<[^>]+>", " ", answer.text).replace("&#39;", "'").split())
-
-
-def test_calculator(browser):
-    b = browser()
+def test_worth():
+    """What the practice counts with. The calculator does it on the phone: see test_script.py and the like."""
     tiles = {"hand": hand("234m345p67855s678s"), "melds": [], "win": "8s"}
-    dealer = worth(b, "riichi", seat=0, tiles=tiles, declared=True, lucky=["dora"])
-    assert dealer.startswith("12,000 points Mangan") and "Whoever discarded it −12,000" in dealer
-    drawn = worth(b, "riichi", seat=1, self_draw=True, tiles=tiles)
-    assert "East −" in drawn and "Each of the others −" in drawn
-    assert "yaku" in worth(b, "riichi", seat=1, tiles={"hand": hand("234m11p"), "melds": [{"kind": "sequence", "tile": t, "open": True} for t in ("1p", "7s", "4s")], "win": "2m"})
-    assert "aren't a winning hand" in worth(b, "zung-jung", tiles={"hand": hand("1379m1379p1379s12z"), "melds": [], "win": "1m"})
-    kang = worth(b, "orama-108", tiles={"hand": hand("234m345p67899s"), "melds": [{"kind": "kong", "tile": "7z", "open": False}], "jokers": 0, "flowers": []})
-    assert "KANG are in it: 6 points" in kang
-    assert "points" in worth(b, "mcr", self_draw=True, tiles={"hand": hand("123456789m99m") + ["1p"] * 3, "melds": [], "win": "9m"})
-
-
-def test_calculator_refuses(browser):
-    b = browser()
-    assert b.post("/tools/calculator/riichi", json={}).status_code == 403                                      # from another site
-    assert b.post("/tools/calculator/bridge", json={}, headers=SCRIPT).status_code == 404
+    dealer = practice.worth("riichi", {"seat": 0, "tiles": tiles, "declared": True, "lucky": ["dora"]})
+    assert dealer.points == 12_000 and dealer.others == [("discarder", -12_000), ("rest", 0)]
+    assert [who for who, _ in practice.worth("riichi", {"seat": 1, "self_draw": True, "tiles": tiles}).others] == ["east", "rest"]
     for wrong in ({}, {"tiles": 5}, {"seat": 9}, {"seat": True}, {"seat": "0"}, {"table": -1}, {"tiles": {"hand": ["1m"], "melds": [], "win": "1m"}}, {"lucky": 3, "tiles": {}}):
         for ruleset in tournaments.RULESETS:
-            assert "worth none" in b.post(f"/tools/calculator/{ruleset}", json=wrong, headers=SCRIPT).text
+            with pytest.raises(ScoreError):
+                practice.worth(ruleset, wrong)
 
 
 def test_pages(browser):
@@ -155,7 +171,9 @@ def test_pages(browser):
     assert b.get("/tools/calculator").headers["location"] == "/tools/calculator/zung-jung"
     for ruleset in tournaments.RULESETS:
         page = b.get(f"/tools/calculator/{ruleset}").text
-        assert ('name="dora"' in page) == (ruleset == "riichi") and ('name="joker"' in page) == (ruleset == "orama-108") and ("data-flower" in page) == (ruleset in ("mcr", "orama-108"))
+        data = json.loads(re.search(r'id="score-data">(.*?)</script>', page, re.S)[1])
+        assert data["trial"] and data["players"] == ["East", "South", "West", "North"] and 'id="photo"' in page and 'value="none"><span>Nobody' not in page
+        assert ('name="round"' in page) == (ruleset != "zung-jung") and ("Had the winner declared riichi?" in page) == (ruleset == "riichi") and ('id="notes"' in page) == (ruleset == "orama-108")
     b.get("/tools/calculator/riichi")
     assert b.get("/tools/practice").headers["location"] == "/tools/practice/riichi"                      # the one they had last
     assert b.get("/tools/practice/bridge").status_code == 404

@@ -1,9 +1,10 @@
 "use strict";
-/* The form for a hand. A new hand is first kept on the phone, then sent, and only forgotten once the server has it. */
+/* The form for a hand. A new hand is first kept on the phone, then sent, and only forgotten once the server has it.
+   `trial`: it's the calculator of the tools. Then there's no game, and nothing to send. */
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("score"), source = document.getElementById("score-data");
   if (!form) return;
-  const {path, ruleset, most, players, seats, rules, winds, names, texts} = JSON.parse(source.textContent);
+  const {path, ruleset, most, players, seats, rules, winds, names, texts, trial} = JSON.parse(source.textContent);
   const zungJung = ruleset === "zung-jung", orama = ruleset === "orama-108", mcr = ruleset === "mcr", riichi = ruleset === "riichi";
   const paged = !mcr;                                                // asked page by page
   const Rules = orama ? Orama : mcr ? Mcr : riichi ? Riichi : ZungJung;                               // the page only loads its own
@@ -30,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const done = () => Number($("state").dataset.hands);
   /* What the next hand starts with: see scoring/deals.py. */
   const after = (state, result) => riichi ? Riichi.after(state, result) : {deals: state.deals + 1};
-  const atServer = () => JSON.parse($("state").dataset.state);
+  const atServer = () => ({...JSON.parse($("state").dataset.state), ...(trial && {deals: 4 * Number(checked("round") || 0)})});
   const stateNow = () => editing ? editing.state : queue.reduce((state, item) => after(state, item.body), atServer());
   const canScore = () => Boolean($("state").dataset.can);
 
@@ -654,6 +655,7 @@ document.addEventListener("DOMContentLoaded", () => {
       hide(input.closest(".pick"), Boolean(same) && (!/^\d$/.test(input.value) || !turns(input.value) || turns(input.value) <= turns(same.winners.at(-1))));
     if (same && checked("winner") !== undefined) form.querySelector(`input[name="how"][value="${same.discarder}"]`).checked = true;
     const winner = checked("winner");
+    if (trial) for (const box of form.querySelectorAll('input[name="riichi"]')) hide(box.closest(".pick"), box.value !== winner);
     step("chombo").hidden = winner !== "chombo";
     step("riichi").hidden = winner === undefined || winner === "chombo" || Boolean(same);
     step("tenpai").hidden = winner !== "none";
@@ -665,7 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function riichiWin({same}, winner, how, discard, mode) {
     const last = discard && (Number(winner) - Number(how) + 4) % 4 === 3;                               // nobody is after them
-    step("more").hidden = !discard || last;
+    step("more").hidden = trial || !discard || last;
     if (step("more").hidden) form.more.checked = false;
     const have = mode === "tiles" ? patternsOfTiles() : mode === "patterns" ? chosen() : null;
     const may = have ? rules.liable.some(key => have[key]) : mode === "points" && Number(form.han.value) === rules.mostHan;
@@ -837,6 +839,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const other = !riichi && won && how !== undefined && partsOf();
     if (won && how !== undefined) add(how === "self" ? texts.drew : say(texts.from, {name: name(how)}), "how", other ? other.each.find(([, , where]) => where === "how")?.[1] : "");
     const line = found.map(([text]) => text).join(" · ");
+    if (trial && won && !zungJung) add(texts.rounds[Number(checked("round"))], "winner");
     const others = declared().filter(seat => !won || seat !== Number(winner) || mode === "points");
     if (winner !== "chombo" && others.length) add(`Riichi: ${others.map(name).join(", ")}`, "riichi");
     if (winner === "none" && boxes("tenpai").length) add(`Tenpai: ${boxes("tenpai").map(name).join(", ")}`, "tenpai");
@@ -1027,9 +1030,10 @@ document.addEventListener("DOMContentLoaded", () => {
     $("preview-value").textContent = text;
     $("preview").hidden = !changes || now.winner === null && !changes.some(Boolean);
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
-    $("save").disabled = !changes;
+    $("save").disabled = !changes && !trial;                         // there it starts another hand
     $("cancel").hidden = !editing;
     if (paged) showPage(changes ? text : "");
+    else form.querySelector(".preview").classList.toggle("off", Boolean(trial) && winner === undefined);
     document.body.classList.toggle("editing", Boolean(editing));          // what's below the form isn't about this hand
   }
 
@@ -1118,9 +1122,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return problem;
   }
 
+  if (trial) $("save").addEventListener("click", () => {
+    if (paged) dropDraft();
+    try { localStorage.removeItem(NOTES); } catch { /* as above */ }
+    clear();
+    form.scrollIntoView();
+  });
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (paged && page !== "check") { forward(); return; }
+    if (trial) return;
     const now = result();
     if (!now || $("save").disabled) return;
     $("save").disabled = true;

@@ -1,4 +1,5 @@
-{# The form for a hand, which static/score.js runs. `t`: a tournament or a casual game, `names`: the four players', `data`: for the script. #}
+{# The form for a hand, which static/score.js runs. `t`: a tournament or a casual game, `names`: the four players', `data`: for the script.
+   `trial`: it's the calculator, so there's no game: the players are the winds, only wins are asked about, and nothing is saved. #}
 {% from "macros.html" import pencil, tile, pattern_row, yaku_row, yaku_text, example_tiles %}
 {% set zung_jung, orama, mcr, riichi = t.ruleset == "zung-jung", t.ruleset == "orama-108", t.ruleset == "mcr", t.ruleset == "riichi" %}
 {# All but MCR are asked page by page: `data-page` says on which ones something is shown. `pages` in static/riichi.js, orama.js and zung_jung.js has their order. #}
@@ -6,7 +7,7 @@
 {# Another name is shown while a hand is corrected that somebody else played. #}
 {% macro player(seat, name) %}<bdi data-name="{{ seat }}">{{ name }}</bdi>{% endmacro %}
 <form id="score" class="card" hidden autocomplete="off">
-  <h2 id="score-title"></h2>
+  <h2 id="score-title"{% if trial %} hidden{% endif %}></h2>
   {% if riichi %}<p id="again" class="flash" hidden>{{ tr("Somebody else won on the same tile. This is their hand.") }}</p>{% endif %}
   {% if not mcr %}<div id="so-far" role="group" aria-label="{{ tr("So far. Tap a part to change it.") }}" hidden>
     <button type="button" id="so-far-bar" aria-expanded="false" aria-controls="so-far-list"><span id="so-far-line"></span><strong id="so-far-total"></strong></button>
@@ -16,7 +17,7 @@
   <div data-page="resume" class="off"><p id="resume-text"></p>
     <div class="row"><button type="button" class="grow" id="resume">{{ tr("Continue") }}</button><button type="button" class="quiet" id="restart">{{ tr("Start again") }}</button></div></div>{% endif %}
   {% if orama %}
-  <div data-step="extras" data-page="winner check"><details class="more" id="notes"><summary>{{ tr("KANG bonuses, penalties and dead hands") }}</summary>
+  <div data-step="extras" data-page="{{ "check" if trial else "winner check" }}"><details class="more" id="notes"><summary>{{ tr("KANG bonuses, penalties and dead hands") }}</summary>
     <p class="hint">{{ tr("Note them when they happen, or at the end of the hand. This phone keeps them until you save the hand.") }}</p>
     <table class="extras"><thead><tr><th scope="col" id="extra-closed">{{ tr("Concealed KANG") }}</th><th scope="col" id="extra-open">{{ tr("Other KANG") }}</th>
       <th scope="col" id="extra-fouls">{{ tr("Penalties") }}</th><th scope="col" id="extra-dead">{{ tr("Dead hand") }}</th></tr></thead>
@@ -29,22 +30,28 @@
     <p class="hint" data-mode="tiles">{{ tr("The winner's KANG are counted from the tiles.") }}</p></details>
     <p id="noted" class="flash" aria-live="polite" data-page="winner" hidden></p></div>
   {% endif %}
-  <fieldset data-step="winner" data-page="winner"><legend>{{ tr("Who won?") }}</legend>
+  {% if trial and not zung_jung %}
+  <fieldset data-page="winner"><legend>{{ tr("The wind of the round") }}</legend><div class="picks">
+    {% for w in WINDS %}<label class="pick"><input type="radio" name="round" value="{{ loop.index0 }}"{% if loop.first %} checked{% endif %}><span>{{ tr(w) }}</span></label>{% endfor %}</div></fieldset>
+  {% endif %}
+  <fieldset data-step="winner" data-page="winner"><legend>{{ tr("Which wind did the winner have?") if trial else tr("Who won?") }}</legend>
     <div class="picks">
       {% for name in names %}
-      <label class="pick"><input type="radio" name="winner" value="{{ loop.index0 }}"><span class="seat"><small data-wind="{{ loop.index0 }}"></small> {{ player(loop.index0, name) }}</span></label>
+      <label class="pick"><input type="radio" name="winner" value="{{ loop.index0 }}"><span class="seat">{% if not trial %}<small data-wind="{{ loop.index0 }}"></small> {% endif %}{{ player(loop.index0, name) }}</span></label>
       {% endfor %}
+      {% if not trial %}
       <label class="pick wide"><input type="radio" name="winner" value="none"><span>{{ tr("Nobody: a draw, the wall is empty") if orama else tr("Nobody: the wall ran out") }}</span></label>
       {% if riichi %}<label class="pick wide"><input type="radio" name="winner" value="chombo"><span>{{ tr("Nobody: a chombo") }}</span></label>{% endif %}
+      {% endif %}
     </div></fieldset>
   {% if riichi %}
   <fieldset data-step="chombo" data-page="chombo"><legend>{{ tr("Whose chombo was it?") }}</legend>
     <div class="picks">{% for name in names %}<label class="pick"><input type="radio" name="chombo" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div>
     <p class="hint">{{ tr("The hand is played again, and riichi bets are given back.") }}
       {{ tr("It costs 20,000 points of the tournament score, after the uma.") if t.scoring.chombo == "score" else tr("The others get what a self-drawn mangan would have cost them.") }}</p></fieldset>
-  <fieldset data-step="riichi" data-page="riichi"><legend>{{ tr("Who had declared riichi?") }}</legend>
-    <div class="picks">{% for name in names %}<label class="pick"><input type="checkbox" name="riichi" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div>
-    <p class="hint">{{ tr("Not if somebody won on the very tile that was discarded with it.") }}</p></fieldset>
+  <fieldset data-step="riichi" data-page="riichi"><legend>{{ tr("Had the winner declared riichi?") if trial else tr("Who had declared riichi?") }}</legend>
+    <div class="picks">{% for name in names %}<label class="pick"><input type="checkbox" name="riichi" value="{{ loop.index0 }}"><span>{% if trial %}{{ tr("Riichi declared") }}{% else %}{{ player(loop.index0, name) }}{% endif %}</span></label>{% endfor %}</div>
+    <p class="hint"{% if trial %} hidden{% endif %}>{{ tr("Not if somebody won on the very tile that was discarded with it.") }}</p></fieldset>
   <fieldset data-step="tenpai" data-page="tenpai"><legend>{{ tr("Who was tenpai?") }}</legend>
     <div class="picks">{% for name in names %}<label class="pick"><input type="checkbox" name="tenpai" value="{{ loop.index0 }}"><span>{{ player(loop.index0, name) }}</span></label>{% endfor %}</div></fieldset>
   {% endif %}
@@ -58,8 +65,8 @@
     </div></fieldset>
   <fieldset data-step="modes" data-page="hand"><legend>{{ tr("What was the hand worth?") }}</legend>
     <div class="picks">
-      <label class="pick wide"><input type="radio" name="mode" value="tiles"{% if zung_jung %} checked{% endif %}><span>{{ tr("Pick the tiles") }}</span></label>
-      <label class="pick"><input type="radio" name="mode" value="patterns"{% if not zung_jung %} checked{% endif %}><span>{{ tr("Pick patterns") }}</span></label>
+      <label class="pick wide"><input type="radio" name="mode" value="tiles"{% if zung_jung or trial %} checked{% endif %}><span>{{ tr("Pick the tiles") }}</span></label>
+      <label class="pick"><input type="radio" name="mode" value="patterns"{% if not (zung_jung or trial) %} checked{% endif %}><span>{{ tr("Pick patterns") }}</span></label>
       <label class="pick"><input type="radio" name="mode" value="points"><span>{{ tr("Type han and fu") if riichi else tr("Type the total") }}</span></label>
     </div></fieldset>
   {% if orama %}
@@ -228,7 +235,7 @@
   <label class="choice" data-step="more" data-page="check"><input type="checkbox" name="more" value="1"> <span>{{ tr("Somebody else won on this tile too") }}
     <span class="hint">{{ tr("Enter the winner first who comes first in turn after the discarder. They get the riichi bets. The other winner's hand is next.") }}</span></span></label>
   {% endif %}
-  {% if mcr %}
+  {% if mcr and not trial %}
   <details class="more" data-step="extras"><summary>{{ tr("Fouls") }}</summary>
     <p class="hint">{{ tr("Each takes 10 points for each of the others. Calling a win with fewer than 8 points is one, and calling one with a hand that isn't complete is two.") }}</p>
     <div class="pair">{% for name in names %}<label>{{ player(loop.index0, name) }} <select data-extra="fouls" data-seat="{{ loop.index0 }}">{% for n in range(5) %}<option>{{ n }}</option>{% endfor %}</select></label>{% endfor %}</div></details>
@@ -243,7 +250,7 @@
     <p id="score-error" class="flash error" role="alert" hidden></p>
     <div class="row">{% if not mcr %}<button type="button" class="quiet" id="back" hidden>{{ tr("Back") }}</button>
       <button type="button" class="grow" id="next">{{ tr("Next") }}</button>{% endif %}
-      <button class="grow" id="save" disabled>{{ tr("Save the hand") }}</button>
+      {% if trial %}<button type="button" class="grow" id="save">{{ tr("Another hand") }}</button>{% else %}<button class="grow" id="save" disabled>{{ tr("Save the hand") }}</button>{% endif %}
       <button type="button" class="quiet" id="cancel" hidden>{{ tr("Cancel") }}</button></div>
   </div>
 </form>
@@ -251,5 +258,5 @@
 <template id="pending-item"><div class="flash warn flagged"><span></span><span class="row" hidden><button type="button" class="small" data-do="again">{{ tr("Try again") }}</button>
   <button type="button" class="small quiet" data-do="undo">{{ tr("Undo") }}</button>
   <button type="button" class="small danger" data-do="drop">{{ tr("Throw away") }}</button></span></div></template>
-<noscript><p class="flash error">{{ tr("Entering scores needs JavaScript.") }}</p></noscript>
+<noscript><p class="flash error">{{ tr("The calculator needs JavaScript.") if trial else tr("Entering scores needs JavaScript.") }}</p></noscript>
 <script type="application/json" id="score-data">{{ data|tojson }}</script>

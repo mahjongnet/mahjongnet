@@ -12,8 +12,9 @@
   <p>{{ tr("You want four sets and a pair as soon as possible. Points don't matter here, and nobody has thrown anything yet.") }}</p>
   {% if not mine %}
   <form method="get" class="rack"><input type="hidden" name="level" value="{{ level }}"><input type="hidden" name="n" value="{{ n }}">{{ so_far(right, of) }}
-    {% for t in hand %}<button name="a" value="{{ t }}">{{ tile(t) }}</button>{% endfor %}</form>
-  <p class="hint">{{ tr("Tap the tile that you'd throw.") }}</p>
+    {% for t in hand %}<button name="a" value="{{ t }}">{{ tile(t) }}</button>{% endfor %}
+    {% for t in kongs %}<button class="quiet kong" name="a" value="kong-{{ t }}">{{ tile(t) }}<span>{{ tr("Declare a kong first") }}</span></button>{% endfor %}</form>
+  <p class="hint">{{ tr("Tap the tile that you'd throw.") }}{% if kongs %} {{ tr("With four of the same tile you can declare a concealed kong instead, and draw another tile.") }}{% endif %}</p>
   {% else %}
   <div class="rack">{% for t in hand %}<span class="{% if t == TILE[best.tile] %}yes{% elif t == TILE[mine.tile] %}no{% endif %}">{{ tile(t) }}</span>{% endfor %}</div>
   <p role="status"><strong>{% if mine is sameas best %}{{ tr("That's right!") }}{% elif mine.away == best.away %}{{ tr("That's possible, but there's a better one.") }}{% else %}{{ tr("Not quite.") }}{% endif %}</strong></p>
@@ -21,10 +22,10 @@
   <h2>{{ tr("Why?") }}</h2>
   <ul class="throws">{% for t in shown %}
     <li{% if t is sameas best %} class="yes"{% elif t is sameas mine %} class="no"{% endif %}>{{ tile(TILE[t.tile]) }}
-      <div><strong>{{ tr("The best one") if t is sameas best else tr("Your answer") if t is sameas mine else tr("Another one") }}</strong>
-        <span>{% if t.away > best.away %}{{ tr("This breaks up something that you need.") }}{% elif t.away %}{{ many("{n} tile helps you", "{n} tiles help you", t.count) }}{% else %}{{ many("You win with {n} tile", "You win with {n} tiles", t.count) }}{% endif %}</span>
+      <div><strong>{{ tr("The best one") if t is sameas best else tr("Your answer") if t is sameas mine else tr("Another one") }}{% if t.kong %}: {{ tr("the kong") }}{% endif %}</strong>
+        <span>{% if t.away > best.away %}{{ tr("This breaks up something that you need.") }}{% elif t.away %}{{ many("{n} tile helps you", "{n} tiles help you", t.count) }}{% else %}{{ many("You win with {n} tile", "You win with {n} tiles", t.count) }}{% endif %}{% if t.kong and t.away == best.away %}. {{ tr("You also draw another tile at once, without throwing anything first.") }}{% endif %}</span>
         {% if t.away == best.away %}<span class="helps">{% for i in t.helps %}{{ tile(TILE[i]) }}{% endfor %}</span>{% endif %}</div></li>{% endfor %}</ul>
-  <p class="hint">{{ tr("There are four of each tile, and those in your hand are taken off.") }}{% if best.away %} {{ many("After the best throw you're still {n} tile away from a ready hand.", "After the best throw you're still {n} tiles away from a ready hand.", best.away) }}{% endif %}</p>
+  <p class="hint">{{ tr("There are four of each tile, and those in your hand are taken off.") }}{% if best.away %} {{ many("After the best move you're still {n} tile away from a ready hand.", "After the best move you're still {n} tiles away from a ready hand.", best.away) }}{% endif %}</p>
   {% endif %}
   {{ tally(right, of) }}
 </section>

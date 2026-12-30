@@ -7422,12 +7422,6 @@ msgstr "Rata-rata hanya menghitung poin dari permainan. Uma dan oka masuk ke tot
 msgid "A hand of 14 tiles. Find the one that you need the least."
 msgstr "Tangan berisi 14 ubin. Temukan yang paling tidak Anda perlukan."
 
-msgid "After the best throw you're still {n} tile away from a ready hand."
-msgstr "Setelah buangan terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
-
-msgid "After the best throw you're still {n} tiles away from a ready hand."
-msgstr "Setelah buangan terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
-
 msgid "Another one"
 msgstr "Pilihan lain"
 
@@ -7464,14 +7458,8 @@ msgstr "Sedang"
 msgid "Next hand"
 msgstr "Tangan berikutnya"
 
-msgid "No connection. Try again in a moment."
-msgstr "Tidak ada koneksi. Coba lagi sebentar lagi."
-
 msgid "Not quite."
 msgstr "Belum tepat."
-
-msgid "Pick the tiles and see what the hand is worth."
-msgstr "Pilih ubinnya dan lihat berapa nilai tangannya."
 
 msgid "Practice scoring"
 msgstr "Latihan menghitung skor"
@@ -7503,9 +7491,6 @@ msgstr "Kalkulator ini memerlukan JavaScript."
 msgid "The tile with a frame won."
 msgstr "Ubin yang berbingkai adalah ubin kemenangan."
 
-msgid "The tiles"
-msgstr "Ubinnya"
-
 msgid "The wind of the round"
 msgstr "Angin putaran"
 
@@ -7514,12 +7499,6 @@ msgstr "Pemenang"
 
 msgid "The winner's KANG are in it: {n} points."
 msgstr "Sudah termasuk KANG pemenang: {n} poin."
-
-msgid "The winner's wind"
-msgstr "Angin pemenang"
-
-msgid "Then tap that tile above for each joker in the hand."
-msgstr "Lalu ketuk ubin itu di atas untuk setiap joker di tangan."
 
 msgid "There are four of each tile, and those in your hand are taken off."
 msgstr "Setiap ubin ada empat, dikurangi yang sudah ada di tangan Anda."
@@ -7532,9 +7511,6 @@ msgstr "Alat bantu"
 
 msgid "Which tile do you throw?"
 msgstr "Ubin mana yang dibuang?"
-
-msgid "Which tile was the joker?"
-msgstr "Ubin mana yang menjadi joker?"
 
 msgid "Whoever discarded it"
 msgstr "Pembuang ubin"
@@ -7565,3 +7541,39 @@ msgstr "{n} ubin membantu Anda"
 
 msgid "Practice with puzzles, or look up what a hand is worth"
 msgstr "Berlatih dengan teka-teki, atau hitung nilai sebuah tangan"
+
+msgid "After the best move you're still {n} tile away from a ready hand."
+msgstr "Setelah langkah terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
+
+msgid "After the best move you're still {n} tiles away from a ready hand."
+msgstr "Setelah langkah terbaik, masih kurang {n} ubin lagi sampai tangan siap menang."
+
+msgid "Declare a kong first"
+msgstr "Buat kong dulu"
+
+msgid "With four of the same tile you can declare a concealed kong instead, and draw another tile."
+msgstr "Dengan empat ubin yang sama, Anda bisa membuat kong tertutup sebagai gantinya, lalu mengambil satu ubin lagi."
+
+msgid "the kong"
+msgstr "kong"
+
+msgid "You also draw another tile at once, without throwing anything first."
+msgstr "Anda langsung mengambil satu ubin lagi, tanpa membuang ubin lebih dulu."
+
+msgid "Another hand"
+msgstr "Hitung tangan lain"
+
+msgid "Had the winner declared riichi?"
+msgstr "Apakah pemenang menyatakan riichi?"
+
+msgid "Tiles found: {n}. Check them against the photo."
+msgstr "Ubin yang ditemukan: {n}. Cocokkan dengan fotonya."
+
+msgid "Which wind did the winner have?"
+msgstr "Apa angin pemenang?"
+
+msgid "Your last hand isn't finished yet."
+msgstr "Tangan Anda yang terakhir belum selesai dihitung."
+
+msgid "Pick the tiles or take a photo, and see what the hand is worth."
+msgstr "Pilih ubinnya atau ambil foto, lalu lihat berapa nilai tangannya."
