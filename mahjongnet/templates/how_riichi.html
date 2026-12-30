@@ -1,74 +1,76 @@
-{# How Riichi differs from other mahjong. The rules are EMA's of 2025, in our own words, and what scoring/riichi.py does. Several common house rules are named as such. #}
+{# How Riichi differs from other mahjong, in short facts. The rules are EMA's of 2025, in our own words, and what scoring/riichi.py does.
+   Several common house rules are named as such. #}
 {% from "macros.html" import example_tiles %}
-<details class="section"><summary>{{ tr("Riichi: betting on your hand") }}</summary>
-  <p>{{ tr("If your hand is concealed and needs only one more tile to win (that's called tenpai), you can declare riichi. Say it, turn your discard sideways, and put 1000 points on the table.") }}</p>
-  <ul class="points">
-    <li>{{ tr("It's worth 1 han, and it's a yaku. So a hand that has nothing else can win.") }}</li>
-    <li>{{ tr("From then on you can't change your hand. You discard every tile that you draw, unless you win with it. A concealed kong is only possible if it doesn't change what you're waiting for.") }}</li>
-    <li>{{ tr("If you win, you get your 1000 points back. If somebody else wins, they get them. After a draw they stay on the table for the next winner.") }}</li>
-    <li>{{ tr("If somebody wins on the tile that you declare riichi with, it doesn't count, and you keep your 1000 points.") }}</li>
-    <li>{{ tr("At least one tile has to be left in the wall.") }}</li>
-  </ul>
+<details class="section"><summary><span><strong>{{ tr("Riichi") }}</strong> <small>{{ tr("Betting on your hand") }}</small></span></summary>
+  <p class="gist">{{ tr("If your hand is concealed and only one tile away from winning (tenpai), you can bet 1000 points that you'll win.") }}</p>
+  <dl class="facts">
+    <div><dt>{{ tr("How to do it") }}</dt><dd>{{ tr("Say “riichi”, turn your discard sideways, and put 1000 points on the table. At least one tile has to be left in the wall.") }}</dd></div>
+    <div><dt>{{ tr("What you get") }}</dt><dd>{{ tr("1 han. It's a yaku, so you can win even if your hand has nothing else.") }}</dd></div>
+    <div><dt>{{ tr("What you give up") }}</dt><dd>{{ tr("You can't change your hand any more. Unless a tile makes you win, you discard it. A concealed kong is only allowed if you still wait for the same tiles.") }}</dd></div>
+    <div><dt>{{ tr("Who gets the 1000 points") }}</dt><dd>{{ tr("You get them back if you win. Otherwise they go to whoever wins. After a draw, they wait on the table for the next winner.") }}</dd></div>
+    <div><dt>{{ tr("If somebody wins on your riichi discard") }}</dt><dd>{{ tr("Your riichi doesn't count, and you keep the 1000 points.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("Dora: bonus tiles") }}</summary>
-  <p>{{ tr("At the start of a hand, one tile of the dead wall is turned over: the indicator. The tile that comes after it is the dora. Every dora in the winner's hand is worth 1 han.") }}</p>
-  <p>{{ tr("If the indicator is the first tile here, the second is the dora:") }}</p>
-  {{ example_tiles([(["3p"], true), (["4p"], true)]) }}
-  <ul class="points">
-    <li>{{ tr("After 9 comes 1. Winds go East, South, West, North, and then East again. Dragons go white, green, red, and then white again.") }}</li>
-    <li>{{ tr("After every kong, one more indicator is turned over (kan dora).") }}</li>
-    <li>{{ tr("Whoever wins after declaring riichi also looks at the tiles below the indicators (ura dora), which count in the same way.") }}</li>
-    <li>{{ tr("Dora aren't a yaku. A hand that has nothing but dora can't win.") }}</li>
-  </ul>
+<details class="section"><summary><span><strong>{{ tr("Dora") }}</strong> <small>{{ tr("Bonus tiles") }}</small></span></summary>
+  <p class="gist">{{ tr("Every dora in the winner's hand is worth 1 han more.") }}</p>
+  <dl class="facts">
+    <div><dt>{{ tr("Which tile it is") }}</dt><dd>{{ tr("One tile of the dead wall is turned over: the indicator. The tile that comes next is the dora. If the indicator is 3 of dots, the dora is 4 of dots:") }}</dd><dd>{{ example_tiles([(["3p"], true), (["4p"], true)]) }}</dd></div>
+    <div><dt>{{ tr("What comes next") }}</dt><dd>{{ tr("After 9 comes 1. Winds and dragons go in this order, and then start again:") }}</dd><dd>{{ example_tiles([(["1z", "2z", "3z", "4z"], true), (["5z", "6z", "7z"], true)]) }}</dd></div>
+    <div><dt>{{ tr("Kan dora") }}</dt><dd>{{ tr("Every kong turns over one more indicator.") }}</dd></div>
+    <div><dt>{{ tr("Ura dora") }}</dt><dd>{{ tr("If you win after riichi, you also look at the tiles below the indicators. They count in the same way.") }}</dd></div>
+    <div><dt>{{ tr("Not a yaku") }}</dt><dd>{{ tr("A hand that has nothing but dora can't win.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("Furiten: when you can't win on a discard") }}</summary>
-  <p>{{ tr("If you've discarded a tile that would complete your hand now, you're furiten. Then you can't win on anybody's discard, but you can still win with a tile that you draw yourself.") }}</p>
-  <p>{{ tr("It counts for all the tiles that you're waiting for. With these two tiles, you're waiting for 3 and 6 of dots. If you've discarded a 3, you can't win on a 6 either:") }}</p>
-  {{ example_tiles([(["4p", "5p"], true)]) }}
-  <ul class="points">
-    <li>{{ tr("Your discard also counts if somebody else took it for a set.") }}</li>
-    <li>{{ tr("If you change your hand so that it waits for other tiles, you aren't furiten any more.") }}</li>
-    <li>{{ tr("If you don't take a tile that you could win on, you're furiten until you draw or take your next tile. After riichi, it's until the end of the hand.") }}</li>
-  </ul>
-  <p>{{ tr("That's why each player's discards lie in order in front of them. A tile that somebody has discarded is safe against them.") }}</p>
+<details class="section"><summary><span><strong>{{ tr("Furiten") }}</strong> <small>{{ tr("When you can't win on a discard") }}</small></span></summary>
+  <p class="gist">{{ tr("If you've discarded a tile that would make you win now, you can't win on anybody's discard. You can still win with a tile that you draw yourself.") }}</p>
+  <dl class="facts">
+    <div><dt>{{ tr("An example") }}</dt><dd>{{ tr("With these two tiles, you wait for 3 and 6 of dots. If you've discarded a 3, you can't win on a 6 either.") }}</dd><dd>{{ example_tiles([(["4p", "5p"], true)]) }}</dd></div>
+    <div><dt>{{ tr("If somebody took your discard") }}</dt><dd>{{ tr("It still counts as your discard.") }}</dd></div>
+    <div><dt>{{ tr("If you let a winning tile pass") }}</dt><dd>{{ tr("You're furiten until you get your next tile. After riichi, it's until the end of the hand.") }}</dd></div>
+    <div><dt>{{ tr("How to get out of it") }}</dt><dd>{{ tr("Change your hand so that it waits for other tiles.") }}</dd></div>
+    <div><dt>{{ tr("Good to know") }}</dt><dd>{{ tr("A tile that somebody has discarded is safe against them. That's why everybody's discards lie in order.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("East stays: repeats and counters") }}</summary>
-  <p>{{ tr("East is the dealer. They get half as much again for a win, but also pay double when somebody else draws the winning tile.") }}</p>
-  <ul class="points">
-    <li>{{ tr("If East wins, or is tenpai when the wall runs out, they stay East and the hand is repeated. Otherwise the next player becomes East.") }}</li>
-    <li>{{ tr("After each win by East and each draw, one more counter (honba) is put on the table. They're all taken away when somebody else wins without East.") }}</li>
-    <li>{{ tr("Each counter makes a win worth 300 points more. Whoever discarded the tile pays all 300. If the winner drew it, each of the others pays 100.") }}</li>
-  </ul>
-  <p>{{ tr("Repeated hands don't count towards the length of the game. That's why one round can take more than four hands.") }}</p>
+<details class="section"><summary><span><strong>{{ tr("East stays") }}</strong> <small>{{ tr("Repeats and counters") }}</small></span></summary>
+  <p class="gist">{{ tr("East is the dealer. They get half as much again for a win, but pay double when somebody else draws the winning tile.") }}</p>
+  <dl class="facts">
+    <div><dt>{{ tr("When East stays") }}</dt><dd>{{ tr("If East wins, or is tenpai when the wall runs out, the hand is repeated with the same East. Otherwise the next player becomes East.") }}</dd></div>
+    <div><dt>{{ tr("Counters (honba)") }}</dt><dd>{{ tr("One is added whenever East wins or nobody does. All of them go away when somebody else wins without East.") }}</dd></div>
+    <div><dt>{{ tr("What a counter is worth") }}</dt><dd>{{ tr("300 points more for the winner. Whoever discarded the tile pays it all. If the winner drew it, the others pay 100 each.") }}</dd></div>
+    <div><dt>{{ tr("Length of the game") }}</dt><dd>{{ tr("Repeated hands don't count. That's why a round can take more than four hands.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("The end of the game, and sudden death") }}</summary>
-  <p>{{ tr("An east game is over when everybody has been East once, and a south game after twice. If East stays in the last hand, it's repeated too, also when they're in the lead. The game goes on if somebody falls below zero.") }}</p>
-  <p>{{ tr("Sudden death is a house rule: if nobody has 30,000 points at the end of the south round, a west round follows. It's over as soon as somebody has 30,000 points at the end of a hand.") }}</p>
-  <p>{{ tr("On this site, east and south games always end on time, like at tournaments. To play with sudden death, choose “Free” as the length when you open a table, and end the game yourselves.") }}</p>
+<details class="section"><summary><span><strong>{{ tr("The end of the game") }}</strong> <small>{{ tr("And sudden death") }}</small></span></summary>
+  <p class="gist">{{ tr("An east game is over when everybody has been East once. A south game is over after twice.") }}</p>
+  <dl class="facts">
+    <div><dt>{{ tr("If East stays in the last hand") }}</dt><dd>{{ tr("The hand is repeated, even if East is in the lead.") }}</dd></div>
+    <div><dt>{{ tr("If somebody falls below zero") }}</dt><dd>{{ tr("The game goes on.") }}</dd></div>
+    <div><dt>{{ tr("Sudden death (a house rule)") }}</dt><dd>{{ tr("If nobody has 30,000 points after the south round, a west round follows. It ends as soon as somebody has 30,000 points at the end of a hand.") }}</dd></div>
+    <div><dt>{{ tr("On this site") }}</dt><dd>{{ tr("East and south games always end on time, without sudden death. To play with it, choose “Free” as the length when you open a table, and end the game yourselves.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("Draws: payments for tenpai") }}</summary>
-  <p>{{ tr("If the wall runs out and nobody has won, everybody says whether they're tenpai, and those who are show their hand. The players who aren't (noten) pay 3000 points in all to those who are:") }}</p>
+<details class="section"><summary><span><strong>{{ tr("Draws") }}</strong> <small>{{ tr("Payments for tenpai") }}</small></span></summary>
+  <p class="gist">{{ tr("If the wall runs out and nobody has won, the players who aren't tenpai (noten) pay 3000 points in all to those who are.") }}</p>
   <table class="payments"><thead><tr><th scope="col">{{ tr("Tenpai") }}</th><th scope="col">{{ tr("Each of them gets") }}</th><th scope="col">{{ tr("Each of the others pays") }}</th></tr></thead>
     <tbody>{% for n in (1, 2, 3) %}<tr><th scope="row">{{ n }}</th><td>{{ 3000 // n }}</td><td>{{ 3000 // (4 - n) }}</td></tr>{% endfor %}
       <tr><th scope="row">{{ tr("0 or 4") }}</th><td>0</td><td>0</td></tr></tbody></table>
-  <ul class="points">
-    <li>{{ tr("Being furiten doesn't matter here. Somebody who is furiten can be tenpai.") }}</li>
-    <li>{{ tr("Whoever declared riichi has to show their hand.") }}</li>
-    <li>{{ tr("Riichi bets stay on the table, and there's one more counter. If East wasn't tenpai, the next player becomes East.") }}</li>
-  </ul>
+  <dl class="facts">
+    <div><dt>{{ tr("Showing your hand") }}</dt><dd>{{ tr("Whoever says that they're tenpai shows their hand. After riichi, you have to.") }}</dd></div>
+    <div><dt>{{ tr("If you're furiten") }}</dt><dd>{{ tr("It doesn't matter here: you're still tenpai.") }}</dd></div>
+    <div><dt>{{ tr("What stays on the table") }}</dt><dd>{{ tr("The riichi bets, and one more counter.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("Several players win on the same tile") }}</summary>
-  <p>{{ tr("If two or three players say ron to the same discard, they all win. Whoever discarded the tile pays each of them the full value of their hand.") }}</p>
-  <ul class="points">
-    <li>{{ tr("Counters are paid to every winner: 300 points for each counter, each time.") }}</li>
-    <li>{{ tr("Every winner who declared riichi gets their own 1000 points back. All other bets go to the winner whose turn comes first after whoever discarded the tile.") }}</li>
-    <li>{{ tr("If East is one of the winners, they stay East.") }}</li>
-  </ul>
-  <p>{{ tr("Some groups play that only the first in turn wins, or that the hand is a draw if three players win. This site pays everybody, like the European rules.") }}</p>
+<details class="section"><summary><span><strong>{{ tr("Several winners") }}</strong> <small>{{ tr("Ron on the same tile") }}</small></span></summary>
+  <p class="gist">{{ tr("Everybody who says ron wins. Whoever discarded the tile pays each of them in full.") }}</p>
+  <dl class="facts">
+    <div><dt>{{ tr("Counters (honba)") }}</dt><dd>{{ tr("Every winner gets 300 points for each counter.") }}</dd></div>
+    <div><dt>{{ tr("Riichi bets") }}</dt><dd>{{ tr("Winners get their own back. All the others go to the winner whose turn comes first after whoever discarded the tile.") }}</dd></div>
+    <div><dt>{{ tr("East") }}</dt><dd>{{ tr("Stays East if they're one of the winners.") }}</dd></div>
+    <div><dt>{{ tr("Other house rules") }}</dt><dd>{{ tr("In some groups, only the first in turn wins, or it's a draw if three players win. This site pays everybody, like the European rules.") }}</dd></div>
+  </dl>
 </details>
-<details class="section"><summary>{{ tr("Tenbou: the scoring sticks") }}</summary>
-  <p>{{ tr("At the table, points are paid with sticks, called tenbou. The dots show what a stick is worth. Poker chips work just as well, if a chip of 1 stands for 100 points.") }}</p>
-  <p>{{ tr("Everybody usually starts with 25,000 points, which is 250 in chips:") }}</p>
+<details class="section"><summary><span><strong>{{ tr("Tenbou") }}</strong> <small>{{ tr("The scoring sticks") }}</small></span></summary>
+  <p class="gist">{{ tr("At the table, points are paid with sticks. Everybody usually starts with 25,000 points:") }}</p>
   {# The dots: x, y, radius and color. The stick is 200 wide and 24 high, and its tips have a color, as in sets sold in Indonesia. #}
   {% set red, green, black = "#d8223c", "#23703a", "#111" %}
   {% set five = [(100, 12, 6, red), (89, 7, 2.6, red), (89, 17, 2.6, red), (111, 7, 2.6, red), (111, 17, 2.6, red)] %}
@@ -79,9 +81,10 @@
       <tr><th scope="row">{{ points|grouped }}<svg viewBox="0 0 200 24" aria-hidden="true"><rect x="1" y="1" width="198" height="22" rx="8" fill="{{ tips }}"/><path d="M48 1h104v22H48z" fill="#fff"/><rect x="1" y="1" width="198" height="22" rx="8" fill="none" stroke="#333" stroke-width="1.5"/>
         {%- for x, y, r, color in dots %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}" fill="{{ color }}"/>{% endfor %}</svg></th><td>{{ points // 100 }}</td><td>{{ n }}×</td></tr>
     {% endfor %}</tbody></table>
-  <ul class="points">
-    <li>{{ tr("These are the colors of sets that are common in Indonesia. Other sets can have other colors, or none, but the dots are the same.") }}</li>
-    <li>{{ tr("A riichi bet is one stick of 1000. Counters are sticks of 100 that East puts beside them. Those still belong to East.") }}</li>
-    <li>{{ tr("If you enter the hands on this site, it works out all the points, and you don't need any sticks.") }}</li>
-  </ul>
+  <dl class="facts">
+    <div><dt>{{ tr("Poker chips") }}</dt><dd>{{ tr("They work just as well: a chip of 1 stands for 100 points, so everybody gets 250.") }}</dd></div>
+    <div><dt>{{ tr("Colors") }}</dt><dd>{{ tr("These are common in Indonesia. Other sets can have other colors, or none, but the dots are the same.") }}</dd></div>
+    <div><dt>{{ tr("Riichi bets and counters") }}</dt><dd>{{ tr("A bet is one stick of 1000. A counter is a stick of 100 from East, and still belongs to them.") }}</dd></div>
+    <div><dt>{{ tr("On this site") }}</dt><dd>{{ tr("If you enter your hands here, all the points are worked out for you, and you don't need sticks.") }}</dd></div>
+  </dl>
 </details>

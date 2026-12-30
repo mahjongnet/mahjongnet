@@ -10,11 +10,13 @@
 </nav>
 {% if ruleset == "riichi" %}
 <nav class="actions" aria-label="{{ tr("On this page") }}"><a class="button small quiet" href="#how">{{ tr("How to play Riichi") }}</a><a class="button small quiet" href="#patterns">{{ tr("Patterns") }}</a></nav>
+<div class="sheet guide">
 <h2 id="how">{{ tr("How to play Riichi") }}</h2>
 <p>{{ tr("You draw and discard as in other kinds of mahjong. Riichi, dora and furiten are what makes this one special.") }}</p>
-{% else %}{% for text in about %}<p>{{ text }}</p>{% endfor %}{% endif %}
-<div class="sheet">
-<details class="section"><summary>{{ tr("The tiles, and what a hand is made of") }}</summary>
+{% else %}{% for text in about %}<p>{{ text }}</p>{% endfor %}
+<div class="sheet guide">
+{% endif %}
+<details class="section"><summary><strong>{{ tr("The tiles, and what a hand is made of") }}</strong></summary>
   <dl class="suits">
     {% for name, suit, n in ((tr("Characters"), "m", 9), (tr("Dots"), "p", 9), (tr("Bamboo"), "s", 9)) %}
     <div><dt>{{ name }}</dt><dd class="like">{% for i in range(1, n + 1) %}{{ tile(i ~ suit) }}{% endfor %}</dd></div>
@@ -31,12 +33,12 @@
 {% if ruleset == "riichi" %}
 {% include "how_riichi.html" %}
 </div>
+<div class="sheet guide">
 <h2 id="patterns">{{ tr("Patterns") }}</h2>
 {% for text in about %}<p>{{ text }}</p>{% endfor %}
-<div class="sheet">
 {% endif %}
 {% for name, rows in groups %}
-<details class="section"{% if loop.first %} open{% endif %}><summary>{{ name }} <small>{{ rows|length }}</small></summary>
+<details class="section"{% if loop.first and ruleset != "riichi" %} open{% endif %}><summary><strong>{{ name }}</strong> <small class="count">{{ rows|length }}</small></summary>
   <ul>
     {% for row in rows %}
     <li id="{{ row.key }}"><div class="heading"><strong>{{ row.name }}</strong><b>{{ row.points }}</b></div>
