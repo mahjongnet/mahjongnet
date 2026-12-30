@@ -348,8 +348,13 @@ def test_the_length_of_a_riichi_game(browser):
     for n in range(2, 6):
         assert send(b, path, n, **win | {"winner": (n - 1) % 4, "discarder": n % 4}).status_code == 200, n
     page = b.get(path).text
-    assert "All the hands of this game have been played." in page and "end the game below" in page
+    assert "All the hands of this game have been played." in page and "end the game below" in page and "East round" not in page
     assert send(b, path, 6, **win).status_code == 400
+    south = opened(b, ruleset="riichi", length="south")
+    assert "<strong>East round</strong> <span>Hand 1 of 4<" in b.get(south).text
+    for n in range(1, 5):
+        send(b, south, n, **win | {"winner": n % 4, "discarder": (n + 1) % 4})
+    assert "<strong>South round</strong> <span>Hand 1 of 4<" in b.get(south).text and "#t2z" in b.get(south).text
     assert '"most": 200' in b.get(opened(b, ruleset="riichi")).text and '"most": 200' in b.get(opened(b, ruleset="orama-108", length="east")).text
 
 

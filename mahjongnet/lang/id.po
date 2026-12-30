@@ -2395,9 +2395,6 @@ msgstr "{n} taruhan riichi di meja"
 msgid "{n} riichi bets on the table"
 msgstr "{n} taruhan riichi di meja"
 
-msgid "{wind} round, hand {n}"
-msgstr "Putaran {wind}, permainan {n}"
-
 msgid "Would you rather read this in English?"
 msgstr "Mau membaca ini dalam Bahasa Indonesia?"
 
@@ -7415,3 +7412,9 @@ msgstr "Menang dari buangan: pembuang ubin membayar semuanya, {n}."
 
 msgid "Self-drawn win: each of the three others pays {n}."
 msgstr "Menang dengan mengambil sendiri: ketiga pemain lain masing-masing membayar {n}."
+
+msgid "{wind} round"
+msgstr "Putaran {wind}"
+
+msgid "Hand {n} of {all}"
+msgstr "Permainan {n} dari {all}"

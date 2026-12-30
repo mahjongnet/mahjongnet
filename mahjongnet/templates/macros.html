@@ -120,9 +120,9 @@
 {# Whose turn it is to deal, and what's on the table. `state`: for the next hand. #}
 {% macro on_table(t, state) %}
 {% if t.ruleset in ("mcr", "riichi") %}
-<p>{{ tr("{wind} round, hand {n}", wind=tr(WINDS[state.deals // 4 % 4]), n=state.deals % 4 + 1) }}
-  {%- if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}
-</p>
+{% set wind = state.deals // 4 % 4 %}
+<div class="round-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ wind + 1 }}z"/></svg>
+  <p><strong>{{ tr("{wind} round", wind=tr(WINDS[wind])) }}</strong> <span>{{ tr("Hand {n} of {all}", n=state.deals % 4 + 1, all=4) }}{% if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}</span></p></div>
 {% endif %}
 {% if t.ruleset == "riichi" %}{{ pot(state) }}{% endif %}
 {% endmacro %}
