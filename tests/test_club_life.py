@@ -1,7 +1,7 @@
 """A club's calendar, its statistics and the hall of fame."""
 
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -176,7 +176,7 @@ def test_the_front_page_shows_what_is_next(boss, browser):
     later, t = a_night(boss, date=(today + timedelta(days=20)).isoformat()), a_tournament(boss, date=(today + timedelta(days=9)).isoformat())
     first, off = a_night(boss, date=today.isoformat()), a_night(boss, date=(today + timedelta(days=1)).isoformat())
     boss.submit(f"{off}/cancel", off="yes")
-    a_night(boss, date=(today - timedelta(days=1)).isoformat())
+    a_night(boss, date=(today - timedelta(days=1)).isoformat(), until="20:00")
     listed = lambda b: re.findall(r'<li><a href="(/c/jakarta/events/\d+|/tournament/\d+)"', b.get("/").text)
     assert listed(boss) == [first, t]
     assert "Coming tournaments" not in boss.get("/").text and listed(sari) == [t] and listed(browser()) == [t]          # without a club: any tournament
@@ -184,6 +184,24 @@ def test_the_front_page_shows_what_is_next(boss, browser):
     month = f"{today + timedelta(days=20):%Y-%m}"
     assert later in boss.get(f"/calendar?month={month}").text and later in sari.get(f"/calendar?month={month}").text and "All clubs" not in sari.get("/calendar").text
     assert "All clubs" in boss.get("/calendar").text and browser().get("/calendar?whose=mine").status_code == 200
+
+
+def test_a_night_ends_by_itself(boss, monkeypatch):
+    """After four hours, if it doesn't say when. By the clock of whoever looks."""
+    clock = [datetime.now()]
+    monkeypatch.setattr(nights.zones, "now", lambda: clock[0])
+    monkeypatch.setattr(nights.zones, "today", lambda: clock[0].date())
+    today = date.today()
+    at = lambda days, time: datetime.fromisoformat(f"{today + timedelta(days=days)}T{time}")
+    for time, until, last, gone in (("20:00", "", at(0, "23:59"), at(1, "00:00")), ("19:00", "01:00", at(1, "00:59"), at(1, "01:00")), ("19:00", "20:30", at(0, "20:29"), at(0, "20:30")),
+                                    ("", "", at(0, "23:59"), at(1, "00:00"))):
+        path = a_night(boss, date=today.isoformat(), time=time, until=until)
+        clock[0] = last
+        assert all(path in boss.get(page).text for page in ("/", "/c/jakarta")) and "coming" in boss.get(path).text
+        clock[0] = gone
+        assert not any(path in boss.get(page).text for page in ("/", "/c/jakarta")) and path in boss.get(f"/c/jakarta/calendar?month={today:%Y-%m}").text
+        assert f'action="{path}/coming"' not in boss.get(path).text
+        boss.submit(f"{path}/delete")
 
 
 # ---- game nights that repeat

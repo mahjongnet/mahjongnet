@@ -4877,9 +4877,6 @@ msgstr "Semua orang melihat biayanya, dan Anda mendapat daftar untuk menandai si
 msgid "Everyone who's playing has checked in."
 msgstr "Semua yang bermain sudah hadir."
 
-msgid "For any round"
-msgstr "Untuk semua babak"
-
 msgid "Hand"
 msgstr "Permainan"
 
@@ -4933,9 +4930,6 @@ msgstr "Pemain memindai kode saat datang, lalu memilih namanya. Jadi Anda tahu s
 
 msgid "Print"
 msgstr "Cetak"
-
-msgid "Print and export"
-msgstr "Cetak dan ekspor"
 
 msgid "Print this page, or show the code on the big screen. Everyone picks their own name, and whoever is logged in can also check in on the tournament's page."
 msgstr "Cetak halaman ini, atau tampilkan kodenya di layar besar. Setiap orang memilih namanya sendiri, dan yang sudah masuk ke akunnya juga bisa mencatat kehadiran di halaman turnamen."
@@ -7727,3 +7721,42 @@ msgstr "{n} taruhan riichi"
 
 msgid "{n} riichi bets"
 msgstr "{n} taruhan riichi"
+
+msgid "Print forms"
+msgstr "Cetak formulir"
+
+msgid "Everything in one go"
+msgstr "Semuanya sekaligus"
+
+msgid "Sign-in sheet"
+msgstr "Daftar hadir untuk ditandatangani"
+
+msgid "Who declared riichi"
+msgstr "Yang menyatakan riichi"
+
+msgid "Planned"
+msgstr "Direncanakan"
+
+msgid "Show all pages"
+msgstr "Tampilkan semua halaman"
+
+msgid "For the whole tournament"
+msgstr "Untuk seluruh turnamen"
+
+msgid "In the window for printing you can also save them as a PDF."
+msgstr "Di jendela pencetakan, halaman-halaman ini juga bisa disimpan sebagai PDF."
+
+msgid "For a place without good internet, or just in case: the sign-in sheet, and the seating and score sheets of all rounds that aren't over."
+msgstr "Untuk tempat yang internetnya kurang bagus, atau untuk berjaga-jaga: daftar hadir, serta tempat duduk dan lembar skor semua babak yang belum selesai."
+
+msgid "Draw the first round before you print. Then the names of all planned rounds are on the sheets, and not only empty lines."
+msgstr "Undi babak pertama dulu sebelum mencetak. Dengan begitu, nama untuk semua babak yang direncanakan sudah tercantum di lembarannya, bukan hanya baris kosong."
+
+msgid "Planned rounds are drawn just as they're printed, as long as the list of players stays the same and you don't choose another seating."
+msgstr "Babak yang direncanakan akan diundi persis seperti yang dicetak, selama daftar pemain tetap sama dan Anda tidak memilih cara pembagian tempat duduk lain."
+
+msgid "Did you play without internet? Draw and start the rounds here afterwards, and enter the hands from the score sheets."
+msgstr "Bermain tanpa internet? Setelahnya, undi dan mulai babak-babaknya di sini, lalu masukkan setiap permainan dari lembar skor."
+
+msgid "Without an end time, it counts as over 4 hours after it starts."
+msgstr "Tanpa waktu selesai, acara dianggap selesai 4 jam setelah dimulai."

@@ -803,9 +803,17 @@ main:has(.tour) { max-width: 66rem; }
 .sheet-of { overflow-x: auto; margin: 1rem 0 2rem; }
 .score-sheet { width: 100%; min-width: 40rem; border-collapse: collapse; table-layout: fixed; }
 .score-sheet :is(th, td) { border: 1px solid var(--faint); height: 2rem; padding: .2rem .4rem; font-size: .85rem; font-weight: 400; overflow-wrap: anywhere; }
-.score-sheet thead th { vertical-align: top; }
-.score-sheet th:first-child { width: 3.5rem; }
+.score-sheet thead th { vertical-align: top; padding-inline: .1rem; font-size: .75rem; }
+.score-sheet th:first-child { width: 4.1rem; }
 .score-sheet .sum th { text-align: right; font-weight: 600; }
+.score-sheet tr { break-inside: avoid; }
+.leaf { margin: 1.5rem 0 2.5rem; }
+.leaf > h2:first-child { margin-top: 0; font-size: 1.4rem; }
+.arriving { min-width: 0; }
+.arriving :is(th, td) { height: 2.4rem; font-size: 1rem; vertical-align: middle; }
+.arriving thead th { vertical-align: bottom; font-size: .85rem; }
+.arriving th:nth-child(3):not(:last-child) { width: 5.5rem; }
+.arriving th:first-child { width: 4.2rem; }
 @media print {
   :root:root:root { color-scheme: light; background: #fff; --ink: #000; --faint: #444; --page: #fff; --sheet: #fff; --wash: #fff; --rule: #999; --link: #000; }             /* also from night mode */
   .hint.no-print { display: none; }
@@ -813,9 +821,10 @@ main:has(.tour) { max-width: 66rem; }
   .door h2 { font-size: 2.4rem; }
   .door svg { max-width: 15cm; }
   .door p { font-size: 1.3rem; }
-  .sheet-of { break-after: page; overflow: visible; margin: 0; }
-  .sheet-of:last-child { break-after: auto; }
+  .sheet-of, .leaf { break-after: page; overflow: visible; margin: 0; }
+  :is(.sheet-of, .leaf):last-child { break-after: auto; }
   .score-sheet { min-width: 0; }
+  .leaf .tables { grid-template-columns: 1fr 1fr; }
   .score-sheet, .find, .board, .table { color: #000; background: #fff; }
   .score-sheet :is(th, td) { border-color: #000; }
 }

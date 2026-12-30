@@ -67,7 +67,7 @@ def new_night(club: Club = Depends(our_club), values: dict = Depends(the_form), 
 
 @router.get("/c/{name}/events/{number}")
 def night_page(request: Request, night: GameNight = Depends(a_night), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
-    return render(request, "night.html", user, club=night.club, talk=comments.of(db, night, user), night=night, role=clubs.role(night.club, user), every=nights.EVERY, over=nights.is_over(night), sees=nights.sees_who(night, user),
+    return render(request, "night.html", user, club=night.club, talk=comments.of(db, night, user), night=night, role=clubs.role(night.club, user), every=nights.EVERY, over=nights.has_ended(night), sees=nights.sees_who(night, user),
                   me=user is not None and any(a.user_id == user.id for a in night.coming), post="" if night.cancelled else sharing.night_text(night))
 
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Form, Request, Response
 from sqlalchemy.orm import Session
 
-from .. import arrivals, clubs, play, tournaments, urls, workbook
+from .. import arrivals, clubs, paper, play, tournaments, urls, workbook
 from ..db import get_db
 from ..errors import NotAllowed
 from ..lang import many, tr
-from ..models import GameTable, Round, Tournament, User
+from ..models import GameTable, Tournament, User
 from .deps import FORM, WINDS, current_user, flash, qr, render, require_user, unchanged
 from .play_routes import KEEP, a_table, official, who
 from .routes import _lost, a_tournament, go, nothing, our_tournament
@@ -110,21 +110,21 @@ def answer(done: str = Form(""), back: str = Form(""), table: GameTable = Depend
 # ---- on paper, and in spreadsheets ----------------------------------------------------------------
 
 
-PRINTED = ("tables", "names", "sheets", "blank", "results")
+PRINTED = ("all", "sign-in", "tables", "names", "sheets", "blank", "results")
 
 
 @router.get("/tournament/{tid}/print")
 def print_page(request: Request, t: Tournament = Depends(official), user: User = Depends(require_user)):
-    return render(request, "print.html", user, t=t, what="", r=None)
+    return render(request, "print.html", user, t=t, what="", r=None, rounds=paper.rounds(t))
 
 
 @router.get("/tournament/{tid}/print/{what}")
 def printed(request: Request, what: str, round: int = 0, t: Tournament = Depends(official), user: User = Depends(require_user)):
-    r: Round | None = next((r for r in t.rounds if r.number == round), None)
+    rounds = paper.rounds(t)
+    r = next((r for r in rounds if r.number == round), None)
     if what not in PRINTED or r is None and what in ("tables", "names", "sheets") or what == "results" and not t.started:
         raise nothing()
-    seats = sorted((seat for seat in r.seats), key=lambda s: (s.entry.name.casefold(), s.entry.number)) if r else []
-    return render(request, "print.html", user, t=t, what=what, r=r, seats=seats, board=tournaments.leaderboard(t) if what == "results" else [])
+    return render(request, "print.html", user, t=t, what=what, r=r, rounds=rounds, role=clubs.role(t.club, user), expected=paper.expected(t), sorted_places=paper.by_name, board=tournaments.leaderboard(t) if what == "results" else [])
 
 
 @router.get("/tournament/{tid}/results.xlsx")

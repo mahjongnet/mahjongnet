@@ -785,6 +785,14 @@ def _plan_of(t: Tournament) -> list[seating.Seating]:
     return [seating.Seating([tuple(table) for table in tables], out) for tables, out in t.schedule or []]
 
 
+def planned_ahead(t: Tournament) -> list[seating.Seating]:
+    """The rounds after those that are drawn, if they're planned, with entries' ids. They're drawn like this unless the players or the seating change."""
+    if t.knockout or t.seating != "random" or not t.rounds or t.finished_at:
+        return []
+    players, substitutes = ([e.id for e in t.entries if e.kind == kind] for kind in ("player", "substitute"))
+    return seating.ahead(players, substitutes, [_seating(r) for r in t.rounds], _plan_of(t)[:t.rounds_planned])
+
+
 def plan_repeats(t: Tournament) -> int | None:
     """How many pairs meet more than once in the rounds that are planned, if the one that's being prepared is from a plan for all of them."""
     plan = _plan_of(t)[:t.rounds_planned]

@@ -11,6 +11,7 @@
   <div class="pair"><label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
     <label>{{ tr("Until (optional)") }} <input type="time" name="until" value="{{ values.until }}"></label></div>
+  <p class="hint">{{ tr("Without an end time, it counts as over 4 hours after it starts.") }}</p>
   {{ place_field(groups, values.venue, night.path ~ "/edit" if night else club.path ~ "/events/new", values.place) }}
   {% if not night %}
   <div class="pair"><label>{{ tr("Repeat it") }} <select name="every"><option value="">{{ tr("No, only once") }}</option>

@@ -178,7 +178,7 @@
   {% if role == "organizer" %}<a class="button quiet" href="{{ t.path }}/players">{{ way("people") }}{{ tr("Add or change players") }}</a>{% endif %}
   <a class="button quiet" href="{{ t.path }}/check-in">{{ way("over") }}{{ tr("Check-in and fees") if t.fee and role == "organizer" else tr("Check-in") }}</a>
   <a class="button quiet" href="{{ t.path }}/codes">{{ way("codes") }}{{ tr("Table codes") }}</a>
-  <a class="button quiet" href="{{ t.path }}/print">{{ way("print") }}{{ tr("Print and export") }}</a>
+  <a class="button quiet" href="{{ t.path }}/print">{{ way("print") }}{{ tr("Print forms") }}</a>
   {% if role == "organizer" %}<a class="button quiet" href="{{ t.path }}/timetable">{{ way("history") }}{{ tr("Plan the timetable") }}</a>
   <a class="button quiet" href="{{ t.path }}/screen">{{ way("screen") }}{{ tr("Big screen") }}</a>
   <a class="button quiet" href="{{ t.club.path }}/new?copy={{ t.id }}">{{ way("open") }}{{ tr("Make another like it") }}</a>

@@ -196,5 +196,33 @@ def test_printing(browser):
     assert "Sits out" in pages["names"] and [pages["names"].index(f"Player {n}<") for n in range(1, 10)] == sorted(pages["names"].index(f"Player {n}<") for n in range(1, 10))
     assert "Sitting out" in pages["tables"] and pages["sheets"].count('class="sheet-of"') == 2 and pages["blank"].count('class="sheet-of"') == 1
     assert len(re.findall(r'<th scope="row">\d+</th>', pages["sheets"])) == 16
-    for wrong in ("names", "names?round=2", "nothing"):
+    signing = event.boss.get(f"{event.path}/print/sign-in").text
+    listed = re.findall(r"<strong>(Player \d)</strong>", signing)
+    assert len(listed) == 9 and listed == sorted(listed) and "Signature" in signing
+    for wrong in ("names", "names?round=99", "nothing"):
         assert event.boss.get(f"{event.path}/print/{wrong}").status_code == 404
+
+
+def test_printing_planned_rounds(browser):
+    """What's printed ahead is how the rounds are drawn later."""
+    browser("admin1")
+    boss = browser("budi")
+    a_club(boss)
+    path = a_tournament(boss, 12, rounds="3")
+    assert "Draw the first round before you print" in boss.get(f"{path}/print").text
+    before = boss.get(f"{path}/print/all").text                      # empty forms, with nobody's name on the score sheets
+    assert before.count('class="sheet-of"') == 9 and before.count("Player 7<") == 1
+    boss.submit(f"{path}/round/1/draw", seating="random")
+    page = boss.get(f"{path}/print").text
+    assert "Draw the first round" not in page and "/print/sheets?round=3" in page and "Planned" in page
+    everything = boss.get(f"{path}/print/all").text
+    assert everything.count('class="sheet-of"') == 9 and everything.count("Player 7<") == 1 + 3 * 3
+    seats = lambda n: re.findall(r'class="number">(\d+)<', boss.get(f"{path}/print/tables?round={n}").text)
+    ahead = {n: seats(n) for n in (2, 3)}
+    assert all(sorted(map(int, found)) == list(range(1, 13)) for found in ahead.values())
+    for n in (1, 2, 3):
+        if n > 1:
+            boss.submit(f"{path}/round/{n}/draw", seating="random")
+            assert seats(n) == ahead[n]
+        boss.submit(f"{path}/round/{n}/start")
+        boss.submit(f"{path}/round/{n}/close")

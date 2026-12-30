@@ -1,63 +1,95 @@
 {% extends "base.html" %}
 {% from "macros.html" import leaderboard %}
-{# Without `what`, what there is to print. `r`: the round. #}
-{% set titles = {"tables": tr("Seating by table"), "names": tr("Seating by name"), "sheets": tr("Score sheets"), "blank": tr("Blank score sheet"), "results": tr("Final results") if t.finished_at else tr("Leaderboard")} %}
-{% set heading = titles[what] or tr("Print and export") %}
+{# Without `what`, what there is to print. `r`: a round, or a paper.Ahead for one that isn't drawn yet. `rounds`: all of them. #}
+{% set titles = {"all": tr("Everything in one go"), "sign-in": tr("Sign-in sheet"), "tables": tr("Seating by table"), "names": tr("Seating by name"), "sheets": tr("Score sheets"), "blank": tr("Blank score sheet"), "results": tr("Final results") if t.finished_at else tr("Leaderboard")} %}
+{% set heading = titles[what] or tr("Print forms") %}
 {% block title %}{{ heading }} · {{ t.name }}{% endblock %}
-{% macro sheet(number, seats) %}
-{% set planned = r.hands if r else t.hands %}
+{% macro sheet(number, seats, r) %}
+{% set planned = r.hands if r else t.hands %}{% set riichi = t.ruleset == "riichi" %}
 <section class="sheet-of">
   <div class="heading"><h2>{{ tr("Table {n}", n=number) if number else tr("Table") ~ " ______" }}</h2><span>{{ t.name }} · {{ round_name(r.number, r.stage) if r else tr("Round") ~ " ____" }}</span></div>
   <table class="score-sheet">
-    <thead><tr><th scope="col">{{ tr("Hand") }}</th><th scope="col">{{ tr("Winner") }}</th><th scope="col">{{ tr("Winning tile from") }}</th><th scope="col">{{ tr("Hand value") }}</th>
-      {% for n in range(4) %}<th scope="col">{{ tr(WINDS[n]) }}<br><strong>{{ seats[n].entry.name if seats else "" }}</strong></th>{% endfor %}</tr></thead>
-    <tbody>{% for n in range(1, planned + (5 if t.ruleset == "riichi" else 1)) %}<tr><th scope="row">{{ n if n <= planned else "" }}</th>{% for _ in range(7) %}<td></td>{% endfor %}</tr>{% endfor %}
-      <tr class="sum"><th scope="row" colspan="4">{{ tr("Total") }}</th>{% for _ in range(4) %}<td></td>{% endfor %}</tr>
-      <tr class="sum"><th scope="row" colspan="4">{{ tr("Signature") }}</th>{% for _ in range(4) %}<td></td>{% endfor %}</tr></tbody>
+    <thead><tr><th scope="col">{{ tr("Hand") }}</th><th scope="col">{{ tr("Winner") }}</th><th scope="col">{{ tr("Winning tile from") }}</th>{% if riichi %}<th scope="col">{{ tr("Who declared riichi") }}</th>{% endif %}<th scope="col">{{ tr("Hand value") }}</th>
+      {% for n in range(4) %}<th scope="col">{{ tr(WINDS[n]) }}<br><strong>{{ seats[n].entry.name if seats and seats[n].entry else "" }}</strong></th>{% endfor %}</tr></thead>
+    <tbody>{% for n in range(1, planned + (5 if riichi else 1)) %}<tr><th scope="row">{{ n if n <= planned else "" }}</th>{% for _ in range(8 if riichi else 7) %}<td></td>{% endfor %}</tr>{% endfor %}
+      {% for name in (tr("Total"), tr("Signature")) %}<tr class="sum"><th scope="row" colspan="{{ 5 if riichi else 4 }}">{{ name }}</th>{% for _ in range(4) %}<td></td>{% endfor %}</tr>{% endfor %}</tbody>
   </table>
   <p class="hint">{{ tr("The winds are for the first hand.") }}</p>
 </section>
 {% endmacro %}
+{# What's on top of a list. #}
+{% macro above(title, r=none, big=false) %}
+{% if big %}<h1>{{ title }}</h1>{% else %}<h2>{{ title }}</h2>{% endif %}
+<p>{{ t.name }}{% if r %} · {{ round_name(r.number, r.stage) }}{% endif %} · {{ t.date|day }}</p>
+{% endmacro %}
+{% macro by_table(r) %}
+<div class="tables">
+  {% for table in r.tables %}
+  <section class="table"><h2>{{ tr("Table {n}", n=table[0].table) }}{% if 0 < r.main_tables < table[0].table %} <small>{{ tr("Second chance") }}</small>{% endif %}</h2>
+    <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span>{% if seat.entry %}<span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}{% endif %}</span></li>{% endfor %}</ol></section>
+  {% endfor %}
+</div>
+{% if r.sitting_out %}{% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %}<p>{{ tr("Go on without playing: {names}", names=names) if t.knockout and r.number == 1 else tr("Sitting out: {names}", names=names) }}</p>{% endif %}
+{% endmacro %}
+{% macro by_name(r) %}
+<ul class="find">
+  {% for seat in sorted_places(r.seats) %}<li><span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}</span> <strong>{% if seat.table %}{{ tr("Table {n}", n=seat.table) }} · {{ tr(WINDS[seat.seat]) }}{% else %}{{ tr("Goes on without playing") if t.knockout and r.number == 1 else tr("Sits out") }}{% endif %}</strong></li>{% endfor %}
+</ul>
+{% endmacro %}
+{# By name, with some empty lines for whoever turns up. Who has paid is only for organizers. #}
+{% macro sign_in() %}
+<table class="score-sheet arriving">
+  <thead><tr><th scope="col">{{ tr("Number") }}</th><th scope="col">{{ tr("Name") }}</th>{% if t.fee %}<th scope="col">{{ tr("Paid") }}<br>{{ t.fee }}</th>{% endif %}<th scope="col">{{ tr("Signature") }}</th></tr></thead>
+  <tbody>{% for e in expected %}<tr><th scope="row">{{ e.number }}</th><td><strong>{{ e.name }}</strong>{% if e.kind != "player" %} ({{ tr(KINDS[e.kind]) }}){% endif %}</td>{% if t.fee %}<td>{% if e.paid_at and role == "organizer" %}✓{% endif %}</td>{% endif %}<td></td></tr>{% endfor %}
+    {% for _ in range(6) %}<tr><th scope="row"></th><td></td>{% if t.fee %}<td></td>{% endif %}<td></td></tr>{% endfor %}</tbody>
+</table>
+{% endmacro %}
 {% block content %}
-<p class="back"><a href="{{ t.path ~ ("/print" if what else "") }}">{{ tr("Print and export") if what else t.name }}</a></p>
+<p class="back"><a href="{{ t.path ~ ("/print" if what else "") }}">{{ tr("Print forms") if what else t.name }}</a></p>
 {% if not what %}
+{% set drawn = rounds|selectattr("started_at")|list %}
 <h1>{{ heading }}</h1>
-<h2>{{ tr("Print") }}</h2>
-{% for r in t.rounds|reverse %}
-<h3>{{ round_name(r.number, r.stage) }}{% if not r.started_at %} <span class="mark warn">{{ tr("Not started") }}</span>{% endif %}</h3>
+{% if not t.finished_at %}
+<div class="card"><h2>{{ titles.all }}</h2>
+  <p>{{ tr("For a place without good internet, or just in case: the sign-in sheet, and the seating and score sheets of all rounds that aren't over.") }}</p>
+  {% if not t.rounds and not t.knockout and t.seating == "random" %}<p class="flash warn">{{ tr("Draw the first round before you print. Then the names of all planned rounds are on the sheets, and not only empty lines.") }}</p>{% endif %}
+  <p><a class="button" href="{{ t.path }}/print/all">{{ tr("Show all pages") }}</a></p>
+  <p class="hint">{{ tr("In the window for printing you can also save them as a PDF.") }}</p></div>
+{% endif %}
+<h2>{{ tr("For the whole tournament") }}</h2>
+<p class="actions"><a class="button small quiet" href="{{ t.path }}/print/sign-in">{{ titles["sign-in"] }}</a>
+  {% if t.started %}<a class="button small quiet" href="{{ t.path }}/print/results">{{ titles.results }}</a>{% endif %}
+  <a class="button small quiet" href="{{ t.path }}/print/blank">{{ titles.blank }}</a>
+  <a class="button small quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a></p>
+{% for r in rounds if r.known is not defined or r.known %}
+<h2>{{ round_name(r.number, r.stage) }}{% if r.known %} <span class="mark">{{ tr("Planned") }}</span>{% elif not r.started_at %} <span class="mark warn">{{ tr("Not started") }}</span>{% endif %}</h2>
 <p class="actions"><a class="button small quiet" href="{{ t.path }}/print/names?round={{ r.number }}">{{ titles.names }}</a>
   <a class="button small quiet" href="{{ t.path }}/print/tables?round={{ r.number }}">{{ titles.tables }}</a>
   <a class="button small quiet" href="{{ t.path }}/print/sheets?round={{ r.number }}">{{ titles.sheets }}</a></p>
 {% else %}
 <p class="quiet">{{ tr("Once you've drawn a round, its seating and score sheets are here.") }}</p>
 {% endfor %}
-<h3>{{ tr("For any round") }}</h3>
-<p class="actions">{% if t.started %}<a class="button small quiet" href="{{ t.path }}/print/results">{{ titles.results }}</a>{% endif %}
-  <a class="button small quiet" href="{{ t.path }}/print/blank">{{ titles.blank }}</a>
-  <a class="button small quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a></p>
+{% if rounds|selectattr("known", "defined")|selectattr("known")|list %}<p class="hint">{{ tr("Planned rounds are drawn just as they're printed, as long as the list of players stays the same and you don't choose another seating.") }}</p>{% endif %}
+{% if not t.finished_at %}<p class="hint">{{ tr("Did you play without internet? Draw and start the rounds here afterwards, and enter the hands from the score sheets.") }}</p>{% endif %}
 <h2>{{ tr("Spreadsheet") }}</h2>
 <p>{{ tr("The players and, once there are any, the results, tables, hands and penalties. It opens in Excel, Google Sheets and LibreOffice.") }}</p>
 <p><a class="button quiet" href="{{ t.path }}/results.xlsx" download>{{ tr("Download the spreadsheet") }}</a></p>
 {% else %}
-{% if what not in ("sheets", "blank") %}<h1>{{ heading }}</h1>
-<p>{{ t.name }}{% if r %} · {{ round_name(r.number, r.stage) }}{% endif %} · {{ t.date|day }}</p>{% else %}<h1 class="no-print">{{ heading }}</h1>{% endif %}
+{% if what in ("all", "sheets", "blank") %}<h1 class="no-print">{{ heading }}</h1>{% else %}{{ above(heading, r, true) }}{% endif %}
 <p class="actions"><button type="button" data-print hidden>{{ tr("Print") }}</button></p>
-{% if what == "tables" %}
-<div class="tables">
-  {% for table in r.tables %}
-  <section class="table"><h2>{{ tr("Table {n}", n=table[0].table) }}{% if 0 < r.main_tables < table[0].table %} <small>{{ tr("Second chance") }}</small>{% endif %}</h2>
-    <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}</span></li>{% endfor %}</ol></section>
-  {% endfor %}
-</div>
-{% if r.sitting_out %}{% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %}<p>{{ tr("Go on without playing: {names}", names=names) if t.knockout and r.number == 1 else tr("Sitting out: {names}", names=names) }}</p>{% endif %}
-{% elif what == "names" %}
-<ul class="find">
-  {% for seat in seats %}<li><span><span class="number">{{ seat.entry.number }}</span> {{ seat.entry.name }}</span> <strong>{% if seat.table %}{{ tr("Table {n}", n=seat.table) }} · {{ tr(WINDS[seat.seat]) }}{% else %}{{ tr("Goes on without playing") if t.knockout and r.number == 1 else tr("Sits out") }}{% endif %}</strong></li>{% endfor %}
-</ul>
+{% if what == "all" %}
+<section class="leaf">{{ above(titles["sign-in"]) }}{{ sign_in() }}</section>
+{% for r in rounds if (r.closed_at is not defined or not r.closed_at) and r.tables %}
+{% if r.known is not defined or r.known %}<section class="leaf">{{ above(titles.names, r) }}{{ by_name(r) }}</section>{% endif %}
+<section class="leaf">{{ above(titles.tables, r) }}{{ by_table(r) }}</section>
+{% for table in r.tables %}{{ sheet(table[0].table, table, r) }}{% endfor %}
+{% endfor %}
+{% elif what == "sign-in" %}{{ sign_in() }}
+{% elif what == "tables" %}{{ by_table(r) }}
+{% elif what == "names" %}{{ by_name(r) }}
 {% elif what == "sheets" %}
-{% for table in r.tables %}{{ sheet(table[0].table, table) }}{% endfor %}
-{% elif what == "blank" %}
-{{ sheet(0, none) }}
+{% for table in r.tables %}{{ sheet(table[0].table, table, r) }}{% endfor %}
+{% elif what == "blank" %}{{ sheet(0, none, none) }}
 {% else %}
 {{ leaderboard(t, board) }}
 {% if second_board(t) %}<h2>{{ tr("Second chance") }}</h2>

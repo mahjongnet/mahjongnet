@@ -239,6 +239,38 @@ def planned(players: Sequence[Hashable], substitutes: Sequence[Hashable], played
     """
     rng, missing = rng or Random(), -len(players) % 4
     everyone, done = [*players, *(substitutes[:missing] if len(substitutes) >= missing else ())], len(played)
+    rest = _rest(everyone, played, plan)
+    if rest and not again:
+        return _settled(rest[0], played), [*played, *rest]
+    if again and played and len(rest) > 1:                           # the other rounds are just as good
+        rest = [*rest[1:], rest[0]]
+    elif again and not played or not rest:
+        rest = _plan(everyone, played, max(1, rounds - done), rng)
+    tables = rest[0].tables[:]
+    rng.shuffle(tables)
+    past = _Past(played)
+    return Seating([_seats(table, past, rng) for table in tables], rest[0].sitting_out), [*played, *rest]
+
+
+def ahead(players: Sequence[Hashable], substitutes: Sequence[Hashable], played: list[Seating], plan: list[Seating]) -> list[Seating]:
+    """The rounds of the plan that are still to come, just as `planned` will draw them if nothing changes."""
+    missing, found = -len(players) % 4, []
+    everyone = [*players, *(substitutes[:missing] if len(substitutes) >= missing else ())]
+    while rest := _rest(everyone, [*played, *found], plan):
+        found.append(_settled(rest[0], [*played, *found]))
+    return found
+
+
+def _settled(planned: Seating, played: list[Seating]) -> Seating:
+    """The tables' numbers and the winds of a round in the plan. They're always the same, because they may have been printed: the chance was in making the plan."""
+    order, past = list(enumerate(planned.tables)), _Past(played)
+    Random(f"tables {len(played)}").shuffle(order)
+    return Seating([_seats(table, past, Random(f"winds {len(played)} {n}")) for n, table in order], planned.sitting_out)
+
+
+def _rest(everyone: list[Hashable], played: list[Seating], plan: list[Seating]) -> list[Seating]:
+    """What's left of a plan, or nothing if it wasn't followed or doesn't fit those who play now."""
+    done = len(played)
     rest = plan[done:] if all(_same(one, other) for one, other in zip(plan, played)) else []
     if rest:
         before = [player for table in rest[0].tables for player in table] + rest[0].sitting_out
@@ -248,14 +280,7 @@ def planned(players: Sequence[Hashable], substitutes: Sequence[Hashable], played
             rest = [Seating([tuple(to.get(p, p) for p in table) for table in r.tables], [to.get(p, p) for p in r.sitting_out]) for r in rest]
         else:
             rest = []
-    if again and played and len(rest) > 1:                           # the other rounds are just as good
-        rest = [*rest[1:], rest[0]]
-    elif again and not played or not rest:
-        rest = _plan(everyone, played, max(1, rounds - done), rng)
-    tables = rest[0].tables[:]
-    rng.shuffle(tables)
-    past = _Past(played)
-    return Seating([_seats(table, past, rng) for table in tables], rest[0].sitting_out), [*played, *rest]
+    return rest
 
 
 def meeting_again_in(rounds: Sequence[Seating]) -> int:

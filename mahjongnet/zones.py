@@ -67,6 +67,11 @@ def today() -> date:
     return datetime.now(ZoneInfo(current())).date() if current() else date.today()
 
 
+def now() -> datetime:
+    """The reader's date and time."""
+    return datetime.now(ZoneInfo(current())).replace(tzinfo=None) if current() else datetime.now()
+
+
 def ahead(name: str, at: datetime) -> int:
     """Minutes that a zone's clock is ahead of UTC at a moment in UTC."""
     return int(at.replace(tzinfo=timezone.utc).astimezone(ZoneInfo(name)).utcoffset() / timedelta(minutes=1))

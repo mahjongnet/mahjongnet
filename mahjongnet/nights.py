@@ -9,6 +9,7 @@ import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from itertools import islice
 
 from sqlalchemy import false, select, true
 from sqlalchemy.orm import Session
@@ -23,7 +24,7 @@ from .models import Attendance, Club, Entry, GameNight, NightSeries, Round, Sign
 SOON = 14                                                            # days
 AHEAD = 70                                                           # days for which one that repeats is in the calendar
 EVERY = {"week": later("Every week"), "two-weeks": later("Every two weeks"), "month": later("Every month, on the same weekday")}
-HOURS = 3                                                            # that a game night takes in people's own calendars if it doesn't say
+HOURS = 4                                                            # that a game night takes if it doesn't say
 
 
 @dataclass(frozen=True)
@@ -44,7 +45,30 @@ def _today() -> str:
 
 
 def is_over(night: GameNight) -> bool:
+    """For sure, wherever it's held."""
     return night.date < _today()
+
+
+def ends(night: GameNight) -> datetime:
+    """Without a time it's all day long."""
+    if not night.time:
+        return datetime.fromisoformat(night.date) + timedelta(days=1)
+    start = datetime.fromisoformat(f"{night.date}T{night.time}")
+    if not night.until:
+        return start + timedelta(hours=HOURS)
+    end = datetime.fromisoformat(f"{night.date}T{night.until}")
+    return end + timedelta(days=end <= start)                        # after midnight
+
+
+def has_ended(night: GameNight) -> bool:
+    """By the reader's clock. From then on it isn't among those to come."""
+    return ends(night) <= zones.now()
+
+
+def _coming(db: Session, most: int, *which) -> list[GameNight]:
+    """The next game nights that haven't ended. One from yesterday may still be going on."""
+    found = db.scalars(select(GameNight).where(GameNight.date >= (zones.today() - timedelta(days=1)).isoformat(), ~GameNight.cancelled, *which).order_by(GameNight.date, GameNight.time, GameNight.id))
+    return list(islice((night for night in found if not has_ended(night)), most))
 
 
 def month(text: str) -> date:
@@ -88,8 +112,7 @@ def upcoming(db: Session, user: User, of: Sequence[Club], but: Sequence[int], mo
     theirs = Tournament.club_id.in_(ids) | _entered(user) if of else true()
     return _in_order(db.scalars(select(Tournament).where(theirs, Tournament.finished_at.is_(None), (Tournament.date >= today) | lately, Tournament.id.not_in(but))
                                 .order_by(Tournament.date, Tournament.time, Tournament.id).limit(most)),
-                     db.scalars(select(GameNight).where(GameNight.club_id.in_(ids), GameNight.date >= today, ~GameNight.cancelled)
-                                .order_by(GameNight.date, GameNight.time, GameNight.id).limit(most)))[:most]
+                     _coming(db, most, GameNight.club_id.in_(ids)))[:most]
 
 
 def with_away(items: Sequence[Item], away: Sequence[SignUp], most: int = 2) -> list[Item]:
@@ -99,14 +122,13 @@ def with_away(items: Sequence[Item], away: Sequence[SignUp], most: int = 2) -> l
 def soon(db: Session, of: Sequence[Club], most: int = 3) -> list[GameNight]:
     """The next game nights of some clubs."""
     until = (date.today() + timedelta(days=SOON)).isoformat()
-    return list(db.scalars(select(GameNight).where(GameNight.club_id.in_([club.id for club in of]), GameNight.date >= _today(), GameNight.date <= until, ~GameNight.cancelled)
-                           .order_by(GameNight.date, GameNight.time, GameNight.id).limit(most)))
+    return _coming(db, most, GameNight.club_id.in_([club.id for club in of]), GameNight.date <= until)
 
 
 def at(db: Session, venue: Venue, most: int = 10) -> list[Item]:
     """What's still to come at a venue."""
     return _in_order(db.scalars(select(Tournament).where(Tournament.venue_id == venue.id, Tournament.finished_at.is_(None), Tournament.date >= _today()).order_by(Tournament.date, Tournament.time, Tournament.id).limit(most)),
-                     db.scalars(select(GameNight).where(GameNight.venue_id == venue.id, GameNight.date >= _today(), ~GameNight.cancelled).order_by(GameNight.date, GameNight.time, GameNight.id).limit(most)))[:most]
+                     _coming(db, most, GameNight.venue_id == venue.id))[:most]
 
 
 def find(club: Club, number: int) -> GameNight | None:
@@ -303,11 +325,8 @@ def ics(of: Tournament | GameNight) -> str:
     is_night = isinstance(of, GameNight)
     path, name = of.path, of.title if is_night else of.name
     start = datetime.fromisoformat(f"{of.date}T{of.time or '00:00'}")
-    if is_night and of.until:
-        end = datetime.fromisoformat(f"{of.date}T{of.until}")
-        end += timedelta(days=end <= start)                          # after midnight
-    elif is_night:
-        end = start + timedelta(hours=HOURS)
+    if is_night:
+        end = ends(of)
     else:
         from . import timetable
         table = timetable.of(of)
