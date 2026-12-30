@@ -555,6 +555,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const show = seen => { field.type = seen ? "text" : "password"; button.setAttribute("aria-pressed", seen); };
     button.hidden = false;
     button.addEventListener("click", () => show(field.type === "password"));
+    const twice = field.form.querySelector("[data-repeat]"), again = twice?.querySelector("input");
+    if (twice) {                                                     // whoever sees the password doesn't have to type it twice
+      const compare = () => again.setCustomValidity(again.value === field.value ? "" : again.dataset.differs);
+      button.addEventListener("click", () => { twice.hidden = again.disabled = field.type === "text"; again.value = ""; compare(); });
+      for (const el of [field, again]) el.addEventListener("input", compare);
+    }
     field.form.addEventListener("submit", () => show(false));        // or the browser would remember it as an ordinary text
   }
   for (const button of document.querySelectorAll("[data-print]")) { button.hidden = false; button.addEventListener("click", () => print()); }

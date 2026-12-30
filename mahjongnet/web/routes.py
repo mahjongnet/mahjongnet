@@ -131,9 +131,14 @@ def register_page(request: Request, next: str = "/", user: User | None = Depends
     return render(request, "register.html", None, next=safe_path(next), closed=not settings.open_signups and not accounts.nobody_yet(db))
 
 
+async def form_values(request: Request) -> dict[str, str]:
+    return {key: value[:2000] for key, value in (await request.form()).items() if isinstance(value, str)}
+
+
 @router.post("/register", dependencies=FORM)
 def register(request: Request, username: str = Form(""), password: str = Form(""), display_name: str = Form(""),
-             next: str = Form("/"), invitation: str = Form(""), db: Session = Depends(get_db)):
+             next: str = Form("/"), invitation: str = Form(""), values: dict = Depends(form_values), db: Session = Depends(get_db)):
+    """`values["repeated"]`: the password a second time, unless they could see what they typed."""
     invite = invites.find(db, invitation) if invitation else None
 
     def again(message: str, status: int = 400):
@@ -142,6 +147,8 @@ def register(request: Request, username: str = Form(""), password: str = Form(""
     # Invitations have a limit of their own, and a whole club may be on the same Wi-Fi.
     if not invite and (wait := ratelimit.signups.wait(address(request))):
         return again(tr("That's many new accounts in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
+    if values.get("repeated", password[:2000]) != password[:2000]:                 # an empty one is wrong too
+        return again(tr("The two passwords aren't the same."))
     try:
         user = accounts.register(db, username, password, display_name, invite)
         user.mode, user.color = request.session.pop("mode", ""), request.session.pop("color", "")       # what they chose as a visitor
@@ -741,10 +748,6 @@ def withdraw_from_club(number: int, club: Club = Depends(inviting_to), user: Use
 
 
 # ---- tournaments ----------------------------------------------------------------------------------
-
-
-async def form_values(request: Request) -> dict[str, str]:
-    return {key: value[:2000] for key, value in (await request.form()).items() if isinstance(value, str)}
 
 
 def copied(club: Club, tid: str) -> Tournament | None:

@@ -6869,3 +6869,9 @@ msgstr "Urutannya: juara setiap meja dulu, lalu yang terbaik dari semua pemain l
 
 msgid "For 128 players or more. The first round leaves 64: the best at each table, and then those with the most points from all tables. After that the best two at each table go on: 64, 32, 16, 8, and 4 in the final."
 msgstr "Untuk 128 pemain atau lebih. Babak pertama menyisakan 64: juara setiap meja, lalu yang poinnya paling tinggi dari semua meja. Setelah itu dua terbaik di setiap meja lolos: 64, 32, 16, 8, dan 4 di final."
+
+msgid "The same password again"
+msgstr "Kata sandi yang sama sekali lagi"
+
+msgid "The two passwords aren't the same."
+msgstr "Kedua kata sandi tidak sama."

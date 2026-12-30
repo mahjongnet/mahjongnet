@@ -147,11 +147,14 @@
 {% endmacro %}
 
 {# A password with an eye to look at it. `new`: it's chosen here, so it's not one that they have already. #}
-{% macro password(name, label, new=false) %}
+{% macro password(name, label, new=false, twice=false) %}
 <div class="field"><label for="secret-{{ name }}">{{ label }}</label>
   <span class="at"><input type="password" id="secret-{{ name }}" name="{{ name }}" required{% if new %} minlength="8" autocomplete="new-password"{% else %} autocomplete="current-password"{% endif %} autocapitalize="none" spellcheck="false">
     <button type="button" class="quiet eye" data-peek aria-pressed="false" aria-label="{{ tr("Show the password") }}" title="{{ tr("Show the password") }}" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/><path class="crossed" d="M4 4l16 16"/></svg></button></span>
   {% if new %}<span class="hint">{{ tr("At least 8 characters. Tap the eye to check what you typed.") }}</span>{% endif %}</div>
+{% if twice %}{# Only needed while they can't see it: site.js takes it away with the eye. #}
+<div class="field" data-repeat><label for="secret-repeated">{{ tr("The same password again") }}</label>
+  <input type="password" id="secret-repeated" name="repeated" required autocomplete="new-password" autocapitalize="none" spellcheck="false" data-differs="{{ tr("The two passwords aren't the same.") }}"></div>{% endif %}
 {% endmacro %}
 {% macro envelope() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 6.5l9 7 9-7"/></svg>{% endmacro %}
 {# For the ways on the front page and those of clubs. #}

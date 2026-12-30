@@ -16,7 +16,7 @@
   <p class="flash warn">{{ tr("Choose your username carefully: it can never be changed. The name people see can be changed at any time, in Settings.") }}</p>
   <label>{{ tr("Name people see (optional)") }}
     <input name="display_name" value="{{ display_name or "" }}" maxlength="80" autocomplete="name"></label>
-  {{ password("password", tr("Password"), true) }}
+  {{ password("password", tr("Password"), true, twice=true) }}
   <button>{{ tr("Sign up") }}</button>
 </form>
 {% endif %}

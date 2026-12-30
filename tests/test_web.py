@@ -370,3 +370,14 @@ def test_an_at_before_the_username(browser):
     assert "sari" in b.get("/settings").text
     assert browser().submit("/register", username="@@tuti", password=PASSWORD).status_code == 400
     assert browser().submit("/login", username="@sari", password=PASSWORD).status_code == 303
+
+
+def test_the_password_twice(browser):
+    """Only asked for while it's hidden: site.js leaves the second one out otherwise."""
+    page = browser().get("/register").text
+    assert 'name="repeated"' in page and 'name="repeated"' not in browser().get("/login").text
+    for repeated in ("", "another one"):
+        r = browser().submit("/register", username="sari", password=PASSWORD, repeated=repeated)
+        assert r.status_code == 400 and "the same." in r.text and 'value="sari"' in r.text and PASSWORD not in r.text
+    assert browser().submit("/register", username="sari", password=PASSWORD, repeated=PASSWORD).status_code == 303
+    assert browser().submit("/register", username="tuti", password=PASSWORD).status_code == 303
