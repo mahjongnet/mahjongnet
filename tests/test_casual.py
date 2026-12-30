@@ -425,3 +425,23 @@ def test_hands_and_changes_are_folded(browser):
     assert send(b, path, 1, who=who, **WIN).status_code == 200
     box = b.get(path).text.split('id="hands"')[1].split('id="changes"')[0]
     assert '<h2>Hands</h2><span class="count">1</span>' in box and "Hand 1" in box and box.count("<details") == 2 and box.count("</details>") == 2
+
+
+def test_tints(browser):
+    """The more points, the more vivid. Whoever discarded the winning tile has a border, also if they lose nothing."""
+    from mahjongnet import grand
+    assert [grand.tint(n, "riichi") for n in (0, 1000, 2000, 7900, 8000, 32_000)] == ["", "gain1", "gain2", "gain3", "gain4", "gain5"]
+    assert grand.tint(-32_000, "riichi") == "loss5" and all(list(steps) == sorted(steps) and len(steps) == 4 for steps in grand.STEPS.values())
+
+    def boxes(rules, **hand):
+        path = opened(b, ruleset=rules)
+        with SessionLocal() as db:
+            who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+        assert send(b, path, 1, who=who, **hand).status_code == 200
+        return re.findall(r'<div class="([^"]*)"><span class="who">', b.get(path).text.split('id="hands"')[1])
+    b = browser("budi")
+    browser("sari")
+    assert boxes("orama-108", winner=0, discarder=1, points=8) == ["gain2", " threw", "gain1", "gain1"]
+    assert boxes("zung-jung", winner=0, discarder=1, points=160) == ["gain5", "loss5 threw", "loss1", "loss1"]
+    assert boxes("zung-jung", winner=2, discarder=None, points=5) == ["loss1", "loss1", "gain1", "loss1"]
+    assert boxes("riichi", winner=None, riichi=[], tenpai=[]) == ["", "", "", ""]

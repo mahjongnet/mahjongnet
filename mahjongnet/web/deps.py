@@ -299,7 +299,7 @@ COLORS = [("#0b6b4f", later("Green")), ("#1c5fb8", later("Blue")), ("#6b46c1", l
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.trim_blocks = templates.env.lstrip_blocks = True
-templates.env.filters.update(day=day, weekday=weekday, linked=linked, signed=signed, average=average, grouped=grouped, worth=worth, standing=standing, on=lambda at: day(zones.local(at).date().isoformat()), clock=zones.clock, countdown=lambda n: f"{n // 60}:{n % 60:02}")
+templates.env.filters.update(day=day, tint=grand.tint, weekday=weekday, linked=linked, signed=signed, average=average, grouped=grouped, worth=worth, standing=standing, on=lambda at: day(zones.local(at).date().isoformat()), clock=zones.clock, countdown=lambda n: f"{n // 60}:{n % 60:02}")
 templates.env.globals.update(
     tr=tr, many=lang.many, MONTHS=MONTHS, WEEKDAYS=WEEKDAYS, breaks=records.breaks, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, REACTIONS=comments.REACTIONS, round_name=tournaments.round_name, cut_of=tournaments.cut, second_board=tournaments.second_board, goes_on=tournaments.goes_on, who_plays=tournaments.who_plays, best_two=tournaments.best_two, above_the_line=tournaments.above_the_line, STAGE_SIZE=tournaments.STAGE_SIZE, new_opponents=seating.new_opponents, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},

@@ -122,7 +122,7 @@
     <div class="heading"><h3>{{ tr("Hand {n}", n=number) }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}{% if hand.corrections %} <span class="mark">{{ tr("Corrected") }}</span>{% endif %}</h3>
       {% if not why_not %}<button type="button" class="small quiet" data-correct="{{ {"id": hand.id, "revision": hand.revision, "number": number - 1, "state": states[number - 1], "result": hand.result, "names": then}|tojson|forceescape }}" aria-label="{{ tr("Edit hand {n}", n=number) }}">{{ pencil() }}{{ tr("Edit") }}</button>{% endif %}</div>
     <p>{{ hand_text(hand.result, then, t.ruleset) }}</p>
-    {{ scores_row(then, hand.changes) }}
+    {{ scores_row(then, hand.changes, hand.result, t.ruleset) }}
     <details><summary>{{ tr("More") }}</summary>
       {{ hand_details(t.ruleset, hand.result, then) }}
       <p class="meta"><time datetime="{{ hand.created_at.isoformat() }}Z">{{ hand.created_at|clock }}</time></p>

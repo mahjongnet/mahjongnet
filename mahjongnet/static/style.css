@@ -230,6 +230,15 @@ button[data-bell] { white-space: normal; }
 .scores > div { background: var(--wash); border-radius: .5rem; padding: .4rem .3rem; text-align: center; min-width: 0; }
 .scores span { display: block; font-size: .8rem; }
 .scores .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What somebody gained or lost in a hand: the more, the more vivid. See grand.py. */
+.scores [class^=gain] { background: color-mix(in srgb, light-dark(#3ccf78, #08713a) var(--much), var(--wash)); }
+.scores [class^=loss] { background: color-mix(in srgb, light-dark(#ff7b6e, #ab211d) var(--much), var(--wash)); }
+.scores :is(.gain1, .loss1) { --much: 20%; }
+.scores :is(.gain2, .loss2) { --much: 40%; }
+.scores :is(.gain3, .loss3) { --much: 60%; }
+.scores :is(.gain4, .loss4) { --much: 80%; }
+.scores :is(.gain5, .loss5) { --much: 100%; }
+.scores .threw { outline: 2px solid light-dark(#d0142c, #ff4b4b); outline-offset: 1px; }
 .scores.total strong { font-size: 1.25rem; }
 .hand { background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; padding: .75rem 1rem; margin: .7rem 0; }
 .hand summary { min-height: 44px; padding: .6rem 0 0; color: var(--link); cursor: pointer; }

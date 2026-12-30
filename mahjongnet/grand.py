@@ -12,6 +12,8 @@ from .scoring import mcr, orama, riichi, zung_jung
 FRESH = timedelta(seconds=90)                                        # for how long pages that show a table celebrate it
 # From how many points on: a single pattern, or a whole hand.
 GRAND = {"zung-jung": (120, 160), "mcr": (64, 88), "orama-108": (20, 40)}
+# How many points somebody gains or loses in a hand, from one tint of green or red to the next: see tint.
+STEPS = {"zung-jung": (30, 90, 200, 400), "mcr": (20, 40, 70, 120), "riichi": (2000, 4000, 8000, 16_000), "orama-108": (30, 60, 100, 180)}
 PATTERNS = {"zung-jung": zung_jung.PATTERNS, "mcr": mcr.PATTERNS, "orama-108": orama.PATTERNS}
 
 
@@ -29,6 +31,11 @@ def big(ruleset: str, result: Mapping, value: int) -> str | None:
     if best and known[best].points >= single:
         return best
     return "" if value >= whole else None
+
+
+def tint(change: int, ruleset: str) -> str:
+    """The class of somebody's box in a hand, from gain1 and loss1 to the most vivid gain5 and loss5."""
+    return f"{'gain' if change > 0 else 'loss'}{1 + sum(abs(change) >= n for n in STEPS[ruleset])}" if change else ""
 
 
 def latest(ruleset: str, hands: Iterable[Hand | CasualHand]) -> Hand | CasualHand | None:

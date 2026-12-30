@@ -191,9 +191,9 @@
 {# The name of a game's ruleset. Its patterns open on top of the page: see static/site.js. #}
 {% macro rules_link(ruleset, path) %}<a class="rules-of" href="/patterns/{{ ruleset }}?back={{ path }}" title="{{ tr("Patterns and their points") }}" data-patterns="{{ tr("Close") }}">{{ ruleset_name(ruleset) }}{{ way("list") }}<span class="hidden">{{ tr("Patterns and their points") }}</span></a>{% endmacro %}
 
-{# What each of the four gained or lost. #}
-{% macro scores_row(names, changes) %}
-<div class="scores">{% for name in names %}<div><span class="who">{{ name }}</span><strong>{{ changes[loop.index0]|signed }}</strong></div>{% endfor %}</div>
+{# What each of the four gained or lost in a hand. Whoever discarded the winning tile has a red border. #}
+{% macro scores_row(names, changes, result, ruleset) %}
+<div class="scores">{% for name in names %}<div class="{{ changes[loop.index0]|tint(ruleset) }}{% if result.winner is not none and result.discarder == loop.index0 %} threw{% endif %}"><span class="who">{{ name }}</span><strong>{{ changes[loop.index0]|signed }}</strong></div>{% endfor %}</div>
 {% endmacro %}
 
 {% macro seat_names(seats, names) %}{% for n in seats %}{{ names[n] }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
