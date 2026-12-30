@@ -216,8 +216,8 @@ def add(db: Session, table: GameTable, who: Who, client_id: str, data: Mapping) 
         return known                                                 # it was sent before, but the phone didn't hear back
     _check(table, who)
     state, t = table.states[-1], table.round.tournament
-    if state["deals"] >= t.hands or len(table.hands) >= MOST_HANDS:
-        raise ServiceError(tr("All {n} hands have been played at this table.", n=t.hands))
+    if state["deals"] >= table.round.hands or len(table.hands) >= MOST_HANDS:
+        raise ServiceError(tr("All {n} hands have been played at this table.", n=table.round.hands))
     if table.done_at:
         raise ServiceError(tr("This table has finished. Open it again to add a hand."))
     result = read(t, data)

@@ -69,10 +69,12 @@
   {% set seated = not t.knockout or t.started and t.second_chance == "yes" %}
   {% if t.knockout %}<p>{{ goes_on(t, [next - 1, 1]|max) }}{% if t.started %} {{ tr("Correct any wrong scores first.") }}{% elif playing|length % 4 %} {{ tr("Not all tables can be full now. Substitutes fill the last one, or else chance decides who goes on without playing.") }}{% endif %}</p>{% endif %}
   {% if t.knockout and not seated %}<input type="hidden" name="seating" value="random">
-  {% elif stage and not t.knockout %}<input type="hidden" name="seating" value="score"><p>{{ tr("The best two at each table go to the final.") if stage == "final" and t.finals == "semifinal" else tr("The best four on the leaderboard play it.") if stage == "final" else tr("The best eight on the leaderboard play it.") }} {{ tr("Correct any wrong scores first.") }}</p>
+  {% elif stage and not t.knockout %}<input type="hidden" name="seating" value="score"><p>{{ who_plays(t, stage) }} {{ tr("Correct any wrong scores first.") }}</p>
   {% else %}<label>{{ tr("Seating in the second chance") if t.knockout else tr("Seating") }} <select name="seating">
     {% for key, label in DRAWS.items() if not t.knockout or key != "ladder" %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
   </select></label>{% endif %}
+  {% set most = new_opponents(playing|length) %}{% if next == 1 and not t.knockout and most and t.rounds_planned > most %}<p class="hint">{{ many("With {all} players, everyone can have new opponents for {n} round. After that some meet again.", "With {all} players, everyone can have new opponents for {n} rounds. After that some meet again.", most, all=playing|length) }}</p>{% endif %}
+  {% if t.last_stages and not stage and playing|length < STAGE_SIZE[t.last_stages[0]] %}<p class="flash warn">{{ tr("The cutoff leaves {n} players, but there are only {all}. Add more, or choose a smaller cutoff in the settings.", n=STAGE_SIZE[t.last_stages[0]], all=playing|length) }}</p>{% endif %}
   {% if absent %}<p class="flash warn">{{ many("{n} person hasn't checked in yet: {names}.", "{n} people haven't checked in yet: {names}.", absent|length, names=absent[:12]|map(attribute="name")|join(", ") ~ (" …" if absent|length > 12 else "")) }}
     <a href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a></p>{% endif %}
   <button>{{ tr("Draw the tables") }}</button>
@@ -128,12 +130,15 @@
 <h2>{{ tr("Rules") }}</h2>
 <dl class="rules">
   <dt>{{ tr("Ruleset") }}</dt><dd>{{ rules_link(t.ruleset, t.path) }}</dd>
-  <dt>{{ tr("Rounds") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) if t.knockout else t.rounds_planned }}</dd>
+  <dt>{{ tr("Format") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) }}</dd>
+  {% if not t.knockout %}<dt>{{ tr("Rounds before the cutoff") if t.last_stages else tr("Rounds") }}</dt><dd>{{ t.rounds_planned }}</dd>{% endif %}
   {% if t.knockout %}<dt>{{ tr("Second chance") }}</dt><dd>{{ tr(CHOICES.second_chance[t.second_chance]) }}</dd>{% endif %}
-  {% if t.last_stages %}<dt>{{ tr("Final") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) }}</dd>
-  <dt>{{ tr("Points people take into the final") }}</dt><dd>{{ tr(CHOICES.carry[t.carry]) }}</dd>{% endif %}
   <dt>{{ tr("Hands in each round") }}</dt><dd>{{ t.hands }}</dd>
   <dt>{{ tr("Minutes for each round") }}</dt><dd>{{ t.minutes or tr("No limit") }}</dd>
+  {% if t.last_stages %}{% set hands, minutes = t.length_at("final") %}{% if (hands, minutes) != (t.hands, t.minutes) %}
+  <dt>{{ tr("Hands after the cutoff") }}</dt><dd>{{ hands }}</dd>
+  <dt>{{ tr("Minutes after the cutoff") }}</dt><dd>{{ minutes or tr("No limit") }}</dd>{% endif %}
+  <dt>{{ tr("Points people keep after the cutoff") }}</dt><dd>{{ tr(CHOICES.carry[t.carry]) }}</dd>{% endif %}
   {% for key, label in {"ranking": tr("Ranking"), "ties": tr("When people tie, look at"), "penalties": tr("Penalties come off"),
                         "minimum": tr("Points a hand needs to win"), "uma": tr("Uma"), "oka": tr("Oka"), "red_fives": tr("Red fives"), "listed_limit": tr("Single patterns worth more than 320"),
                         "score_entry": tr("Who enters scores")}.items() if key == "score_entry" or OFFERED[t.ruleset][key]|length > 1 %}

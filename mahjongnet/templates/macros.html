@@ -253,8 +253,8 @@
 </table>
 {% if second %}<p class="hint">{{ tr("Only for those who are out of the knockout, and only with the points from their games after that.") }}</p>
 {% elif t.knockout %}<p class="hint">{% if cut_of(t, board) %}{{ tr("Whoever is above the thick line goes on.") }} {{ tr("Those who are first at their table come first, then the best of all others.") if t.winners_only(t.started|length) else tr("Those who are first at their table come first, then those who are second.") }} {% endif %}{{ tr("Everyone starts each round from zero. The points are from the last round of the knockout that somebody played.") }}</p>
-{% elif cut_of(t, board) %}<p class="hint">{{ tr("Whoever is above the thick line goes to the semifinal.") if t.finals == "semifinal" else tr("Whoever is above the thick line goes to the final.") }} {{ tr("Between equals, the better single round decides.") }}</p>
-{% elif t.started and t.started[-1].stage %}<p class="hint">{{ tr("The final decides the first four places.") if t.started[-1].stage == "final" else tr("The best two at each table go to the final.") }}
+{% elif cut_of(t, board) %}<p class="hint">{{ above_the_line(t) }} {{ tr("Between equals, the better single round decides.") }}</p>
+{% elif t.started and t.started[-1].stage %}<p class="hint">{{ tr("The final decides the first four places.") if t.started[-1].stage == "final" else best_two(t, t.started[-1].stage) }}
   {{ {"zero": tr("Everyone in it started from zero, so others can have more points."), "half": tr("Everyone in it kept half of their points, so others can have more."), "all": tr("Everyone in it kept their points.")}[t.carry] }}</p>{% endif %}
 {% endmacro %}
 
@@ -479,8 +479,8 @@
   {% for e in changes %}
   <li><strong>{{ edit_text(e)|trim }}</strong>
     {% if e.what == "seats" %}<span>{{ tr("Before: {what}", what=e.data.before|join(", ")) }}</span><span>{{ tr("After: {what}", what=e.data.after|join(", ")) }}</span>{% endif %}
-    {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"), "finals": tr("Final"), "carry": tr("Points people take into the final"), "second_chance": tr("Second chance"),
-      "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"), "score_entry": tr("Who enters scores")} %}
+    {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"), "finals": tr("Format"), "carry": tr("Points people keep after the cutoff"), "second_chance": tr("Second chance"),
+      "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"), "final_hands": tr("Hands after the cutoff"), "final_minutes": tr("Minutes after the cutoff"), "score_entry": tr("Who enters scores")} %}
     {% for key, (old, new) in e.data.items() %}<span>{{ labels[key] }}: {{ tr(CHOICES[key][old]) if key in CHOICES else old or "–" }} → {{ tr(CHOICES[key][new]) if key in CHOICES else new or "–" }}</span>{% endfor %}{% endif %}
     {% if e.before %}<span>{{ tr("Before: {what}", what="") }}{{ logged_hand(e.before, e.names, ruleset) }}</span>{% endif %}
     {% if e.after %}<span>{{ tr("After: {what}", what="") }}{{ logged_hand(e.after, e.names, ruleset) }}</span>{% endif %}

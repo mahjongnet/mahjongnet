@@ -564,6 +564,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     field.form.addEventListener("submit", () => show(false));        // or the browser would remember it as an ordinary text
   }
+  for (const sum of document.querySelectorAll("[data-sum]")) {        // how much a new tournament comes to. How many rounds a knockout has depends on the players
+    const form = sum.closest("form"), more = JSON.parse(sum.dataset.sum), at = name => form.elements[name].value;
+    const add = () => {
+      const after = more[at("finals")], before = Number(at("rounds_planned")), rounds = before + after;
+      sum.hidden = after === undefined || !before;
+      if (sum.hidden) return;
+      const each = Number(at("minutes")) || at("hands") * 8, last = at("final_minutes") === "" && at("final_hands") === "" ? each : Number(at("final_minutes")) || (at("final_minutes") === "" && Number(at("minutes"))) || (at("final_hands") || at("hands")) * 8;
+      const hours = Math.max(.5, Math.round((before * each + after * last + (rounds - 1) * 10) / 30) / 2);
+      sum.textContent = `${sum.dataset.rounds.replace("{n}", rounds)} ${sum.dataset.hours.replace("{n}", hours.toLocaleString(document.documentElement.lang))}`;
+    };
+    for (const what of ["input", "change"]) form.addEventListener(what, () => setTimeout(add));                                 // after the ruleset has put its usual numbers in
+    add();
+  }
   for (const button of document.querySelectorAll("[data-print]")) { button.hidden = false; button.addEventListener("click", () => print()); }
   if (document.querySelector("[data-stamp]")) {
     if (!document.body.classList.contains("screen")) setInterval(() => document.hidden || Site.refresh(), 10000);            // a big screen asks more often
@@ -576,6 +589,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* The patterns of a game's ruleset, on top of the page, so that nobody loses their place or a hand they've begun. Without a connection, or
    if somebody wants another tab, the link is only a link. */
+document.addEventListener("invalid", event => {                       // or the browser couldn't show what's wrong
+  for (let box = event.target.closest("details:not([open])"); box; box = box.parentElement.closest("details:not([open])")) box.open = true;
+}, true);
+
 document.addEventListener("click", async event => {
   const link = event.target.closest("a[data-patterns]");
   if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.HTMLDialogElement) return;

@@ -937,7 +937,7 @@ def round_page(request: Request, n: int, t: Tournament = Depends(a_tournament), 
     if same := unchanged(request, t):
         return same
     everyone: list[Entry] = sorted((seat.entry for seat in r.seats), key=lambda e: e.number)
-    return render(request, "round.html", user, t=t, r=r, post=sharing.round_text(r), pace=pace.of(r), role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r), by_lot=tournaments.by_lot(t))
+    return render(request, "round.html", user, t=t, r=r, post=sharing.round_text(r), pace=pace.of(r), role=role, everyone=everyone, waiting=play.calls(t), again=tournaments.meeting_again(t, r), repeats=tournaments.plan_repeats(t) if r is t.draft else None, by_lot=tournaments.by_lot(t))
 
 
 @router.post("/tournament/{tid}/round/{n}/draw", dependencies=FORM)

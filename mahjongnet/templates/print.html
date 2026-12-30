@@ -5,12 +5,13 @@
 {% set heading = titles[what] or tr("Print and export") %}
 {% block title %}{{ heading }} · {{ t.name }}{% endblock %}
 {% macro sheet(number, seats) %}
+{% set planned = r.hands if r else t.hands %}
 <section class="sheet-of">
   <div class="heading"><h2>{{ tr("Table {n}", n=number) if number else tr("Table") ~ " ______" }}</h2><span>{{ t.name }} · {{ round_name(r.number, r.stage) if r else tr("Round") ~ " ____" }}</span></div>
   <table class="score-sheet">
     <thead><tr><th scope="col">{{ tr("Hand") }}</th><th scope="col">{{ tr("Winner") }}</th><th scope="col">{{ tr("Winning tile from") }}</th><th scope="col">{{ tr("Hand value") }}</th>
       {% for n in range(4) %}<th scope="col">{{ tr(WINDS[n]) }}<br><strong>{{ seats[n].entry.name if seats else "" }}</strong></th>{% endfor %}</tr></thead>
-    <tbody>{% for n in range(1, t.hands + (5 if t.ruleset == "riichi" else 1)) %}<tr><th scope="row">{{ n if n <= t.hands else "" }}</th>{% for _ in range(7) %}<td></td>{% endfor %}</tr>{% endfor %}
+    <tbody>{% for n in range(1, planned + (5 if t.ruleset == "riichi" else 1)) %}<tr><th scope="row">{{ n if n <= planned else "" }}</th>{% for _ in range(7) %}<td></td>{% endfor %}</tr>{% endfor %}
       <tr class="sum"><th scope="row" colspan="4">{{ tr("Total") }}</th>{% for _ in range(4) %}<td></td>{% endfor %}</tr>
       <tr class="sum"><th scope="row" colspan="4">{{ tr("Signature") }}</th>{% for _ in range(4) %}<td></td>{% endfor %}</tr></tbody>
   </table>

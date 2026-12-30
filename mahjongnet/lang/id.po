@@ -421,14 +421,8 @@ msgstr "Poin setiap orang langsung dijumlahkan."
 msgid "Seating"
 msgstr "Tempat duduk"
 
-msgid "Random"
-msgstr "Acak"
-
 msgid "By score"
 msgstr "Menurut skor"
-
-msgid "People meet those they haven't played yet, where that's possible."
-msgstr "Pemain bertemu lawan yang belum pernah dihadapi, jika memungkinkan."
 
 msgid "The best four play each other, then the next four, and so on."
 msgstr "Empat terbaik bermain bersama, lalu empat berikutnya, dan seterusnya."
@@ -447,9 +441,6 @@ msgstr "Juara meja naik satu meja, dan yang terakhir turun satu meja. Meja 1 ada
 
 msgid "Every table gets one of the best players, one of the next best, and so on."
 msgstr "Setiap meja mendapat satu pemain dari kelompok terbaik, satu dari kelompok berikutnya, dan seterusnya."
-
-msgid "Random: new opponents"
-msgstr "Acak: lawan baru"
 
 msgid "By score: the best play each other"
 msgstr "Menurut skor: yang terbaik saling bertemu"
@@ -5403,9 +5394,6 @@ msgstr "Kenali gaya bermain Anda"
 msgid "Run the whole day from your phone"
 msgstr "Atur seharian penuh dari ponsel"
 
-msgid "Players sign up and check in themselves. The tables are drawn at random, by score, balanced or as a ladder. A QR code on each table lets a player enter its scores, so nobody has to collect slips of paper."
-msgstr "Pemain mendaftar dan melapor hadir sendiri. Meja diundi secara acak, menurut skor, seimbang, atau dengan sistem tangga. Dengan kode QR di setiap meja, seorang pemain mencatat skornya, jadi tidak perlu mengumpulkan kertas."
-
 msgid "All tables of a round: who's falling behind, who noticed a mistake, and who needs a referee"
 msgstr "Semua meja dalam satu babak: mana yang tertinggal, mana yang menemukan kesalahan, dan mana yang memerlukan wasit"
 
@@ -5835,15 +5823,6 @@ msgstr "{n} orang ingin bergabung"
 msgid "{n} person wants to join"
 msgstr "{n} orang ingin bergabung"
 
-msgid "A final for the best four"
-msgstr "Final untuk empat pemain terbaik"
-
-msgid "A semifinal for the best eight, then a final"
-msgstr "Semifinal untuk delapan pemain terbaik, lalu final"
-
-msgid "After the rounds above, they play one more for places 1 to 4. The others keep their places."
-msgstr "Setelah babak-babak di atas, mereka main sekali lagi untuk peringkat 1 sampai 4. Peringkat yang lain tetap."
-
 msgid "After this: {what}"
 msgstr "Setelah ini: {what}"
 
@@ -5871,17 +5850,11 @@ msgstr "Final"
 msgid "Half of them"
 msgstr "Setengahnya"
 
-msgid "None: the last round decides"
-msgstr "Tidak ada: babak terakhir yang menentukan"
-
 msgid "Nothing: everyone starts from zero"
 msgstr "Tidak ada: semua mulai dari nol"
 
 msgid "Open it again"
 msgstr "Buka lagi"
-
-msgid "Points people take into the final"
-msgstr "Poin yang dibawa ke final"
 
 msgid "Semifinal"
 msgstr "Semifinal"
@@ -5889,32 +5862,14 @@ msgstr "Semifinal"
 msgid "Some were exactly equal, so chance decided who plays."
 msgstr "Ada yang persis sama, jadi undian menentukan siapa yang main."
 
-msgid "Something in between. With a semifinal, they are halved before each of the two."
-msgstr "Di antara keduanya. Jika ada semifinal, poin dibagi dua sebelum semifinal dan sebelum final."
-
 msgid "Start: {what}"
 msgstr "Mulai: {what}"
-
-msgid "The best eight on the leaderboard play it."
-msgstr "Dimainkan oleh delapan teratas di klasemen."
-
-msgid "The best eight, as the leaderboard is now. The best two only meet in the final."
-msgstr "Delapan teratas menurut klasemen sekarang. Dua terbaik baru bisa bertemu di final."
-
-msgid "The best four on the leaderboard play it."
-msgstr "Dimainkan oleh empat teratas di klasemen."
-
-msgid "The best four, as the leaderboard is now."
-msgstr "Empat teratas menurut klasemen sekarang."
 
 msgid "The best players have been drawn already, so the rounds and the final can't change any more."
 msgstr "Pemain terbaik sudah diundi, jadi jumlah babak dan final tidak bisa diubah lagi."
 
 msgid "The best two at each table go to the final."
 msgstr "Dua terbaik di setiap meja maju ke final."
-
-msgid "The best two of each table in the semifinal."
-msgstr "Dua terbaik dari setiap meja di semifinal."
 
 msgid "The fairest: the whole day counts."
 msgstr "Paling adil: hasil sepanjang hari ikut dihitung."
@@ -5927,12 +5882,6 @@ msgstr "Paling seru: siapa pun bisa menang."
 
 msgid "The same players, with other winds."
 msgstr "Pemain yang sama, dengan angin yang berbeda."
-
-msgid "The semifinal needs eight players. Choose only a final in the settings."
-msgstr "Semifinal butuh delapan pemain. Pilih final saja di pengaturan."
-
-msgid "Two tables of four, and the best two of each go to the final. For 12 players or more."
-msgstr "Dua meja berisi empat pemain, dan dua terbaik di setiap meja maju ke final. Cocok untuk 12 pemain atau lebih."
 
 msgid "Whoever is above the thick line goes to the final."
 msgstr "Yang berada di atas garis tebal maju ke final."
@@ -6375,9 +6324,6 @@ msgstr "Saya punya akun di server MahjongNet lain"
 msgid "Your address there"
 msgstr "Alamat Anda di sana"
 
-msgid "End with a semifinal and a final for the best, or play a knockout, with a second chance for those who are out. Everyone can get a notification when their table is ready, and players from other MahjongNet servers can sign up, too."
-msgstr "Tutup dengan semifinal dan final untuk yang terbaik, atau mainkan sistem gugur, dengan kesempatan kedua bagi yang gugur. Semua orang bisa mendapat notifikasi saat mejanya siap, dan pemain dari server MahjongNet lain juga bisa mendaftar."
-
 msgid "See you on Thursday"
 msgstr "Sampai jumpa hari Kamis"
 
@@ -6801,9 +6747,6 @@ msgstr "Lolos tanpa bermain"
 msgid "How many a knockout has depends on how many people play."
 msgstr "Jumlah babak sistem gugur bergantung pada jumlah pemain."
 
-msgid "In a second chance, which has its own ranking. Everyone starts from zero there. The seating above is for this."
-msgstr "Di kesempatan kedua, yang punya peringkat sendiri. Di sana semua mulai dari nol. Pengaturan tempat duduk di atas berlaku untuk ini."
-
 msgid "Knockout"
 msgstr "Sistem gugur"
 
@@ -6824,9 +6767,6 @@ msgstr "Tempat duduk di kesempatan kedua"
 
 msgid "Second chance"
 msgstr "Kesempatan kedua"
-
-msgid "The best two at each table go on to the next round, until one table plays the final. The number of rounds above doesn't count: 16 players need 3 and 32 need 4."
-msgstr "Dua terbaik di setiap meja lolos ke babak berikutnya, sampai tersisa satu meja di final. Jumlah babak di atas tidak berlaku: 16 pemain perlu 3 babak dan 32 pemain perlu 4."
 
 msgid "The best two at each table go on, and then the best of the others until all tables are full."
 msgstr "Dua terbaik di setiap meja lolos, lalu yang terbaik dari sisanya sampai semua meja penuh."
@@ -6875,3 +6815,171 @@ msgstr "Kata sandi yang sama sekali lagi"
 
 msgid "The two passwords aren't the same."
 msgstr "Kedua kata sandi tidak sama."
+
+msgid "2 more rounds: 8 players, then 4. For 12 players or more."
+msgstr "2 babak lagi: 8 pemain, lalu 4. Untuk 12 pemain atau lebih."
+
+msgid "3 more rounds: 16 players, then 8, then 4. For 24 players or more."
+msgstr "3 babak lagi: 16 pemain, lalu 8, lalu 4. Untuk 24 pemain atau lebih."
+
+msgid "4 more rounds: 32 players, then 16, 8 and 4. For 48 players or more."
+msgstr "4 babak lagi: 32 pemain, lalu 16, 8, dan 4. Untuk 48 pemain atau lebih."
+
+msgid "A cutoff at about a quarter of the players works well: 4 of 16, 8 of 32, 16 of 64. The World Riichi Championship of 2022 played 10 rounds, and then a knockout for the best 32."
+msgstr "Meloloskan sekitar seperempat pemain biasanya pas: 4 dari 16, 8 dari 32, 16 dari 64. World Riichi Championship 2022 memainkan 10 babak, lalu sistem gugur untuk 32 terbaik."
+
+msgid "A round of 8 hands takes about an hour, and in Riichi about 90 minutes. Add 10 to 15 minutes between rounds: 4 rounds fill an afternoon."
+msgstr "Satu babak berisi 8 permainan makan waktu sekitar satu jam, dan dalam Riichi sekitar 90 menit. Tambahkan 10 sampai 15 menit di antara babak: 4 babak cukup untuk satu siang sampai sore."
+
+msgid "After the cutoff"
+msgstr "Setelah penyisihan"
+
+msgid "All rounds are planned ahead, so that as few people as possible meet again. Nobody does for 5 rounds with 16 or 20 players, 7 with 24, and 9 with 28 or 32."
+msgstr "Semua babak direncanakan dari awal, supaya sesedikit mungkin pemain bertemu lagi. Tidak ada yang bertemu lagi selama 5 babak dengan 16 atau 20 pemain, 7 babak dengan 24, dan 9 babak dengan 28 atau 32."
+
+msgid "All {n} rounds are planned, and nobody meets the same opponent twice."
+msgstr "Semua {n} babak sudah direncanakan, dan tidak ada yang bertemu lawan yang sama dua kali."
+
+msgid "All {n} rounds are planned."
+msgstr "Semua {n} babak sudah direncanakan."
+
+msgid "Best 16"
+msgstr "16 besar"
+
+msgid "Best 32"
+msgstr "32 besar"
+
+msgid "Everyone plays every round"
+msgstr "Semua orang main di setiap babak"
+
+msgid "For 128 players or more. The first round leaves 64, and after that it's a knockout."
+msgstr "Untuk 128 pemain atau lebih. Babak pertama menyisakan 64 pemain, dan setelah itu berlaku sistem gugur."
+
+msgid "For a club day or a first tournament. Everyone gets new opponents, nobody goes home early, and whoever has the most points after the last round wins."
+msgstr "Untuk acara klub atau turnamen pertama. Semua orang mendapat lawan baru, tidak ada yang pulang lebih awal, dan yang poinnya terbanyak setelah babak terakhir menang."
+
+msgid "For an exciting end that everyone can watch. First everyone plays the same number of rounds. Then comes the cutoff: only the best 4, 8, 16 or 32 go on. The best two at each table reach the next round, until four play the final."
+msgstr "Untuk akhir yang seru dan bisa ditonton semua orang. Pertama ada penyisihan: semua orang main dengan jumlah babak yang sama. Setelah itu hanya 4, 8, 16, atau 32 terbaik yang lolos. Dua terbaik di setiap meja maju ke babak berikutnya, sampai empat orang memainkan final."
+
+msgid "For many players in little time. Half of them are out after each round, and one bad game can be enough. With a second chance, those who are out go on playing among themselves."
+msgstr "Untuk banyak pemain dalam waktu singkat. Separuhnya gugur setelah setiap babak, dan satu babak yang buruk bisa cukup untuk gugur. Dengan kesempatan kedua, yang gugur tetap main di antara mereka sendiri."
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Hands after the cutoff"
+msgstr "Permainan setelah penyisihan"
+
+msgid "Help me choose: ways to run a tournament"
+msgstr "Bantu saya memilih: cara-cara mengadakan turnamen"
+
+msgid "How long does it take?"
+msgstr "Berapa lama?"
+
+msgid "How the tournament goes"
+msgstr "Jalannya turnamen"
+
+msgid "If you aren't sure, take the first one with 4 rounds. Everything else can stay as it is."
+msgstr "Kalau ragu, pilih yang pertama dengan 4 babak. Yang lainnya boleh dibiarkan saja."
+
+msgid "In a second chance, which has its own ranking. Everyone starts from zero there. The seating is for this."
+msgstr "Di kesempatan kedua, yang punya peringkat sendiri. Di sana semua orang mulai dari nol. Pilihan tempat duduk berlaku untuk ini."
+
+msgid "Leave these empty to play as before the cutoff. 0 minutes means no time limit."
+msgstr "Kosongkan kalau sama seperti di penyisihan. 0 menit berarti tanpa batas waktu."
+
+msgid "Minutes after the cutoff"
+msgstr "Menit setelah penyisihan"
+
+msgid "More players or fewer rounds make that rarer."
+msgstr "Dengan lebih banyak pemain atau lebih sedikit babak, itu lebih jarang."
+
+msgid "New opponents"
+msgstr "Lawan baru"
+
+msgid "New opponents: as few as possible meet again"
+msgstr "Lawan baru: sesedikit mungkin bertemu lagi"
+
+msgid "One pair of players meets more than once."
+msgstr "Satu pasang pemain bertemu lebih dari sekali."
+
+msgid "{n} pairs of players meet more than once."
+msgstr "{n} pasang pemain bertemu lebih dari sekali."
+
+msgid "Players sign up and check in themselves. The tables are drawn so that everyone meets new opponents, by score, balanced or as a ladder. A QR code on each table lets a player enter its scores, so nobody has to collect slips of paper."
+msgstr "Pemain mendaftar dan melapor hadir sendiri. Meja diatur supaya semua orang bertemu lawan baru, menurut skor, seimbang, atau dengan sistem tangga. Dengan kode QR di setiap meja, seorang pemain mencatat skornya, jadi tidak perlu mengumpulkan kertas."
+
+msgid "Play some rounds and then a knockout for the best, or a knockout from the start, with a second chance for those who are out. Everyone can get a notification when their table is ready, and players from other MahjongNet servers can sign up, too."
+msgstr "Mainkan beberapa babak lalu sistem gugur untuk yang terbaik, atau sistem gugur sejak awal, dengan kesempatan kedua untuk yang gugur. Semua orang bisa mendapat notifikasi saat mejanya siap, dan pemain dari server MahjongNet lain juga bisa mendaftar."
+
+msgid "Points people keep"
+msgstr "Poin yang tetap dibawa"
+
+msgid "Points people keep after the cutoff"
+msgstr "Poin yang dibawa setelah penyisihan"
+
+msgid "Rounds before the cutoff"
+msgstr "Babak penyisihan"
+
+msgid "Rounds in all: {n}."
+msgstr "Jumlah semua babak: {n}."
+
+msgid "Rounds, and then a cutoff"
+msgstr "Penyisihan, lalu yang terbaik lolos"
+
+msgid "Rounds, then a final for the best 4"
+msgstr "Penyisihan, lalu final untuk 4 terbaik"
+
+msgid "Rounds, then a semifinal for the best 8"
+msgstr "Penyisihan, lalu semifinal untuk 8 terbaik"
+
+msgid "Rounds, then a knockout for the best 16"
+msgstr "Penyisihan, lalu sistem gugur untuk 16 terbaik"
+
+msgid "Rounds, then a knockout for the best 32"
+msgstr "Penyisihan, lalu sistem gugur untuk 32 terbaik"
+
+msgid "Seating, ranking and scoring"
+msgstr "Tempat duduk, peringkat, dan skor"
+
+msgid "Sign-up, fee and description"
+msgstr "Pendaftaran, biaya, dan keterangan"
+
+msgid "Something in between. If there are more rounds, they're halved before each."
+msgstr "Di antara keduanya. Kalau ada beberapa babak lagi, poinnya dibagi dua sebelum setiap babak."
+
+msgid "The best two at each table go on, until one table plays the final. 16 players need 3 rounds and 32 need 4."
+msgstr "Dua terbaik di setiap meja lolos, sampai satu meja memainkan final. 16 pemain perlu 3 babak dan 32 perlu 4."
+
+msgid "The best two at each table go on."
+msgstr "Dua terbaik di setiap meja lolos."
+
+msgid "The best {n} on the leaderboard play it."
+msgstr "{n} terbaik di klasemen memainkannya."
+
+msgid "The cutoff leaves {n} players, but there are only {all}. Add more, or choose a smaller cutoff in the settings."
+msgstr "Yang lolos dari penyisihan {n} pemain, tetapi pemainnya hanya {all}. Tambahkan pemain, atau pilih jumlah yang lebih kecil di pengaturan."
+
+msgid "The simplest. The most points after the last round win."
+msgstr "Yang paling sederhana. Poin terbanyak setelah babak terakhir menang."
+
+msgid "There are fewer than {n} players. Choose a smaller cutoff in the settings."
+msgstr "Pemainnya kurang dari {n}. Pilih jumlah yang lolos lebih kecil di pengaturan."
+
+msgid "They play one more round for places 1 to 4."
+msgstr "Mereka main satu babak lagi untuk peringkat 1 sampai 4."
+
+msgid "Who plays whom?"
+msgstr "Siapa lawan siapa?"
+
+msgid "With breaks of 10 minutes that's about {n} hours."
+msgstr "Dengan jeda 10 menit, kira-kira {n} jam."
+
+msgid "With {all} players, everyone can have new opponents for {n} round. After that some meet again."
+msgstr "Dengan {all} pemain, semua orang bisa mendapat lawan baru selama {n} babak. Setelah itu ada yang bertemu lagi."
+
+msgid "With {all} players, everyone can have new opponents for {n} rounds. After that some meet again."
+msgstr "Dengan {all} pemain, semua orang bisa mendapat lawan baru selama {n} babak. Setelah itu ada yang bertemu lagi."
+
+msgid "Usually everyone meets as many new opponents as possible. That works for 5 rounds with 16 or 20 players, 7 with 24, and 9 with 28 or 32. Further down, where it says seating, you can let the best play each other instead, or play a ladder, in which the winners move up a table."
+msgstr "Biasanya semua orang bertemu lawan baru sebanyak mungkin. Itu bisa selama 5 babak dengan 16 atau 20 pemain, 7 babak dengan 24, dan 9 babak dengan 28 atau 32. Di bawah, pada bagian tempat duduk, Anda juga bisa memilih supaya yang terbaik saling bertemu, atau sistem tangga: pemenang naik satu meja."

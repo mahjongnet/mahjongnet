@@ -17,23 +17,36 @@
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
   </div>
   {{ venue_choice(groups, values.venue, (t.path ~ "/settings") if t else (club.path ~ "/new" ~ ("?copy=" ~ other.id if other else "")), values.place) }}
-  <label>{{ tr("Entry fee (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000">
-    <span class="hint">{{ tr("Everyone sees what it costs, and you get a list to tick off who has paid. The site itself takes no money.") }}</span></label>
-  <label>{{ tr("About the tournament (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
-    <span class="hint">{{ tr("Such as what to bring, and whom to ask.") }}</span></label>
-  {{ choice("signup", tr("Who puts players on the list"), values.signup, {
-    "closed": tr("You paste in the names."),
-    "accounts": tr("They can also cancel by themselves."),
-    "anyone": tr("The easiest for players, but anyone can write any name."),
-  }) }}
-  {% if settings.federates or values.elsewhere == "yes" %}{{ choice("elsewhere", tr("Can people from other MahjongNet servers sign up too?"), values.elsewhere, {
-    "yes": tr("They use the account that they have there. Sign-up has to be open above."),
-  }) }}{% endif %}
-  <div class="pair">{{ number("places", tr("Places (optional)"), values.places, false) }}</div>
-  <p class="hint">{{ tr("Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out.") }}</p>
   {{ ruleset_choice(values, locked) }}
+  {% if locked %}<p class="flash warn">{{ tr("A round has started, so the rules for scoring and ranking can't change any more.") }}</p>{% endif %}
+  {{ choice("finals", tr("How the tournament goes"), values.finals, {
+    "none": tr("The simplest. The most points after the last round win."),
+    "final": tr("They play one more round for places 1 to 4."),
+    "semifinal": tr("2 more rounds: 8 players, then 4. For 12 players or more."),
+    "best16": tr("3 more rounds: 16 players, then 8, then 4. For 24 players or more."),
+    "best32": tr("4 more rounds: 32 players, then 16, 8 and 4. For 48 players or more."),
+    "knockout": tr("The best two at each table go on, until one table plays the final. 16 players need 3 rounds and 32 need 4."),
+    "orama": tr("For 128 players or more. The first round leaves 64: the best at each table, and then those with the most points from all tables. After that the best two at each table go on: 64, 32, 16, 8, and 4 in the final."),
+  }, drawn) }}
+  <details class="more guide"><summary>{{ tr("Help me choose: ways to run a tournament") }}</summary>
+    <p>{{ tr("If you aren't sure, take the first one with 4 rounds. Everything else can stay as it is.") }}</p>
+    <h3>{{ tr(CHOICES.finals.none) }}</h3>
+    <p>{{ tr("For a club day or a first tournament. Everyone gets new opponents, nobody goes home early, and whoever has the most points after the last round wins.") }}</p>
+    <h3>{{ tr("Rounds, and then a cutoff") }}</h3>
+    <p>{{ tr("For an exciting end that everyone can watch. First everyone plays the same number of rounds. Then comes the cutoff: only the best 4, 8, 16 or 32 go on. The best two at each table reach the next round, until four play the final.") }}</p>
+    <p>{{ tr("A cutoff at about a quarter of the players works well: 4 of 16, 8 of 32, 16 of 64. The World Riichi Championship of 2022 played 10 rounds, and then a knockout for the best 32.") }}</p>
+    <h3>{{ tr(CHOICES.finals.knockout) }}</h3>
+    <p>{{ tr("For many players in little time. Half of them are out after each round, and one bad game can be enough. With a second chance, those who are out go on playing among themselves.") }}</p>
+    <h3>{{ tr(CHOICES.finals.orama) }}</h3>
+    <p>{{ tr("For 128 players or more. The first round leaves 64, and after that it's a knockout.") }}</p>
+    <h3>{{ tr("Who plays whom?") }}</h3>
+    <p>{{ tr("Usually everyone meets as many new opponents as possible. That works for 5 rounds with 16 or 20 players, 7 with 24, and 9 with 28 or 32. Further down, where it says seating, you can let the best play each other instead, or play a ladder, in which the winners move up a table.") }}</p>
+    <h3>{{ tr("How long does it take?") }}</h3>
+    <p>{{ tr("A round of 8 hands takes about an hour, and in Riichi about 90 minutes. Add 10 to 15 minutes between rounds: 4 rounds fill an afternoon.") }}</p>
+  </details>
+  {% set rounds %}<span class="uncut">{{ tr("Rounds") }}</span><span class="takes">{{ tr("Rounds before the cutoff") }}</span>{% endset %}
   <div class="pair three">
-    {{ number("rounds_planned", tr("Rounds"), values.rounds_planned) }}
+    <div class="counted">{{ number("rounds_planned", rounds, values.rounds_planned) }}</div>
     {{ number("hands", tr("Hands in each round"), values.hands, usually=true) }}
     {{ number("minutes", tr("Minutes for each round"), values.minutes, false, usually=true) }}
   </div>
@@ -41,46 +54,64 @@
   <p class="hint"{{ only(["mcr"], values.ruleset) }}>{{ tr("An MCR round is usually 16 hands: four with each prevalent wind.") }}</p>
   <p class="hint"{{ only(["riichi"], values.ruleset) }}>{{ tr("In Riichi, 8 is an east round and a south round, and 4 is only an east round. Hands that are repeated because East won or was tenpai come on top.") }}</p>
   <p class="hint">{{ tr("With 4, 8, 12 or 16 hands, everyone is East equally often. Leave the minutes empty for no time limit.") }}</p>
-  {% if locked %}<p class="flash warn">{{ tr("A round has started, so the rules for scoring and ranking can't change any more.") }}</p>{% endif %}
-  {{ choice("ranking", tr("Ranking"), values.ranking, {
-    "square-root": tr("Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."),
-    "table-points": tr("The first at a table gets 4, the second 2, the third 1. Those who tie share theirs. Total points decide between equals."),
-    "raw": tr("Everyone's points are simply added up."),
-  }, locked, values.ruleset) }}
-  {{ riichi_rules(values, locked) }}
-  {{ choice("seating", tr("Seating"), values.seating, {
-    "random": tr("People meet those they haven't played yet, where that's possible."),
-    "score": tr("The best four play each other, then the next four, and so on."),
-    "ladder": tr("Whoever wins a table moves up one, and whoever comes last moves down one. Table 1 is the top."),
-    "balanced": tr("Every table gets one of the best players, one of the next best, and so on."),
-  }) }}
-  <p class="hint">{{ tr("You can choose again for each round. The first one is always random.") }}</p>
-  {{ choice("finals", tr("Final"), values.finals, {
-    "final": tr("After the rounds above, they play one more for places 1 to 4. The others keep their places."),
-    "semifinal": tr("Two tables of four, and the best two of each go to the final. For 12 players or more."),
-    "knockout": tr("The best two at each table go on to the next round, until one table plays the final. The number of rounds above doesn't count: 16 players need 3 and 32 need 4."),
-    "orama": tr("For 128 players or more. The first round leaves 64: the best at each table, and then those with the most points from all tables. After that the best two at each table go on: 64, 32, 16, 8, and 4 in the final."),
-  }, drawn) }}
-  <div class="takes">{{ choice("carry", tr("Points people take into the final"), values.carry, {
-    "zero": tr("The most exciting: any of them can win."),
-    "half": tr("Something in between. With a semifinal, they are halved before each of the two."),
-    "all": tr("The fairest: the whole day counts."),
-  }, drawn) }}</div>
+  <div class="takes after">
+    <h3>{{ tr("After the cutoff") }}</h3>
+    <div class="pair">
+      {{ number("final_hands", tr("Hands in each round"), values.final_hands, false) }}
+      {{ number("final_minutes", tr("Minutes for each round"), values.final_minutes, false) }}
+    </div>
+    <p class="hint">{{ tr("Leave these empty to play as before the cutoff. 0 minutes means no time limit.") }}</p>
+    {{ choice("carry", tr("Points people keep"), values.carry, {
+      "zero": tr("The most exciting: any of them can win."),
+      "half": tr("Something in between. If there are more rounds, they're halved before each."),
+      "all": tr("The fairest: the whole day counts."),
+    }, drawn) }}
+  </div>
   <div class="chance">{{ choice("second_chance", tr("Do those who are out go on playing?"), values.second_chance, {
-    "yes": tr("In a second chance, which has its own ranking. Everyone starts from zero there. The seating above is for this."),
+    "yes": tr("In a second chance, which has its own ranking. Everyone starts from zero there. The seating is for this."),
     "no": tr("They can go home, or watch."),
   }) }}</div>
-  {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
-  <details class="more"{% if error %} open{% endif %}{{ only(["zung-jung", "mcr", "orama-108"], values.ruleset) }}><summary>{{ tr("More scoring rules") }}</summary>
+  <p class="flash sum" role="status" data-sum="{{ {"none": 0, "final": 1, "semifinal": 2, "best16": 3, "best32": 4}|tojson|forceescape }}" data-rounds="{{ tr("Rounds in all: {n}.", n="{n}") }}" data-hours="{{ tr("With breaks of 10 minutes that's about {n} hours.", n="{n}") }}" hidden></p>
+  <details class="more"{% if error %} open{% endif %}><summary>{{ tr("Sign-up, fee and description") }}</summary>
+    <label>{{ tr("Entry fee (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000">
+      <span class="hint">{{ tr("Everyone sees what it costs, and you get a list to tick off who has paid. The site itself takes no money.") }}</span></label>
+    <label>{{ tr("About the tournament (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
+      <span class="hint">{{ tr("Such as what to bring, and whom to ask.") }}</span></label>
+    {{ choice("signup", tr("Who puts players on the list"), values.signup, {
+      "closed": tr("You paste in the names."),
+      "accounts": tr("They can also cancel by themselves."),
+      "anyone": tr("The easiest for players, but anyone can write any name."),
+    }) }}
+    {% if settings.federates or values.elsewhere == "yes" %}{{ choice("elsewhere", tr("Can people from other MahjongNet servers sign up too?"), values.elsewhere, {
+      "yes": tr("They use the account that they have there. Sign-up has to be open above."),
+    }) }}{% endif %}
+    <div class="pair">{{ number("places", tr("Places (optional)"), values.places, false) }}</div>
+    <p class="hint">{{ tr("Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out.") }}</p>
+  </details>
+  <details class="more"{% if error %} open{% endif %}><summary>{{ tr("Seating, ranking and scoring") }}</summary>
+    {{ choice("seating", tr("Seating"), values.seating, {
+      "random": tr("All rounds are planned ahead, so that as few people as possible meet again. Nobody does for 5 rounds with 16 or 20 players, 7 with 24, and 9 with 28 or 32."),
+      "score": tr("The best four play each other, then the next four, and so on."),
+      "ladder": tr("Whoever wins a table moves up one, and whoever comes last moves down one. Table 1 is the top."),
+      "balanced": tr("Every table gets one of the best players, one of the next best, and so on."),
+    }) }}
+    <p class="hint">{{ tr("You can choose again for each round. The first one is always random.") }}</p>
+    {{ choice("ranking", tr("Ranking"), values.ranking, {
+      "square-root": tr("Each round's points become their square root: +400 is +20, and −100 is −10. One huge hand can't decide everything."),
+      "table-points": tr("The first at a table gets 4, the second 2, the third 1. Those who tie share theirs. Total points decide between equals."),
+      "raw": tr("Everyone's points are simply added up."),
+    }, locked, values.ruleset) }}
+    {{ riichi_rules(values, locked) }}
+    {{ choice("score_entry", tr("Who enters scores"), values.score_entry) }}
     {{ choice("ties", tr("When people tie, look at"), values.ties, {}, locked, values.ruleset) }}
     {{ choice("penalties", tr("Penalties come off"), values.penalties, {
       "raw": {"zung-jung": tr("Before the square root is taken."), "mcr": tr("Before the places at the table are decided.")},
       "match": {"zung-jung": tr("After the square root is taken, so they weigh more."), "mcr": tr("From the 4, 2, 1 or 0 for the place at the table.")},
     }, locked, values.ruleset) }}
     {{ hand_rules(values, locked) }}
+    <label class="choice"><input type="checkbox" name="keep" value="1"{% if values.keep %} checked{% endif %}>
+      <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>
   </details>
-  <label class="choice"><input type="checkbox" name="keep" value="1"{% if values.keep %} checked{% endif %}>
-    <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>
   <button>{{ tr("Save") if t else tr("Create it and add players") }}</button>
 </form>
 {% if t %}

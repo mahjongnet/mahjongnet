@@ -3,6 +3,7 @@ from random import Random
 
 import pytest
 
+from mahjongnet import seating
 from mahjongnet.seating import Seating, draw, ladder, meeting_again
 
 
@@ -119,3 +120,50 @@ def test_ladder_after_sitting_out():
     rounds = [THREE, [(1, 2, 3, 4), (6, 7, 8, 9), (10, 11, 12, 13)]]
     assert ladder(rounds)[5] == (0, 2)
     assert climbed(rounds, range(1, 13))[0][0] == [1, 2, 5, 6]
+
+
+@pytest.mark.parametrize("n", seating._FIRST)
+def test_perfect_plans(n):
+    """In the plans that are known by heart nobody meets anybody twice."""
+    rounds = seating._known(list(range(n)))
+    assert len(rounds) == seating.new_opponents(n) and all(sorted(p for table in r.tables for p in table) == list(range(n)) for r in rounds)
+    assert not seating.meeting_again_in(rounds)
+
+
+def _play(n, rounds, change=None, seed=1):
+    """`change`: from a round's number to who plays from then on."""
+    rng, players, played, plan = Random(seed), list(range(n)), [], []
+    for number in range(1, rounds + 1):
+        players = (change or {}).get(number, players)
+        found, plan = seating.planned(players, [], played, plan, rounds, rng=rng)
+        assert sorted([p for table in found.tables for p in table] + found.sitting_out) == sorted(players)
+        assert len(plan) >= number and seating._same(plan[number - 1], found)
+        played.append(found)
+    return played
+
+
+@pytest.mark.parametrize("n, rounds", [(16, 5), (20, 5), (24, 7), (28, 9), (32, 8), (40, 6)])
+def test_only_new_opponents(n, rounds):
+    assert not seating.meeting_again_in(_play(n, rounds))
+
+
+def test_repeats_are_spread():
+    played = _play(12, 4)                                            # only one round without any is possible
+    met = seating._Past(played).met
+    assert max(met.values()) == 2
+
+
+def test_planned_with_changes():
+    everyone = list(range(20))
+    swapped = _play(20, 5, {3: [*everyone[1:], 99]})                 # somebody takes the place of somebody else
+    assert not seating.meeting_again_in(swapped)
+    fewer = _play(20, 4, {3: everyone[1:]})                          # three sit out, and the rest is planned again
+    assert [len(r.sitting_out) for r in fewer] == [0, 0, 3, 3] and seating.meeting_again_in(fewer) <= 2
+
+
+def test_planned_again():
+    rng, players = Random(2), list(range(16))
+    first, plan = seating.planned(players, [], [], [], 4, rng=rng)
+    second, plan = seating.planned(players, [], [first], plan, 4, rng=rng)
+    other, plan = seating.planned(players, [], [first], plan, 4, again=True, rng=rng)
+    assert not seating._same(second, other) and not seating.meeting_again_in([first, other]) and not seating.meeting_again_in(plan)

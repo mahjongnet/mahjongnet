@@ -116,13 +116,13 @@ def _seats(table: GameTable) -> list[dict]:
 
 def _round(r: Round) -> dict:
     clock = None if r.seconds_left is None else {"running": r.clock_ends is not None, "ends_at": _at(r.clock_ends), "seconds_left": r.seconds_left}
-    return {"number": r.number, "stage": r.stage, "knockout_tables": r.main_tables, "started_at": _at(r.started_at), "closed_at": _at(r.closed_at), "clock": clock, "sitting_out": [s.entry_id for s in r.sitting_out],
+    return {"number": r.number, "stage": r.stage, "hands": r.hands, "minutes": r.minutes, "knockout_tables": r.main_tables, "started_at": _at(r.started_at), "closed_at": _at(r.closed_at), "clock": clock, "sitting_out": [s.entry_id for s in r.sitting_out],
             "tables": [{"number": table.number, "seats": _seats(table), "hands_played": len(table.hands), "done": table.done} for table in r.game_tables]}
 
 
 def _table(table: GameTable, who: play.Who) -> dict:
     t, states = table.round.tournament, table.states
-    return {"tournament": _tournament(t), "round": table.round.number, "number": table.number, "url": f"{settings.base_url}{table.path}", "ruleset": t.ruleset, "options": t.scoring, "hands_planned": t.hands,
+    return {"tournament": _tournament(t), "round": table.round.number, "number": table.number, "url": f"{settings.base_url}{table.path}", "ruleset": t.ruleset, "options": t.scoring, "hands_planned": table.round.hands,
             "start_points": riichi.START_POINTS if t.ruleset == "riichi" else 0, "seats": _seats(table), "scorer": table.scorer_id, "done": table.done, "hands": _hands(table.hands, states), "next": states[-1],
             "can_edit": not play.why_not(table, who)}
 

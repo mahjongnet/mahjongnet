@@ -25,9 +25,9 @@ from .scoring import mcr, orama, riichi, standings, zung_jung
 RULESETS = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
 RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama}
 KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
-SEATINGS = {"random": later("Random"), "score": later("By score"), "ladder": later("Ladder"), "balanced": later("Balanced")}
+SEATINGS = {"random": later("New opponents"), "score": later("By score"), "ladder": later("Ladder"), "balanced": later("Balanced")}
 # The same with a few words on each, for when a round is drawn.
-DRAWS = {"random": later("Random: new opponents"), "score": later("By score: the best play each other"),
+DRAWS = {"random": later("New opponents: as few as possible meet again"), "score": later("By score: the best play each other"),
          "ladder": later("Ladder: winners move up a table"), "balanced": later("Balanced: every level at each table")}
 
 # What organizers choose between, the default first.
@@ -37,7 +37,9 @@ CHOICES = {
                "anyone": later("Anyone can sign up")},
     "elsewhere": {"no": later("No"), "yes": later("Yes")},           # whether people from other servers can sign up as well
     "seating": SEATINGS,
-    "finals": {"none": later("None: the last round decides"), "final": later("A final for the best four"), "semifinal": later("A semifinal for the best eight, then a final"), "knockout": later("Knockout from the first round"), "orama": later("ORAMA knockout")},
+    "finals": {"none": later("Everyone plays every round"), "final": later("Rounds, then a final for the best 4"), "semifinal": later("Rounds, then a semifinal for the best 8"),
+               "best16": later("Rounds, then a knockout for the best 16"), "best32": later("Rounds, then a knockout for the best 32"),
+               "knockout": later("Knockout from the first round"), "orama": later("ORAMA knockout")},
     "second_chance": {"yes": later("Yes"), "no": later("No")},       # whether those who are out of a knockout go on playing
     "carry": {"zero": later("Nothing: everyone starts from zero"), "half": later("Half of them"), "all": later("All of them")},
     "score_entry": {"table": later("One player at each table"), "officials": later("Only referees and organizers")},
@@ -53,9 +55,9 @@ CHOICES = {
     "red_fives": {"no": later("None"), "yes": later("Three: one 5 of each suit")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
-STAGES = {"semifinal": later("Semifinal"), "final": later("Final")}
+STAGES = {"best32": later("Best 32"), "best16": later("Best 16"), "semifinal": later("Semifinal"), "final": later("Final")}
 KNOCKOUTS = ("knockout", "orama")
-STAGE_SIZE = {"semifinal": 8, "final": 4}
+STAGE_SIZE = {"best32": 32, "best16": 16, "semifinal": 8, "final": 4}
 CARRY = {"zero": 0, "half": .5, "all": 1}
 # Which of them each ruleset has, its default first. Where there's only one, it isn't shown.
 OFFERED = {
@@ -68,11 +70,11 @@ OFFERED = {
     "orama-108": {"ranking": ("raw",), "ties": ("wins", "shared"), "penalties": ("raw",), "minimum": ("0", "5"), "listed_limit": (),
                   "uma": (), "oka": (), "red_fives": ()},
 }
-NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400)}
+NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400), "final_hands": (1, 64), "final_minutes": (0, 600)}
 USUAL = {"zung-jung": {"hands": "8", "minutes": "60"}, "mcr": {"hands": "16", "minutes": "120"}, "riichi": {"hands": "8", "minutes": "90"},
          "orama-108": {"hands": "8", "minutes": ""}}                 # what a form starts with when a ruleset is chosen
-OPTIONAL = ("minutes", "places")
-DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": "", "fee": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
+OPTIONAL = ("minutes", "places", "final_hands", "final_minutes")
+DEFAULTS = {"rounds_planned": "4", "hands": "8", "minutes": "60", "places": "", "fee": "", "final_hands": "", "final_minutes": ""} | {key: next(iter(options)) for key, options in CHOICES.items()}
 MOST_PLAYERS = 400
 CLOCK_STEP = 5                                                      # minutes that a button adds to a round's clock, or takes off it
 
@@ -89,7 +91,7 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
     return {"name": t.name, "date": t.date, "time": t.time, "venue": str(t.venue_id or ""), "place": "" if t.venue_id else t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "elsewhere": t.elsewhere, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
-            "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry, "finals": t.finals, "carry": t.carry, "second_chance": t.second_chance,
+            "minutes": str(t.minutes or ""), "final_hands": str(t.final_hands or ""), "final_minutes": "" if t.final_minutes is None else str(t.final_minutes), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry, "finals": t.finals, "carry": t.carry, "second_chance": t.second_chance,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
 
@@ -137,7 +139,7 @@ def _read(db: Session, values: Mapping[str, str]) -> dict:
     if time and not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", time):
         raise ServiceError(tr("Write the time like this: 19:00."))
     labels = {"rounds_planned": tr("Rounds"), "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"),
-              "places": tr("Places")}
+              "places": tr("Places"), "final_hands": tr("Hands after the cutoff"), "final_minutes": tr("Minutes after the cutoff")}
     numbers = {}
     for key, (least, most) in NUMBERS.items():
         text = values.get(key, "").strip()
@@ -177,7 +179,7 @@ LAST = "last-deleted-tournament"                                     # the highe
 
 
 # What the change log says about the settings. The others, such as the description, don't matter for the results.
-LOGGED = ("name", "date", "time", "place", "rounds_planned", "finals", "carry", "second_chance", "hands", "minutes", "score_entry")
+LOGGED = ("name", "date", "time", "place", "rounds_planned", "finals", "carry", "second_chance", "hands", "minutes", "final_hands", "final_minutes", "score_entry")
 
 
 def change(db: Session, t: Tournament, who: str, values: Mapping[str, str], keep: bool = False) -> bool:
@@ -657,13 +659,31 @@ def _best(t: Tournament, stage: str) -> tuple[list[int], bool]:
         lot[s.player.id] = (not rounds, s.rank, [-p for p in rounds]), random()
     order = sorted(lot, key=lambda n: lot[n])
     if len(order) < size:
-        raise ServiceError(tr("The semifinal needs eight players. Choose only a final in the settings.") if stage == "semifinal" else tr("A round needs at least four players."))
-    semifinal = next((r for r in t.started if r.stage == "semifinal"), None)
-    if stage == "final" and semifinal:                               # the best two of each table. If somebody left, the next best
-        tables = [[n for n in order if n in {seat.entry_id for seat in table}] for table in semifinal.tables]
+        raise ServiceError(tr("There are fewer than {n} players. Choose a smaller cutoff in the settings.", n=size) if size > 4 else tr("A round needs at least four players."))
+    before = next((r for r in reversed(t.started) if r.stage), None)
+    if before:                                                       # the best two of each table. If somebody left, the next best
+        tables = [[n for n in order if n in {seat.entry_id for seat in table}] for table in before.tables]
         first = [n for n in order if any(n in table[:2] for table in tables)]
         return (first + [n for n in order if n not in first])[:size], any(len(table) > 2 and lot[table[1]][0] == lot[table[2]][0] for table in tables)
     return order[:size], len(order) > size and lot[order[size - 1]][0] == lot[order[size]][0]
+
+
+def who_plays(t: Tournament, stage: str) -> str:
+    """In a round after the cut, in words."""
+    if stage == t.last_stages[0]:
+        return tr("The best {n} on the leaderboard play it.", n=STAGE_SIZE[stage])
+    return best_two(t, t.last_stages[t.last_stages.index(stage) - 1])
+
+
+def best_two(t: Tournament, stage: str) -> str:
+    """What the best at each table get in a round after the cut that isn't the final."""
+    return tr("The best two at each table go to the final.") if stage == "semifinal" else tr("The best two at each table go on.")
+
+
+def above_the_line(t: Tournament) -> str:
+    where = "" if t.knockout else t.last_stages[0]
+    return tr("Whoever is above the thick line goes to the semifinal.") if where == "semifinal" else \
+        tr("Whoever is above the thick line goes to the final.") if where == "final" else tr("Whoever is above the thick line goes on.")
 
 
 def by_lot(t: Tournament) -> bool:
@@ -737,8 +757,14 @@ def _draw(db: Session, t: Tournament, number: int, how: str) -> Round:
         stage = {0: "final", 1: "semifinal"}.get(len(seating.knockout(main * 4 + (0 if t.started else len(found.sitting_out)), t.winners_only(number))) - 1, "")
     elif stage:
         best, how = _best(t, stage)[0], "score"
-        # In the semifinal the best two only meet in the final.
-        found = seating.seat([[best[i] for i in (0, 3, 4, 7)], [best[i] for i in (1, 2, 5, 6)]] if stage == "semifinal" else [best], played)
+        n = len(best) // 4                                           # tables. The best two only meet in the final
+        if n > 1 and stage != t.last_stages[0]:                      # nor do those who were just at the same table meet again, if that's possible
+            found = seating.draw(best, (), played, {player: i for i, player in enumerate(best)}, balanced=True)
+        else:
+            found = seating.seat([[best[i], best[2 * n - 1 - i], best[2 * n + i], best[4 * n - 1 - i]] for i in range(n)], played)
+    elif how == "random":
+        found, plan = seating.planned(players, substitutes, played, _plan_of(t), t.rounds_planned, again=draft is not None)
+        t.schedule = [[r.tables, r.sitting_out] for r in plan]
     else:
         found = seating.draw(players, substitutes, played, _ranks(t, how, players), balanced=how == "balanced")
     if draft is None:
@@ -753,6 +779,18 @@ def _draw(db: Session, t: Tournament, number: int, how: str) -> Round:
     db.commit()
     db.refresh(draft)
     return draft
+
+
+def _plan_of(t: Tournament) -> list[seating.Seating]:
+    return [seating.Seating([tuple(table) for table in tables], out) for tables, out in t.schedule or []]
+
+
+def plan_repeats(t: Tournament) -> int | None:
+    """How many pairs meet more than once in the rounds that are planned, if the one that's being prepared is from a plan for all of them."""
+    plan = _plan_of(t)[:t.rounds_planned]
+    if t.knockout or t.draft is None or t.draft.stage or t.draft.seating != "random" or len(plan) < t.rounds_planned or t.rounds_planned < 2:
+        return None
+    return seating.meeting_again_in([*(_seating(r) for r in t.rounds), *plan[len(t.rounds):]])
 
 
 def _knockout_tables(t: Tournament, players: list[int], substitutes: list[int], played: list[seating.Seating], how: str) -> tuple[seating.Seating, int]:
@@ -799,7 +837,7 @@ def start(db: Session, t: Tournament, number: int) -> Round:
     check_not_finished(t)
     r.started_at = utcnow()
     r.game_tables = [GameTable(number=n) for n in range(1, len(r.tables) + 1)]
-    r.clock_left = t.minutes and t.minutes * 60                      # it's started by itself, once everyone has found their table
+    r.clock_left = r.minutes and r.minutes * 60                      # it's started by itself, once everyone has found their table
     db.commit()
     for n, seats in enumerate(r.tables, 1):
         push.tell(db, [seat.entry.user_id for seat in seats], "table", lambda: (tr("You play at table {n}", n=n), f"{t.name} · {tr('Second chance') if 0 < r.main_tables < n else round_name(r.number, r.stage)}"), f"{t.path}/round/{r.number}/table/{n}", tag=t.path)

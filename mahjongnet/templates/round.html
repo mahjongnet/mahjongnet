@@ -10,11 +10,12 @@
 {% if t.knockout %}<p>{{ goes_on(t, [r.number - 1, 1]|max) }}</p>
 {% if by_lot %}<p class="flash warn">{{ tr("Some were exactly equal, so chance decided who plays.") }}</p>{% endif %}
 {% if again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
-{% elif r.stage %}<p>{{ tr("The best eight, as the leaderboard is now. The best two only meet in the final.") if r.stage == "semifinal" else tr("The best two of each table in the semifinal.") if t.finals == "semifinal" else tr("The best four, as the leaderboard is now.") }}</p>
+{% elif r.stage %}<p>{{ who_plays(t, r.stage) }}</p>
 {% if by_lot %}<p class="flash warn">{{ tr("Some were exactly equal, so chance decided who plays.") }}</p>{% endif %}
+{% elif repeats is not none %}<p class="quiet">{% if repeats %}{{ tr("All {n} rounds are planned.", n=t.rounds_planned) }} {{ many("One pair of players meets more than once.", "{n} pairs of players meet more than once.", repeats) }} {{ tr("More players or fewer rounds make that rarer.") }}{% else %}{{ tr("All {n} rounds are planned, and nobody meets the same opponent twice.", n=t.rounds_planned) }}{% endif %}</p>
 {% elif again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
 {% else %}
-<p class="quiet">{{ many("{n} hand", "{n} hands", t.hands) }}{% if t.minutes %} · {{ many("{n} minute", "{n} minutes", t.minutes) }}{% endif %}</p>
+<p class="quiet">{{ many("{n} hand", "{n} hands", r.hands) }}{% if r.minutes %} · {{ many("{n} minute", "{n} minutes", r.minutes) }}{% endif %}</p>
 {% endif %}
 {% if organizer %}
 <form method="post" action="{{ t.path }}/round/{{ r.number }}/start">{{ token(csrf) }}<button class="wide">{{ tr("Start: {what}", what=round_name(0, r.stage)) if r.stage else tr("Start round {n}", n=r.number) }}</button></form>
@@ -35,7 +36,7 @@
   {% endif %}
   <details class="more"><summary>{{ tr("Set another time") if r.seconds_left is not none else tr("Add a clock") }}</summary>
     <form method="post" action="{{ t.path }}/round/{{ r.number }}/clock" class="row set-clock">{{ token(csrf) }}
-      <label>{{ tr("Minutes") }} <input type="number" name="minutes" min="1" max="{{ NUMBERS.minutes[1] }}" value="{{ t.minutes or "" }}" required inputmode="numeric"></label>
+      <label>{{ tr("Minutes") }} <input type="number" name="minutes" min="1" max="{{ NUMBERS.minutes[1] }}" value="{{ r.minutes or "" }}" required inputmode="numeric"></label>
       <button class="quiet" name="action" value="set">{{ tr("Set the clock") }}</button>
       {% if r.seconds_left is not none %}<button class="plain" name="action" value="remove" formnovalidate>{{ tr("Remove the clock") }}</button>{% endif %}</form></details>
   {% endif %}
@@ -60,7 +61,7 @@
   <section class="table"><h2>
     {% if game %}<a href="{{ game.path }}">{{ tr("Table {n}", n=table[0].table) }}</a>
     <span>{% if game.open_call and role and not r.closed_at %}<span class="mark warn">{{ tr("Referee!") }}</span> {% endif %}{% if game.open_flags and role %}<span class="mark warn">⚑ {{ game.open_flags|length }}</span> {% endif %}
-      <span class="mark{% if game.done and not r.closed_at %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.played, all=t.hands) }}</span></span>
+      <span class="mark{% if game.done and not r.closed_at %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.played, all=r.hands) }}</span></span>
     {% else %}{{ tr("Table {n}", n=table[0].table) }}{% endif %}</h2>
     <ol>
       {% for seat in table %}
@@ -72,7 +73,7 @@
 </div>
 {% endfor %}
 {% if t.knockout %}{% if r.stage != "final" and r.started_at %}<p>{{ goes_on(t, r.number) }}</p>{% endif %}
-{% elif r.stage == "semifinal" %}<p>{{ tr("The best two at each table go to the final.") }}</p>{% endif %}
+{% elif r.stage and r.stage != "final" %}<p>{{ best_two(t, r.stage) }}</p>{% endif %}
 <p class="hint">{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}</p>
 {% if r.sitting_out %}
 {% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %}

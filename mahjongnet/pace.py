@@ -24,9 +24,9 @@ def of(r: Round | None, now: datetime | None = None) -> Pace:
     found, now = Pace(), now or utcnow()
     if r is None or not r.started_at or r.closed_at:
         return found
-    if r.clock_ends is None and r.clock_left is not None and r.clock_left < (r.tournament.minutes or 0) * 60:                  # one that nobody ever started doesn't count
+    if r.clock_ends is None and r.clock_left is not None and r.clock_left < (r.minutes or 0) * 60:                  # one that nobody ever started doesn't count
         return found
-    hands, tables = r.tournament.hands, r.game_tables
+    hands, tables = r.hands, r.game_tables
     playing = [table for table in tables if not table.done]
     last = {table.number: max((h.created_at for h in table.hands), default=r.started_at) for table in tables}
     speeds = {table.number: (last[table.number] - r.started_at) / table.played for table in tables if table.played}

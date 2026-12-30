@@ -391,6 +391,9 @@ class Invite(Base):
     created_by: Mapped[User] = relationship()
 
 
+LAST_STAGES = ("best32", "best16", "semifinal", "final")
+
+
 class Tournament(Base):
     __tablename__ = "tournaments"
 
@@ -408,12 +411,15 @@ class Tournament(Base):
     check_in: Mapped[str] = mapped_column(default="")                # in the address of the page where people check in: see arrivals.py
     checking_in: Mapped[bool] = mapped_column(default=False)         # whether they can now
     ruleset: Mapped[str] = mapped_column(default="zung-jung")
-    rounds_planned: Mapped[int]                                      # without the semifinal and the final
+    rounds_planned: Mapped[int]                                      # without those after the cut
     finals: Mapped[str] = mapped_column(default="none")              # what comes after them: see tournaments.CHOICES
     carry: Mapped[str] = mapped_column(default="zero")               # how much of their points people take into those
+    schedule: Mapped[list | None] = mapped_column(JSON)              # who meets whom in all rounds, once they're planned: each is [tables of entries, who sits out]
     second_chance: Mapped[str] = mapped_column(default="yes")        # whether those who are out of a knockout go on playing
     hands: Mapped[int]                                               # in each round
     minutes: Mapped[int | None]                                      # for each round
+    final_hands: Mapped[int | None]                                  # in each round after the cut. None: as before it
+    final_minutes: Mapped[int | None]                                # and for each of those. None: as before it, and 0: no limit
     seating: Mapped[str]                                             # these four: see tournaments.CHOICES
     elsewhere: Mapped[str] = mapped_column(default="no")             # "yes": people from other servers can sign up as well
     score_entry: Mapped[str]
@@ -444,7 +450,14 @@ class Tournament(Base):
 
     @property
     def last_stages(self) -> tuple[str, ...]:
-        return {"final": ("final",), "semifinal": ("semifinal", "final")}.get(self.finals, ())
+        """The rounds after the cut, in which only the best play."""
+        return LAST_STAGES[LAST_STAGES.index(self.finals):] if self.finals in LAST_STAGES else ()
+
+    def length_at(self, stage: str) -> tuple[int, int | None]:
+        """The hands and minutes of a round."""
+        if not stage or self.knockout:
+            return self.hands, self.minutes
+        return self.final_hands or self.hands, self.minutes if self.final_minutes is None else self.final_minutes or None
 
     @property
     def knockout(self) -> bool:
@@ -526,7 +539,7 @@ class Round(Base):
     tournament_id: Mapped[int] = mapped_column(ForeignKey("tournaments.id"))
     number: Mapped[int]
     seating: Mapped[str]                                             # how it was drawn
-    stage: Mapped[str] = mapped_column(default="")                   # "semifinal" or "final", in which only the best play
+    stage: Mapped[str] = mapped_column(default="")                   # one of LAST_STAGES, in which only the best play
     main_tables: Mapped[int] = mapped_column(default=0)              # in a knockout, how many tables it has. Those after them are the second chance
     started_at: Mapped[datetime | None]                              # until then only officials see it
     closed_at: Mapped[datetime | None]                               # from then on only officials change its scores
@@ -537,6 +550,14 @@ class Round(Base):
     seats: Mapped[list[Seat]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="Seat.table, Seat.seat")
     game_tables: Mapped[list[GameTable]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="GameTable.number")
     penalties: Mapped[list[Penalty]] = relationship(back_populates="round", cascade="all, delete-orphan", order_by="Penalty.id")
+
+    @property
+    def hands(self) -> int:
+        return self.tournament.length_at(self.stage)[0]
+
+    @property
+    def minutes(self) -> int | None:
+        return self.tournament.length_at(self.stage)[1]
 
     @property
     def seconds_left(self) -> int | None:
@@ -639,7 +660,7 @@ class GameTable(Base):
 
     @property
     def done(self) -> bool:
-        return self.done_at is not None or self.played >= self.round.tournament.hands
+        return self.done_at is not None or self.played >= self.round.hands
 
     @property
     def states(self) -> list[dict]:

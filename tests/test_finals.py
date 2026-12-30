@@ -109,7 +109,7 @@ def test_settings(browser):
     assert cup.draw(2).status_code == 400                            # only four players
     assert cup.boss.submit(f"{cup.path}/settings", finals="cup").status_code == 400
     assert cup.boss.submit(f"{cup.path}/settings", finals="final", carry="half").status_code == 303
-    assert "A final for the best four" in browser().get(f"{cup.path}/changes").text
+    assert "Rounds, then a final for the best 4" in browser().get(f"{cup.path}/changes").text
     assert cup.draw(2).status_code == 303
     for changed in ({"finals": "none"}, {"rounds_planned": "2"}, {"carry": "all"}):
         assert cup.boss.submit(f"{cup.path}/settings", **changed).status_code == 400
@@ -124,3 +124,58 @@ def test_timetable(browser):
         assert [(row.kind, row.stage) for row in timetable.of(t).rows] == [("round", ""), ("round", "semifinal"), ("round", "final"), ("closing", "")]
     page = browser().get(cup.path).text
     assert "Semifinal" in page and page.index("Semifinal</strong>") < page.index("Final</strong>")
+
+
+def test_best_16(browser):
+    cup = Cup(browser, 24, finals="best16", hands="8", minutes="60", final_hands="16", final_minutes="0")
+    points = {n: 250 - 10 * n for n in range(1, 25)}
+    cup.play(1, points)
+    page = cup.boss.get(cup.path).text
+    assert page.count('class="cut"') == 1 and "The best 16 on the leaderboard play it." in page and "Rounds before the cutoff" in page
+    cup.play(2, points, close=False)
+    stage, tables = cup.at(2)
+    assert stage == "best16" and sorted(tables) == [[1, 8, 9, 16], [2, 7, 10, 15], [3, 6, 11, 14], [4, 5, 12, 13]]
+    with SessionLocal() as db:
+        t = db.scalar(select(Tournament))
+        assert [(r.hands, r.minutes, r.clock_left) for r in t.rounds] == [(8, 60, t.rounds[0].clock_left), (16, None, None)] and t.all_rounds == 4
+    assert "0 of 16" in cup.boss.get(f"{cup.path}/round/2").text
+    cup.boss.submit(f"{cup.path}/round/2/close", sure="1")
+    cup.play(3, points)
+    stage, tables = cup.at(3)
+    assert stage == "semifinal" and sorted(n for table in tables for n in table) == list(range(1, 9)) and all((1 in table) != (2 in table) for table in tables)
+    assert not any({1, 8} <= set(table) or {4, 5} <= set(table) for table in tables)         # they've just met
+    cup.play(4, points)
+    assert cup.at(4)[0] == "final" and 1 in cup.at(4)[1][0] and 2 in cup.at(4)[1][0]
+    assert [n for _, n, _ in cup.board()][:2] == [1, 2] and [n for _, n, _ in cup.board()][16:] == list(range(17, 25))
+    for page in ("", "/screen", "/changes", "/print", "/print/sheets?round=2", "/settings"):
+        assert cup.boss.get(cup.path + page).status_code == 200
+
+
+def test_cutoff_needs_enough_players(browser):
+    cup = Cup(browser, 12, finals="best16")
+    assert "there are only 12" in cup.boss.get(cup.path).text
+    cup.play(1, FIRST)
+    assert cup.draw(2).status_code == 400
+    assert cup.boss.submit(f"{cup.path}/settings", finals="best8").status_code == 400
+    assert cup.boss.submit(f"{cup.path}/settings", final_hands="65").status_code == 400
+    assert cup.boss.submit(f"{cup.path}/settings", finals="semifinal", final_hands="4").status_code == 303
+
+
+def test_timetable_after_the_cut(browser):
+    cup = Cup(browser, 24, finals="best16", final_minutes="90")
+    cup.boss.submit(f"{cup.path}/timetable", start="09:00", minutes="60", pause="10", after="0", lunch="0", closing="0", until="13:00", offset="0")
+    with SessionLocal() as db:
+        t = db.scalar(select(Tournament))
+        assert [row.end - row.start for row in timetable.of(t).rows] == [60, 90, 90, 90]
+        assert timetable.fits(t)[1] == 0                             # shorter rounds before the cut aren't enough
+
+
+def test_plan_on_the_page(browser):
+    cup = Cup(browser, 16, finals="none", rounds_planned="5")
+    cup.draw(1)
+    assert "nobody meets the same opponent twice" in cup.boss.get(f"{cup.path}/round/1").text
+    for n in range(1, 6):
+        cup.play(n, FIRST) if n > 1 else (cup.boss.submit(f"{cup.path}/round/1/start"), cup.boss.submit(f"{cup.path}/round/1/close", sure="1"))
+    with SessionLocal() as db:
+        t = db.scalar(select(Tournament))
+        assert len(t.started) == 5 and not any(tournaments.meeting_again(t, r) for r in t.started)

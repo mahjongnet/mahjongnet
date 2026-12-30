@@ -10,7 +10,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - create a tournament with Zung Jung, MCR, Riichi or ORAMA 108 rules, and choose how it's ranked
 - paste in a list of players, who don't need accounts, and name substitutes; or let people sign up, with a waiting list
 - make another tournament like an earlier one, with the same rules and players
-- draw tables at random, by score, balanced or as a ladder, change seats, and start each round
+- draw tables so that everyone meets as many new opponents as possible, by score, balanced or as a ladder, change seats, and start each round
 - print a QR code for each table; the first player to scan it and pick their name enters that table's scores
 - enter hands by their patterns or total, even while the phone has no connection. Or by their tiles, which can be
   read from a photo; flowers, dora and jokers have to be added by hand
@@ -24,7 +24,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
 - celebrate a rare or very big hand on everyone's phone and the big screen, and follow the points hand by hand in a graph
 - collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
-- end a tournament with a final for the best four, and a semifinal before it if they like, or play a knockout from the first round (with a kind for
+- play some rounds and then a cutoff, after which the best 4, 8, 16 or 32 play on until the final, with other hands and minutes if they like, or play a knockout from the first round (with a kind for
   128 players or more), with a second chance for those who are out
 - keep a club calendar of tournaments and game nights, where people say whether they're coming. Game nights can repeat by themselves
 - keep a list of venues with their opening hours and fees, choose one for a game, and see those in your own or your club's city first.

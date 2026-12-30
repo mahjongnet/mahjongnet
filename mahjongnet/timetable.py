@@ -97,12 +97,25 @@ def _gap(plan: dict, n: int) -> int:
     return plan["lunch"] if n == plan["after"] and plan["lunch"] else plan["pause"]
 
 
+def _longer(t: Tournament, minutes: int) -> int:
+    """How much longer the rounds after the cut are, together, than if each took so many minutes."""
+    return sum(_minutes(t, stage, minutes) - minutes for stage in t.last_stages)
+
+
+def _minutes(t: Tournament, stage: str, usual: int) -> int:
+    """For a round. Those after the cut can have a length of their own."""
+    if not stage or t.knockout or t.final_hands is None and t.final_minutes is None:
+        return usual
+    hands, minutes = t.length_at(stage)
+    return minutes or hands * 8
+
+
 def fits(t: Tournament) -> tuple[int, int]:
     """With how many rounds, or with how many minutes for each, it would be over in time. 0 if there's no way."""
     plan, start, until = t.plan, minute(t.time), minute(t.plan["until"])
     room = until - start + (DAY if until <= start else 0)
-    rounds = 0 if t.knockout else next((n for n in range(t.all_rounds - 1, 0, -1) if length(plan, n) <= room), 0)
-    minutes = next((n for n in range(plan["minutes"] // 5 * 5, 9, -5) if length(plan, t.all_rounds, n) <= room), 0)
+    rounds = 0 if t.knockout else next((n for n in range(t.all_rounds - 1, 0, -1) if length(plan, n) + _longer(t, plan["minutes"]) <= room), 0)
+    minutes = next((n for n in range(plan["minutes"] // 5 * 5, 9, -5) if length(plan, t.all_rounds, n) + _longer(t, n) <= room), 0)
     return rounds, minutes
 
 
@@ -124,8 +137,9 @@ def of(t: Tournament, now: datetime | None = None) -> Timetable | None:
         last = len(t.started)
     planned = cursor = begins                                        # when the next thing should begin, and when it can
     for n in range(1, last + 1):
-        r, minutes = rounds.get(n), plan["minutes"]
-        row = Row("round", n, planned, planned, planned + minutes, t.stage_at(n))
+        r, stage = rounds.get(n), t.stage_at(n)
+        minutes = _minutes(t, stage, plan["minutes"])
+        row = Row("round", n, planned, planned, planned + minutes, stage)
         if r and r.started_at:
             row.state = "done" if r.closed_at else "now"
             row.start = here(r.started_at, planned)
