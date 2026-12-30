@@ -368,3 +368,16 @@ def test_drawing_lots_for_the_seats(browser, monkeypatch):
     assert "The lots are drawn" not in b.get(b.submit("/play/new", ruleset="riichi", **written).headers["location"]).text
     again = b.submit("/play/new", ruleset="riichi", draw="east", **written | {"seat1": ""})
     assert again.status_code == 400 and 'value="east" checked' in again.text
+
+
+def test_managing_is_apart_from_scoring(browser):
+    budi = browser("budi")
+    path = opened(budi, ["@budi", "Sari", "Pak Joko", "Dewi"])
+    page = budi.get(path).text
+    form, manage, hands = page.index('id="score"'), page.index('id="manage"'), page.index('data-live="hands"')
+    assert form < page.index("</form>", form) < manage < hands
+    inside = page[manage:hands]
+    for action in ("name", "seats", "delete", "end"):
+        assert f'action="{path}/{action}"' in inside and page.count(f'action="{path}/{action}"') == 1
+    assert inside.index("Yes, end the game") > inside.index("Delete the game") and 'class="ending"><summary>' in inside
+    assert 'id="manage"' not in browser().get(path).text and 'id="counted"' in page

@@ -272,7 +272,7 @@ def test_timetable(browser):
     assert boss.submit(f"{path}/timetable", **PLAN).status_code == 303
     with SessionLocal() as db:
         t = db.scalar(select(Tournament))
-        t.rounds_planned = 4
+        t.rounds_planned, t.date = 4, (datetime.fromisoformat(t.date) + timedelta(days=2)).date().isoformat()       # today it would depend on the hour
         db.commit()
         midnight = datetime.fromisoformat(t.date) - timedelta(hours=7)                       # in UTC, for Jakarta
         at = lambda hour, minute=0: midnight + timedelta(hours=hour, minutes=minute)  # noqa: E731

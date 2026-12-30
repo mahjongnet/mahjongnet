@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import party, patterns_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice %}
+{% from "macros.html" import way, party, patterns_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -21,7 +21,7 @@
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
     <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span></p>
   {% if not t.ended_at %}
-  {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }}{% endif %}</p>{% else %}{{ on_table(t, state) }}{% endif %}
+  {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }} <a href="#manage">{{ tr("End the game") }}</a>{% endif %}</p>{% else %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
     {% for p in seated %}
     <div><span class="wind">{{ tr(WINDS[(p.seat - state.deals) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|standing(t) }}</strong></div>
@@ -47,6 +47,9 @@
 {% include "score_form.html" %}
 {% endif %}
 
+<div data-live="graph">{{ score_graph(graph, t) }}</div>
+{% if user and (owner or can_hand_over or playing or can_end and not t.ended_at) %}
+<details class="card manage" id="manage"><summary>{{ way("settings") }}{{ tr("Manage this game") }}</summary>
 {% if owner and (clubs or t.club) %}
 <details class="more"><summary>{{ tr("Change the club") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/club">{{ token(csrf) }}
@@ -61,21 +64,12 @@
       <span class="hint">{{ tr("For the same person, who keeps their points. With @ and a username, the game is also in their list.") }}</span></label>
     <button data-when-sent>{{ tr("Save") }}</button></form></details>
 {% endif %}
-{% if owner %}
-{% if t.ended_at %}
-<form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide">{{ tr("Play on after all") }}</button></form>
-{% else %}
+{% if owner and not t.ended_at %}
 <details class="more"><summary>{{ tr("Change players") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/seats">{{ token(csrf) }}
     <p>{{ tr("From the next hand on. Everyone keeps their points, also those who come back later. The change is shown among the hands.") }}</p>
     {{ seat_fields(seated|map(attribute="written")|list, known, user.username, state.deals) }}
     <button data-when-sent>{{ tr("Change players") }}</button></form></details>
-<form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide" name="ended" value="1" data-when-sent>{{ tr("End the game") }}</button></form>
-{% endif %}
-{% elif can_end and not t.ended_at %}
-<form class="card" method="post" action="{{ t.path }}/end">{{ token(csrf) }}
-  <p>{{ tr("Is this game over, and {name} forgot to end it? You can do that for them. The scores stay, and they can still play on.", name=t.owner.label) }}</p>
-  <button class="quiet wide" name="ended" value="1">{{ tr("End the game") }}</button></form>
 {% endif %}
 {% if can_hand_over %}
 <details class="more"><summary>{{ tr("Hand the table over") }}</summary>
@@ -90,8 +84,22 @@
     <p>{{ tr("Your name stays in the scores, like a guest's, but it no longer leads to your account.") }}</p>
     <button class="quiet">{{ tr("Take my account out") }}</button></form></details>
 {% endif %}
-
-<div data-live="graph">{{ score_graph(graph, t) }}</div>
+{% if owner %}
+<details class="more"><summary>{{ tr("Delete the game") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/delete">{{ token(csrf) }}
+    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with all its scores, for everyone. This can't be undone.") }}</span></label>
+    <button class="danger">{{ tr("Delete the game") }}</button></form></details>
+{% endif %}
+{% if owner and t.ended_at %}
+<form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button class="quiet wide">{{ tr("Play on after all") }}</button></form>
+{% elif owner or can_end and not t.ended_at %}
+<details class="ending"><summary>{{ way("end") }}{{ tr("End the game") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/end">{{ token(csrf) }}
+    <p>{% if owner %}{{ tr("Is the game over? The scores stay, and you can go on with it later.") }}{% else %}{{ tr("Is this game over, and {name} forgot to end it? You can do that for them. The scores stay, and they can still play on.", name=t.owner.label) }}{% endif %}</p>
+    <button class="danger wide" name="ended" value="1" data-when-sent>{{ tr("Yes, end the game") }}</button></form></details>
+{% endif %}
+</details>
+{% endif %}
 <div data-live="hands">
   <h2>{{ tr("Hands") }}</h2>
   {% if not hands %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
@@ -137,10 +145,4 @@
 <details class="more"><summary>{{ tr("Let others follow the scores") }}</summary>
   <p>{{ tr("They scan this code or open the page's address, without an account. Only you can change anything.") if user and user.id == t.owner_id else tr("They scan this code or open the page's address, without an account.") }}</p>
   <div class="code">{{ qr|safe }}</div></details>
-{% if owner %}
-<details class="more"><summary>{{ tr("Delete the game") }}</summary>
-  <form class="card" method="post" action="{{ t.path }}/delete">{{ token(csrf) }}
-    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it with all its scores, for everyone. This can't be undone.") }}</span></label>
-    <button class="danger">{{ tr("Delete the game") }}</button></form></details>
-{% endif %}
 {% endblock %}

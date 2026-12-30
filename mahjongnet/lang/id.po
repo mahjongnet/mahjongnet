@@ -3535,9 +3535,6 @@ msgstr "Trio atau KANG dari angin meja, yang berganti setiap empat permainan. Di
 msgid "A triplet or KANG of the wind that the winner had in this hand. Here it's South."
 msgstr "Trio atau KANG dari angin pemenang di permainan ini. Di sini Selatan."
 
-msgid "Flowers {n}"
-msgstr "Bunga {n}"
-
 msgid "Four KANG, concealed or not."
 msgstr "Empat KANG, tertutup atau tidak."
 
@@ -3618,18 +3615,6 @@ msgstr "{n} poin"
 
 msgid "{n} points"
 msgstr "{n} poin"
-
-msgid "Jokers {n}"
-msgstr "Joker {n}"
-
-msgid "Patterns {n}"
-msgstr "Pola {n}"
-
-msgid "Special sets {n}"
-msgstr "Kelompok khusus {n}"
-
-msgid "Lucky wins {n}"
-msgstr "Keberuntungan {n}"
 
 msgid "The lots are drawn: {seats}"
 msgstr "Hasil undian: {seats}"
@@ -6545,3 +6530,12 @@ msgstr "Tampilkan semuanya"
 
 msgid "Tap one or more to see only their games."
 msgstr "Ketuk satu atau beberapa untuk menyaring daftar ini."
+
+msgid "Manage this game"
+msgstr "Kelola sesi ini"
+
+msgid "Is the game over? The scores stay, and you can go on with it later."
+msgstr "Sesinya sudah selesai? Skornya tetap tersimpan, dan Anda masih bisa melanjutkannya nanti."
+
+msgid "Yes, end the game"
+msgstr "Ya, akhiri sesi"

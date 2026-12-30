@@ -677,7 +677,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- page by page. What's entered on the others stays in the form, and on this phone
 
   const DRAFT = `${KEY}:draft`, ONE_ANSWER = /^(winner|how|chombo|jokers|use|doras|reds|fu|fu-(?!way).+)$/;             // these go on by themselves once they're answered
-  let page = "winner", seen = new Set(), reviewed = false, moving = 0;
+  let page = "winner", seen = new Set(), reviewed = false, moving = 0, unfolded = false;
 
   function fuPages() {
     if (!riichi || checked("how") === undefined || checked("mode") === "tiles" || settled()) return [];
@@ -717,11 +717,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function open(name) {
     clearTimeout(moving);
     page = name;
+    unfolded = false;
     update();
     const {top, bottom} = form.getBoundingClientRect();
     if (top < 0 || page !== "winner" && bottom > innerHeight) scrollBy({top, behavior: "instant"});
     Site.held = null;
-    const title = [...form.querySelectorAll("legend, h3, h4, #preview-value")].find(el => el.offsetParent);
+    const title = [...form.querySelectorAll("#counted, legend, h3, h4, #preview-value")].find(el => el.offsetParent);
     if (title) { title.tabIndex = -1; title.focus({preventScroll: true}); }
   }
   /* Once everything was there, a change leads back to the end. */
@@ -791,68 +792,92 @@ document.addEventListener("DOMContentLoaded", () => {
   $("resume")?.addEventListener("click", () => { const kept = draft(); if (kept) restore(kept); open(kept ? page : "winner"); });
   $("restart")?.addEventListener("click", () => { dropDraft(); open("winner"); });
 
-  /* The parts of a hand of ORAMA or Zung Jung for the summary, as [text, page], and what they come to. */
+  /* The parts of a hand of ORAMA or Zung Jung for the summary, as [name, points, page], and what they come to. */
   function partsOf() {
     const mode = checked("mode"), self = checked("how") === "self";
-    if (mode === "points") return {parts: [], total: Number(form.points.value)};
+    if (mode === "points") return {each: [], total: Number(form.points.value)};
     let all = mode === "tiles" ? patternsOfTiles() : chosen();
     const jokersKnown = Boolean(all) && seen.has("jokers") || tiles.joker === "none";                      // until then nobody has said that there are none
     if (orama && !all) all = OramaTiles.bonuses(tiles.jokers, "other", tiles.flowers, windOf(checked("winner")));
-    if (!all) return {parts: [], total: 0};
+    if (!all) return {each: [], total: 0};
     if (orama) all = Rules.complete(rules, all, self);
     if (!jokersKnown) delete all["no-joker"];
-    const each = orama ? Object.entries(Rules.pointsOf(rules, all)) : Object.entries(all).map(([key, n]) => [key, rules.patterns[key].points * n]);
+    const counted = orama ? Object.entries(Rules.pointsOf(rules, all)) : Object.entries(all).map(([key, n]) => [key, rules.patterns[key].points * n]);
     const where = key => orama && key === "self-drawn" ? "how" : !orama ? (rules.patterns[key].lucky ? "check" : "hand")
       : /joker/.test(key) ? "jokers" : /flower/.test(key) && mode === "patterns" ? "flowers" : mode === "patterns" && $("sets").querySelector(`input[value="${key}"]`) ? "sets" : "hand";
-    const groups = ["jokers", "flowers", "hand", "sets", "check"].map(name => [name, each.filter(([key]) => where(key) === name)]).filter(([, some]) => some.length);
-    const long = some => some.map(([key, n]) => `${names[key]} ${n}`).join(" · "), short = groups.map(([, some]) => long(some)).join().length > 70;                 // about two lines
-    const parts = groups.map(([name, some]) => [some.length > 1 && (short || name === "flowers") ? say(texts.sums[name], {n: some.reduce((sum, [, n]) => sum + n, 0)}) : long(some), name]);
-    return {parts, each: each.map(([key, n]) => [key, n, where(key)]), total: each.length ? Rules.value(rules, all, self).points : 0};
+    const each = ["how", "jokers", "flowers", "hand", "sets", "check"].flatMap(name => counted.filter(([key]) => where(key) === name).map(([key, n]) => [names[key], n, name]));
+    return {each, total: each.length ? Rules.value(rules, all, self).points : 0};
   }
 
-  /* A text that leads to a page. */
-  function linked(text, where) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.addEventListener("click", () => open(where));
-    return button;
+  /* The rows of a receipt, from [text, what it counts for, the page it leads to]. */
+  function receipt(rows) {
+    return rows.map(([text, n, where]) => {
+      const item = document.createElement("li"), row = document.createElement(where ? "button" : "span"), what = document.createElement("span"), worth = document.createElement("strong");
+      what.textContent = text;
+      worth.textContent = n;
+      row.append(what, worth);
+      if (where) {
+        row.type = "button";
+        row.append($("pencil").content.cloneNode(true));
+        row.addEventListener("click", () => open(where));
+      }
+      item.append(row);
+      return item;
+    });
   }
-  /* What's known so far, above every page. Each part leads to its page. */
-  function soFar() {
+  /* What's known so far: one line above every page, which unfolds, and all of it on the last. Each part leads to its page.
+     `verdict`: what the hand is worth, if it can be saved. */
+  function soFar(verdict) {
     const winner = checked("winner"), how = checked("how"), mode = checked("mode"), all = pages(), found = [];
-    const name = seat => (editing?.names || players)[seat], add = (text, where) => { if (all.includes(where)) found.push([text, where]); };
+    const name = seat => (editing?.names || players)[seat], add = (text, where, n = "") => { if (all.includes(where)) found.push([text, n, where === "check" ? "" : where]); };
     const won = /^\d$/.test(winner), has = won && declared().includes(Number(winner));
     let han = 0, big = false;
     if (winner !== undefined) add(won ? say(texts.won, {name: name(winner)}) : winner === "none" ? texts.draw : "Chombo", "winner");
     if (winner === "chombo" && checked("chombo") !== undefined) add(name(checked("chombo")), "chombo");
-    if (won && how !== undefined) add(how === "self" ? texts.drew : say(texts.from, {name: name(how)}), "how");
+    const other = !riichi && won && how !== undefined && partsOf();
+    if (won && how !== undefined) add(how === "self" ? texts.drew : say(texts.from, {name: name(how)}), "how", other ? other.each.find(([, , where]) => where === "how")?.[1] : "");
+    const line = found.map(([text]) => text).join(" · ");
     const others = declared().filter(seat => !won || seat !== Number(winner) || mode === "points");
     if (winner !== "chombo" && others.length) add(`Riichi: ${others.map(name).join(", ")}`, "riichi");
     if (winner === "none" && boxes("tenpai").length) add(`Tenpai: ${boxes("tenpai").map(name).join(", ")}`, "tenpai");
-    const other = !riichi && won && how !== undefined && partsOf();
-    if (other) for (const [text, where] of page === "check" ? [] : other.parts) add(text, where);                 // the last page lists them all
+    if (other) { for (const [text, n, where] of other.each) if (where !== "how") add(text, where, n); }
     else if (won && how !== undefined && mode === "points") han = Number(form.han.value);
     else if (won && how !== undefined) {
       const patterns = mode === "tiles" ? patternsOfTiles() : allOf(), each = patterns ? hanList(patterns) : [];
       big = Boolean(patterns) && rules.yakuman.some(key => patterns[key]);
-      const text = ([key, n]) => big ? names[key] : `${names[key]} ${n}`, yaku = each.filter(([key]) => !["riichi", "dora", "red-five"].includes(key));
-      for (const one of each) if (one[0] === "riichi") add(text(one), "riichi");
-      if (yaku.length) add(yaku.map(text).join(" · "), "hand");
-      for (const one of each) if (one[0] === "dora" || one[0] === "red-five") add(text(one), one[0] === "dora" ? "dora" : "reds");
+      const put = ([key, n], where) => add(names[key], where, big ? "" : n), yaku = each.filter(([key]) => !["riichi", "dora", "red-five"].includes(key));
+      for (const one of each) if (one[0] === "riichi") put(one, "riichi");
+      for (const one of yaku) put(one, "hand");
+      for (const one of each) if (one[0] === "dora" || one[0] === "red-five") put(one, one[0] === "dora" ? "dora" : "reds");
       if (patterns) han = Riichi.hanOf(rules, patterns);
     }
     const fu = riichi && won && how !== undefined && !settled() && mode !== "tiles" && fuNow();
     if (fu) add(say(texts.fuIs, {fu}), fuPages()[0]);
-    const total = other ? other.total ? say(texts.points, {n: other.total}) : "" : big || han === rules.mostHan ? "Yakuman" : han ? say(texts.soFar, {han}) : "", shown = JSON.stringify([found, total, page === "check"]);
-    $("so-far").hidden = !found.length || page === "resume";
+    const typed = won && how !== undefined && mode === "points" ? "hand" : "", total = other ? other.total ? say(texts.points, {n: other.total}) : "" : big || han === rules.mostHan ? "Yakuman" : han ? say(texts.soFar, {han}) : "", end = page === "check", shown = JSON.stringify([found, total, verdict, end, unfolded]);
+    $("so-far").hidden = !found.length || end || page === "resume";
+    $("counted").hidden = !end;
     if ($("so-far").dataset.shown === shown) return;
     $("so-far").dataset.shown = shown;
-    $("so-far").replaceChildren(...found.map(([what, where]) => linked(what, where)));
-    if (total && page !== "check") { const el = document.createElement("strong"); el.textContent = total; $("so-far").append(el); }
+    $("so-far-line").textContent = line;
+    $("so-far-total").textContent = total;
+    $("so-far-bar").setAttribute("aria-expanded", unfolded);
+    $("so-far-list").hidden = !unfolded;
+    $("so-far-list").replaceChildren(...receipt(typed && total ? [...found, [total, "", typed]] : found));
+    const [, about, sum] = /^(.*?): (.*)$/.exec(won ? verdict : "") || [];                               // "Hand value: 7"
+    $("counted").replaceChildren(...receipt(sum ? [...found, [about, sum, typed]] : found));
+    $("counted").classList.toggle("summed", Boolean(sum));
   }
 
-  function showPage() {
+  /* What's about the game folds away as soon as somebody is busy with a hand. */
+  const foldGame = () => { if ($("manage")) $("manage").open = false; };
+  form.addEventListener("change", foldGame);
+
+  $("so-far-bar")?.addEventListener("click", () => { unfolded = !unfolded; update(); });
+  document.addEventListener("click", ({target}) => { if (unfolded && target.isConnected && !target.closest("#so-far")) { unfolded = false; update(); } });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && unfolded) { unfolded = false; update(); $("so-far-bar").focus(); } });
+
+  /* `verdict`: as for soFar. */
+  function showPage(verdict) {
     const kept = page === "resume";
     if (page !== "resume") {
       const all = pages(), first = missing();
@@ -863,6 +888,8 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const el of form.querySelectorAll("[data-page]")) el.classList.toggle("off", !el.dataset.page.split(" ").some(name => name === page || page.startsWith(`${name}-`)));
     step("modes").classList.toggle("off", page !== pages().find(name => name === "jokers" || name === "hand"));                // with the first page about the hand
     form.classList.toggle("brief", !form.explain.checked);
+    step("value").classList.remove("off");                           // there may be nothing left in it on the last page
+    step("value").classList.toggle("off", end && ![...step("value").children].some(el => el.getClientRects().length));
     $("notes")?.classList.toggle("off", end && !$("notes").open);                                       // the question about them is there
     $("fu-ways")?.classList.toggle("off", page !== fuPages()[0]);
     for (const radio of form.querySelectorAll('input[name="doras"], input[name="reds"]')) {
@@ -876,18 +903,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $("next").disabled = !ready(page);
     $("save").hidden = !end;
     if (!end) $("preview").hidden = true;
-    $("preview-value").hidden = !end && (!["hand", "sets"].includes(page) || ready(page));
+    $("preview-value").hidden = end ? Boolean(verdict) :  (!["hand", "sets"].includes(page) || ready(page));
     if (kept) $("resume-text").textContent = say(texts.unfinished, {n: next() + 1});
-    soFar();
-    if ($("counted")) {
-      const each = end && step("value").hidden === false && partsOf().each || [];
-      $("counted").hidden = !each.length;
-      $("counted").replaceChildren(...each.map(([key, n, where]) => {
-        const item = document.createElement("li"), button = linked(`${names[key]} · ${n}`, where);
-        item.append(where === "check" ? button.textContent : button);                                    // the lucky ones are chosen there
-        return item;
-      }));
-    }
+    soFar(verdict);
     keepDraft();
     keepStep();
   }
@@ -1011,7 +1029,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (changes) $("preview").querySelectorAll("strong").forEach((el, seat) => { el.textContent = signed(changes[seat]); });
     $("save").disabled = !changes;
     $("cancel").hidden = !editing;
-    if (paged) showPage();
+    if (paged) showPage(changes ? text : "");
+    document.body.classList.toggle("editing", Boolean(editing));          // what's below the form isn't about this hand
   }
 
   /* An empty form for the next hand. If one was left unfinished to correct another, it's back. */
@@ -1080,7 +1099,11 @@ document.addEventListener("DOMContentLoaded", () => {
     update();
   });
   form.points?.addEventListener("input", update);
-  $("cancel").addEventListener("click", clear);
+  $("cancel").addEventListener("click", () => {
+    const {id} = editing;
+    clear();
+    [...document.querySelectorAll("[data-correct]")].find(el => JSON.parse(el.dataset.correct).id === id)?.closest(".hand").scrollIntoView({block: "center", behavior: "instant"});
+  });
 
   function newId() {                                                 // crypto.randomUUID needs HTTPS
     return [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, "0")).join("");
@@ -1120,6 +1143,7 @@ document.addEventListener("DOMContentLoaded", () => {
       editing = null;
       clear();
       editing = JSON.parse(correct);
+      foldGame();
       const {winner, discarder, responsible, patterns, points, tiles: kept, lucky: luck, kongs, fouls, dead, han, fu, chombo} = editing.result;
       const pick = (name, value) => { form.querySelector(`input[name="${name}"][value="${value}"]`).checked = true; };
       pick("winner", chombo !== undefined ? "chombo" : winner === null ? "none" : winner);

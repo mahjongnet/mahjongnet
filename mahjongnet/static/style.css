@@ -292,7 +292,7 @@ button[data-bell] { white-space: normal; }
 .flowers [aria-pressed="true"] { opacity: 1; outline: 3px solid var(--link); outline-offset: 1px; }
 .flowers { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; justify-items: center; }
 .flowers .tile { width: 44px; height: 62px; }
-#found, #counted { margin: .6rem 0 0; padding-left: 1.2rem; }
+#found { margin: .6rem 0 0; padding-left: 1.2rem; }
 .hand .tiles { gap: .3rem 2px; }
 .hand .meld { flex-wrap: wrap; row-gap: .3rem; min-width: 0; }
 .hand .tile { width: 24px; height: 34px; }
@@ -338,11 +338,34 @@ button[data-bell] { white-space: normal; }
 
 /* page by page */
 .off { display: none !important; }
-#so-far:not([hidden]) { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; background: var(--wash); margin: .5rem -1rem 1rem; padding: .2rem 1rem; font-size: .9rem; }
-#counted { list-style: none; padding: 0; }
-#counted li { min-height: 36px; display: flex; align-items: center; }
-#so-far button, #counted button { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
-#so-far strong { margin-left: auto; }
+#so-far { position: sticky; top: 0; z-index: 3; margin: 0 -1rem; font-size: .9rem; }
+#so-far-bar { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 44px; padding: .2rem 1rem; border: 0; border-radius: 0; background: var(--wash); color: var(--ink); font-weight: 400; text-align: left; }
+#so-far-bar::after { content: ""; flex: none; width: .5rem; height: .5rem; margin-top: -.25rem; border: solid var(--faint); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#so-far-bar[aria-expanded="true"]::after { margin-top: .25rem; transform: rotate(-135deg); }
+#so-far-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#so-far-total { flex: none; }
+#so-far-list { position: absolute; inset: 100% 0 auto; margin: 0; padding: 0 1rem .3rem; max-height: 60vh; overflow-y: auto; background: var(--wash); border-top: 1px solid var(--rule); box-shadow: 0 8px 16px #0005; }
+.receipt { list-style: none; margin: 0; padding: 0; }
+.receipt li + li { border-top: 1px solid var(--rule); }
+.receipt li > * { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 44px; padding: .3rem 0; border: 0; border-radius: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; }
+.receipt li > * > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.receipt .icon { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; color: var(--link); }
+.receipt li > span { padding-right: 1.85rem; }
+.receipt.summed li:last-child { border-top: 2px solid var(--faint); font-size: 1.1rem; }
+.receipt.summed li:last-child span { font-weight: 600; }
+.editing .preview .row:has(> #save:not([hidden])) { flex-wrap: wrap; }
+.editing #save { order: -1; flex-basis: 100%; }
+.editing #score ~ :not(#pending) { display: none; }
+#score { border-top: 4px solid var(--link); }
+.manage { display: block; margin: 2rem 0; padding: 0; background: none; }
+.manage > summary { min-height: 48px; padding: .7rem 1rem; background: var(--wash); border-radius: .75rem; font-weight: 600; cursor: pointer; }
+.manage > summary .icon { margin: 0 .4rem; vertical-align: -.25em; }
+.manage[open] > summary { border-bottom: 1px solid var(--rule); border-radius: .75rem .75rem 0 0; }
+.manage > .more { margin: 0; padding: .1rem 1rem; border-bottom: 1px solid var(--rule); }
+.manage > form, .ending { margin: 1rem; }
+.manage .card { padding-inline: 0; border: 0; background: none; }
+.ending > summary { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; border: 1px solid var(--danger); border-radius: .6rem; color: var(--danger); font-weight: 600; list-style: none; cursor: pointer; }
+.ending > summary::-webkit-details-marker { display: none; }
 #score [tabindex="-1"]:focus { outline: none; }
 .yaku .about { display: none; }
 .brief .chips:has(> .yaku) { display: grid; grid-template-columns: 1fr 1fr; }

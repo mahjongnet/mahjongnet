@@ -1,5 +1,5 @@
 {# The form for a hand, which static/score.js runs. `t`: a tournament or a casual game, `names`: the four players', `data`: for the script. #}
-{% from "macros.html" import tile, pattern_row, yaku_row, yaku_text, example_tiles %}
+{% from "macros.html" import pencil, tile, pattern_row, yaku_row, yaku_text, example_tiles %}
 {% set zung_jung, orama, mcr, riichi = t.ruleset == "zung-jung", t.ruleset == "orama-108", t.ruleset == "mcr", t.ruleset == "riichi" %}
 {# All but MCR are asked page by page: `data-page` says on which ones something is shown. `pages` in static/riichi.js, orama.js and zung_jung.js has their order. #}
 {% set ABOUT = ABOUT.get(t.ruleset) %}
@@ -8,7 +8,11 @@
 <form id="score" class="card" hidden autocomplete="off">
   <h2 id="score-title"></h2>
   {% if riichi %}<p id="again" class="flash" hidden>{{ tr("Somebody else won on the same tile. This is their hand.") }}</p>{% endif %}
-  {% if not mcr %}<div id="so-far" role="group" aria-label="{{ tr("So far. Tap a part to change it.") }}" hidden></div>
+  {% if not mcr %}<div id="so-far" role="group" aria-label="{{ tr("So far. Tap a part to change it.") }}" hidden>
+    <button type="button" id="so-far-bar" aria-expanded="false" aria-controls="so-far-list"><span id="so-far-line"></span><strong id="so-far-total"></strong></button>
+    <ul id="so-far-list" class="receipt" hidden></ul></div>
+  <ul id="counted" class="receipt" data-page="check" hidden></ul>
+  <template id="pencil">{{ pencil() }}</template>
   <div data-page="resume" class="off"><p id="resume-text"></p>
     <div class="row"><button type="button" class="grow" id="resume">{{ tr("Continue") }}</button><button type="button" class="quiet" id="restart">{{ tr("Start again") }}</button></div></div>{% endif %}
   {% if orama %}
@@ -151,7 +155,6 @@
       <div class="chips">{% for p in groups["Special sets"] %}{{ pattern_row(p, ABOUT, pattern_label(t.ruleset, p)) }}{% endfor %}</div>
       <p class="hint" id="which-dragon" hidden>{{ tr("This hand only says that it had white or green dragons, not which. Change it if they were green.") }}</p>
     </div>{% endif %}
-    <ul id="counted" data-page="check" hidden></ul>
     {% endif %}
     {% if zung_jung %}
     <label class="choice" data-mode="patterns" data-page="check" id="no-patterns"><input type="checkbox" name="plain" value="1"> <span>{{ tr("The hand had no patterns") }} <small>1</small></span></label>
