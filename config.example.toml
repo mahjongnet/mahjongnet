@@ -13,6 +13,10 @@ open_clubs = false          # true: everyone with an account can start clubs. fa
 federation = true           # people here can follow clubs and players on other servers, and the other way round
 clubs_per_day = 3           # that one person can start
 
+# Where the maps of venues come from. A reader's device asks that server for them, so it sees the reader's IP address. "": no maps.
+# OpenStreetMap's own server is for modest use. A very busy site needs another one: https://operations.osmfoundation.org/policies/tiles/
+map_tiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+
 # For a server that others can reach. The address can't change once other servers have seen yours.
 # A domain name always gets https. For trying it out without, use localhost, an IP address, or an address with a port.
 base_url = "http://localhost:8000"      # such as https://mahjong.example.com

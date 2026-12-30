@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, riichi_rules %}
+{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
 {% set heading = tr("Tournament settings") if t else tr("New tournament") %}
 {% set drawn = t is not none and t.rounds|selectattr("stage")|list|length > 0 %}
 {% set locked = t is not none and t.started|length > 0 %}
@@ -15,8 +15,8 @@
   <div class="pair">
     <label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
-    <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
   </div>
+  {{ venue_choice(groups, values.venue, (t.path ~ "/settings") if t else (club.path ~ "/new" ~ ("?copy=" ~ other.id if other else "")), values.place) }}
   <label>{{ tr("Entry fee (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000">
     <span class="hint">{{ tr("Everyone sees what it costs, and you get a list to tick off who has paid. The site itself takes no money.") }}</span></label>
   <label>{{ tr("About the tournament (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>

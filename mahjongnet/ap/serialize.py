@@ -79,7 +79,7 @@ def tournament(t: Tournament) -> dict:
             "mahjongTournament": {"date": t.date, "time": t.time, "ruleset": t.ruleset, "signup": t.elsewhere == "yes" and tournaments.signup_open(t), "drawn": bool(t.rounds),
                                   "finished": t.finished_at is not None, "of": len(places) or sum(e.kind == "player" for e in t.entries), "players": players},
             **({"summary": _html(t.about)} if t.about else {}),
-            **({"location": {"type": "Place", "name": t.place}} if t.place else {})}
+            **({"location": {"type": "Place", "name": t.place, **({"latitude": t.venue.lat, "longitude": t.venue.lon} if t.venue and t.venue.lat is not None else {})}} if t.place else {})}
 
 
 # ---- results --------------------------------------------------------------------------------------

@@ -17,12 +17,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import __version__, accounts, apikeys, casual, clubs, lang, play, rankings, ratelimit, statistics, tournaments, urls, watching
+from .. import __version__, accounts, apikeys, casual, clubs, lang, play, rankings, ratelimit, statistics, tournaments, urls, venues, watching
 from ..config import HOME, settings
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
-from ..models import ApiKey, CasualGame, CasualHand, Club, GameTable, Hand, Round, Tournament, User
+from ..models import ApiKey, CasualGame, CasualHand, Club, GameTable, Hand, Round, Tournament, User, Venue
 from ..scoring import riichi, tiles
 from .casual_routes import a_game
 from .deps import address
@@ -95,7 +95,7 @@ def _hands(hands: list[Hand] | list[CasualHand], states: list[dict]) -> list[dic
 def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
     found = {
         "code": game.code, "url": urls.casual(game.code), "ruleset": game.ruleset, "options": game.scoring, "length": next(k for k, n in casual.LENGTHS.items() if n == game.length),
-        "club": _club(game.club), "owner": _user(game.owner), "created_at": _at(game.created_at), "ended_at": _at(game.ended_at), "start_points": riichi.START_POINTS if game.ruleset == "riichi" else 0,
+        "club": _club(game.club), "venue": _venue(game.venue), "owner": _user(game.owner), "created_at": _at(game.created_at), "ended_at": _at(game.ended_at), "start_points": riichi.START_POINTS if game.ruleset == "riichi" else 0,
         "players": [{"id": p.id, "name": p.label, "username": _account(p.user), "seat": p.seat} for p in game.players],
         "scores": [{"player": s.player.id, "rank": s.rank, "points": s.points, "hands": s.hands} for s in casual.totals(game)], "hands_played": len(game.hands),
     }
@@ -106,7 +106,7 @@ def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
 
 
 def _tournament(t: Tournament) -> dict:
-    return {"id": t.id, "url": urls.tournament(t.id), "name": t.name, "date": t.date, "time": t.time, "place": t.place, "club": _club(t.club), "ruleset": t.ruleset, "rounds_planned": t.all_rounds, "finals": t.finals,
+    return {"id": t.id, "url": urls.tournament(t.id), "name": t.name, "date": t.date, "time": t.time, "place": t.place, "venue": _venue(t.venue), "club": _club(t.club), "ruleset": t.ruleset, "rounds_planned": t.all_rounds, "finals": t.finals,
             "rounds_started": len(t.started), "round_open": t.open_round.number if t.open_round else None, "players": sum(e.kind == "player" for e in t.entries), "finished_at": _at(t.finished_at)}
 
 
@@ -125,6 +125,10 @@ def _table(table: GameTable, who: play.Who) -> dict:
     return {"tournament": _tournament(t), "round": table.round.number, "number": table.number, "url": f"{settings.base_url}{table.path}", "ruleset": t.ruleset, "options": t.scoring, "hands_planned": t.hands,
             "start_points": riichi.START_POINTS if t.ruleset == "riichi" else 0, "seats": _seats(table), "scorer": table.scorer_id, "done": table.done, "hands": _hands(table.hands, states), "next": states[-1],
             "can_edit": not play.why_not(table, who)}
+
+
+def _venue(venue: Venue | None) -> dict | None:
+    return venue and {"id": venue.id, "url": f"{settings.base_url}{venue.path}", "name": venue.name, "country": venue.country, "province": venue.province, "city": venue.city, "address": venue.address, "latitude": venue.lat, "longitude": venue.lon}
 
 
 def _saved(hand: Hand | CasualHand) -> dict:
@@ -241,6 +245,19 @@ def one_club(club: Club = Depends(a_club), user: User | None = Depends(viewer)):
             "people": [{**_user(r.user), "role": r.role} for r in club.roles if clubs.shows(club, r, user)], "tournaments": [_tournament(t) for t in club.tournaments]}
 
 
+@router.get("/venues", summary="Where people play. With a key, those nearest to its owner's city and clubs come first")
+def all_venues(q: str = "", user: User | None = Depends(viewer), db: Session = Depends(get_db)):
+    return {"venues": [_venue(v) for group in venues.nearest(db, user, text=q) for v in group.venues]}
+
+
+@router.get("/venues/{number}", summary="A venue")
+def one_venue(number: int, db: Session = Depends(get_db)):
+    venue = venues.find(db, number)
+    if venue is None:
+        raise ServiceError(tr("This venue isn't in the list any more."), 404)
+    return _venue(venue) | {"hours": venue.hours, "fee_per_hour": venue.fee, "fee_per": venue.fee_per, "about": venue.about, "link": venue.link, "club": _club(venue.club), "owner": _user(venue.owner) if venue.owner else None}
+
+
 # ---- casual games ---------------------------------------------------------------------------------
 
 
@@ -250,6 +267,7 @@ class NewGame(BaseModel):
     ruleset: str
     options: dict[str, str] = Field({}, description="See /rulesets/{ruleset}")
     club: str = Field("", description="The name of a club that they belong to, or empty")
+    venue: int | None = Field(None, description="The `id` of one of /venues")
     length: Literal["free", "east", "south"] = Field("free", description="Only for Riichi")
     draw: Literal["no", "east", "all"] = Field("no", description="Whether the server draws who's East, or all the seats")
 
@@ -267,7 +285,7 @@ def open_table(new: NewGame, user: User = Depends(writer), db: Session = Depends
     offered = tournaments.OFFERED.get(new.ruleset)
     if offered is None or any(key not in OPTIONS or value not in offered[key] for key, value in new.options.items()):
         raise ServiceError(tr("This ruleset or one of its options doesn't exist."))
-    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw)
+    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""))
     return _game(game, user)
 
 

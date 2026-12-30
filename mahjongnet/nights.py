@@ -13,12 +13,12 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import false, select, true
 from sqlalchemy.orm import Session
 
-from . import clubs, push, tournaments, zones
+from . import clubs, push, tournaments, venues, zones
 from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
 from .lang import day, later, tr
-from .models import Attendance, Club, Entry, GameNight, NightSeries, Round, SignUp, Tournament, User, utcnow
+from .models import Attendance, Club, Entry, GameNight, NightSeries, Round, SignUp, Tournament, User, Venue, utcnow
 
 SOON = 14                                                            # days
 AHEAD = 70                                                           # days for which one that repeats is in the calendar
@@ -103,6 +103,12 @@ def soon(db: Session, of: Sequence[Club], most: int = 3) -> list[GameNight]:
                            .order_by(GameNight.date, GameNight.time, GameNight.id).limit(most)))
 
 
+def at(db: Session, venue: Venue, most: int = 10) -> list[Item]:
+    """What's still to come at a venue."""
+    return _in_order(db.scalars(select(Tournament).where(Tournament.venue_id == venue.id, Tournament.finished_at.is_(None), Tournament.date >= _today()).order_by(Tournament.date, Tournament.time, Tournament.id).limit(most)),
+                     db.scalars(select(GameNight).where(GameNight.venue_id == venue.id, GameNight.date >= _today(), ~GameNight.cancelled).order_by(GameNight.date, GameNight.time, GameNight.id).limit(most)))[:most]
+
+
 def find(club: Club, number: int) -> GameNight | None:
     return next((night for night in club.nights if night.id == number), None)
 
@@ -110,11 +116,11 @@ def find(club: Club, number: int) -> GameNight | None:
 def values_of(night: GameNight | None, again: bool = False) -> dict[str, str]:
     """What the form shows. `again`: for another one, a week later."""
     if night is None:
-        return dict.fromkeys(("title", "date", "time", "until", "place", "about", "every", "ends"), "") | {"title": tr("Game night")}
+        return dict.fromkeys(("title", "date", "time", "until", "venue", "place", "about", "every", "ends"), "") | {"title": tr("Game night")}
     on = date.fromisoformat(night.date)
     while again and (on <= date.fromisoformat(night.date) or on < zones.today()):
         on += timedelta(days=7)
-    return {"title": night.title, "date": on.isoformat(), "time": night.time, "until": night.until, "place": night.place, "about": night.about, "every": "", "ends": ""}
+    return {"title": night.title, "date": on.isoformat(), "time": night.time, "until": night.until, "venue": str(night.venue_id or ""), "place": "" if night.venue_id else night.place, "about": night.about, "every": "", "ends": ""}
 
 
 def _day(text: str) -> date:
@@ -127,7 +133,7 @@ def _day(text: str) -> date:
         raise ServiceError(tr("Pick a date.")) from None
 
 
-def _read(values: Mapping[str, str]) -> dict[str, str]:
+def _read(db: Session, values: Mapping[str, str]) -> dict:
     title = clean_line(values.get("title", ""), 100)
     if not title:
         raise ServiceError(tr("It needs a name."))
@@ -137,11 +143,11 @@ def _read(values: Mapping[str, str]) -> dict[str, str]:
         raise ServiceError(tr("Write the time like this: 19:00."))
     if times[1] and not times[0]:
         raise ServiceError(tr("Say when it starts, too."))
-    return {"title": title, "date": on.isoformat(), "time": times[0], "until": times[1], "place": clean_line(values.get("place", ""), 120), "about": clean_text(values.get("about", ""))}
+    return {"title": title, "date": on.isoformat(), "time": times[0], "until": times[1], **venues.chosen(db, values), "about": clean_text(values.get("about", ""))}
 
 
 def create(db: Session, club: Club, user: User, values: Mapping[str, str]) -> GameNight:
-    found, every = _read(values), values.get("every", "")
+    found, every = _read(db, values), values.get("every", "")
     night = GameNight(club=club, created_by_id=user.id, **found)
     db.add(night)
     if every in EVERY:
@@ -159,7 +165,7 @@ def create(db: Session, club: Club, user: User, values: Mapping[str, str]) -> Ga
 
 def change(db: Session, night: GameNight, values: Mapping[str, str], those_after: bool = False, by: int | None = None) -> None:
     """`those_after`: also all that come after it, if it repeats, except for their dates. `by`: who did it. They get no notification, as below."""
-    found = _read(values)
+    found = _read(db, values)
     before = {n.id: (n.date, n.time, n.place) for n in [night, *(_after(night) if those_after else [])]}
     also = _after(night) if those_after else []
     night.date = found.pop("date")
@@ -313,7 +319,7 @@ def ics(of: Tournament | GameNight) -> str:
         when = [_line("DTSTART;VALUE=DATE", f"{start:%Y%m%d}"), _line("DTEND;VALUE=DATE", f"{start + timedelta(days=1):%Y%m%d}")]
     link = f"{settings.base_url}{path}"
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MahjongNet//EN", "BEGIN:VEVENT", _line("UID", f"{'night' if is_night else 'tournament'}-{of.id}@{settings.domain}"),
-             f"DTSTAMP:{utcnow():%Y%m%dT%H%M%SZ}", *when, _line("SUMMARY", f"{name} · {of.club.title}"), *([_line("LOCATION", of.place)] if of.place else []),
+             f"DTSTAMP:{utcnow():%Y%m%dT%H%M%SZ}", *when, _line("SUMMARY", f"{name} · {of.club.title}"), *([_line("LOCATION", ", ".join(filter(None, [of.venue.name, of.venue.address, of.venue.town])) if of.venue else of.place)] if of.place else []), *([f"GEO:{of.venue.lat};{of.venue.lon}"] if of.venue and of.venue.lat is not None else []),
              _line("DESCRIPTION", "\n\n".join(filter(None, [of.about, link]))), _line("URL", link, escape=False),
              *(["STATUS:CANCELLED"] if is_night and of.cancelled else []), "END:VEVENT", "END:VCALENDAR"]
     return "\r\n".join(lines) + "\r\n"

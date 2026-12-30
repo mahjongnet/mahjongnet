@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Form, Request, Response
 from sqlalchemy.orm import Session
 
-from .. import club_statistics, clubs, comments, nights, records, seasons
+from .. import club_statistics, clubs, comments, nights, records, seasons, venues
 from ..db import get_db
 from ..lang import many, tr
 from ..models import Club, GameNight, Season, Tournament, User
@@ -27,8 +27,8 @@ def our_night(night: GameNight = Depends(a_night), club: Club = Depends(our_club
     return night
 
 
-def the_form(title: str = Form(""), date: str = Form(""), time: str = Form(""), until: str = Form(""), place: str = Form(""), about: str = Form(""), every: str = Form(""), ends: str = Form("")) -> dict[str, str]:
-    return {"title": title, "date": date, "time": time, "until": until, "place": place, "about": about, "every": every, "ends": ends}
+def the_form(title: str = Form(""), date: str = Form(""), time: str = Form(""), until: str = Form(""), venue: str = Form(""), place: str = Form(""), about: str = Form(""), every: str = Form(""), ends: str = Form("")) -> dict[str, str]:
+    return {"title": title, "date": date, "time": time, "until": until, "venue": venue, "place": place, "about": about, "every": every, "ends": ends}
 
 
 # ---- the calendar ---------------------------------------------------------------------------------
@@ -55,8 +55,9 @@ def _calendar(request: Request, user: User | None, month: str, of: list[Club] | 
 
 
 @router.get("/c/{name}/events/new")
-def new_night_page(request: Request, copy: int = 0, club: Club = Depends(our_club), user: User = Depends(require_user)):
-    return render(request, "night_form.html", user, club=club, night=None, values=nights.values_of(nights.find(club, copy), again=True), every=nights.EVERY)
+def new_night_page(request: Request, copy: int = 0, venue: str = "", club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    values = nights.values_of(nights.find(club, copy), again=True)
+    return render(request, "night_form.html", user, club=club, night=None, values=values | ({"venue": venue} if venue else {}), every=nights.EVERY, groups=venues.nearest(db, user, club))
 
 
 @router.post("/c/{name}/events/new", dependencies=FORM)
@@ -71,8 +72,8 @@ def night_page(request: Request, night: GameNight = Depends(a_night), user: User
 
 
 @router.get("/c/{name}/events/{number}/edit")
-def edit_night_page(request: Request, night: GameNight = Depends(our_night), user: User = Depends(require_user)):
-    return render(request, "night_form.html", user, club=night.club, night=night, values=nights.values_of(night), every=nights.EVERY)
+def edit_night_page(request: Request, venue: str = "", night: GameNight = Depends(our_night), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return render(request, "night_form.html", user, club=night.club, night=night, values=nights.values_of(night) | ({"venue": venue} if venue else {}), every=nights.EVERY, groups=venues.nearest(db, user, night.club))
 
 
 @router.post("/c/{name}/events/{number}/edit", dependencies=FORM)

@@ -14,7 +14,7 @@ from random import random
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import changelog, push, seating, zones
+from . import changelog, push, seating, venues, zones
 from . import accounts
 from .accounts import clean_line, clean_text
 from .errors import ServiceError
@@ -86,14 +86,14 @@ def _offered(values: Mapping[str, str]) -> dict[str, str]:
 
 def values_of(t: Tournament) -> dict[str, str]:
     """What a tournament's form shows."""
-    return {"name": t.name, "date": t.date, "time": t.time, "place": t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "elsewhere": t.elsewhere, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
+    return {"name": t.name, "date": t.date, "time": t.time, "venue": str(t.venue_id or ""), "place": "" if t.venue_id else t.place, "about": t.about, "fee": t.fee, "signup": t.signup, "elsewhere": t.elsewhere, "places": str(t.places or ""), "rounds_planned": str(t.rounds_planned), "hands": str(t.hands),
             "minutes": str(t.minutes or ""), "ruleset": t.ruleset, "minimum": DEFAULTS["minimum"], "listed_limit": DEFAULTS["listed_limit"], "uma": DEFAULTS["uma"], "oka": DEFAULTS["oka"], "red_fives": DEFAULTS["red_fives"], "seating": t.seating, "score_entry": t.score_entry, "finals": t.finals, "carry": t.carry,
             **{key: str(value) for key, value in {**t.ranking, **t.scoring}.items() if key in CHOICES}}
 
 
 def new_values(club: Club) -> dict[str, str]:
     known = {key: value for key, value in (club.preset or {}).items() if key in DEFAULTS and (key not in CHOICES or value in CHOICES[key])}
-    return _offered({"name": "", "date": zones.today().isoformat(), "time": "", "place": "", "about": "", **DEFAULTS, **known})
+    return _offered({"name": "", "date": zones.today().isoformat(), "time": "", "venue": "", "place": "", "about": "", **DEFAULTS, **known})
 
 
 def copied_values(t: Tournament) -> dict[str, str]:
@@ -120,7 +120,7 @@ def scoring_of(chosen: Mapping[str, str], casual: bool = False) -> dict:
     }[chosen["ruleset"]]())
 
 
-def _read(values: Mapping[str, str]) -> dict:
+def _read(db: Session, values: Mapping[str, str]) -> dict:
     """A form's values as they're kept."""
     name = clean_line(values.get("name", ""), 100)
     if not name:
@@ -147,7 +147,7 @@ def _read(values: Mapping[str, str]) -> dict:
         numbers[key] = int(text)
     chosen = read_choices(values)
     return {
-        "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "elsewhere": chosen["elsewhere"], "place": clean_line(values.get("place", ""), 120), **numbers,
+        "name": name, "date": day.isoformat(), "time": time, "about": clean_text(values.get("about", "")), "signup": chosen["signup"], "elsewhere": chosen["elsewhere"], **venues.chosen(db, values), **numbers,
         "fee": clean_line(values.get("fee", ""), 40), "seating": chosen["seating"], "finals": chosen["finals"], "carry": chosen["carry"], "score_entry": chosen["score_entry"],
         "ranking": asdict(standings.Options(chosen["ranking"], chosen["ties"], chosen["penalties"])),
         "ruleset": chosen["ruleset"],
@@ -158,7 +158,7 @@ def _read(values: Mapping[str, str]) -> dict:
 def create(db: Session, club: Club, user: User, values: Mapping[str, str], keep: bool = False, players_of: Tournament | None = None) -> Tournament:
     """`keep`: the club's next tournaments start with these rules. `players_of`: the same people play."""
     came = [e for e in players_of.entries if e.kind in ("player", "substitute")] if players_of else []
-    read, last = _read(values), db.get(KeyValue, LAST)
+    read, last = _read(db, values), db.get(KeyValue, LAST)
     # SQLite would use a deleted tournament's number again, and old links would lead here.
     number = max(int(last.value), db.scalar(select(func.max(Tournament.id))) or 0) + 1 if last else None
     t = Tournament(id=number, club=club, created_by_id=user.id, **read)
@@ -179,7 +179,7 @@ LOGGED = ("name", "date", "time", "place", "rounds_planned", "finals", "carry", 
 
 
 def change(db: Session, t: Tournament, who: str, values: Mapping[str, str], keep: bool = False) -> None:
-    new = _read({**values_of(t), **values} if t.started else values)
+    new = _read(db, {**values_of(t), **values} if t.started else values)
     if t.started:
         new = {key: value for key, value in new.items() if key not in ("ruleset", "ranking", "scoring")}
     drawn = [r for r in t.rounds if not r.stage]

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import logo, token %}
+{% from "macros.html" import city_fields, logo, token %}
 {% block title %}{{ tr("Club settings") }} · {{ club.title }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
@@ -20,6 +20,13 @@
     {% endfor %}
     <p class="hint">{{ tr("On the pages of the club's tournaments, casual games and game nights. Organizers can delete what others wrote. If you turn them off, those that were written are only hidden.") }}</p></fieldset>
   <button>{{ tr("Save") }}</button>
+</form>
+<form class="card" method="post" action="{{ club.path }}/city" id="city">{{ token(csrf) }}
+  <h2>{{ tr("Where the club is") }}</h2>
+  <p class="hint">{{ tr("It's shown on the club's page, and venues near it come first in the club's forms.") }}</p>
+  {{ city_fields(club, known) }}
+  <button>{{ tr("Save") }}</button>
+  <p>{{ tr("Does the club have a place of its own?") }} <a href="/venues/new?club={{ club.name }}">{{ tr("Add a venue") }}</a></p>
 </form>
 {% macro choices(name, options, now, hints={}) %}{% for value, label in options.items() %}
     <label class="choice"><input type="radio" name="{{ name }}" value="{{ value }}"{% if value == now %} checked{% endif %}> <span>{{ tr(label) }}{% if hints[value] %}<span class="hint">{{ hints[value] }}</span>{% endif %}</span></label>

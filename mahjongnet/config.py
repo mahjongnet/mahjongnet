@@ -31,6 +31,7 @@ DEFAULTS: dict[str, Any] = {
     "open_clubs": False,          # otherwise only admins, and the people they allow, can start clubs
     "federation": True,           # people here and on other servers can follow each other
     "clubs_per_day": 3,           # that one person can start
+    "map_tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",         # where the maps of venues come from. Empty: no maps
     # the server
     "base_url": "http://localhost:8000",
     "host": "127.0.0.1",
@@ -73,6 +74,8 @@ def _parse(key: str, value: Any, default: Any) -> Any:
             raise SystemExit("mahjongnet: base_url must be an address like https://mahjong.example.com")
         if text.startswith("http://") and _public(text[7:]):
             text = "https://" + text[7:]
+    if key == "map_tiles" and text and not (re.fullmatch(r"https://[a-z0-9.:-]+/[^\s;,'\"]+", text) and all(part in text for part in ("{z}", "{x}", "{y}"))):
+        raise SystemExit("mahjongnet: map_tiles must be an address like https://tile.openstreetmap.org/{z}/{x}/{y}.png, or empty")
     if key == "source_url" and not re.fullmatch(r"https?://\S+", text):
         raise SystemExit("mahjongnet: source_url must be an address like https://example.com/my-mahjongnet")
     return text
@@ -87,6 +90,7 @@ class Settings:
     open_clubs: bool
     federation: bool
     clubs_per_day: int
+    map_tiles: str
     base_url: str
     host: str
     port: int

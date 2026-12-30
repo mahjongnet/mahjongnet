@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import city_fields, map, token %}
+{% set heading = tr("Edit") ~ ": " ~ venue.name if venue else tr("Add a venue") %}
+{% block title %}{{ heading }} · {{ settings.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("map.js") }}" defer></script>{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ venue.path if venue else back or "/venues" }}">{{ venue.name if venue else tr("Back") if back else tr("Venues") }}</a></p>
+<h1>{{ heading }}</h1>
+<form class="card" method="post" action="{{ venue.path ~ "/edit" if venue else "/venues/new" }}">{{ token(csrf) }}{% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+  <label>{{ tr("Name of the venue") }} <input name="name" value="{{ values.name }}" required maxlength="80"></label>
+  {{ city_fields(values, known, true) }}
+  <label>{{ tr("Address (optional)") }} <input name="address" value="{{ values.address }}" maxlength="200">
+    <span class="hint">{{ tr("Everyone can see it, so please don't write down somebody's home.") }}</span></label>
+  <div class="spot"><label>{{ tr("On the map (optional)") }} <input name="at" value="{{ values.at }}" maxlength="1000" data-at autocomplete="off" placeholder="-2.15470, 117.49530">
+    <span class="hint">{% if settings.map_tiles %}{{ tr("Tap the map where it is, or paste its position or a long link from a map app.") }}{% else %}{{ tr("Paste its position or a long link from a map app.") }}{% endif %}</span></label>
+    {{ map([], start, true) }}</div>
+  <label>{{ tr("Opening hours (optional)") }} <textarea name="hours" rows="3" maxlength="500" placeholder="{{ tr("Mon–Fri 10:00–22:00") }}">{{ values.hours }}</textarea></label>
+  <div class="pair"><label>{{ tr("Fee per hour (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000"></label>
+    <label>{{ tr("What the fee is for") }} <select name="fee_per">{% for value, name in (("table", tr("The whole table")), ("person", tr("Each person"))) %}<option value="{{ value }}"{% if value == values.fee_per %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label></div>
+  <label>{{ tr("About the venue (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
+    <span class="hint">{{ tr("Such as how many tables there are, and whether they're automatic.") }}</span></label>
+  <label>{{ tr("Link (optional)") }} <input name="link" value="{{ values.link }}" maxlength="300" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="instagram.com/kopitiam"></label>
+  {% if clubs %}<label>{{ tr("Club (optional)") }} <select name="club"><option value="">{{ tr("No club") }}</option>
+    {% for c in clubs %}<option value="{{ c.name }}"{% if c.name == values.club %} selected{% endif %}>{{ c.title }}</option>{% endfor %}</select>
+    <span class="hint">{{ tr("The club's organizers can change this page too, and it's shown on the club's page.") }}</span></label>{% endif %}
+  <button>{{ tr("Save") if venue else tr("Add the venue") }}</button>
+</form>
+{% endblock %}

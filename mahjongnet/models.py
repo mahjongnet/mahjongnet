@@ -49,6 +49,9 @@ class User(Base):
     seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
     zone: Mapped[str] = mapped_column(default="")                    # the time zone that they picked, such as Asia/Makassar; empty: as their device is set
+    country: Mapped[str] = mapped_column(default="")                 # where they play. Only they see it: see venues.py
+    province: Mapped[str] = mapped_column(default="")
+    city: Mapped[str] = mapped_column(default="")
     unwanted: Mapped[list | None] = mapped_column(JSON(none_as_null=True))                                  # kinds of notifications: see push.KINDS
     followable: Mapped[bool] = mapped_column(default=True)           # others can follow them, and see their name in results on other servers
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
@@ -156,6 +159,9 @@ class Club(Base):
     joining: Mapped[str] = mapped_column(default="added")            # how people get in by themselves: one of clubs.JOINING
     approving: Mapped[str] = mapped_column(default="organizers")     # who answers those who ask: one of clubs.WHO
     talk: Mapped[bool] = mapped_column(default=True)                 # whether people can comment on what it holds
+    country: Mapped[str] = mapped_column(default="")                 # where it is. Everyone sees it
+    province: Mapped[str] = mapped_column(default="")
+    city: Mapped[str] = mapped_column(default="")
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
@@ -168,6 +174,7 @@ class Club(Base):
     seasons: Mapped[list[Season]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Season.starts.desc(), Season.id.desc()")
     series: Mapped[list[NightSeries]] = relationship(back_populates="club", cascade="all, delete-orphan")
     casual_games: Mapped[list[CasualGame]] = relationship(back_populates="club", order_by="CasualGame.id")      # they stay if it's deleted
+    venues: Mapped[list[Venue]] = relationship(back_populates="club", order_by="Venue.name")                    # so do these
 
     @property
     def address(self) -> str:
@@ -280,6 +287,48 @@ class NightSeries(Base):
     nights: Mapped[list[GameNight]] = relationship(back_populates="series", order_by="GameNight.date, GameNight.id")
 
 
+class Venue(Base):
+    """Where people play. Everyone can see it: see venues.py."""
+    __tablename__ = "venues"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    country: Mapped[str]
+    province: Mapped[str] = mapped_column(default="")
+    city: Mapped[str]
+    address: Mapped[str] = mapped_column(default="")
+    lat: Mapped[float | None]                                        # both or neither
+    lon: Mapped[float | None]
+    hours: Mapped[str] = mapped_column(Text, default="")             # when it's open, in their own words
+    fee: Mapped[str] = mapped_column(default="")                     # what an hour costs, in their own words
+    fee_per: Mapped[str] = mapped_column(default="table")            # or "person"
+    about: Mapped[str] = mapped_column(Text, default="")             # plain text
+    link: Mapped[str] = mapped_column(default="")                    # with https:// in front
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)      # if any: its organizers can change this
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)     # who looks after this: whoever added it, until they hand it over
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    club: Mapped[Club | None] = relationship(back_populates="venues")
+    owner: Mapped[User | None] = relationship(foreign_keys=owner_id)
+    tournaments: Mapped[list[Tournament]] = relationship(back_populates="venue")          # these stay if it's deleted
+    nights: Mapped[list[GameNight]] = relationship(back_populates="venue")
+    casual_games: Mapped[list[CasualGame]] = relationship(back_populates="venue")
+
+    @property
+    def path(self) -> str:
+        return f"/venues/{self.id}"
+
+    @property
+    def town(self) -> str:
+        return ", ".join(dict.fromkeys(filter(None, [self.city, self.province, self.country])))  # Singapore is only said once
+
+    @property
+    def spot(self) -> str:
+        """For the place of an event, in one line."""
+        return f"{self.name}, {self.city}"[:120]
+
+
 class GameNight(Base):
     """In a club's calendar: see nights.py."""
     __tablename__ = "game_nights"
@@ -293,11 +342,13 @@ class GameNight(Base):
     time: Mapped[str] = mapped_column(default="")
     until: Mapped[str] = mapped_column(default="")                   # may be after midnight
     place: Mapped[str] = mapped_column(default="")
+    venue_id: Mapped[int | None] = mapped_column(ForeignKey("venues.id"), index=True)                       # if any: `place` has its name then
     about: Mapped[str] = mapped_column(Text, default="")             # plain text
     cancelled: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     club: Mapped[Club] = relationship(back_populates="nights")
+    venue: Mapped[Venue | None] = relationship(back_populates="nights")
     series: Mapped[NightSeries | None] = relationship(back_populates="nights")
     comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
     reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
@@ -348,6 +399,7 @@ class Tournament(Base):
     date: Mapped[str]                                                # such as 2026-12-28, where it's played
     time: Mapped[str] = mapped_column(default="")                    # such as 19:00, or nothing
     place: Mapped[str] = mapped_column(default="")
+    venue_id: Mapped[int | None] = mapped_column(ForeignKey("venues.id"), index=True)                       # if any: `place` has its name then
     about: Mapped[str] = mapped_column(Text, default="")             # plain text
     signup: Mapped[str] = mapped_column(default="closed")            # see tournaments.CHOICES
     places: Mapped[int | None]                                       # how many can sign up before there's a waiting list
@@ -372,6 +424,7 @@ class Tournament(Base):
     stamp: Mapped[str] = mapped_column(default="")                   # another one after each change: see _stamp
 
     club: Mapped[Club] = relationship(back_populates="tournaments")
+    venue: Mapped[Venue | None] = relationship(back_populates="tournaments")
     codes: Mapped[list[TableCode]] = relationship(back_populates="tournament", cascade="all, delete-orphan", order_by="TableCode.number")
     comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
     reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
@@ -660,6 +713,7 @@ class CasualGame(Base):
     code: Mapped[str] = mapped_column(unique=True)                   # its address
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)      # if any: those who run it can end the game
+    venue_id: Mapped[int | None] = mapped_column(ForeignKey("venues.id"), index=True)                       # where it's played, if they said so
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
     length: Mapped[int | None]                                       # hands until it's over, without those that are repeated. None: until it's ended
@@ -671,6 +725,7 @@ class CasualGame(Base):
 
     owner: Mapped[User] = relationship()
     club: Mapped[Club | None] = relationship(back_populates="casual_games")
+    venue: Mapped[Venue | None] = relationship(back_populates="casual_games")
     comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
     reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
     players: Mapped[list[CasualPlayer]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualPlayer.id")

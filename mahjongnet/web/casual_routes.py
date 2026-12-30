@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import casual, changelog, comments, grand, play, tournaments, urls
+from .. import casual, changelog, comments, grand, play, tournaments, urls, venues
 from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
@@ -40,26 +40,26 @@ def games_page(request: Request, user: User = Depends(require_user), db: Session
     return render(request, "casual_games.html", user, games=casual.games_of(db, user))
 
 
-def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, length: str = "free", draw: str = "no", **ctx):
-    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, draw=draw if draw in casual.DRAWS else "no", values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), **ctx)
+def _new(request: Request, user: User, db: Session, seats: list[str], values: dict[str, str], club: str | None, length: str = "free", draw: str = "no", venue: str = "", **ctx):
+    return render(request, "casual_new.html", user, seats=seats, clubs=casual.clubs_of(db, user), chosen=club, length=length, draw=draw if draw in casual.DRAWS else "no", values={**tournaments.DEFAULTS, **values}, known=casual.known_names(db, user), groups=venues.nearest(db, user), venue=venue, **ctx)
 
 
 @router.get("/play/new")
-def new_page(request: Request, club: str = "", user: User = Depends(require_user), db: Session = Depends(get_db)):
-    return _new(request, user, db, [f"@{user.username}", "", "", ""], {}, casual.usual_club(db, user, club))
+def new_page(request: Request, club: str = "", venue: str = "", user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return _new(request, user, db, [f"@{user.username}", "", "", ""], {}, casual.usual_club(db, user, club), venue=venue)
 
 
 @router.post("/play/new", dependencies=FORM)
 def new(request: Request, seats: list[str] = Depends(four), ruleset: str = Form("zung-jung"), minimum: str = Form("0"), listed_limit: str = Form("full"), uma: str = Form("15-5"), oka: str = Form("none"), red_fives: str = Form("no"),
-        length: str = Form("free"), draw: str = Form("no"), club: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+        length: str = Form("free"), draw: str = Form("no"), club: str = Form(""), venue: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     club = chosen_club(club)
     values = {"ruleset": ruleset, "minimum": minimum, "listed_limit": listed_limit, "uma": uma, "oka": oka, "red_fives": red_fives}
     values = {key: value for key, value in values.items() if value in tournaments.CHOICES[key]}
     try:
-        game = casual.create(db, user, seats, values, club, length, draw)
+        game = casual.create(db, user, seats, values, club, length, draw, venue)
     except ServiceError as e:
         db.rollback()
-        return _new(request, user, db, [name[:60] for name in seats], values, club, length, draw, status=e.status, error=e.message)
+        return _new(request, user, db, [name[:60] for name in seats], values, club, length, draw, venue, status=e.status, error=e.message)
     if draw in ("east", "all"):
         flash(request, tr("The lots are drawn: {seats}", seats=", ".join(f"{tr(wind)} {p.label}" for wind, p in zip(WINDS, game.seated))))
     return go(game.path)
@@ -74,7 +74,7 @@ def game_page(request: Request, game: CasualGame = Depends(a_game), user: User |
     labels = {p.id: p.label for p in game.players}
     known = [p.written for p in game.players] + (casual.known_names(db, user) if owner else [])
     graph = grand.graph(labels, [(hand.seats, hand.changes) for hand in game.hands])
-    response = render(request, "casual.html", user, t=game, talk=comments.of(db, game, user), board=board, graph=graph, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), can_hand_over=casual.can_hand_over(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
+    response = render(request, "casual.html", user, t=game, talk=comments.of(db, game, user), board=board, graph=graph, swaps=casual.swaps(game), changes=changelog.of_casual(game), can_end=casual.can_end(game, user), can_hand_over=casual.can_hand_over(game, user), clubs=casual.clubs_for(db, game, user) if owner else [], groups=venues.nearest(db, user, game.club) if owner else [], points={s.player.id: s.points for s in board}, owner=owner,
                       playing=user is not None and any(p.user_id == user.id for p in game.players), names_in=lambda hand: [labels[n] for n in hand.seats],
                       why_not=casual.why_not(game, user), undone=play.undone(game.all_hands), bonus=bonus if any(bonus.values()) else {}, picture=sharing.of_game(game), post=sharing.game_text(game), known=list(dict.fromkeys(known)), qr=qr(urls.casual(game.code)),
                       data=for_script(game, game.path, game.length or casual.MOST_HANDS, [p.label for p in game.seated]) | {"seats": [p.id for p in game.seated]})
@@ -101,6 +101,13 @@ def rename(request: Request, player: int = Form(0), name: str = Form(""), game: 
 @router.post("/play/{code}/club", dependencies=FORM)
 def set_club(request: Request, club: str = Form(""), game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
     casual.set_club(db, game, user, chosen_club(club) or "")
+    flash(request, tr("Saved."))
+    return go(game.path)
+
+
+@router.post("/play/{code}/venue", dependencies=FORM)
+def set_venue(request: Request, venue: str = Form(""), game: CasualGame = Depends(a_game), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    casual.set_venue(db, game, user, venue)
     flash(request, tr("Saved."))
     return go(game.path)
 

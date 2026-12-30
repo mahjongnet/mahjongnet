@@ -6542,3 +6542,237 @@ msgstr "Jika seseorang punya akun di sini, ketuk namanya saat disarankan. Dengan
 
 msgid "guest"
 msgstr "tamu"
+
+msgid "About the venue (optional)"
+msgstr "Tentang tempatnya (opsional)"
+
+msgid "Add a venue"
+msgstr "Tambah tempat main"
+
+msgid "Add the venue"
+msgstr "Tambahkan"
+
+msgid "Address (optional)"
+msgstr "Alamat (opsional)"
+
+msgid "Change the owner"
+msgstr "Ganti pemilik"
+
+msgid "Change the venue"
+msgstr "Ganti tempat main"
+
+msgid "Choose a venue"
+msgstr "Pilih tempat main"
+
+msgid "City"
+msgstr "Kota"
+
+msgid "Club (optional)"
+msgstr "Klub (opsional)"
+
+msgid "Country"
+msgstr "Negara"
+
+msgid "Delete it for everyone. Games that were played here stay. This can't be undone."
+msgstr "Hapus untuk semua orang. Permainan yang pernah dimainkan di sini tetap ada. Ini tidak bisa dibatalkan."
+
+msgid "Delete the venue"
+msgstr "Hapus tempat main"
+
+msgid "Does the club have a place of its own?"
+msgstr "Apakah klub punya tempat sendiri?"
+
+msgid "Everyone can see it, so please don't write down somebody's home."
+msgstr "Semua orang bisa melihatnya, jadi jangan tulis alamat rumah seseorang."
+
+msgid "Fee per hour (optional)"
+msgstr "Biaya per jam (opsional)"
+
+msgid "What the fee is for"
+msgstr "Biaya dihitung untuk"
+
+msgid "The whole table"
+msgstr "Satu meja"
+
+msgid "Each person"
+msgstr "Setiap orang"
+
+msgid "Fee: {fee} per person, per hour"
+msgstr "Biaya: {fee} per orang, per jam"
+
+msgid "Fee: {fee} per table, per hour"
+msgstr "Biaya: {fee} per meja, per jam"
+
+msgid "If it's somebody else, you can't any more, unless you're an organizer of its club."
+msgstr "Jika pemiliknya orang lain, Anda tidak bisa lagi mengubahnya, kecuali Anda panitia klubnya."
+
+msgid "Is it missing? Add it first, then you come back here."
+msgstr "Belum ada? Tambahkan dulu, lalu Anda kembali ke sini."
+
+msgid "It's shown on the club's page, and venues near it come first in the club's forms."
+msgstr "Ini tampil di halaman klub, dan tempat main di dekatnya muncul paling atas di formulir klub."
+
+msgid "Link (optional)"
+msgstr "Tautan (opsional)"
+
+msgid "Mon–Fri 10:00–22:00"
+msgstr "Sen–Jum 10:00–22:00"
+
+msgid "Name of the venue"
+msgstr "Nama tempat"
+
+msgid "Name or city"
+msgstr "Nama atau kota"
+
+msgid "Not chosen"
+msgstr "Tidak dipilih"
+
+msgid "Nothing was found."
+msgstr "Tidak ada yang ditemukan."
+
+msgid "Only its owner can do that."
+msgstr "Hanya pemiliknya yang bisa melakukan itu."
+
+msgid "Only the venue's owner and its club's organizers can change it."
+msgstr "Hanya pemilik tempat ini dan panitia klubnya yang bisa mengubahnya."
+
+msgid "Open a table here"
+msgstr "Buka meja di sini"
+
+msgid "Opening hours"
+msgstr "Jam buka"
+
+msgid "Opening hours (optional)"
+msgstr "Jam buka (opsional)"
+
+msgid "Owner of this page:"
+msgstr "Pemilik halaman ini:"
+
+msgid "Played here"
+msgstr "Pernah dimainkan di sini"
+
+msgid "Plays at:"
+msgstr "Bermain di:"
+
+msgid "Province (optional)"
+msgstr "Provinsi (opsional)"
+
+msgid "Say which country and city it's in."
+msgstr "Tulis negara dan kotanya."
+
+msgid "Say which country it's in, too."
+msgstr "Tulis juga negaranya."
+
+msgid "Somewhere else"
+msgstr "Di tempat lain"
+
+msgid "Such as how many tables there are, and whether they're automatic."
+msgstr "Misalnya berapa jumlah mejanya, dan apakah mejanya otomatis."
+
+msgid "That's enough new venues for one day. Try again tomorrow."
+msgstr "Sudah cukup banyak tempat baru untuk satu hari. Coba lagi besok."
+
+msgid "The club's organizers can change this page too, and it's shown on the club's page."
+msgstr "Panitia klub juga bisa mengubah halaman ini, dan tempat ini tampil di halaman klub."
+
+msgid "The owner can change this page at any time, such as somebody who works there."
+msgstr "Pemilik bisa mengubah halaman ini kapan saja, misalnya orang yang bekerja di sana."
+
+msgid "The venue is deleted."
+msgstr "Tempat main sudah dihapus."
+
+msgid "The venue is in the list now."
+msgstr "Tempat main sudah masuk daftar."
+
+msgid "The venue needs a name."
+msgstr "Tempat main perlu nama."
+
+msgid "This venue isn't in the list any more."
+msgstr "Tempat main ini sudah tidak ada di daftar."
+
+msgid "Those in your city come first if you say where you live."
+msgstr "Yang ada di kota Anda muncul paling atas jika Anda mengisi kota Anda."
+
+msgid "Venue (optional)"
+msgstr "Tempat main (opsional)"
+
+msgid "Venues"
+msgstr "Tempat main"
+
+msgid "Venues near you come first when you open a table. Only you can see this."
+msgstr "Tempat main di dekat Anda muncul paling atas saat Anda membuka meja. Hanya Anda yang bisa melihat ini."
+
+msgid "Where people play mahjong."
+msgstr "Tempat orang bermain mahjong."
+
+msgid "Where the club is"
+msgstr "Lokasi klub"
+
+msgid "You can only choose a club that you run."
+msgstr "Anda hanya bisa memilih klub yang Anda kelola."
+
+msgid "Your city"
+msgstr "Kota Anda"
+
+msgid "Your club's venues"
+msgstr "Tempat main klub Anda"
+
+msgid "Your clubs' venues"
+msgstr "Tempat main klub-klub Anda"
+
+msgid "changed the venue {name}"
+msgstr "mengubah tempat main {name}"
+
+msgid "changed who owns the venue {name}"
+msgstr "mengganti pemilik tempat main {name}"
+
+msgid "deleted the venue {name}"
+msgstr "menghapus tempat main {name}"
+
+msgid "{name} in {city} is in the list already."
+msgstr "{name} di {city} sudah ada di daftar."
+
+msgid "{name} made you the owner of this venue. You can change what its page says."
+msgstr "{name} menjadikan Anda pemilik tempat main ini. Anda bisa mengubah isi halamannya."
+
+msgid "{name} owns this venue now."
+msgstr "Sekarang {name} pemilik tempat main ini."
+
+msgid "Looking for a table? The list of venues starts with those in your city, and says when they're open and what they cost."
+msgstr "Mencari meja? Daftar tempat main dimulai dari yang ada di kota Anda, lengkap dengan jam buka dan biayanya."
+
+msgid "Map"
+msgstr "Peta"
+
+msgid "Closer"
+msgstr "Perbesar"
+
+msgid "Farther away"
+msgstr "Perkecil"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© kontributor OpenStreetMap"
+
+msgid "I'm there now"
+msgstr "Saya sedang di sana"
+
+msgid "Your device didn't say where you are. Tap the map instead."
+msgstr "Perangkat Anda tidak memberi tahu lokasi Anda. Ketuk saja petanya."
+
+msgid "How to get there"
+msgstr "Petunjuk arah"
+
+msgid "Look for it on a map"
+msgstr "Cari di peta"
+
+msgid "On the map (optional)"
+msgstr "Di peta (opsional)"
+
+msgid "Tap the map where it is, or paste its position or a long link from a map app."
+msgstr "Ketuk lokasinya di peta, atau tempel koordinatnya atau tautan panjang dari aplikasi peta."
+
+msgid "Paste its position or a long link from a map app."
+msgstr "Tempel koordinatnya atau tautan panjang dari aplikasi peta."
+
+msgid "This isn't a position on the map. It looks like this: -2.15470, 117.49530"
+msgstr "Ini bukan koordinat di peta. Bentuknya seperti ini: -2.15470, 117.49530"

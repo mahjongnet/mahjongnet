@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import map, way %}
+{% block title %}{{ tr("Venues") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}{% if pins %}<script src="{{ static_url("map.js") }}" defer></script>{% endif %}{% endblock %}
+{% block content %}
+<p class="back"><a href="/">{{ tr("Front page") }}</a></p>
+<h1>{{ tr("Venues") }}</h1>
+<p>{{ tr("Where people play mahjong.") }}{% if user and not user.city %} {{ tr("Those in your city come first if you say where you live.") }} <a href="/settings#city">{{ tr("Your city") }}</a>{% endif %}</p>
+{% if q or groups|sum(attribute="venues", start=[])|length > 8 %}
+<form class="row" method="get" action="/venues" role="search"><label><span class="hidden">{{ tr("Name or city") }}</span><input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{{ tr("Name or city") }}"></label>
+  <button class="quiet">{{ tr("Search") }}</button></form>
+{% endif %}
+{% if pins %}{{ map(pins) }}{% endif %}
+{% for g in groups %}
+<h2>{{ tr("Your clubs' venues") if g.ours else g.town }}</h2>
+<ul class="list">
+  {% for v in g.venues %}
+  <li><a href="{{ v.path }}"><strong>{{ v.name }}</strong>{% if g.ours or v.address %}<span class="meta">{{ v.town if g.ours else v.address }}</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="quiet">{{ tr("Nothing was found.") if q else tr("There are none yet.") }}</p>{% endfor %}
+{% if user %}<p><a class="button" href="/venues/new">{{ way("open") }}{{ tr("Add a venue") }}</a></p>{% endif %}
+{% endblock %}

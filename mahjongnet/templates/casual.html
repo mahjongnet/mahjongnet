@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import way, party, patterns_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice %}
+{% from "macros.html" import way, party, patterns_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice, venue_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -19,7 +19,7 @@
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ ruleset_name(t.ruleset) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
-    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span></p>
+    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span></p>
   {% if not t.ended_at %}
   {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }} <a href="#manage">{{ tr("End the game") }}</a>{% endif %}</p>{% else %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
@@ -55,6 +55,12 @@
   <form class="card" method="post" action="{{ t.path }}/club">{{ token(csrf) }}
     {{ club_choice(clubs if not t.club or t.club in clubs else [t.club] + clubs|list, t.club.name if t.club else "") }}
     <button>{{ tr("Save") }}</button></form></details>
+{% endif %}
+{% if owner %}
+<details class="more"><summary>{{ tr("Change the venue") if t.venue else tr("Choose a venue") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/venue">{{ token(csrf) }}
+    {{ venue_choice(groups, t.venue_id or "", t.path) }}
+    {% if groups %}<button>{{ tr("Save") }}</button>{% endif %}</form></details>
 {% endif %}
 {% if owner and not why_not %}
 <details class="more"><summary>{{ tr("Correct a name") }}</summary>

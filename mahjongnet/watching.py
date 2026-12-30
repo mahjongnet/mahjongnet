@@ -11,7 +11,7 @@ from sqlalchemy import false, func, literal, select, true, union_all
 from sqlalchemy.orm import Session
 
 from . import casual, tournaments
-from .models import CasualGame, CasualHand, CasualPlayer, Club, Entry, Round, Seat, Tournament, User, utcnow
+from .models import CasualGame, CasualHand, CasualPlayer, Club, Entry, Round, Seat, Tournament, User, Venue, utcnow
 
 IDLE = timedelta(days=1)                                             # a table that nobody ended isn't being played any more after this
 MOST_NOW = 30
@@ -63,12 +63,12 @@ def now(db: Session) -> Now:
 
 
 def over():
-    """A subquery of everything that's over: whether it's `casual`, its `id`, the id of its `club` if it has one, and `at` what time. Casual games count once they've been left alone
+    """A subquery of everything that's over: whether it's `casual`, its `id`, the ids of its `club` and its `venue` if it has them, and `at` what time. Casual games count once they've been left alone
     for a day, too, unless nobody played a hand."""
     last = select(func.max(CasualHand.created_at)).where(CasualHand.game_id == CasualGame.id, CasualHand.removed.is_(False)).correlate(CasualGame).scalar_subquery()
-    games = select(literal(True).label("casual"), CasualGame.id.label("id"), CasualGame.club_id.label("club"), func.coalesce(CasualGame.ended_at, last).label("at")).where(
+    games = select(literal(True).label("casual"), CasualGame.id.label("id"), CasualGame.club_id.label("club"), CasualGame.venue_id.label("venue"), func.coalesce(CasualGame.ended_at, last).label("at")).where(
         last.is_not(None), CasualGame.ended_at.is_not(None) | ~_recent())
-    finished = select(literal(False).label("casual"), Tournament.id.label("id"), Tournament.club_id.label("club"), Tournament.finished_at.label("at")).where(Tournament.finished_at.is_not(None))
+    finished = select(literal(False).label("casual"), Tournament.id.label("id"), Tournament.club_id.label("club"), Tournament.venue_id.label("venue"), Tournament.finished_at.label("at")).where(Tournament.finished_at.is_not(None))
     return union_all(games, finished).subquery()
 
 
@@ -78,12 +78,15 @@ def holders(db: Session) -> tuple[Sequence[Club], bool]:
     return db.scalars(select(Club).where(Club.id.in_(ids)).order_by(func.lower(Club.title), Club.id)).all(), None in ids
 
 
-def log(db: Session, page: int = 1, clubs: Sequence[Club] = (), clubless: bool = False) -> tuple[list[Record], bool]:
-    """The latest first, and whether there are more. Only what's from one of the `clubs`, or if it's `clubless` from none; everything if neither is given."""
+def log(db: Session, page: int = 1, clubs: Sequence[Club] = (), clubless: bool = False, venue: Venue | None = None) -> tuple[list[Record], bool]:
+    """The latest first, and whether there are more. Only what's from one of the `clubs`, or if it's `clubless` from none; everything if neither is given.
+    `venue`: only what was played there."""
     every = over()
     rows = select(every)
     if clubs or clubless:
         rows = rows.where(every.c.club.in_([club.id for club in clubs]) | (every.c.club.is_(None) if clubless else false()))
+    if venue:
+        rows = rows.where(every.c.venue == venue.id)
     found = db.execute(rows.order_by(every.c.at.desc(), every.c.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
     records = []
     for row in found[:PER_PAGE]:

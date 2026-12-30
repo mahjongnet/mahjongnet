@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from . import accounts, changelog, clubs, play, push, ratelimit
+from . import accounts, changelog, clubs, play, push, ratelimit, venues
 from .accounts import clean_line
 from .errors import NotAllowed, ServiceError
 from .lang import tr
@@ -151,6 +151,13 @@ def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
     _save(db, game)
 
 
+def set_venue(db: Session, game: CasualGame, user: User, venue: str) -> None:
+    """Also once the game has ended. `venue`: its number, or "" for none."""
+    _start(db, game, user, even_if_ended=True)
+    game.venue = venues.one(db, venue) if venue else None
+    _save(db, game)
+
+
 def _start(db: Session, game: CasualGame, user: User, even_if_ended: bool = False) -> None:
     """Changes to a game happen one after another. What was read before may be out of date, so it's read again."""
     db.execute(update(CasualGame).where(CasualGame.id == game.id).values(version=CasualGame.version + 1))
@@ -222,9 +229,9 @@ def drawn(names: Sequence[str], draw: str) -> list[str]:
     return names
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no") -> CasualGame:
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "") -> CasualGame:
     """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi.
-    `draw`: one of DRAWS."""
+    `draw`: one of DRAWS. `venue`: its number, if they said where."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen = read_choices(values)
@@ -233,6 +240,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
     game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
     game.club = _club(clubs_of(db, user), club)
+    game.venue = venues.one(db, venue) if venue else None
     with db.no_autoflush:
         _seat(db, game, drawn(names, draw))
     db.add(game)

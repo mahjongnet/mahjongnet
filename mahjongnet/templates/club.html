@@ -5,10 +5,12 @@
 {% block content %}
 <div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
 <div class="under"><span class="address">{{ club.address }}</span>
+  {% if club.city %}<span>{{ club.city }}{% if club.country %}, {{ club.country }}{% endif %}</span>{% endif %}
   {% if role == "organizer" %}<a href="{{ club.path }}/settings">{{ way("settings") }}{{ tr("Club settings") }}</a>{% endif %}
   {% if followers %}<span>{{ many("{n} follower", "{n} followers", followers) }}</span>{% endif %}</div>
 <div class="sharing">{% if user %}{{ follow_button(club.path, follow, csrf) }}{% endif %}{{ share_page(share, true) }}</div></div></div>
 {% if club.description %}<p class="lines">{{ club.description|linked }}</p>{% endif %}
+{% if club.venues %}<p>{{ tr("Plays at:") }} {% for v in club.venues %}<a href="{{ v.path }}">{{ v.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% if not belongs(club, user) and (club.joining != "added" or asked) %}
 {% if asked and club.joining != "open" %}
 <form class="card" method="post" action="{{ club.path }}/join/withdraw">{{ token(csrf) }}

@@ -65,7 +65,7 @@ def _places(rows: list[tuple[int, str, str]]) -> list[str]:
 
 def game_text(game: CasualGame) -> str:
     what = of_game(game)
-    return _text([bold(what["title"]), *what["about"]], _places([(s.rank, s.player.label, standing(s.points, game)) for s in casual.totals(game) if s.hands]),
+    return _text([bold(what["title"]), *what["about"], f"📍 {game.venue.spot}" if game.venue else ""], _places([(s.rank, s.player.label, standing(s.points, game)) for s in casual.totals(game) if s.hands]),
                  [urls.casual(game.code)]) if what else ""
 
 

@@ -5,7 +5,7 @@
 <p class="back"><a href="{{ club.path }}/calendar?month={{ night.date[:7] }}">{{ logo(club, 28) }}{{ club.title }}</a></p>
 <h1>{{ night.title }}</h1>
 {% if night.cancelled %}<p class="flash warn">{{ tr("This is cancelled.") }}</p>{% endif %}
-<p><strong>{{ night.date|weekday }}, {{ night.date|day }}{% if night.time %}, {{ night.time }}{% if night.until %}–{{ night.until }}{% endif %}{% endif %}</strong>{% if night.place %}<br>{{ night.place }}{% endif %}
+<p><strong>{{ night.date|weekday }}, {{ night.date|day }}{% if night.time %}, {{ night.time }}{% if night.until %}–{{ night.until }}{% endif %}{% endif %}</strong>{% if night.place %}<br>{% if night.venue %}<a href="{{ night.venue.path }}">{{ night.place }}</a>{% else %}{{ night.place }}{% endif %}{% endif %}
   {% if night.series %}<br><span class="meta">{{ tr(every[night.series.every]) }}{% if night.series.ends %}, {{ tr("until {time}", time=night.series.ends|day) }}{% endif %}</span>{% endif %}</p>
 {% if night.about %}<p class="lines">{{ night.about|linked }}</p>{% endif %}
 {% if not over and not night.cancelled %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, seat_fields, club_choice, ruleset_choice, hand_rules, riichi_rules %}
+{% from "macros.html" import token, seat_fields, club_choice, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
 {% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
@@ -15,6 +15,7 @@
     {% endfor %}
     <p class="hint">{{ tr("You'll see the result when the table opens, before the first hand.") }}</p></fieldset>
   {% if clubs %}{{ club_choice(clubs, chosen) }}{% endif %}
+  {{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}
   {{ ruleset_choice(values) }}
   <fieldset{{ only(["riichi"], values.ruleset) }}><legend>{{ tr("Length of the game") }}</legend>
     {% for value, name, hint in (("east", tr("East game"), tr("4 hands: the east round.")), ("south", tr("South game"), tr("8 hands: the east round and the south round.")), ("free", tr("Free (∞)"), tr("As many hands as you like, until you end the game."))) %}

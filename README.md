@@ -26,6 +26,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
 - end a tournament with a final for the best four, and a semifinal before it if they like
 - keep a club calendar of tournaments and game nights, where people say whether they're coming. Game nights can repeat by themselves
+- keep a list of venues with their opening hours and fees, choose one for a game, and see those in your own or your club's city first.
+  Each venue has an owner who looks after its page
 - hold seasons in a club, each with a leaderboard from zero and a champion
 - comment on tournaments, casual games and game nights, and react to them. Clubs can turn that off
 - get notifications on a phone or computer: your table, reminders, messages and comments. This needs HTTPS

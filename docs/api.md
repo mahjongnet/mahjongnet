@@ -48,6 +48,7 @@ a query string. Check with `GET /me` that it works. Keep the key where other app
 | `GET /games/{code}` | A casual game with its hands |
 | `GET /people/{username}`, `…/games`, `…/statistics?ruleset=` | |
 | `GET /clubs`, `GET /clubs/{name}` | |
+| `GET /venues?q=`, `GET /venues/{id}` | Where people play. With a key, the nearest come first |
 | `GET /me`, `GET /me/games` | Whose key it is. These need one |
 
 To follow a game, ask again every few seconds, and send the `ETag` header of the last answer as `If-None-Match`. The answer is `304`
@@ -69,7 +70,7 @@ Only whoever opened a game can change it. `can_edit` says whether the key can. T
 
 ```json
 {"players": ["@budi", "@sari", "Joko", "Dewi"], "ruleset": "riichi", "options": {"uma": "20-10", "red_fives": "yes"},
- "club": "jakarta", "length": "east", "draw": "no"}
+ "club": "jakarta", "length": "east", "draw": "no", "venue": 3}
 ```
 
 `players` start with East. An `@` means an account, and anything else is a guest's name. Only `players` and `ruleset` are needed.

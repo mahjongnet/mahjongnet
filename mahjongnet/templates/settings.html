@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, token %}
+{% from "macros.html" import avatar, city_fields, token %}
 {% block title %}{{ tr("Settings") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
@@ -28,6 +28,12 @@
   <button>{{ tr("Save the picture") }}</button>
 </form>
 {% if user.avatar %}<form method="post" action="/settings/avatar/remove">{{ token(csrf) }}<button class="small danger">{{ tr("Remove the picture") }}</button></form>{% endif %}
+<form class="card" method="post" action="/settings/city" id="city">{{ token(csrf) }}
+  <h2>{{ tr("Your city") }}</h2>
+  <p class="hint">{{ tr("Venues near you come first when you open a table. Only you can see this.") }}</p>
+  {{ city_fields(user, known) }}
+  <button>{{ tr("Save") }}</button>
+</form>
 <form class="card" method="post" action="/settings/timezone" id="timezone">{{ token(csrf) }}
   <h2>{{ tr("Time zone") }}</h2>
   <label>{{ tr("Show times as they are in") }} <select name="zone">

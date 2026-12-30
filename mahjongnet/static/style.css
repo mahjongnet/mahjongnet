@@ -201,6 +201,9 @@ button[data-bell] { white-space: normal; }
 .ranking th:nth-child(2) { width: auto; }
 .ranking thead a { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; min-height: 44px; gap: 0 .2rem; }
 .ranking [aria-sort] a { font-weight: 700; color: var(--ink); }
+.where { display: grid; gap: 1rem; }
+.where > * { margin: 0; min-width: 0; }
+.where:has(option:checked:not([value=""])) .written { display: none; }
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
 .tabs a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--rule); border-radius: .6rem; background: var(--sheet); text-decoration: none; }
 .tabs [aria-current] { background: var(--link); color: var(--link-ink); border-color: var(--link); font-weight: 600; }
@@ -388,7 +391,7 @@ button[data-bell] { white-space: normal; }
 .ways .button { padding: .35rem .5rem; font-size: .95rem; }
 .ways .icon { flex: none; }
 .ways .tile { flex: none; width: 1.15rem; height: 1.55rem; margin: -.2rem 0; }
-.ways .quiet:only-child, .ways .first + .quiet:last-child { grid-column: 1 / -1; }
+.ways .quiet:last-child:nth-child(odd):not(.first ~ *), .ways .first ~ .quiet:last-child:nth-child(even) { grid-column: 1 / -1; }
 .under { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
 .under a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
 .members { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0 1rem; list-style: none; margin: 0; padding: 0; }
@@ -716,3 +719,23 @@ form:has([name="finals"][value="none"]:checked) .takes { display: none; }
 .comment form button.plain { padding-left: 0; }
 #talk > form:last-child { margin-top: 1rem; }
 #talk > form:last-child button { margin-top: .6rem; }
+
+/* Maps of venues: see map.js. The tiles are always light, so at night they're dimmed */
+.map { margin: 1rem 0; }
+.map .view { position: relative; overflow: clip; isolation: isolate; height: min(50vh, 20rem); border: 1px solid var(--rule); border-radius: .8rem; background: #d4dadc; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.map .tiles { position: absolute; inset: 0; filter: brightness(var(--dim, 1)); }
+.map .tiles img { position: absolute; max-width: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode]) .map { --dim: .8; } }
+:root[data-mode=dark] .map { --dim: .8; }
+.map .pin { position: absolute; width: 0; height: 0; }
+.map .pin svg { position: absolute; left: -15px; top: -40px; width: 30px; height: 40px; fill: #a5301a; stroke: #fff; stroke-width: 1.5; }
+.map .pin circle { fill: #fff; stroke: none; }
+.map .pin span { display: none; position: absolute; bottom: 44px; translate: -50%; width: max-content; max-width: 14rem; padding: .35rem .6rem; border-radius: .5rem; background: var(--sheet); border: 1px solid var(--rule); font-weight: 600; }
+.map .pin.open { z-index: 1; }
+.map .pin.open span { display: block; }
+.map span.pin { pointer-events: none; }
+.map .zoom { position: absolute; z-index: 2; right: .5rem; top: .5rem; display: grid; gap: .4rem; }
+.map .zoom button { width: 44px; min-height: 44px; padding: 0; font-size: 1.3rem; background: var(--sheet); }
+.map .credit { position: absolute; z-index: 2; right: 0; bottom: 0; padding: 0 .4rem; font-size: .75rem; background: var(--sheet); border-top-left-radius: .4rem; }
+.spot .map { margin: .6rem 0 0; }
+.spot .map > button { margin-top: .6rem; }

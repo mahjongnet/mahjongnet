@@ -9,10 +9,10 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from .. import admin as admins
-from .. import accounts, achievements, apikeys, casual, changelog, clubs, comments, elsewhere, following, invites, logos, nights, pace, partners, play, rankings, ratelimit, seasons, statistics, theme, timetable, tournaments, urls, watching, zones
+from .. import accounts, achievements, apikeys, casual, changelog, clubs, comments, elsewhere, following, invites, logos, nights, pace, partners, play, rankings, ratelimit, seasons, statistics, theme, timetable, tournaments, urls, venues, watching, zones
 from ..ap import serialize, wants_activitypub
 from ..ap.routes import ap
 from ..config import settings
@@ -294,7 +294,7 @@ def look(request: Request, mode: str | None = Form(None), color: str | None = Fo
 
 
 def _settings(request: Request, user: User, **ctx):
-    return render(request, "settings.html", user, zones=zones.offered(), **ctx)
+    return render(request, "settings.html", user, zones=zones.offered(), known=venues.known(object_session(user)), **ctx)
 
 
 @router.get("/settings")
@@ -545,8 +545,8 @@ def club_leaderboard(request: Request, season: int = 0, rules: str = "", by: str
 
 
 @router.get("/c/{name}/settings")
-def club_settings(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user)):
-    return render(request, "club_settings.html", user, club=club, WHO=clubs.WHO, JOINING=clubs.JOINING)
+def club_settings(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return render(request, "club_settings.html", user, club=club, WHO=clubs.WHO, JOINING=clubs.JOINING, known=venues.known(db))
 
 
 @router.post("/c/{name}/settings", dependencies=FORM)
@@ -753,10 +753,10 @@ def copied(club: Club, tid: str) -> Tournament | None:
 
 
 @router.get("/c/{name}/new")
-def new_tournament_page(request: Request, copy: str = "", club: Club = Depends(our_club), user: User = Depends(require_user)):
+def new_tournament_page(request: Request, copy: str = "", venue: str = "", club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
     other = copied(club, copy)
-    return render(request, "tournament_form.html", user, club=club, t=None, other=other,
-                  values=tournaments.copied_values(other) if other else tournaments.new_values(club))
+    values = tournaments.copied_values(other) if other else tournaments.new_values(club)
+    return render(request, "tournament_form.html", user, club=club, t=None, other=other, groups=venues.nearest(db, user, club), values=values | ({"venue": venue} if venue else {}))
 
 
 @router.post("/c/{name}/new", dependencies=FORM)
@@ -766,7 +766,7 @@ def new_tournament(request: Request, club: Club = Depends(our_club), user: User 
     try:
         t = tournaments.create(db, club, user, values, bool(values.get("keep")), other if values.get("players") else None)
     except ServiceError as e:
-        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=club, t=None, other=other,
+        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=club, t=None, other=other, groups=venues.nearest(db, user, club),
                       values={**tournaments.new_values(club), **values})
     return go(f"{t.path}/players")
 
@@ -825,8 +825,8 @@ def save_timetable(request: Request, remove: str = Form(""), start: str = Form("
 
 
 @router.get("/tournament/{tid}/settings")
-def tournament_settings(request: Request, t: Tournament = Depends(our_tournament), user: User = Depends(require_user)):
-    return render(request, "tournament_form.html", user, club=t.club, t=t, values=tournaments.values_of(t))
+def tournament_settings(request: Request, venue: str = "", t: Tournament = Depends(our_tournament), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return render(request, "tournament_form.html", user, club=t.club, t=t, groups=venues.nearest(db, user, t.club), values=tournaments.values_of(t) | ({"venue": venue} if venue else {}))
 
 
 @router.post("/tournament/{tid}/settings", dependencies=FORM)
@@ -835,7 +835,7 @@ def change_tournament(request: Request, t: Tournament = Depends(our_tournament),
     try:
         tournaments.change(db, t, who, values, bool(values.get("keep")))
     except ServiceError as e:
-        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=t.club, t=t,
+        return render(request, "tournament_form.html", user, status=e.status, error=e.message, club=t.club, t=t, groups=venues.nearest(db, user, t.club),
                       values={**tournaments.values_of(t), **values})
     flash(request, tr("Saved."))
     return go(t.path)

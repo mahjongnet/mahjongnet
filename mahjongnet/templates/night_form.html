@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import token, venue_choice %}
 {% set heading = tr("Edit") ~ ": " ~ night.title if night else tr("New game night") %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
 {% block content %}
@@ -8,9 +8,9 @@
 <form class="card" method="post" action="{{ night.path ~ "/edit" if night else club.path ~ "/events/new" }}">{{ token(csrf) }}
   <label>{{ tr("What is it?") }} <input name="title" value="{{ values.title }}" required maxlength="100"></label>
   <div class="pair"><label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
-    <label>{{ tr("Place (optional)") }} <input name="place" value="{{ values.place }}" maxlength="120"></label>
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
     <label>{{ tr("Until (optional)") }} <input type="time" name="until" value="{{ values.until }}"></label></div>
+  {{ venue_choice(groups, values.venue, night.path ~ "/edit" if night else club.path ~ "/events/new", values.place) }}
   {% if not night %}
   <div class="pair"><label>{{ tr("Repeat it") }} <select name="every"><option value="">{{ tr("No, only once") }}</option>
       {% for key, label in every.items() %}<option value="{{ key }}"{% if key == values.every %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>

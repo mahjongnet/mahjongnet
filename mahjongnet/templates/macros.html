@@ -149,6 +149,7 @@
 {% macro envelope() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 6.5l9 7 9-7"/></svg>{% endmacro %}
 {# For the ways on the front page and those of clubs. #}
 {% set WAYS = {"end": "M6 21V4M6 5h12l-3 4 3 4H6", "open": "M12 5v14M5 12h14", "board": "M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10M2 20h20",
+  "pin": "M12 21.5s-7-6.5-7-11.8a7 7 0 0 1 14 0c0 5.3-7 11.8-7 11.8zM12 7.2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
   "list": "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01", "over": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6", "invite": "M10 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M19 7v6M16 10h6",
   "follow": "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z", "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",
   "calendar": "M4 5.5h16V20H4zM4 10h16M8 3v4M16 3v4", "chart": "M4 4v16h16M8 15l4-5 3 3 5-7", "star": "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z",
@@ -341,6 +342,40 @@
   {% for c in clubs %}<label class="choice"><input type="radio" name="club" value="{{ c.name }}" required{% if chosen == c.name %} checked{% endif %}> <span>{{ c.title }}</span></label>{% endfor %}
   <label class="choice"><input type="radio" name="club" value="-" required{% if chosen == "" %} checked{% endif %}> <span>{{ tr("No club") }}</span></label>
   <p class="hint">{{ tr("The club's organizers and referees can end the game if you forget to.") }}</p></fieldset>
+{% endmacro %}
+
+{# `groups`: from venues.nearest. `written`: what's written if none of them is chosen, or none if that can't be. `back`: this form. #}
+{% macro venue_choice(groups, chosen, back, written=none) %}
+<div class="where">
+  {% if groups %}<label>{{ tr("Venue (optional)") }} <select name="venue">
+    <option value="">{{ tr("Not chosen") if written is none else tr("Somewhere else") }}</option>
+    {% for g in groups %}<optgroup label="{{ tr("Your club's venues") if g.ours else g.town }}">
+    {% for v in g.venues %}<option value="{{ v.id }}"{% if v.id|string == chosen|string %} selected{% endif %}>{{ v.name }}{% if g.ours %}, {{ v.city }}{% endif %}</option>
+    {% endfor %}</optgroup>{% endfor %}</select></label>{% endif %}
+  {% if written is not none %}<label class="written">{{ tr("Place (optional)") }} <input name="place" value="{{ written }}" maxlength="120"></label>{% endif %}
+  <p class="hint">{{ tr("Is it missing? Add it first, then you come back here.") }} <a href="/venues/new?back={{ back|urlencode }}">{{ tr("Add a venue") }}</a></p>
+</div>
+{% endmacro %}
+
+{# `pins`: from venues.pins. `start`: from venues.around, for the form, where people tap to put the pin. It's shown by static/map.js. #}
+{% macro map(pins, start=none, form=false) %}
+{% if settings.map_tiles %}<div class="map" data-pins="{{ pins|tojson|forceescape }}" data-tiles="{{ settings.map_tiles }}"{% if start %} data-start="{{ start|tojson }}"{% endif %} hidden>
+  <div class="view" tabindex="0" role="group" aria-label="{{ tr("Map") }}">
+    <div class="zoom"><button type="button" class="quiet" data-in aria-label="{{ tr("Closer") }}">+</button><button type="button" class="quiet" data-out aria-label="{{ tr("Farther away") }}">−</button></div>
+    <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">{{ tr("© OpenStreetMap contributors") }}</a></div>
+  {% if form %}<button type="button" class="quiet small" data-here>{{ way("pin") }}{{ tr("I'm there now") }}</button>
+  <p class="flash error" role="alert" data-failed hidden>{{ tr("Your device didn't say where you are. Tap the map instead.") }}</p>{% endif %}
+</div>{% endif %}
+{% endmacro %}
+
+{# Where a venue, a club or a person is. `known`: from venues.known. #}
+{% macro city_fields(values, known, required=false) %}
+<div class="pair three">
+  {% for level, name in (("country", tr("Country")), ("province", tr("Province (optional)")), ("city", tr("City"))) %}
+  <label>{{ name }} <input name="{{ level }}" value="{{ values[level] }}" list="known-{{ level }}" maxlength="60" autocomplete="off"{% if required and level != "province" %} required{% endif %}></label>
+  {% endfor %}
+</div>
+{% for level, names in known.items() %}<datalist id="known-{{ level }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>{% endfor %}
 {% endmacro %}
 
 {# A pattern to choose, with what it looks like. #}

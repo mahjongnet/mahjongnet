@@ -5,7 +5,7 @@
 {% block content %}
 <p class="back"><a href="{{ t.club.path }}">{{ logo(t.club, 28) }}{{ t.club.title }}</a></p>
 <h1>{{ t.name }}</h1>
-<p>{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {{ t.place }}{% endif %} {{ status(t) }}</p>
+<p>{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {% if t.venue %}<a href="{{ t.venue.path }}">{{ t.place }}</a>{% else %}{{ t.place }}{% endif %}{% endif %} {{ status(t) }}</p>
 {% if t.fee %}<p>{{ tr("Entry fee: {fee}", fee=t.fee) }}</p>{% endif %}
 {% if role and t.open_round %}{{ calls(waiting, csrf, "tournament") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
 {% if not t.started and not t.finished_at %}<p><a href="{{ t.path }}/calendar.ics">{{ tr("Add to my calendar") }}</a></p>{% endif %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import event_list, logged, logo, map, pencil, token, way %}
+{% block title %}{{ venue.name }} · {{ venue.city }}{% endblock %}
+{% set pinned = venue.lat is not none %}
+{% block scripts %}{% if pinned %}<script src="{{ static_url("map.js") }}" defer></script>{% endif %}{% if can_assign %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}{% endblock %}
+{% block content %}
+<p class="back"><a href="/venues">{{ tr("Venues") }}</a></p>
+<h1>{{ venue.name }}</h1>
+<p>{% if venue.address %}{{ venue.address }}<br>{% endif %}{{ venue.town }}</p>
+{% if pinned %}{{ map([{"lat": venue.lat, "lon": venue.lon, "name": "", "path": ""}]) }}{% endif %}
+<p class="actions"><a class="button quiet" href="{{ maps }}" rel="noopener noreferrer" target="_blank">{{ way("pin") }}{{ tr("How to get there") if pinned else tr("Look for it on a map") }}</a>
+  {% if user %}<a class="button" href="/play/new?venue={{ venue.id }}">{{ way("open") }}{{ tr("Open a table here") }}</a>{% endif %}</p>
+{% if venue.hours %}<h2>{{ tr("Opening hours") }}</h2><p class="lines">{{ venue.hours }}</p>{% endif %}
+{% if venue.fee %}<p>{{ tr("Fee: {fee} per person, per hour", fee=venue.fee) if venue.fee_per == "person" else tr("Fee: {fee} per table, per hour", fee=venue.fee) }}</p>{% endif %}
+{% if venue.about %}<p class="lines">{{ venue.about|linked }}</p>{% endif %}
+{% if venue.link %}<p><a href="{{ venue.link }}" rel="nofollow ugc noopener">{{ venue.link|replace("https://", "", 1) }}</a></p>{% endif %}
+{% if venue.club %}<p><a class="with-logo" href="{{ venue.club.path }}">{{ logo(venue.club) }}<strong>{{ venue.club.title }}</strong></a></p>{% endif %}
+{% if events %}<h2>{{ tr("What's next") }}</h2>{{ event_list(events, true) }}{% endif %}
+{% if records %}<h2>{{ tr("Played here") }}</h2><ul class="list">{% for r in records %}{{ logged(r) }}{% endfor %}</ul>{% endif %}
+{% if venue.owner %}<p class="hint">{{ tr("Owner of this page:") }} <a href="{{ venue.owner.path }}">{{ venue.owner.label }}</a></p>{% endif %}
+{% if can_change %}
+<p><a class="button quiet" href="{{ venue.path }}/edit">{{ pencil() }} {{ tr("Edit") }}</a></p>
+{% if can_assign %}
+<details class="more"><summary>{{ tr("Change the owner") }}</summary>
+  <form class="card" method="post" action="{{ venue.path }}/owner">{{ token(csrf) }}
+    <p>{{ tr("The owner can change this page at any time, such as somebody who works there.") }}{% if venue.owner_id == user.id %} {{ tr("If it's somebody else, you can't any more, unless you're an organizer of its club.") }}{% endif %}</p>
+    <label>{{ tr("Their username") }} <input name="username" required maxlength="80" placeholder="@sari"{{ suggests(venue.owner.username if venue.owner else "", true) }}></label>
+    <button>{{ tr("Change the owner") }}</button></form></details>
+{% endif %}
+<details class="more"><summary>{{ tr("Delete the venue") }}</summary>
+  <form class="card" method="post" action="{{ venue.path }}/delete">{{ token(csrf) }}
+    <label class="choice"><input type="checkbox" name="sure" value="1" required> <span>{{ tr("Delete it for everyone. Games that were played here stay. This can't be undone.") }}</span></label>
+    <button class="danger">{{ tr("Delete the venue") }}</button></form></details>
+{% endif %}
+{% endblock %}

@@ -38,6 +38,7 @@ from .web.play_routes import router as play_router
 from .web.push_routes import router as push_router
 from .web.routes import router as web_router
 from .web.talk_routes import router as talk_router
+from .web.venue_routes import router as venue_router
 
 log = logging.getLogger("uvicorn.error")
 HEADERS = {
@@ -103,6 +104,8 @@ def create_app() -> FastAPI:
             response.headers.update(API_HEADERS)
             if "set-cookie" in response.headers:
                 del response.headers["set-cookie"]
+        if settings.map_tiles and request.url.path.startswith("/venues"):     # the only pages with maps
+            response.headers["Content-Security-Policy"] = HEADERS["Content-Security-Policy"].replace("img-src 'self'", f"img-src 'self' https://{urlsplit(settings.map_tiles).netloc}")
         for name, value in HEADERS.items():
             response.headers.setdefault(name, value)
         if "x-live" in request.headers and "set-cookie" in response.headers:
@@ -123,6 +126,7 @@ def create_app() -> FastAPI:
     app.include_router(web_router)
     app.include_router(play_router)
     app.include_router(day_router)
+    app.include_router(venue_router)
     app.include_router(club_router)
     app.include_router(guest_router)                                 # before /play/{code}
     app.include_router(casual_router)
