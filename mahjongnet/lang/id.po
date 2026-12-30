@@ -1863,8 +1863,8 @@ msgstr "Tersalin"
 msgid "Click or tap to copy"
 msgstr "Klik atau ketuk untuk menyalin"
 
-msgid "You log in with this name. For example budi or sari88, without spaces. Your address will be @name@{domain}."
-msgstr "Nama ini dipakai untuk masuk. Misalnya budi atau sari88, tanpa spasi. Alamat Anda akan menjadi @nama@{domain}."
+msgid "You log in with this name. For example budi or sari88, without spaces."
+msgstr "Nama ini dipakai untuk masuk. Misalnya budi atau sari88, tanpa spasi."
 
 msgid "Choose your username carefully: it can never be changed. The name people see can be changed at any time, in Settings."
 msgstr "Pilih nama pengguna dengan cermat: nama pengguna tidak pernah bisa diubah. Nama yang dilihat orang bisa diubah kapan saja, di Pengaturan."
