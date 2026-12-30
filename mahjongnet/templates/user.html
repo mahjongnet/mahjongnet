@@ -4,7 +4,13 @@
 {% block share %}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}</h1>
-<p class="address">@{{ person.username }}@{{ person.domain }}{% if followers %} · {{ many("{n} follower", "{n} followers", followers) }}{% endif %}</p>
+<p class="address">@{{ person.username }}@{{ person.domain }}</p>
+{% if numbers.following != 0 or numbers.followers != 0 %}{# None: they hide it, also whether it's 0. #}
+<p class="follows">
+  {%- for n, text, path in ((numbers.following, tr("{n} following", n="–" if numbers.following is none else numbers.following), "/following/list"),
+                            (numbers.followers, tr("{n} followers", n="–") if numbers.followers is none else many("{n} follower", "{n} followers", numbers.followers), "/followers")) if n != 0 %}
+  {% if user and user.id == person.id %}<a href="{{ path }}">{{ text }}</a>{% else %}<span>{{ text }}</span>{% endif %}
+  {%- endfor %}</p>{% endif %}
 <div class="sharing">{% if user and user.id != person.id and (follow or person.can_be_followed) %}{{ follow_button(person.path, follow, csrf) }}{% endif %}{{ share_page(share, true) }}</div></div></div>
 {% if person.about %}<p class="lines">{{ person.about|linked }}</p>{% endif %}
 {% if person.link %}<p><a href="{{ person.link }}" rel="me nofollow ugc noopener">{{ person.link|replace("https://", "", 1) }}</a></p>{% endif %}

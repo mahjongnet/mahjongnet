@@ -7835,3 +7835,42 @@ msgstr "Cadangan data tidak bisa dibuat. Mungkin disk server penuh."
 
 msgid "That's many downloads in a short time. Try again in {time}."
 msgstr "Terlalu banyak unduhan dalam waktu singkat. Coba lagi dalam {time}."
+
+msgid "Following and followers"
+msgstr "Mengikuti dan pengikut"
+
+msgid "Hide how many I follow"
+msgstr "Sembunyikan jumlah yang saya ikuti"
+
+msgid "Hide how many followers I have"
+msgstr "Sembunyikan jumlah pengikut saya"
+
+msgid "Nobody follows you yet."
+msgstr "Belum ada yang mengikuti Anda."
+
+msgid "Only you can see this list."
+msgstr "Hanya Anda yang bisa melihat daftar ini."
+
+msgid "Only you can see whom you follow and who follows you. Others just see how many, unless you hide that:"
+msgstr "Hanya Anda yang bisa melihat siapa yang Anda ikuti dan siapa yang mengikuti Anda. Orang lain hanya melihat jumlahnya, kecuali Anda menyembunyikannya:"
+
+msgid "Others don't see the number either."
+msgstr "Orang lain juga tidak melihat jumlahnya."
+
+msgid "Others only see the number."
+msgstr "Orang lain hanya melihat jumlahnya."
+
+msgid "What they finished"
+msgstr "Yang sudah mereka selesaikan"
+
+msgid "You don't follow anybody yet."
+msgstr "Anda belum mengikuti siapa pun."
+
+msgid "{n} following"
+msgstr "Mengikuti {n}"
+
+msgid "{name} doesn't follow you any more."
+msgstr "{name} tidak lagi mengikuti Anda."
+
+msgid "If you remove somebody, they stop following you. They get no message about it, and they can follow you again."
+msgstr "Jika Anda menghapus seseorang, orang itu berhenti mengikuti Anda. Ia tidak mendapat pesan tentang itu, dan bisa mengikuti Anda lagi."

@@ -782,6 +782,8 @@ main:has(.tour) { max-width: 66rem; }
 
 /* A picture of the results. */
 #share img { display: block; width: 100%; max-width: 20rem; height: auto; margin: .6rem 0; border: 1px solid var(--rule); border-radius: .6rem; }
+.follows { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0; }
+.follows a { display: inline-flex; align-items: center; min-height: 44px; }
 .follow { margin: .4rem 0 0; }
 
 /* The day of a tournament */

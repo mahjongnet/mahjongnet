@@ -100,8 +100,11 @@ def outbox(who: User | Club = Depends(_followee), db: Session = Depends(get_db))
 
 @router.get("/ap/{kind}/{name}/followers")
 def followers(who: User | Club = Depends(_followee), db: Session = Depends(get_db)):
-    """Only how many."""
-    return ap(serialize.collection(serialize.followers(who), total=following.count(db, who)))
+    """Only how many, unless they hide that."""
+    found = serialize.collection(serialize.followers(who), total=following.count(db, who))
+    if isinstance(who, User) and who.hide_followers:
+        del found["totalItems"]
+    return ap(found)
 
 
 @router.get("/ap/results/{key}/{kind}/{name}")

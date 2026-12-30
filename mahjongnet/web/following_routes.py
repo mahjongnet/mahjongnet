@@ -23,6 +23,28 @@ def following_page(request: Request, page: int = Query(1, ge=1, le=20), user: Us
     return render(request, "following.html", user, found=found, more=more and page < 20, page=page, follows=following.of(db, user))
 
 
+@router.get("/following/list")
+def following_list(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """Whom somebody follows. Like the next page, everyone only gets their own."""
+    return render(request, "followers.html", user, tab="following", follows=following.of(db, user), numbers=following.numbers(db, user, user))
+
+
+@router.get("/followers")
+def followers_list(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return render(request, "followers.html", user, tab="followers", people=following.followers(db, user), numbers=following.numbers(db, user, user))
+
+
+@router.post("/followers", dependencies=FORM)
+def remove_follower(request: Request, person: int = Form(0, ge=0, lt=2**63), actor: int = Form(0, ge=0, lt=2**63), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """`person`: somebody here. `actor`: somebody on another server."""
+    who = db.get(User, person) if person else db.get(RemoteActor, actor)
+    if who is None or who not in following.followers(db, user):      # or anybody could find out who has which number
+        raise nothing()
+    following.remove_follower(db, user, who)
+    flash(request, tr("{name} doesn't follow you any more.", name=who.label if isinstance(who, User) else who.title))
+    return go("/followers")
+
+
 @router.post("/following", dependencies=FORM)
 def look_up(address: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     """Somebody's address, here or elsewhere. Their page has the button to follow them."""
@@ -81,7 +103,8 @@ def follow_person(request: Request, name: str, on: str = Form(""), user: User = 
 
 
 @router.post("/settings/following", dependencies=FORM)
-def change_followable(request: Request, followable: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+def change_followable(request: Request, followable: str = Form(""), hide_following: str = Form(""), hide_followers: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     following.set_followable(db, user, bool(followable))
+    following.hide_numbers(db, user, bool(hide_following), bool(hide_followers))
     flash(request, tr("Saved."))
     return go("/settings")

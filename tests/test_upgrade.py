@@ -30,7 +30,7 @@ def before_games_had_clubs(conn):
         ALTER TABLE clubs DROP COLUMN members_public; ALTER TABLE rounds DROP COLUMN clock_left; ALTER TABLE rounds DROP COLUMN clock_ends;
         DROP TABLE messages; DROP TABLE blocks; DROP TABLE user_avatars; DROP TABLE api_keys;
         DROP TABLE follows; DROP TABLE followers; DROP TABLE remote_results; DROP TABLE remote_actors; DROP TABLE shared; DROP TABLE deliveries; DROP TABLE blocked_servers;
-        ALTER TABLE users DROP COLUMN followable; ALTER TABLE users DROP COLUMN zone; ALTER TABLE flags DROP COLUMN call; ALTER TABLE flags DROP COLUMN coming;
+        ALTER TABLE users DROP COLUMN followable; ALTER TABLE users DROP COLUMN hide_following; ALTER TABLE users DROP COLUMN hide_followers; ALTER TABLE users DROP COLUMN zone; ALTER TABLE flags DROP COLUMN call; ALTER TABLE flags DROP COLUMN coming;
         ALTER TABLE tournaments DROP COLUMN fee; ALTER TABLE tournaments DROP COLUMN plan; ALTER TABLE tournaments DROP COLUMN check_in; ALTER TABLE tournaments DROP COLUMN checking_in;
         ALTER TABLE entries DROP COLUMN came_at; ALTER TABLE entries DROP COLUMN paid_at; ALTER TABLE entries DROP COLUMN paid_to;
         ALTER TABLE users DROP COLUMN about; ALTER TABLE users DROP COLUMN link; ALTER TABLE users DROP COLUMN avatar;

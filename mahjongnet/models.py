@@ -55,6 +55,8 @@ class User(Base):
     city: Mapped[str] = mapped_column(default="")
     unwanted: Mapped[list | None] = mapped_column(JSON(none_as_null=True))                                  # kinds of notifications: see push.KINDS
     followable: Mapped[bool] = mapped_column(default=True)           # others can follow them, and see their name in results on other servers
+    hide_following: Mapped[bool] = mapped_column(default=False)      # how many they follow, from others. Whom is never shown to others
+    hide_followers: Mapped[bool] = mapped_column(default=False)      # how many follow them: likewise
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     invited_by: Mapped[User | None] = relationship(remote_side=[id])

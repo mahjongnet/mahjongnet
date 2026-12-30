@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{# Only for the person themselves. `tab`: "following" or "followers". #}
+{% set heading = tr("Following") if tab == "following" else tr("Followers") %}
+{% block title %}{{ heading }} · {{ settings.name }}{% endblock %}
+{% macro line(path, title, address) %}<a href="{{ path }}"><strong>{{ title }}</strong> <span class="meta">{{ address }}</span></a>{% endmacro %}
+{% block content %}
+<p class="back"><a href="{{ user.path }}">{{ user.label }}</a></p>
+<h1>{{ heading }}</h1>
+<nav class="tabs" aria-label="{{ tr("Followers") }}">
+  <a href="/following/list"{% if tab == "following" %} aria-current="page"{% endif %}>{{ tr("Following") }} ({{ numbers.following }})</a>
+  <a href="/followers"{% if tab == "followers" %} aria-current="page"{% endif %}>{{ tr("Followers") }} ({{ numbers.followers }})</a></nav>
+<p class="hint">{{ tr("Only you can see this list.") }}
+  {{ (tr("Others don't see the number either.") if user.hide_following else tr("Others only see the number.")) if tab == "following" else tr("Others don't see the number either.") if user.hide_followers else tr("Others only see the number.") }}
+  <a href="/settings">{{ tr("Settings") }}</a></p>
+{% if tab == "following" %}
+{% if follows %}<ul class="list">{% for f in follows %}{% set whom = f.actor or f.club or f.user %}
+  <li>{{ line(whom.path, whom.label if f.user else whom.title, "@" ~ whom.username if f.user else "!" ~ whom.name if f.club else whom.address) }}
+    {% if f.state == "sent" %}<span class="mark">{{ tr("Asked") }}</span>{% elif f.state == "refused" %}<span class="mark">{{ tr("Not accepted") }}</span>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="quiet">{{ tr("You don't follow anybody yet.") }}</p>{% endif %}
+<p><a href="/following">{{ tr("What they finished") }}</a></p>
+{% else %}
+{% if people %}<p>{{ tr("If you remove somebody, they stop following you. They get no message about it, and they can follow you again.") }}</p>
+<ul class="list">{% for who in people %}
+  <li>{{ line(who.path, who.label if who.username is defined else who.title, "@" ~ who.username if who.username is defined else who.address) }}
+    <form method="post" action="/followers">{{ token(csrf) }}<button class="small quiet" name="{{ "person" if who.username is defined else "actor" }}" value="{{ who.id }}" aria-label="{{ tr("Remove") }}: {{ who.label if who.username is defined else who.title }}">{{ tr("Remove") }}</button></form></li>{% endfor %}</ul>
+{% else %}<p class="quiet">{{ tr("Nobody follows you yet.") }}</p>{% endif %}
+{% endif %}
+{% endblock %}

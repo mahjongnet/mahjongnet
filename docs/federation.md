@@ -19,6 +19,7 @@ see what they finished, and sign up for tournaments on other servers if the orga
 ## What people should know
 
 - Anyone can follow a club, also from Mastodon: search for its address, such as `!club@example.com` (on Mastodon `@club@example.com`).
+- `followers` only says how many there are, never who. Players can hide the number: then it has no `totalItems`.
 - Players can be followed unless they turn that off in their settings. Then their followers are removed, and their name is left out of
   the results that others get. This server asks the others to delete what they had, but can't make them.
 - Whoever signs up for a tournament on another server is on its public list with their name and a link to their account. They start on the
@@ -33,7 +34,7 @@ both. On servers that send results in the form below, they have `"mahjongnet": 1
 **Signatures.** Everything sent to an inbox has an HTTP signature (draft-cavage-12, RSA-SHA256) that covers `(request-target)`, `host`,
 `digest`, and `date` or `(created)`. Requests for objects are signed by the server's own `/actor`.
 
-**Following.** `Follow`, answered with `Accept` or `Reject`, and ended with `Undo`. Afterwards a server reads the `outbox` once for the
+**Following.** `Follow`, answered with `Accept` or `Reject`, and ended with `Undo`, or with a later `Reject` when somebody removes a follower. Afterwards a server reads the `outbox` once for the
 latest 20 results, and then once a day in case something was lost.
 
 **Results.** A result is a `Note` with text for any software, and `mahjongResult` with the numbers. It comes in a `Create`, an `Update`

@@ -155,8 +155,13 @@ def withdraw(db: Session, user: User) -> None:
             _take_back(db, user, row.key, to)
         db.delete(row)
     for row, actor in db.execute(select(Follower, RemoteActor).join(RemoteActor, Follower.actor_id == RemoteActor.id).where(Follower.user_id == user.id)).all():
-        answer(db, user, "Reject", {"id": row.code, "type": "Follow", "actor": actor.ap_id, "object": user.ap_id}, actor)
-        db.delete(row)
+        end_follow(db, user, row, actor)
+
+
+def end_follow(db: Session, user: User, row: Follower, actor: RemoteActor) -> None:
+    """Their server is told as if the request had been refused. The caller commits."""
+    answer(db, user, "Reject", {"id": row.code, "type": "Follow", "actor": actor.ap_id, "object": user.ap_id}, actor)
+    db.delete(row)
 
 
 def club_is_gone(db: Session, club: Club) -> None:

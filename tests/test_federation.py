@@ -23,6 +23,7 @@ from mahjongnet.models import CasualGame, Delivery, Follow, Follower, RemoteActo
 from mahjongnet.security import generate_keypair
 from test_casual import opened, send
 from test_play import WIN
+from test_web import a_club
 
 AP = {"Accept": "application/activity+json"}
 FOUR = ["@budi", "@sari", "Joko", "Dewi"]
@@ -122,6 +123,58 @@ def queued(*kinds):
     with SessionLocal() as db:
         found = [json.loads(d.payload) for d in db.scalars(select(Delivery).order_by(Delivery.id))]
     return [one for one in found if one["type"] in kinds] if kinds else found
+
+
+def test_who_follows_is_private(browser):
+    browser("admin1")
+    sari, wei, guest = browser("sari"), browser("wei"), browser()
+    a_club(sari)
+    assert 'class="follows"' not in sari.get("/u/sari").text         # nothing to show yet
+    assert "Nobody follows you yet" in sari.get("/followers").text and "follow anybody yet" in sari.get("/following/list").text
+    wei.submit("/u/sari/follow", on="1")
+    wei.submit("/c/jakarta/follow", on="1")
+    mine = wei.get("/u/wei").text
+    assert 'href="/following/list">2 following</a>' in mine and 'href="/followers"' not in mine
+    page = wei.get("/following/list").text
+    assert 'href="/u/sari"' in page and 'href="/c/jakarta"' in page
+    assert 'href="/followers">1 follower</a>' in sari.get("/u/sari").text and 'href="/u/wei"' in sari.get("/followers").text
+    for b in (guest, sari):                                          # others only see how many
+        page = b.get("/u/wei").text
+        assert "<span>2 following</span>" in page and "/following/list" not in page
+    assert "<span>1 follower</span>" in wei.get("/u/sari").text and 'href="/u/wei"' not in guest.get("/u/sari").text
+    assert guest.get("/followers").status_code == guest.get("/following/list").status_code == 303
+
+    wei.submit("/settings/following", followable="1", hide_following="1")
+    sari.submit("/settings/following", followable="1", hide_followers="1")
+    assert "<span>– following</span>" in guest.get("/u/wei").text and "<span>– followers</span>" in wei.get("/u/sari").text
+    assert "2 following" not in guest.get("/u/wei").text and "1 follower" not in wei.get("/u/sari").text
+    assert "2 following" in wei.get("/u/wei").text and "1 follower" in sari.get("/u/sari").text
+    assert "totalItems" not in guest.get("/ap/u/sari/followers", headers=AP).json() and guest.get("/ap/u/wei/followers", headers=AP).json()["totalItems"] == 0
+    wei.submit("/settings/following", followable="1")
+    assert "2 following" in guest.get("/u/wei").text
+
+
+def test_removing_a_follower(there, browser):
+    b, wei, sari = there.b, browser(), browser()
+    for one, name in ((b, "budi"), (wei, "wei"), (sari, "sari")):
+        one.base_url = httpx.URL("https://here.example")
+        if name == "wei":
+            with SessionLocal() as db:
+                from mahjongnet import accounts
+                accounts.register(db, name, PASSWORD)
+        assert one.submit("/login", username=name, password=PASSWORD).status_code == 303
+    wei.submit("/u/budi/follow", on="1")
+    assert there.send(b, a_follow(there, "u/budi")) == 202 and "2 followers" in b.get("/u/budi").text
+    page = b.get("/followers").text
+    person, actor = re.search(r'name="person" value="(\d+)"', page)[1], re.search(r'name="actor" value="(\d+)"', page)[1]
+    assert sari.submit("/followers", person=person).status_code == sari.submit("/followers", actor=actor).status_code == 404
+    assert sari.submit("/followers", person="99").status_code == 404 and "2 followers" in b.get("/u/budi").text
+    assert b.submit("/followers", person=person).status_code == 303
+    assert 'href="/u/wei"' not in b.get("/followers").text and 'action="/u/budi/follow"' in wei.get("/u/budi").text and "Stop following" not in wei.get("/u/budi").text
+    b.submit("/followers", actor=actor)
+    assert count(Follower) == 0 and [a["object"]["id"] for a in queued("Reject")] == [a_follow(there, "u/budi")["id"]] and "Nobody follows you yet" in b.get("/followers").text
+    wei.submit("/u/budi/follow", on="1")                             # they can again
+    assert "1 follower" in b.get("/u/budi").text
 
 
 def a_follow(there, whom="c/jakarta", who="tuti", number=1):
