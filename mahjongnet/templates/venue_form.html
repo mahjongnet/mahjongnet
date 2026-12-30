@@ -8,11 +8,11 @@
 <h1>{{ heading }}</h1>
 <form class="card" method="post" action="{{ venue.path ~ "/edit" if venue else "/venues/new" }}">{{ token(csrf) }}{% if back %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
   <label>{{ tr("Name of the venue") }} <input name="name" value="{{ values.name }}" required maxlength="80"></label>
-  {{ city_fields(values, known, true) }}
+  {{ city_fields(values, towns, true) }}
   <label>{{ tr("Address (optional)") }} <input name="address" value="{{ values.address }}" maxlength="200">
     <span class="hint">{{ tr("Everyone can see it, so please don't write down somebody's home.") }}</span></label>
   <div class="spot"><label>{{ tr("On the map (optional)") }} <input name="at" value="{{ values.at }}" maxlength="1000" data-at autocomplete="off" placeholder="-2.15470, 117.49530">
-    <span class="hint">{% if settings.map_tiles %}{{ tr("Tap the map where it is, or paste its position or a long link from a map app.") }}{% else %}{{ tr("Paste its position or a long link from a map app.") }}{% endif %}</span></label>
+    <span class="hint">{% if settings.map_tiles %}{{ tr("Tap the map where it is, or paste its coordinates, its plus code or a long link from a map app.") }}{% else %}{{ tr("Paste its coordinates, its plus code or a long link from a map app.") }}{% endif %}</span></label>
     {{ map([], start, true) }}</div>
   <label>{{ tr("Opening hours (optional)") }} <textarea name="hours" rows="3" maxlength="500" placeholder="{{ tr("Mon–Fri 10:00–22:00") }}">{{ values.hours }}</textarea></label>
   <div class="pair"><label>{{ tr("Fee per hour (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000"></label>

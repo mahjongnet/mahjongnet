@@ -6768,14 +6768,23 @@ msgstr "Cari di peta"
 msgid "On the map (optional)"
 msgstr "Di peta (opsional)"
 
-msgid "Tap the map where it is, or paste its position or a long link from a map app."
-msgstr "Ketuk lokasinya di peta, atau tempel koordinatnya atau tautan panjang dari aplikasi peta."
-
-msgid "Paste its position or a long link from a map app."
-msgstr "Tempel koordinatnya atau tautan panjang dari aplikasi peta."
-
 msgid "This isn't a position on the map. It looks like this: -2.15470, 117.49530"
 msgstr "Ini bukan koordinat di peta. Bentuknya seperti ini: -2.15470, 117.49530"
 
 msgid "Close"
 msgstr "Tutup"
+
+msgid "This plus code is a short one. Tap the place on the map instead, or paste its coordinates."
+msgstr "Plus code ini versi pendek. Ketuk saja tempatnya di peta, atau tempel koordinatnya."
+
+msgid "This is a short plus code, which needs a town. Move the map until the town is in the middle, then:"
+msgstr "Ini plus code versi pendek, jadi perlu kotanya. Geser peta sampai kotanya ada di tengah, lalu:"
+
+msgid "Look for it here"
+msgstr "Cari di sekitar sini"
+
+msgid "Tap the map where it is, or paste its coordinates, its plus code or a long link from a map app."
+msgstr "Ketuk lokasinya di peta, atau tempel koordinatnya, plus code-nya, atau tautan panjang dari aplikasi peta."
+
+msgid "Paste its coordinates, its plus code or a long link from a map app."
+msgstr "Tempel koordinatnya, plus code-nya, atau tautan panjang dari aplikasi peta."

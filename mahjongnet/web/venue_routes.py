@@ -34,7 +34,7 @@ def the_form(name: str = Form(""), country: str = Form(""), province: str = Form
 
 
 def _form(request: Request, user: User, db: Session, venue: Venue | None, values: dict[str, str], back: str = "", home: User | Club | Venue | None = None, **ctx):
-    return render(request, "venue_form.html", user, venue=venue, values=values, clubs=venues.clubs_for(db, user, venue), known=venues.known(db), back=back, start=venues.around(db, venue or home), **ctx)
+    return render(request, "venue_form.html", user, venue=venue, values=values, clubs=venues.clubs_for(db, user, venue), towns=venues.towns(db), back=back, start=venues.around(db, venue or home), **ctx)
 
 
 @router.get("/venues")

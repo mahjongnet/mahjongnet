@@ -1,11 +1,16 @@
 """Venues, and the cities of people and clubs."""
 
+import json
+import shutil
+import subprocess
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 from sqlalchemy import select
 
-from mahjongnet import venues
+import mahjongnet
+from mahjongnet import positions, venues
 from mahjongnet.db import SessionLocal
 from mahjongnet.models import AdminNote, CasualGame, Club, GameNight, Tournament, User, Venue
 
@@ -185,7 +190,8 @@ def test_api(boss, browser):
 
 
 @pytest.mark.parametrize("text, found", [("-2.15470, 117.49530", (-2.1547, 117.4953)), ("https://www.google.com/maps/place/X/@-2.1547,117.4953,17z/data=x", (-2.1547, 117.4953)),
-                                         ("https://www.openstreetmap.org/#map=17/-2.15470/117.49530", (-2.1547, 117.4953)), ("", (None, None))])
+                                         ("https://www.openstreetmap.org/#map=17/-2.15470/117.49530", (-2.1547, 117.4953)), *((text, (-2.1547, 117.4953)) for text in ("-2,15470, 117,49530", "-2,1547 117,4953", "-2,1547; 117,4953", "-2,1547,117,4953", "\u22122.1547 117.4953")),
+                                         ("", (None, None))])
 def test_position(boss, text, found):
     path = add(boss, at=text)
     with SessionLocal() as db:
@@ -205,7 +211,7 @@ def test_map(boss, browser):
     assert 'value="-2.15470, 117.49530"' in boss.get(f"{path}/edit").text
     boss.submit("/settings/city", country="Indonesia", province="Kalimantan Timur", city="Samarinda")
     assert 'data-start="[-2.1547, 117.4953, 8]"' in boss.get("/venues/new").text           # in the same province
-    for wrong in ("over there", "91.5, 10.5", "https://maps.app.goo.gl/abc"):
+    for wrong in ("over there", "91.5, 10.5", "https://maps.app.goo.gl/abc", "-2,15470", "95,5; 10,5"):
         assert boss.submit("/venues/new", **CAFE, at=wrong).status_code == 400
 
 
@@ -215,3 +221,57 @@ def test_no_maps(boss, monkeypatch):
     path = add(boss, at="-2.1547, 117.4953")
     for page in (boss.get(path), boss.get("/venues"), boss.get(f"{path}/edit")):
         assert "data-pins" not in page.text and "openstreetmap" not in page.headers["content-security-policy"]
+
+
+def test_places_are_suggested_again(boss, browser):
+    sari = browser("sari")
+    sari.submit("/settings/city", country="Indonesia", province="Bali", city="denpasar")
+    for address in ("/settings", "/venues/new", "/c/jakarta/settings"):
+        assert '<option value="denpasar">' in boss.get(address).text and '<option value="Bali">' in boss.get(address).text
+    sari.submit("/settings/city", country="Indonesia", province="Bali", city="Denpasar")                # she's the only one who has it, so she can correct it
+    page = boss.get("/venues/new").text
+    assert '<option value="Denpasar">' in page and "denpasar" not in page
+    path = add(boss, city="DENPASAR", province="bali")
+    assert "Denpasar, Bali, Indonesia" in boss.get(path).text
+    with SessionLocal() as db:
+        assert venues.towns(db) == [["Indonesia", "Bali", "Denpasar"]]
+
+
+SINGAPORE, ZURICH = (1.2868, 103.8545), (47.4, 8.6)
+PASTED = [("6PH57VP3+PR", None, SINGAPORE), ("see 6ph57vp3+pr!", None, SINGAPORE), ("https://plus.codes/6PH57VP3%2BPR", None, SINGAPORE), ("7VP3+PR Singapore", (1.35, 103.99), SINGAPORE), ("7VP3+PR", (0.99, 104.1), SINGAPORE),
+          ("8FVC9G8F+6X", None, (47.36559, 8.52500)), ("9G8F+6X Z\u00fcrich", ZURICH, (47.36559, 8.52500)), ("8F+6X", (47.36, 8.53), (47.36559, 8.52500)), ("8FVC9G8F+6XQ", None, (47.36558, 8.52503)),
+          ("-2,15470 117,49530", None, (-2.1547, 117.4953)), ("XX222222+22", None, None), ("+62 811", None, None), ("22+22 A", None, "short"), ("7VP3+PR", None, "short")]
+
+
+def test_plus_codes():
+    for text, near, wanted in PASTED:
+        if wanted == "short":
+            with pytest.raises(positions.NeedsTown):
+                positions.read(text, near)
+        elif wanted:
+            assert positions.read(text, near) == pytest.approx(wanted, abs=.0001), text
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_the_map_reads_the_same():
+    run = """const given = JSON.parse(require("fs").readFileSync(0, "utf8")); globalThis.document = {querySelectorAll: () => []};
+        const Position = new Function(given.script + "; return Position;")();
+        console.log(JSON.stringify(given.pasted.map(([text, near]) => Position.read(text, near))));"""
+    script = (Path(mahjongnet.__file__).parent / "static" / "map.js").read_text(encoding="utf-8")
+    done = subprocess.run([shutil.which("node"), "-e", run], input=json.dumps({"script": script, "pasted": PASTED}), capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    for (text, near, _), found in zip(PASTED, json.loads(done.stdout)):
+        if found == "short":
+            with pytest.raises(positions.NeedsTown):
+                positions.read(text, near)
+        else:
+            assert positions.read(text, near) == (found and pytest.approx(found, abs=.00001)), text
+
+
+def test_a_short_plus_code_needs_a_town(boss):
+    where = {"country": "Singapore", "province": "", "city": "Singapore"}
+    assert "short one" in boss.submit("/venues/new", **CAFE | where, at="7VP3+PR").text
+    add(boss, **where, at="6PH57VP3+PR")
+    add(boss, **where | {"name": "Lain"}, at="8V22+22 Singapore")                                    # there's one in the same city by now
+    with SessionLocal() as db:
+        assert [(round(v.lat, 1), round(v.lon, 1)) for v in db.scalars(select(Venue))] == [(1.3, 103.9), (1.3, 103.9)]

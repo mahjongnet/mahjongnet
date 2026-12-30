@@ -591,3 +591,22 @@ document.addEventListener("click", async event => {
     inside.append(...[...main.childNodes].map(node => document.adoptNode(node)));
   } catch { if (box.isConnected) location.href = link.href; }
 });
+
+/* Country, province and city: each suggests what others wrote that goes with the two others. A city that's known fills in the empty ones. */
+for (const box of document.querySelectorAll("[data-towns]")) {
+  const towns = JSON.parse(box.dataset.towns), fields = [...box.querySelectorAll("input")], lists = [...box.querySelectorAll("datalist")];
+  const has = n => fields[n].value.trim().toLowerCase(), fits = (town, n) => !has(n) || town[n].toLowerCase() === has(n);
+  const suggest = () => lists.forEach((list, n) => {
+    const names = new Set(towns.filter(town => town[n] && [0, 1, 2].every(other => other === n || other > n && n < 2 || fits(town, other))).map(town => town[n]));
+    list.replaceChildren(...[...names].sort((a, b) => a.localeCompare(b)).map(name => new Option("", name)));
+  });
+  fields.forEach((field, n) => field.addEventListener("input", () => {
+    const same = n && has(n) ? towns.filter(town => [0, 1, 2].every(other => other !== n && other > n || fits(town, other))) : [];
+    for (let above = 0; above < n; above++) {              // only if there's no doubt
+      const names = new Set(same.map(town => town[above]));
+      if (!has(above) && names.size === 1) fields[above].value = [...names][0];
+    }
+    suggest();
+  }));
+  suggest();
+}

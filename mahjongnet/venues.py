@@ -13,14 +13,13 @@ from urllib.parse import urlencode
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from . import accounts, admin, clubs, push
+from . import accounts, admin, clubs, positions, push
 from .accounts import clean_line, clean_link, clean_text
 from .errors import NotAllowed, ServiceError
 from .lang import tr
 from .models import Club, GameNight, NightSeries, Tournament, User, Venue, utcnow
 
 LEVELS = ("country", "province", "city")
-_PAIR = re.compile(r"(-?[0-9]{1,2}\.[0-9]+)\s*[,/]\s*(-?[0-9]{1,3}\.[0-9]+)")   # also in the links of map sites. static/map.js has the same
 A_DAY = 10                                                           # that somebody can add
 MOST = 1000                                                          # in a list to choose from
 
@@ -37,22 +36,27 @@ class Group:
 # ---- cities ---------------------------------------------------------------------------------------
 
 
-def known(db: Session) -> dict[str, list[str]]:
-    """What venues and clubs have as their countries, provinces and cities. Not what people have: only they see that."""
-    return {level: sorted({name for kind in (Venue, Club) for name in db.scalars(select(getattr(kind, level)).distinct()) if name}, key=str.casefold) for level in LEVELS}
+def towns(db: Session, but: User | Club | Venue | None = None) -> list[list[str]]:
+    """Each country, province and city that somebody has written for a venue, a club or themselves, to be suggested. Nobody learns whose they are.
+    `but`: without what this one has."""
+    found = set()
+    for kind in (Venue, Club, User):
+        rows = select(kind.country, kind.province, kind.city).where(kind.country != "").distinct()
+        found |= {tuple(row) for row in db.execute(rows.where(kind.id != but.id) if isinstance(but, kind) else rows)}
+    return [list(town) for town in sorted(found, key=lambda town: [name.casefold() for name in town])]
 
 
-def _home(db: Session, values: Mapping[str, str]) -> dict[str, str]:
+def _home(db: Session, values: Mapping[str, str], of: User | Club | Venue | None) -> dict[str, str]:
     """Spelled as others have it already, apart from capitals."""
-    others = known(db)
+    others = towns(db, of)
     found = {level: clean_line(values.get(level, ""), 60) for level in LEVELS}
     if any(found.values()) and not found["country"]:
         raise ServiceError(tr("Say which country it's in, too."))
-    return {level: next((other for other in others[level] if other.casefold() == name.casefold()), name) for level, name in found.items()}
+    return {level: next((town[n] for town in others if town[n].casefold() == name.casefold()), name) for n, (level, name) in enumerate(found.items())}
 
 
 def set_home(db: Session, of: User | Club, values: Mapping[str, str]) -> None:
-    for level, name in _home(db, values).items():
+    for level, name in _home(db, values, of).items():
         setattr(of, level, name)
     db.commit()
 
@@ -109,14 +113,18 @@ def clubs_for(db: Session, user: User, venue: Venue | None = None) -> list[Club]
     return [*([venue.club] if venue and venue.club and venue.club not in theirs else []), *theirs]
 
 
-def _position(text: str) -> dict[str, float | None]:
-    """What the map or a person wrote: "-2.15470, 117.49530", or a link that has this in it."""
+def _position(db: Session, text: str, home: Mapping[str, str]) -> dict[str, float | None]:
+    """What the map or a person wrote: see positions.py. `home`: in which city it is, for a short plus code."""
     if not text.strip():
         return {"lat": None, "lon": None}
-    found = _PAIR.search(text[:1000])
-    if found is None or abs(lat := float(found[1])) > 85 or abs(lon := float(found[2])) > 180:
+    known = db.scalar(select(Venue).where(Venue.lat.is_not(None), *(getattr(Venue, level) == home[level] for level in LEVELS)).order_by(Venue.id).limit(1))
+    try:
+        found = positions.read(text, (known.lat, known.lon) if known else None)
+    except positions.NeedsTown:
+        raise ServiceError(tr("This plus code is a short one. Tap the place on the map instead, or paste its coordinates.")) from None
+    if found is None:
         raise ServiceError(tr("This isn't a position on the map. It looks like this: -2.15470, 117.49530"))
-    return {"lat": round(lat, 5), "lon": round(lon, 5)}
+    return {"lat": found[0], "lon": found[1]}
 
 
 def pins(groups: Sequence[Group]) -> list[dict]:
@@ -142,7 +150,7 @@ def save(db: Session, user: User, venue: Venue | None, values: Mapping[str, str]
     """A new one if there's no `venue`."""
     if venue is not None and not may_change(venue, user):
         raise NotAllowed(tr("Only the venue's owner and its club's organizers can change it."))
-    name, home = clean_line(values.get("name", ""), 80), _home(db, values)
+    name, home = clean_line(values.get("name", ""), 80), _home(db, values, venue)
     if not name:
         raise ServiceError(tr("The venue needs a name."))
     if not home["city"] or not home["country"]:
@@ -154,7 +162,7 @@ def save(db: Session, user: User, venue: Venue | None, values: Mapping[str, str]
     club = next((c for c in clubs_for(db, user, venue) if c.name == asked), None)
     if asked and club is None:
         raise ServiceError(tr("You can only choose a club that you run."))
-    new = {"name": name, **home, "address": clean_line(values.get("address", ""), 200), **_position(values.get("at", "")), "hours": clean_text(values.get("hours", ""), 500), "fee": clean_line(values.get("fee", ""), 40), "fee_per": "person" if values.get("fee_per") == "person" else "table", "about": clean_text(values.get("about", "")), "link": clean_link(values.get("link", ""))}
+    new = {"name": name, **home, "address": clean_line(values.get("address", ""), 200), **_position(db, values.get("at", ""), home), "hours": clean_text(values.get("hours", ""), 500), "fee": clean_line(values.get("fee", ""), 40), "fee_per": "person" if values.get("fee_per") == "person" else "table", "about": clean_text(values.get("about", "")), "link": clean_link(values.get("link", ""))}
     if venue is None:
         today = db.scalar(select(func.count()).select_from(Venue).where(Venue.created_by_id == user.id, Venue.created_at > utcnow() - timedelta(days=1)))
         if today >= A_DAY and not user.powers:

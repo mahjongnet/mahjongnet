@@ -24,7 +24,7 @@
 <form class="card" method="post" action="{{ club.path }}/city" id="city">{{ token(csrf) }}
   <h2>{{ tr("Where the club is") }}</h2>
   <p class="hint">{{ tr("It's shown on the club's page, and venues near it come first in the club's forms.") }}</p>
-  {{ city_fields(club, known) }}
+  {{ city_fields(club, towns) }}
   <button>{{ tr("Save") }}</button>
   <p>{{ tr("Does the club have a place of its own?") }} <a href="/venues/new?club={{ club.name }}">{{ tr("Add a venue") }}</a></p>
 </form>

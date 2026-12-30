@@ -294,7 +294,7 @@ def look(request: Request, mode: str | None = Form(None), color: str | None = Fo
 
 
 def _settings(request: Request, user: User, **ctx):
-    return render(request, "settings.html", user, zones=zones.offered(), known=venues.known(object_session(user)), **ctx)
+    return render(request, "settings.html", user, zones=zones.offered(), towns=venues.towns(object_session(user)), **ctx)
 
 
 @router.get("/settings")
@@ -546,7 +546,7 @@ def club_leaderboard(request: Request, season: int = 0, rules: str = "", by: str
 
 @router.get("/c/{name}/settings")
 def club_settings(request: Request, club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    return render(request, "club_settings.html", user, club=club, WHO=clubs.WHO, JOINING=clubs.JOINING, known=venues.known(db))
+    return render(request, "club_settings.html", user, club=club, WHO=clubs.WHO, JOINING=clubs.JOINING, towns=venues.towns(db))
 
 
 @router.post("/c/{name}/settings", dependencies=FORM)

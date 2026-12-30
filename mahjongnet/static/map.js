@@ -1,17 +1,45 @@
 /* A small map of tiles from OpenStreetMap, or another server with the same kind of addresses: see `map_tiles` in config.py.
    Only the tiles that can be seen are asked for, and they're told which site asks, as OpenStreetMap wants it. */
 "use strict";
+/* What people paste: coordinates, links with them, and plus codes. See positions.py, which explains it. */
+const Position = {
+  PAIRS: [/(-?\d{1,2}\.\d+)\s*[,;/\s]\s*(-?\d{1,3}\.\d+)/, /(?<![\d.,])(-?\d{1,2},\d+)\s*[,;/\s]\s*(-?\d{1,3},\d+)/],
+  DIGITS: "23456789CFGHJMPQRVWX",
+  CODE: /(?<![0-9A-Za-z+])((?:[23456789CFGHJMPQRVWX]{2}){1,4})(?:\+|%2B)([23456789CFGHJMPQRVWX]{2,7})(?![0-9A-Za-z+])/i,
+  decode(code) {
+    const digits = [...code.toUpperCase()].map(c => Position.DIGITS.indexOf(c));
+    if (digits[0] > 8 || digits[1] > 17) return null;
+    let lat = -90, lon = -180, high = 20, wide = 20;
+    for (let n = 0; n < 10; n += 2) { high = wide = 20 / 20 ** (n / 2); lat += digits[n] * high; lon += digits[n + 1] * wide; }
+    for (const digit of digits.slice(10)) { high /= 5; wide /= 4; lat += Math.floor(digit / 4) * high; lon += digit % 4 * wide; }
+    return [lat + high / 2, lon + wide / 2];
+  },
+  whole(code, missing, near) {
+    let start = "";
+    for (let n = 0; n < missing / 2; n++) for (const value of [near[0] + 90, near[1] + 180]) start += Position.DIGITS[Math.floor(value / 20 ** (1 - n)) % 20];
+    const found = Position.decode(start + code), step = 20 / 20 ** (missing / 2 - 1);
+    if (!found) return null;
+    const [lat, lon] = found.map((at, n) => at - Math.round((at - near[n]) / step) * step);
+    return [lat, ((lon + 180) % 360 + 360) % 360 - 180];
+  },
+  /** null if there's nothing in it, and "short" for a short plus code without `near`. */
+  read(text, near = null) {
+    const plain = (text || "").replace("\u2212", "-"), pair = Position.PAIRS[0].exec(plain) || Position.PAIRS[1].exec(plain), code = !pair && Position.CODE.exec(plain);
+    let found = pair && [1, 2].map(n => Number(pair[n].replace(",", ".")));
+    if (code) {
+      const missing = 8 - code[1].length;
+      if (missing && !near) return "short";
+      found = missing ? Position.whole(code[1] + code[2], missing, near) : Position.decode(code[1] + code[2]);
+    }
+    return found && Math.abs(found[0]) <= 85 && Math.abs(found[1]) <= 180 ? found : null;
+  },
+};
 (() => {
-  const TILE = 256, LEAST = 1, MOST = 18, PAIR = /(-?\d{1,2}\.\d+)\s*[,/]\s*(-?\d{1,3}\.\d+)/;
+  const TILE = 256, LEAST = 1, MOST = 18;
   const svg = "http://www.w3.org/2000/svg";
   // Where things are as parts of the whole map, from 0 to 1.
   const flat = ([lat, lon]) => { const s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return [(lon + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
   const round = ([x, y]) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI, x * 360 - 180];
-  function read(text) {
-    const found = PAIR.exec(text || ""), at = found && [Number(found[1]), Number(found[2])];
-    return at && Math.abs(at[0]) <= 85 && Math.abs(at[1]) <= 180 ? at : null;
-  }
-
   function start(box) {
     box.hidden = false;
     const view = box.querySelector(".view"), field = document.querySelector("[data-at]"), layer = document.createElement("div"), tiles = new Map();
@@ -101,6 +129,7 @@
       soon();
     }
     function write(at) {
+      box.querySelector("[data-town]").hidden = true;
       field.value = round(at).map(n => n.toFixed(5)).join(", ");
       put(at);
     }
@@ -151,9 +180,15 @@
     new ResizeObserver(soon).observe(view);
 
     if (field) {
-      const follow = () => { const at = read(field.value); if (at) { write(flat(at)); show([flat(at)]); } else put(null); };
-      field.addEventListener("change", follow);
-      follow();
+      const town = box.querySelector("[data-town]");
+      const follow = near => {
+        const at = Position.read(field.value, near);
+        town.hidden = at !== "short";
+        if (at && at !== "short") { write(flat(at)); show([flat(at)]); } else put(null);
+      };
+      // Of a short plus code, only the closest one to a town is meant. The map has to show that town: not half the world.
+      field.addEventListener("change", () => follow(zoom >= 9 ? round([x, y]) : null));
+      town.querySelector("button").addEventListener("click", () => { if (zoom < 9) scale(9); follow(round([x, y])); });
       const here = box.querySelector("[data-here]"), failed = box.querySelector("[data-failed]");
       here.hidden = !navigator.geolocation;
       here.addEventListener("click", () => {
@@ -162,12 +197,12 @@
         navigator.geolocation.getCurrentPosition(({coords}) => { const at = flat([coords.latitude, coords.longitude]); here.disabled = false; write(at); show([at]); },
           () => { here.disabled = false; failed.hidden = false; }, {enableHighAccuracy: true, timeout: 15000});
       });
-      if (pins.length) return;
     }
     const near = pins.filter(pin => pin.near), start = box.dataset.start && JSON.parse(box.dataset.start);
     if (pins.length) show((near.length ? near : pins).map(pin => pin.at));
     else if (start) { [x, y] = flat(start); zoom = start[2]; soon(); }
     else { x = .5 - new Date().getTimezoneOffset() / 1440; soon(); }                  // the part of the world where it's the same time
+    if (field?.value) field.dispatchEvent(new Event("change"));
   }
   for (const box of document.querySelectorAll("[data-pins]")) start(box);
 })();

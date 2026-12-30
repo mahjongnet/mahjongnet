@@ -31,7 +31,7 @@
 <form class="card" method="post" action="/settings/city" id="city">{{ token(csrf) }}
   <h2>{{ tr("Your city") }}</h2>
   <p class="hint">{{ tr("Venues near you come first when you open a table. Only you can see this.") }}</p>
-  {{ city_fields(user, known) }}
+  {{ city_fields(user, towns) }}
   <button>{{ tr("Save") }}</button>
 </form>
 <form class="card" method="post" action="/settings/timezone" id="timezone">{{ token(csrf) }}
