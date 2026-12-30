@@ -410,3 +410,18 @@ def test_the_pot(browser):
     send(b, path, 7, winner=None, riichi=[2], tenpai=[2])
     assert pot() == "Pot 2000 points 2 riichi bets on the table It goes to whoever is first when the game ends."
     assert 'class="pot"' not in b.get(opened(b, ruleset="mcr")).text
+
+
+def test_hands_and_changes_are_folded(browser):
+    """Closed at first, with how many there are. They stay open while the page updates itself: see Site.refresh."""
+    b = browser("budi")
+    browser("sari")
+    page = b.get(opened(b)).text
+    for name in ("hands", "changes"):
+        assert f'<details class="folds" id="{name}" data-keep><summary>' in page
+    path = opened(b)
+    with SessionLocal() as db:
+        who = [p.id for p in db.scalar(select(CasualGame).where(CasualGame.code == path[6:])).seated]
+    assert send(b, path, 1, who=who, **WIN).status_code == 200
+    box = b.get(path).text.split('id="hands"')[1].split('id="changes"')[0]
+    assert '<h2>Hands</h2><span class="count">1</span>' in box and "Hand 1" in box and box.count("<details") == 2 and box.count("</details>") == 2

@@ -470,7 +470,10 @@ button[data-bell] { white-space: normal; }
 .folds[open] > summary::after, .folds > .section[open] > summary::after { transform: rotate(-135deg) translate(-.1rem, -.1rem); }
 .folds > .section > summary strong { font-size: 1.05rem; }
 .folds > .section > summary span small { display: block; color: var(--faint); font-size: .9rem; }
-.folds > .section > summary .count { padding: 0 .5rem; border-radius: 1rem; background: var(--wash); color: var(--faint); }
+.folds > summary .count { margin-left: .6rem; }
+.folds > .hand { margin: 0; padding: .9rem 0; background: none; border-width: 1px 0 0; border-radius: 0; }
+.folds > .hand:nth-of-type(1) { border-top: 0; }
+.folds > summary .count, .folds > .section > summary .count { padding: 0 .5rem; border-radius: 1rem; background: var(--wash); color: var(--faint); }
 .folds > .section[open] { padding-bottom: 1.25rem; }
 .gist { margin: .25rem 0 1rem; padding: .7rem .9rem; border-left: 4px solid var(--link); border-radius: .3rem .6rem .6rem .3rem; background: var(--wash); }
 .facts { display: grid; gap: 1rem; margin: 0; }

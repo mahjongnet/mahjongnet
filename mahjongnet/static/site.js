@@ -24,9 +24,10 @@ const Site = {
       document.cookie = `${said}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
     for (const el of document.querySelectorAll("[data-device]")) { el.hidden = !Site.device(); el.querySelector("b").textContent = Site.device().replaceAll("_", " "); }
   },
+  /* A box that's only for reading (data-keep) doesn't count: it stays open when the page updates. Nor does anything in it while it's closed. */
   busy(el) {
     const at = document.activeElement;
-    return el.querySelector("details[open], input:checked") || (el.contains(at) && at.matches("input, select, textarea, button"));
+    return [...el.querySelectorAll("details[open]:not([data-keep]), input:checked")].some(one => !one.closest("[data-keep]:not([open])")) || (el.contains(at) && at.matches("input, select, textarea, button"));
   },
   /* Whether the server could be reached. `force`: also change what somebody is using. */
   async refresh(force = false) {
@@ -53,7 +54,9 @@ const Site = {
       const settle = Site.hold(document.elementFromPoint(innerWidth / 2, innerHeight / 2));
       for (const part of parts) {
         const now = page.querySelector(`[data-live="${part.dataset.live}"]`);
-        if (now) part.replaceWith(document.adoptNode(now));
+        if (!now) continue;
+        for (const box of part.querySelectorAll("[data-keep][open]")) now.querySelector(`#${box.id}`)?.setAttribute("open", "");
+        part.replaceWith(document.adoptNode(now));
       }
       Site.times();
       settle();
@@ -118,7 +121,8 @@ Object.assign(Site, {
     } catch { /* as above */ }
     if (!place?.scroll || place.path !== location.pathname || Date.now() - place.at > 20000 || document.querySelector("main > .flash.error:not([hidden])")) return;
     const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === place.action), form = !place.floats && same[Math.min(place.n, same.length - 1)];
-    const el = form && (form.closest("details") || form);
+    const el = form && (form.closest("details") || form), kept = form && form.closest("[data-keep]");
+    if (kept) kept.open = true;
     scrollTo({top: el?.getClientRects().length ? scrollY + el.getBoundingClientRect().top - place.top : place.scroll, behavior: "instant"});
     for (const says of document.querySelectorAll("main > .flash")) {  // what it says is at the top, so it's shown here too for a while
       if (says.getBoundingClientRect().bottom > 0) continue;

@@ -106,7 +106,7 @@
 </details>
 {% endif %}
 <div data-live="hands">
-  <h2>{{ tr("Hands") }}</h2>
+  <details class="folds" id="hands" data-keep><summary><h2>{{ tr("Hands") }}</h2>{% if hands %}<span class="count">{{ hands|length }}</span>{% endif %}</summary>
   {% if not hands %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
   {% for hand in hands|reverse %}
   {% set number = hands|length - loop.index0 %}
@@ -142,9 +142,11 @@
     <p class="meta">{{ hand_text(hand.result, names_in(hand), t.ruleset) }}{% if hand.value %} · {{ hand.value|worth }}{% endif %}{% if hand.history and hand.history[-1].by %}. {{ tr("Removed by {name}", name=hand.history[-1].by) }}{% endif %}</p>
     {% endfor %}</details>
   {% endif %}
-  <h2>{{ tr("Change log") }}</h2>
+  </details>
+  <details class="folds" id="changes" data-keep><summary><h2>{{ tr("Change log") }}</h2>{% if changes %}<span class="count">{{ changes|length }}</span>{% endif %}</summary>
   <p class="hint">{{ tr("Everyone can see what was changed after it was entered, by whom and when.") }}</p>
   {{ change_log(changes, t.ruleset) }}
+  </details>
 </div>
 {{ talking(talk, user, csrf, t.path) }}
 <details class="more"><summary>{{ tr("Let others follow the scores") }}</summary>

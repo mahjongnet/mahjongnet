@@ -70,7 +70,7 @@
   {% if table.scorer and (who.official or is_scorer) and not r.closed_at and not t.finished_at %}
   <form method="post" action="{{ table.path }}/release">{{ token(csrf) }}<button class="plain">{{ tr("Let somebody else enter the scores") }}</button></form>
   {% endif %}
-  <h2>{{ tr("Hands") }}</h2>
+  <details class="folds" id="hands" data-keep><summary><h2>{{ tr("Hands") }}</h2>{% if hands %}<span class="count">{{ hands|length }}</span>{% endif %}</summary>
   {% if not hands %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
   {% for hand in hands|reverse %}
   {% set number = hands|length - loop.index0 %}
@@ -103,15 +103,17 @@
       <time datetime="{{ hand.history[-1].at.isoformat() }}Z">{{ hand.history[-1].at|clock }}</time></p>
     {% endfor %}</details>
   {% endif %}
+  </details>
   {% if who.at_table and why_not and not t.finished_at %}
   <details class="more"><summary>{{ tr("Is a hand missing, or something else wrong?") }}</summary>
     <form class="card" method="post" action="{{ table.path }}/flag">{{ token(csrf) }}
       <label>{{ tr("Say what's wrong.") }} <input name="note" required maxlength="200"></label>
       <button class="small">{{ tr("Tell the referees") }}</button></form></details>
   {% endif %}
-  <h2>{{ tr("Change log") }}</h2>
+  <details class="folds" id="changes" data-keep><summary><h2>{{ tr("Change log") }}</h2>{% if changes %}<span class="count">{{ changes|length }}</span>{% endif %}</summary>
   <p class="hint">{{ tr("Everyone can see what was changed after it was entered, by whom and when.") }}</p>
   {{ change_log(changes, t.ruleset) }}
+  </details>
 </div>
 {% if qr %}
 <details class="more"><summary>{{ tr("Show this table's code") }}</summary><div class="code">{{ qr|safe }}</div></details>
