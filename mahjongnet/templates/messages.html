@@ -5,8 +5,8 @@
 {% block content %}
 <h1>{{ tr("Messages") }}</h1>
 <form class="card" action="/messages">
-  <label>{{ tr("Write to") }} <input name="to" value="{{ to }}" required maxlength="80"{{ suggests(user.username) }}>
-    <span class="hint">{{ tr("Type @ and the first letters of a name.") }}</span></label>
+  <label>{{ tr("Write to") }} <input name="to" value="{{ to }}" required maxlength="80"{{ suggests(user.username, true) }}>
+    <span class="hint">{{ tr("Type the first letters of a name.") }}</span></label>
   <button>{{ tr("Continue") }}</button>
 </form>
 {% if found %}

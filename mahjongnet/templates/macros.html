@@ -218,7 +218,7 @@
   {% endfor %}
 </div>
 <datalist id="known">{% for name in known if name[0] != "@" %}<option value="{{ name }}"></option>{% endfor %}</datalist>
-<p class="hint">{{ tr("Write @ and pick somebody with an account here, such as {name}. Anything else is a guest's name.", name="@" ~ me) }}</p>
+<p class="hint">{{ tr("Start typing, and tap somebody with an account here to pick them, such as {name}. Anything else is a guest's name.", name="@" ~ me) }}</p>
 {% endmacro %}
 
 {# `board`: from tournaments.leaderboard. #}

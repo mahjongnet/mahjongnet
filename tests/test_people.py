@@ -1,4 +1,4 @@
-"""Suggesting people after an @, adding them to a tournament, and addresses with https."""
+"""Suggesting people while their name is written, adding them to a tournament, and addresses with https."""
 
 import os
 import subprocess
@@ -27,6 +27,16 @@ def test_suggestions(browser):
     assert names(boss, "sa") == ["sari", "sa_1", "santi", "rina"]    # those they have played with first
     r = browser().get("/people?q=s")
     assert r.status_code == 403 and r.json() == []
+
+
+def test_fields_that_suggest(browser):
+    boss = browser("budi")
+    a_club(boss)
+    boss.submit("/play/new", seat0="@budi", seat1="Bo", seat2="Tamu", seat3="Dewi")
+    seats = boss.get("/play/new").text
+    assert seats.count("data-people=") == 4 and "data-accounts" not in seats and '<option value="Bo">' in seats      # guests can be named, and are suggested
+    for path in ("/messages", "/c/jakarta/settings"):
+        assert "data-accounts" in boss.get(path).text, path
 
 
 def test_adding_accounts_to_a_tournament(browser):

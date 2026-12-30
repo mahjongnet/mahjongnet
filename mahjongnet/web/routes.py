@@ -385,7 +385,7 @@ def delete_key(request: Request, number: int, user: User = Depends(require_user)
 
 @router.get("/people")
 def people(q: str = "", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
-    """What static/people.js suggests after an @. Only for people with an account."""
+    """What static/people.js suggests. Only for people with an account."""
     if user is None:
         return JSONResponse([], status_code=403)
     return JSONResponse([{"username": u.username, "name": u.label} for u in accounts.suggest(db, user, q)], headers={"Cache-Control": "no-store"})

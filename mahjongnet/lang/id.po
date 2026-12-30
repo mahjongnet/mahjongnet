@@ -1749,9 +1749,6 @@ msgstr "Buka mejanya"
 msgid "Open a table"
 msgstr "Buka meja"
 
-msgid "Write @ and pick somebody with an account here, such as {name}. Anything else is a guest's name."
-msgstr "Tulis @ lalu pilih orang yang punya akun di sini, misalnya {name}. Selain itu dianggap nama tamu."
-
 msgid "Table opened by {name}"
 msgstr "Meja dibuka oleh {name}"
 
@@ -1859,9 +1856,6 @@ msgstr "Permainan"
 
 msgid "Nobody like that has an account here."
 msgstr "Tidak ada yang seperti itu punya akun di sini."
-
-msgid "For somebody with an account here, write @ and pick them. The tournament is then also on their page."
-msgstr "Untuk orang yang punya akun di sini, tulis @ lalu pilih orangnya. Turnamen ini juga akan muncul di halamannya."
 
 msgid "These would be on the list twice: {names}"
 msgstr "Ini akan tercantum dua kali di daftar: {names}"
@@ -2853,9 +2847,6 @@ msgstr "Orang ini tidak bisa lagi menulis kepada Anda, juga tidak lewat pesan un
 
 msgid "To everyone in {club}"
 msgstr "Untuk semua di {club}"
-
-msgid "Type @ and the first letters of a name."
-msgstr "Ketik @ dan huruf-huruf pertama namanya."
 
 msgid "Unblock"
 msgstr "Buka blokir"
@@ -6539,3 +6530,15 @@ msgstr "Sesinya sudah selesai? Skornya tetap tersimpan, dan Anda masih bisa mela
 
 msgid "Yes, end the game"
 msgstr "Ya, akhiri sesi"
+
+msgid "Type the first letters of a name."
+msgstr "Ketik huruf-huruf awal namanya."
+
+msgid "Start typing, and tap somebody with an account here to pick them, such as {name}. Anything else is a guest's name."
+msgstr "Mulai ketik, lalu ketuk orang yang punya akun di sini untuk memilihnya, misalnya {name}. Selain itu dianggap nama tamu."
+
+msgid "If somebody has an account here, tap their name when it's suggested. The tournament is then also on their page."
+msgstr "Jika seseorang punya akun di sini, ketuk namanya saat disarankan. Dengan begitu, turnamennya juga muncul di halamannya."
+
+msgid "guest"
+msgstr "tamu"

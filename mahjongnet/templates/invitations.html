@@ -10,8 +10,8 @@
 <h1>{{ tr("Add people") }}</h1>
 <form class="card" method="post" action="{{ club.path }}/add">{{ token(csrf) }}
   <h2>{{ tr("Somebody who has an account") }}</h2>
-  <label>{{ tr("Their username") }} <input name="username" required maxlength="80"{{ suggests(club.roles|map(attribute="user.username")|join(" ")) }}>
-    <span class="hint">{{ tr("Type @ and the first letters of a name.") }}</span></label>
+  <label>{{ tr("Their username") }} <input name="username" required maxlength="80"{{ suggests(club.roles|map(attribute="user.username")|join(" "), true) }}>
+    <span class="hint">{{ tr("Type the first letters of a name.") }}</span></label>
   <button>{{ tr("Add") }}</button>
   <p class="hint">{{ tr("They become a member right away, and can leave again on the club's page.") }}{% if runs %} <a href="{{ club.path }}/settings">{{ tr("Change roles in the club settings") }}</a>{% endif %}</p>
 </form>

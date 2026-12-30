@@ -261,10 +261,10 @@ def only(rulesets: list[str], chosen: str) -> Markup:
     return Markup(' data-only="{}"').format(" ".join(rulesets)) + Markup("" if chosen in rulesets else " hidden")
 
 
-def suggests(taken: str = "") -> Markup:
-    """Attributes for a field where @ and some letters suggest people: see static/people.js. `taken`: usernames that aren't suggested."""
-    return Markup(' data-people="{}" data-taken="{}" autocapitalize="none" autocomplete="off" spellcheck="false"').format(
-        tr("Nobody like that has an account here."), taken)
+def suggests(taken: str = "", accounts: bool = False) -> Markup:
+    """Attributes for a field that suggests people: see static/people.js. `taken`: usernames that aren't suggested, `accounts`: guests can't be named there."""
+    return Markup(' data-people="{}" data-guest="{}" data-taken="{}"{} autocapitalize="none" autocomplete="off" spellcheck="false"').format(
+        tr("Nobody like that has an account here."), tr("guest"), taken, Markup(" data-accounts") if accounts else "")
 
 
 def tile_name(tile: str) -> str:

@@ -8,7 +8,7 @@
 <p class="back"><a href="{{ path }}">{{ tr("Guests' results") }}</a></p>
 <h1>{{ guest.name }}</h1>
 <form class="card" method="post" action="{{ path }}">{{ token(csrf) }}<input type="hidden" name="guest" value="{{ guest.name }}">
-  <label>{{ tr("Account of this person") }} <input name="account" value="{{ account }}" required maxlength="80" placeholder="@sari"{{ suggests() }}></label>
+  <label>{{ tr("Account of this person") }} <input name="account" value="{{ account }}" required maxlength="80" placeholder="@sari"{{ suggests(accounts=true) }}></label>
   <fieldset><legend>{{ tr("Their games") }}</legend>
     <p class="hint">{{ tr("Take out the ticks where it was somebody else with the same name.") }}</p>
     {% for p in guest.places %}

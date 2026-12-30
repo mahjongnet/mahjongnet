@@ -75,7 +75,7 @@
 <details class="more"><summary>{{ tr("Hand the table over") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/hand-over">{{ token(csrf) }}
     <p>{{ tr("Somebody else enters the scores and looks after this table from now on. You can't any more, unless they hand it back.") if user.id == t.owner_id else tr("Somebody else enters the scores and looks after this table from now on, instead of {name}.", name=t.owner.label) }}</p>
-    <label>{{ tr("Their username") }} <input name="username" required maxlength="80" placeholder="@sari"{{ suggests(t.owner.username) }}></label>
+    <label>{{ tr("Their username") }} <input name="username" required maxlength="80" placeholder="@sari"{{ suggests(t.owner.username, true) }}></label>
     <button data-when-sent>{{ tr("Hand the table over") }}</button></form></details>
 {% endif %}
 {% if playing %}
