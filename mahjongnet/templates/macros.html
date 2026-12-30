@@ -163,7 +163,8 @@
 {% macro bar(n, most) %}<svg class="bar-of" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ (100 * n / most)|round(1) if most else 0 }}" height="10"/></svg>{% endmacro %}
 
 {# To the list of what counts. `path`: the game to come back to. #}
-{% macro patterns_link(ruleset, path) %}<p class="patterns-link"><a href="/patterns/{{ ruleset }}?back={{ path }}">{{ ruleset_name(ruleset) }} · {{ tr("Patterns and their points") }}</a></p>{% endmacro %}
+{# The name of a game's ruleset. Its patterns open on top of the page: see static/site.js. #}
+{% macro rules_link(ruleset, path) %}<a class="rules-of" href="/patterns/{{ ruleset }}?back={{ path }}" title="{{ tr("Patterns and their points") }}" data-patterns="{{ tr("Close") }}">{{ ruleset_name(ruleset) }}{{ way("list") }}<span class="hidden">{{ tr("Patterns and their points") }}</span></a>{% endmacro %}
 
 {# What each of the four gained or lost. #}
 {% macro scores_row(names, changes) %}

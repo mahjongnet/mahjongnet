@@ -559,3 +559,35 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.querySelector("[data-wait]")) setInterval(() => document.hidden || Site.wait(), 10000);
   document.addEventListener("visibilitychange", () => document.hidden || (document.querySelector("[data-stamp]") && Site.refresh()));
 });
+
+/* The patterns of a game's ruleset, on top of the page, so that nobody loses their place or a hand they've begun. Without a connection, or
+   if somebody wants another tab, the link is only a link. */
+document.addEventListener("click", async event => {
+  const link = event.target.closest("a[data-patterns]");
+  if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.HTMLDialogElement) return;
+  event.preventDefault();
+  if (document.querySelector("dialog.patterns")) return;
+  const box = document.createElement("dialog"), top = document.createElement("div"), title = document.createElement("h2"), close = document.createElement("button"), inside = document.createElement("div");
+  box.className = "patterns";
+  title.append(...[...link.childNodes].filter(node => !node.classList?.contains("icon") && !node.classList?.contains("hidden")).map(node => node.cloneNode(true)));
+  title.id = "patterns-title";
+  box.setAttribute("aria-labelledby", title.id);
+  close.type = "button";
+  close.className = "small quiet";
+  close.textContent = link.dataset.patterns;
+  close.addEventListener("click", () => box.close());
+  top.append(title, close);
+  box.append(top, inside);
+  box.addEventListener("click", event => { if (event.target === box) box.close(); });           // beside it
+  box.addEventListener("close", () => box.remove());
+  document.body.append(box);
+  box.showModal();
+  try {
+    const response = await fetch(link.href, {headers: {"X-Live": "all"}, signal: Site.timeout(15000)});
+    if (!response.ok) throw new Error(response.status);
+    const page = new DOMParser().parseFromString(await response.text(), "text/html"), main = page.querySelector("main");
+    for (const el of main.querySelectorAll(".back, h1, nav, .flash, .share")) el.remove();
+    for (const el of main.querySelectorAll("[id]")) el.removeAttribute("id");                   // the page has its own
+    inside.append(...[...main.childNodes].map(node => document.adoptNode(node)));
+  } catch { if (box.isConnected) location.href = link.href; }
+});

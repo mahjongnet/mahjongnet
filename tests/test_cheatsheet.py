@@ -36,7 +36,9 @@ def test_back_to_the_game(browser):
     browser("sari")
     budi = browser("budi")
     path = opened(budi)
-    link = re.search(r'href="(/patterns/[^"]+)"', budi.get(path).text)[1]
+    page = budi.get(path).text
+    link = re.search(r'href="(/patterns/[^"]+)"[^>]* data-patterns="Close"', page)[1]
+    assert page.index(link) < page.index('id="score"') and page.count("/patterns/") == 1       # it's the ruleset's name at the top
     assert f'href="{path}"' in budi.get(link).text
     for elsewhere in ("//example.com", "https://example.com/", "/play/../settings", "javascript:alert(1)"):
         assert "example.com" not in (page := budi.get("/patterns/mcr", params={"back": elsewhere}).text) and "Back to the game" not in page

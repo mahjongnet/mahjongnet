@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, clock, logo, post as post_text, timetable, token, share_button, share_data, status, leaderboard, talking %}
+{% from "macros.html" import bell, calls, clock, logo, rules_link, post as post_text, timetable, token, share_button, share_data, status, leaderboard, talking %}
 {% block title %}{{ t.name }} · {{ settings.name }}{% endblock %}
 {% block scripts %}{% if picture %}<script src="{{ static_url("share.js") }}" defer></script>{% endif %}{% endblock %}
 {% block content %}
@@ -122,7 +122,7 @@
 {{ talking(talk, user, csrf, t.path) }}
 <h2>{{ tr("Rules") }}</h2>
 <dl class="rules">
-  <dt>{{ tr("Ruleset") }}</dt><dd>{{ ruleset_name(t.ruleset) }} · <a href="/patterns/{{ t.ruleset }}?back={{ t.path }}">{{ tr("Patterns") }}</a></dd>
+  <dt>{{ tr("Ruleset") }}</dt><dd>{{ rules_link(t.ruleset, t.path) }}</dd>
   <dt>{{ tr("Rounds") }}</dt><dd>{{ t.rounds_planned }}</dd>
   {% if t.last_stages %}<dt>{{ tr("Final") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) }}</dd>
   <dt>{{ tr("Points people take into the final") }}</dt><dd>{{ tr(CHOICES.carry[t.carry]) }}</dd>{% endif %}

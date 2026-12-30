@@ -6776,3 +6776,6 @@ msgstr "Tempel koordinatnya atau tautan panjang dari aplikasi peta."
 
 msgid "This isn't a position on the map. It looks like this: -2.15470, 117.49530"
 msgstr "Ini bukan koordinat di peta. Bentuknya seperti ini: -2.15470, 117.49530"
+
+msgid "Close"
+msgstr "Tutup"

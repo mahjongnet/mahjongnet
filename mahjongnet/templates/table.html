@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bell, calls, clock, party, patterns_link, score_graph, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, undo %}
+{% from "macros.html" import bell, calls, clock, party, rules_link, score_graph, pencil, token, on_table, scores_row, change_log, hand_text, hand_details, undo %}
 {% set r = table.round %}
 {% set seats = table.seats %}
 {% set names = seats|map(attribute="entry.name")|list %}
@@ -17,7 +17,7 @@
 {% if who.official and not r.closed_at and not t.finished_at %}{{ calls(waiting, csrf, "") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
 <div data-live="top" data-stamp="{{ stamp(t) }}">
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or table.done_at else 1 }}"></div>
-  <p>{{ tr("Hands played: {n} of {all}", n=state.deals, all=t.hands) }}
+  <p>{{ rules_link(t.ruleset, table.path) }} · {{ tr("Hands played: {n} of {all}", n=state.deals, all=t.hands) }}
     {% if r.closed_at %}<span class="mark">{{ tr("Round closed") }}</span>{% elif table.done %}<span class="mark live">{{ tr("Finished") }}</span>{% endif %}
     {% if table.scorer %}<span class="meta">{{ tr("Scores entered by {name}", name=table.scorer.name) }}</span>{% endif %}</p>
   {{ clock(r) }}
@@ -54,7 +54,6 @@
 </div>
 
 {{ party(t.ruleset, latest_big(t.ruleset, hands), names) }}
-{{ patterns_link(t.ruleset, table.path) }}
 {% if not why_not %}
 {% include "score_form.html" %}
 {% endif %}

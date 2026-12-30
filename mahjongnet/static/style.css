@@ -739,3 +739,13 @@ form:has([name="finals"][value="none"]:checked) .takes { display: none; }
 .map .credit { position: absolute; z-index: 2; right: 0; bottom: 0; padding: 0 .4rem; font-size: .75rem; background: var(--sheet); border-top-left-radius: .4rem; }
 .spot .map { margin: .6rem 0 0; }
 .spot .map > button { margin-top: .6rem; }
+
+/* A game's ruleset, and its patterns on top of the page */
+.rules-of { display: inline-flex; align-items: center; min-height: 44px; margin: -.6rem 0; }
+.rules-of .icon { margin-left: .4rem; }
+dialog.patterns { width: min(46rem, 100vw - 1rem); max-width: none; height: calc(100dvh - 2rem); max-height: none; padding: 0; border: 1px solid var(--rule); border-radius: .8rem; background: var(--page); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+dialog.patterns::backdrop { background: #000a; }
+dialog.patterns > div:first-child { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1rem; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+dialog.patterns h2 { margin: 0; }
+dialog.patterns > div:last-child { padding: .25rem 1rem 1rem; }
+body:has(dialog.patterns) { overflow: hidden; }

@@ -130,8 +130,8 @@ def test_a_wrong_clock_on_the_phone():
     """The time that's left follows the server's clock."""
     site = (Path(mahjongnet.__file__).parent / "static" / "site.js").read_text(encoding="utf-8")
     run = """
-        globalThis.document = {addEventListener() {}}; globalThis.addEventListener = () => {};
-        const Clock = new Function(process.argv[1] + "; return Clock;")();
+        globalThis.document = {addEventListener() {}, querySelectorAll: () => []}; globalThis.addEventListener = () => {};
+        const Clock = new Function(require("fs").readFileSync(0, "utf8") + "; return Clock;")();
         const now = Date.now(), at = ms => new Date(now + ms), found = [];
         for (const wrong of [0, 3600e3, -86400e3]) {                 // the server's time, as this device sees it
           Clock.set(at(-wrong).toUTCString());
@@ -139,7 +139,7 @@ def test_a_wrong_clock_on_the_phone():
         }
         found.push(Clock.left({dataset: {left: "90"}}));
         console.log(JSON.stringify(found));"""
-    done = subprocess.run([shutil.which("node"), "-e", run, site], capture_output=True, text=True, encoding="utf-8")
+    done = subprocess.run([shutil.which("node"), "-e", run], input=site, capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
     *found, still = json.loads(done.stdout)
     assert still == 90 and all(597 <= n <= 602 for n in found[::2]) and found[1::2] == [0, 0, 0], found
