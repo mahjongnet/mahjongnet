@@ -86,7 +86,7 @@ the results in them are made up.
 
 ![The award ceremony on the big screen, with first, second and third place and confetti](mahjongnet/static/tour/ceremony.webp)
 
-**See you on Thursday**
+**Club game nights and seasons**
 
 | A calendar for the club | Who's coming | A new season |
 |:---:|:---:|:---:|

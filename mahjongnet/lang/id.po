@@ -6321,8 +6321,8 @@ msgstr "Saya punya akun di server MahjongNet lain"
 msgid "Your address there"
 msgstr "Alamat Anda di sana"
 
-msgid "See you on Thursday"
-msgstr "Sampai jumpa hari Kamis"
+msgid "Club game nights and seasons"
+msgstr "Malam mahjong dan musim klub"
 
 msgid "Put your game nights in the calendar once, and they repeat by themselves. People say whether they're coming, and get a reminder on their phone. Every season starts from zero, and its champion goes into the hall of fame."
 msgstr "Masukkan malam mahjong ke kalender sekali saja, lalu acaranya berulang sendiri. Orang-orang memberi tahu apakah mereka datang, dan mendapat pengingat di ponsel. Setiap musim mulai dari nol, dan juaranya masuk balai kehormatan."
