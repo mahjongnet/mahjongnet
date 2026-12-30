@@ -14,7 +14,7 @@
 <form class="card" method="post" action="/following">{{ token(csrf) }}
   <h2>{{ tr("Find a club or player") }}</h2>
   <label>{{ tr("Address") }} <input name="address" required maxlength="1000" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="!klub@mahjong.example">
-    <span class="hint">{% if settings.federates %}{{ tr("It's at the top of their page, also on other MahjongNet servers. You can paste the page's web address, too.") }}{% else %}{{ tr("It's at the top of their page.") }}{% endif %}</span></label>
+    <span class="hint">{% if settings.federates %}{{ tr("For a player or club on this server, the name after @ or ! is enough. For another MahjongNet server, paste the web address of their page.") }}{% else %}{{ tr("The username of a player, or the short name of a club.") }}{% endif %}</span></label>
   <button>{{ tr("Find") }}</button></form>
 {% if settings.federates %}<p><a href="/elsewhere">{{ tr("Tournaments on other servers") }}</a></p>{% endif %}
 {% if follows %}

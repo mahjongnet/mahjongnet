@@ -3,7 +3,7 @@
 {% block title %}{{ tr("Settings") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
-<p class="address"><a href="{{ user.path }}">@{{ user.username }}@{{ user.domain }}</a></p>
+<p class="address"><a href="{{ user.path }}">@{{ user.username }}</a></p>
 <p class="actions">{% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ tr("Invite people") }}</a>{% endif %}
   {% if user.is_admin %}<a class="button quiet" href="/admin/overview">{{ tr("Admin page") }}</a>{% endif %}
   <a class="button quiet" href="/settings/notifications">{{ tr("Notifications") }}</a>
@@ -52,6 +52,7 @@
 {% endcall %}
 {% call fold(tr("Following and followers"), tr("Others can follow you") if user.followable else tr("Nobody can follow you")) %}
 <form class="card" method="post" action="/settings/following">{{ token(csrf) }}
+  {% if settings.federates %}<p class="hint">{{ tr("If another server asks for your address, it's {address}", address="@" ~ user.username ~ "@" ~ user.domain) }}</p>{% endif %}
   <label class="choice"><input type="checkbox" name="followable" value="1"{% if user.followable %} checked{% endif %}> <span>{{ tr("Others can follow me") }}
     <span class="hint">{{ tr("They see your finished games in their list, also on other MahjongNet servers and on Mastodon. If you turn it off, your followers are removed, and results that other servers get don't have your name.") }}</span></span></label>
   <p class="hint">{{ tr("Only you can see whom you follow and who follows you. Others just see how many, unless you hide that:") }}</p>

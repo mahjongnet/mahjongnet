@@ -4,16 +4,15 @@
 {% block share %}{% endblock %}
 {% block content %}
 <div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}</h1>
-<p class="address">@{{ person.username }}@{{ person.domain }}</p>
-{% if numbers.following != 0 or numbers.followers != 0 %}{# None: they hide it, also whether it's 0. #}
-<p class="follows">
-  {%- for n, text, path in ((numbers.following, tr("{n} following", n="–" if numbers.following is none else numbers.following), "/following/list"),
-                            (numbers.followers, tr("{n} followers", n="–") if numbers.followers is none else many("{n} follower", "{n} followers", numbers.followers), "/followers")) if n != 0 %}
-  {% if user and user.id == person.id %}<a href="{{ path }}">{{ text }}</a>{% else %}<span>{{ text }}</span>{% endif %}
-  {%- endfor %}</p>{% endif %}
+<p class="address">@{{ person.username }}{% if not person.local %}@{{ person.domain }}{% endif %}</p>
 <div class="sharing">{% if user and user.id != person.id and (follow or person.can_be_followed) %}{{ follow_button(person.path, follow, csrf) }}{% endif %}{{ share_page(share, true) }}</div></div></div>
 {% if person.about %}<p class="lines">{{ person.about|linked }}</p>{% endif %}
 {% if person.link %}<p><a href="{{ person.link }}" rel="me nofollow ugc noopener">{{ person.link|replace("https://", "", 1) }}</a></p>{% endif %}
+{% if games or numbers.followers != 0 or numbers.following != 0 %}{# None: they hide it, also whether it's 0. #}
+<ul class="follows">
+  {%- for name, n, path in ((tr("Games"), games, ""), (tr("Followers"), numbers.followers, "/followers"), (tr("Following"), numbers.following, "/following/list")) %}
+  <li>{% if path and user and user.id == person.id %}<a href="{{ path }}">{{ name }} <strong>{{ n }}</strong></a>{% else %}<span>{{ name }} <strong>{{ "–" if n is none else n }}</strong></span>{% endif %}</li>
+  {%- endfor %}</ul>{% endif %}
 {% if user %}
 <p class="actions">{% if user.id == person.id %}<a class="button quiet" href="/settings">{{ pencil() }} {{ tr("Edit profile and settings") }}</a>
   {% else %}<a class="button" href="/messages/{{ person.username }}#write">{{ tr("Send a message") }}</a>{% endif %}</p>

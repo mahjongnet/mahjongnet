@@ -3,7 +3,7 @@
 {% block tab %}
 {% set path = "/admin/people/" ~ person.username %}
 <h2>{{ person.label }} {{ account_marks(person) }}</h2>
-<p><a href="{{ person.path }}">@{{ person.username }}@{{ person.domain }}</a></p>
+<p><a href="{{ person.path }}">@{{ person.username }}{% if not person.local %}@{{ person.domain }}{% endif %}</a></p>
 <p class="meta">{{ tr("Joined {day}", day=person.created_at|on) }}{% if person.invited_by %} · {{ tr("Invited by {name}.", name=person.invited_by.label) }}{% endif %}
   {% if person.seen_at %} · {{ tr("Last here {day}", day=person.seen_at|on) }}{% endif %}</p>
 {% if link %}

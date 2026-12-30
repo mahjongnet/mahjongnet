@@ -129,6 +129,11 @@ def finished(db: Session, of: User | Club, most: int = 500, since: datetime = da
     return [(db.get_one(CasualGame if row.casual else Tournament, row.id), row.at) for row in rows if row.at > since]
 
 
+def count_played(db: Session, user: User) -> int:
+    """How many games they played that are over. A tournament is one."""
+    return db.scalar(select(func.count()).select_from(played_by(user).order_by(None).subquery())) or 0
+
+
 def history(db: Session, user: User, page: int = 1) -> tuple[list[Played], bool]:
     """What somebody played, and whether there are more."""
     found = db.execute(played_by(user).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()

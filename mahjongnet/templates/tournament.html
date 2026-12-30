@@ -85,7 +85,8 @@
 {% if signup_open(t) and t.elsewhere == "yes" and settings.federates and not user %}
 <details class="more"><summary>{{ tr("I have an account on another MahjongNet server") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/elsewhere">{{ token(csrf) }}
-    <label>{{ tr("Your address there") }} <input name="address" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="@budi@mahjong.example"></label>
+    <label>{{ tr("Your address there") }} <input name="address" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="@budi@mahjong.example">
+      <span class="hint">{{ tr("You find it in your settings there, under Following and followers.") }}</span></label>
     <button>{{ tr("Next") }}</button></form></details>
 {% endif %}
 {% if t.about %}<p class="lines">{{ t.about|linked }}</p>{% endif %}

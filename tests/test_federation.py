@@ -52,7 +52,7 @@ def test_following_here(browser):
         assert wei.submit(f"{whom}/follow", on="1").headers["location"] == whom
     page = wei.get("/following").text
     assert page.count(f'href="{path}"') == 1 and "You follow (2)" in page
-    assert "Stop following" in wei.get("/u/sari").text and "1 follower" in browser().get("/u/sari").text
+    assert "Stop following" in wei.get("/u/sari").text and "Followers <strong>1<" in browser().get("/u/sari").text
     assert wei.submit("/u/wei/follow", on="1").status_code == 403 and "/u/wei/follow" not in wei.get("/u/wei").text
     sari.submit("/settings/following", followable="")
     assert "You follow (1)" in wei.get("/following").text and wei.submit("/u/sari/follow", on="1").status_code == 403
@@ -125,6 +125,24 @@ def queued(*kinds):
     return [one for one in found if one["type"] in kinds] if kinds else found
 
 
+def test_profiles_leave_out_the_server(browser, monkeypatch):
+    b = browser("budi")
+    for page in (b.get("/u/budi").text, browser().get("/u/budi").text):
+        assert '<p class="address">@budi</p>' in page and "@budi@" not in page
+    assert "@budi@" not in b.get("/settings").text
+    monkeypatch.setattr(type(settings), "federates", True)
+    assert "@budi@testserver" in b.get("/settings").text             # for signing up on another server
+
+
+def test_profiles_count_games(browser):
+    b, _, _ = browser("budi"), browser("sari"), browser("wei")
+    assert 'class="follows"' not in b.get("/u/budi").text            # nothing to count yet
+    finished(b)
+    assert "<span>Games <strong>1</strong></span>" in browser().get("/u/budi").text
+    finished(b)
+    assert "<span>Games <strong>2</strong></span>" in b.get("/u/budi").text
+
+
 def test_who_follows_is_private(browser):
     browser("admin1")
     sari, wei, guest = browser("sari"), browser("wei"), browser()
@@ -134,24 +152,24 @@ def test_who_follows_is_private(browser):
     wei.submit("/u/sari/follow", on="1")
     wei.submit("/c/jakarta/follow", on="1")
     mine = wei.get("/u/wei").text
-    assert 'href="/following/list">2 following</a>' in mine and 'href="/followers"' not in mine
+    assert 'href="/following/list">Following <strong>2</strong></a>' in mine and 'href="/followers">Followers <strong>0</strong></a>' in mine and "<span>Games <strong>0</strong></span>" in mine
     page = wei.get("/following/list").text
     assert 'href="/u/sari"' in page and 'href="/c/jakarta"' in page
-    assert 'href="/followers">1 follower</a>' in sari.get("/u/sari").text and 'href="/u/wei"' in sari.get("/followers").text
+    assert 'href="/followers">Followers <strong>1</strong></a>' in sari.get("/u/sari").text and 'href="/u/wei"' in sari.get("/followers").text
     for b in (guest, sari):                                          # others only see how many
         page = b.get("/u/wei").text
-        assert "<span>2 following</span>" in page and "/following/list" not in page
-    assert "<span>1 follower</span>" in wei.get("/u/sari").text and 'href="/u/wei"' not in guest.get("/u/sari").text
+        assert "<span>Following <strong>2</strong></span>" in page and "/following/list" not in page
+    assert "<span>Followers <strong>1</strong></span>" in wei.get("/u/sari").text and 'href="/u/wei"' not in guest.get("/u/sari").text
     assert guest.get("/followers").status_code == guest.get("/following/list").status_code == 303
 
     wei.submit("/settings/following", followable="1", hide_following="1")
     sari.submit("/settings/following", followable="1", hide_followers="1")
-    assert "<span>– following</span>" in guest.get("/u/wei").text and "<span>– followers</span>" in wei.get("/u/sari").text
-    assert "2 following" not in guest.get("/u/wei").text and "1 follower" not in wei.get("/u/sari").text
-    assert "2 following" in wei.get("/u/wei").text and "1 follower" in sari.get("/u/sari").text
+    assert "<span>Following <strong>–</strong></span>" in guest.get("/u/wei").text and "<span>Followers <strong>–</strong></span>" in wei.get("/u/sari").text
+    assert "Following <strong>2<" not in guest.get("/u/wei").text and "Followers <strong>1<" not in wei.get("/u/sari").text
+    assert "Following <strong>2<" in wei.get("/u/wei").text and "Followers <strong>1<" in sari.get("/u/sari").text
     assert "totalItems" not in guest.get("/ap/u/sari/followers", headers=AP).json() and guest.get("/ap/u/wei/followers", headers=AP).json()["totalItems"] == 0
     wei.submit("/settings/following", followable="1")
-    assert "2 following" in guest.get("/u/wei").text
+    assert "Following <strong>2<" in guest.get("/u/wei").text
 
 
 def test_removing_a_follower(there, browser):
@@ -164,17 +182,17 @@ def test_removing_a_follower(there, browser):
                 accounts.register(db, name, PASSWORD)
         assert one.submit("/login", username=name, password=PASSWORD).status_code == 303
     wei.submit("/u/budi/follow", on="1")
-    assert there.send(b, a_follow(there, "u/budi")) == 202 and "2 followers" in b.get("/u/budi").text
+    assert there.send(b, a_follow(there, "u/budi")) == 202 and "Followers <strong>2<" in b.get("/u/budi").text
     page = b.get("/followers").text
     person, actor = re.search(r'name="person" value="(\d+)"', page)[1], re.search(r'name="actor" value="(\d+)"', page)[1]
     assert sari.submit("/followers", person=person).status_code == sari.submit("/followers", actor=actor).status_code == 404
-    assert sari.submit("/followers", person="99").status_code == 404 and "2 followers" in b.get("/u/budi").text
+    assert sari.submit("/followers", person="99").status_code == 404 and "Followers <strong>2<" in b.get("/u/budi").text
     assert b.submit("/followers", person=person).status_code == 303
     assert 'href="/u/wei"' not in b.get("/followers").text and 'action="/u/budi/follow"' in wei.get("/u/budi").text and "Stop following" not in wei.get("/u/budi").text
     b.submit("/followers", actor=actor)
     assert count(Follower) == 0 and [a["object"]["id"] for a in queued("Reject")] == [a_follow(there, "u/budi")["id"]] and "Nobody follows you yet" in b.get("/followers").text
     wei.submit("/u/budi/follow", on="1")                             # they can again
-    assert "1 follower" in b.get("/u/budi").text
+    assert "Followers <strong>1<" in b.get("/u/budi").text
 
 
 def a_follow(there, whom="c/jakarta", who="tuti", number=1):

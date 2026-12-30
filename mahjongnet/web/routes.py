@@ -424,7 +424,7 @@ def person(request: Request, name: str, page: int = Query(1, ge=1, le=100_000), 
     played, more = watching.history(db, found, page)
     return render(request, "user.html", user, person=found, clubs=theirs, current=current, played=played, page=page, more=more,
                   badges=[a for a in achievements.of(db, found) if a.level] if played else [], met=user is not None and user.id != found.id and statistics.have_met(db, user, found),
-                  numbers=following.numbers(db, found, user), follow=following.find(db, user, found))
+                  numbers=following.numbers(db, found, user), games=watching.count_played(db, found), follow=following.find(db, user, found))
 
 
 @router.get("/u/{name}/statistics")

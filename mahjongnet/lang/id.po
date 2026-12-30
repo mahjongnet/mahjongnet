@@ -4733,11 +4733,11 @@ msgstr "Pengikut di sana: {n}"
 msgid "Following"
 msgstr "Mengikuti"
 
-msgid "It's at the top of their page, also on other MahjongNet servers. You can paste the page's web address, too."
-msgstr "Alamatnya ada di bagian atas halaman mereka, juga di server MahjongNet lain. Alamat web halamannya juga bisa ditempel di sini."
+msgid "For a player or club on this server, the name after @ or ! is enough. For another MahjongNet server, paste the web address of their page."
+msgstr "Untuk pemain atau klub di server ini, cukup nama setelah @ atau !. Untuk server MahjongNet lain, tempelkan alamat web halamannya."
 
-msgid "It's at the top of their page."
-msgstr "Alamatnya ada di bagian atas halaman mereka."
+msgid "The username of a player, or the short name of a club."
+msgstr "Nama pengguna pemain, atau nama singkat klub."
 
 msgid "Last problem: {what}"
 msgstr "Masalah terakhir: {what}"
@@ -7866,11 +7866,14 @@ msgstr "Yang sudah mereka selesaikan"
 msgid "You don't follow anybody yet."
 msgstr "Anda belum mengikuti siapa pun."
 
-msgid "{n} following"
-msgstr "Mengikuti {n}"
-
 msgid "{name} doesn't follow you any more."
 msgstr "{name} tidak lagi mengikuti Anda."
 
 msgid "If you remove somebody, they stop following you. They get no message about it, and they can follow you again."
 msgstr "Jika Anda menghapus seseorang, orang itu berhenti mengikuti Anda. Ia tidak mendapat pesan tentang itu, dan bisa mengikuti Anda lagi."
+
+msgid "If another server asks for your address, it's {address}"
+msgstr "Jika server lain menanyakan alamat Anda, alamatnya {address}"
+
+msgid "You find it in your settings there, under Following and followers."
+msgstr "Alamat itu ada di pengaturan Anda di sana, di bagian Mengikuti dan pengikut."

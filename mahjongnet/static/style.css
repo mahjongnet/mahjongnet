@@ -782,8 +782,11 @@ main:has(.tour) { max-width: 66rem; }
 
 /* A picture of the results. */
 #share img { display: block; width: 100%; max-width: 20rem; height: auto; margin: .6rem 0; border: 1px solid var(--rule); border-radius: .6rem; }
-.follows { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0; }
-.follows a { display: inline-flex; align-items: center; min-height: 44px; }
+.follows { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 26rem; margin: 1rem 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: .8rem; }
+.follows li + li { border-left: 1px solid var(--rule); }
+.follows a, .follows span { display: flex; flex-direction: column; align-items: center; padding: .5rem .3rem; font-size: .9rem; text-align: center; }
+.follows span { color: var(--faint); }
+.follows strong { color: var(--ink); font-size: 1.25rem; }
 .follow { margin: .4rem 0 0; }
 
 /* The day of a tournament */
