@@ -72,6 +72,9 @@
 </div>
 <p id="cut-off" class="flash warn" role="status" hidden>{{ tr("No connection. This shows what was known last, and the clock keeps running.") }}</p>
 <div class="controls" role="group" aria-label="{{ tr("Big screen") }}">
+  <button type="button" class="small quiet" data-turn="-1" title="{{ tr("Back") }}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="hidden">{{ tr("Back") }}</span></button>
+  <button type="button" class="small quiet" data-pause aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14M15.5 5v14"/></svg>{{ tr("Pause") }}</button>
+  <button type="button" class="small quiet" data-turn="1" title="{{ tr("Forward") }}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="hidden">{{ tr("Forward") }}</span></button>
   <button type="button" class="small quiet" data-show="all" aria-pressed="true">{{ tr("Take turns") }}</button>
   <button type="button" class="small quiet" data-show="seats" aria-pressed="false">{{ tr("Seating") }}</button>
   <button type="button" class="small quiet" data-show="board" aria-pressed="false">{{ tr("Leaderboard") }}</button>

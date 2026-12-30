@@ -37,6 +37,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - take back the last hand for ten minutes, if it was a mistake
 - look at a club's statistics, and at the hall of fame with the records of a club or the whole server
 - plan the day with rounds and breaks. The timetable moves along when a round runs late, and shows which tables fall behind
+- follow everything on a phone, too: the clock, all tables, who sits where and the leaderboard, with a friend's table on top,
+  or one table large
 - reveal third, second and first place on the big screen, and copy the seating or the results as a text for WhatsApp
 - install the site as an app on a phone or computer, without an app store. This needs HTTPS
 
@@ -208,6 +210,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/guests.py` | Giving a guest's old results to the account that they have by now |
 | `mahjongnet/web/sharing.py`, `static/share.js` | The picture of a game's results, and texts for WhatsApp |
 | `mahjongnet/templates/screen.html`, `static/screen.js` | A tournament's big screen: the clock, the seating and the leaderboard on a TV |
+| `mahjongnet/templates/live*.html`, `static/live.js` | The same on a phone, and one table by itself |
 | `mahjongnet/apikeys.py`, `web/api_routes.py` | The API for other programs: see [docs/api.md](docs/api.md) |
 | `mahjongnet/ap/`, `following.py` | Talking with other servers: see [docs/federation.md](docs/federation.md) |
 | `mahjongnet/lang/` | Translations. The Indonesian one is a draft |

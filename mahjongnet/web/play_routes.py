@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
-from .. import changelog, clubs, grand, lang, play, tournaments, urls
+from .. import changelog, clubs, grand, lang, play, timetable, tournaments, urls
 from ..config import settings
 from ..db import get_db
 from ..errors import NotAllowed, ServiceError
@@ -110,7 +110,27 @@ def screen_page(request: Request, t: Tournament = Depends(a_tournament), user: U
     if same := unchanged(request, t):
         return same
     board = tournaments.leaderboard(t) if t.started else []
-    return render(request, "screen.html", user, t=t, board=board, podium=tournaments.podium(t, board), qr=qr(urls.check_in(t.check_in) if t.checking_in and not t.started else f"{settings.base_url}{t.path}"))
+    return render(request, "screen.html", user, t=t, board=board, podium=tournaments.podium(t, board), qr=qr(urls.check_in(t.check_in) if t.checking_in and not t.started else f"{settings.base_url}{t.path}{'/live' if t.started and not t.finished_at else ''}"))
+
+
+@router.get("/tournament/{tid}/live")
+def live_page(request: Request, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+    """The same on a phone: the clock, the tables, who sits where, and the leaderboard."""
+    if same := unchanged(request, t):
+        return same
+    return render(request, "live.html", user, t=t, board=tournaments.leaderboard(t) if t.started else [], me=tournaments.entry_of(t, user), table=timetable.of(t))
+
+
+@router.get("/tournament/{tid}/live/{m}")
+def live_table(request: Request, m: int, t: Tournament = Depends(a_tournament), user: User | None = Depends(current_user)):
+    """One table by its number, whichever round is being played. Between rounds, how the last one ended there."""
+    last = max([len(r.tables) for r in t.started], default=0)
+    if not 1 <= m <= last:
+        raise nothing()
+    if same := unchanged(request, t):
+        return same
+    r = t.open_round or t.started[-1]
+    return render(request, "live_table.html", user, t=t, r=r, number=m, last=last, table=play.find(t, r.number, m))
 
 
 @router.get("/t/{code}")

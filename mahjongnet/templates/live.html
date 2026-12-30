@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "macros.html" import bell, climb, clock, leaderboard, party, timetable %}
+{# A tournament at a glance, for the phones of players and spectators. static/live.js shows one part at a time and keeps somebody's table on top. #}
+{% block title %}{{ tr("Live view") }} · {{ t.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("live.js") }}" defer></script>{% endblock %}
+{% set r = t.open_round %}
+{% set entries = t.entries|rejectattr("kind", "equalto", "withdrawn")|rejectattr("kind", "equalto", "waiting")|list %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}">{{ t.name }}</a></p>
+<div class="live" id="live" data-id="{{ t.id }}" data-me="{{ me.id if me else "" }}" data-first="{{ "tables" if r else "board" if t.started else "names" }}">
+<div class="on-top">
+  <div data-live="now" data-stamp="{{ stamp(t) }}" class="top-line">
+    <h1>{% if t.finished_at %}{{ tr("The tournament is over") }}
+      {%- elif r %}{{ round_name(r.number, r.stage) }}
+      {%- elif t.started %}{{ tr("{what} is over", what=round_name(t.started[-1].number, t.started[-1].stage)) }}
+      {%- else %}{{ tr("Not started") }}{% endif %}</h1>
+    {{ clock(r) }}
+  </div>
+  <nav class="parts" aria-label="{{ tr("What to show") }}">
+    <a href="#tables">{{ tr("Tables") }}</a><a href="#names">{{ tr("Names") }}</a><a href="#board">{{ tr("Leaderboard") }}</a>{% if table %}<a href="#timetable">{{ tr("Timetable") }}</a>{% endif %}
+  </nav>
+</div>
+<section id="mine" class="mine" tabindex="-1" data-place="{{ tr("Place {n}") }}" hidden>
+  <div><h2></h2><button type="button" class="plain" data-unpin>{{ tr("Unpin") }}</button></div>
+  <p class="meta"></p><div data-seat></div>
+</section>
+<label class="find" hidden>{{ tr("Find a name") }} <input type="search" autocomplete="off" maxlength="60"></label>
+<p class="quiet" id="nobody" role="status" hidden>{{ tr("There's nobody with that name here.") }}</p>
+<section id="tables"><h2>{{ tr("Tables") }}</h2>
+  <div data-live="live-tables">
+  {% if r %}
+  {% set climbs = r.climbs %}
+  <p class="hint">{{ tr("Tap a table to see it large.") }} {{ tr("The winds are for the first hand.") }}</p>
+  <div class="tables">
+    {% for seats in r.tables %}{% set game = r.game_tables[loop.index0] %}
+    <section class="table" data-row><h3><a href="{{ t.path }}/live/{{ game.number }}">{{ tr("Table {n}", n=game.number) }}</a>
+      <span>{% if 0 < r.main_tables < game.number %}<span class="mark">{{ tr("Second chance") }}</span> {% endif %}<span class="mark{% if game.done %} live{% endif %}">{{ tr("Finished") if game.done else tr("{n} of {all}", n=game.played, all=r.hands) }}</span></span></h3>
+      <ol>{% for seat in seats %}<li data-entry="{{ seat.entry_id }}"><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span data-name>{{ seat.entry.name }}{{ climb(climbs[seat.entry_id]) }}</span> <strong>{{ (seat.points or 0)|standing(t) }}</strong></li>{% endfor %}</ol></section>
+    {% endfor %}
+  </div>
+  {% else %}<p>{{ tr("The tournament is over") if t.finished_at else tr("Nobody is playing right now. The tables show up here by themselves when the next round starts.") }}</p>{% endif %}
+  </div>
+</section>
+<section id="names"><h2>{{ tr("Names") }}</h2>
+  <div data-live="live-names">
+  <p class="hint">{{ tr("Tap a name to keep it on top of this page.") }}</p>
+  {% set at = {} %}{% if r %}{% for seat in r.seats if seat.table %}{% set _ = at.update({seat.entry_id: seat}) %}{% endfor %}{% endif %}
+  <ul class="who-where">
+    {% for e in entries|sort(attribute="name") if e.kind == "player" or e.id in at %}
+    <li data-row data-person="{{ e.id }}"><button type="button" class="plain" data-pin="{{ e.id }}" data-name>{{ e.name }}</button>
+      {% if e.id in at %}<span data-where><strong>{{ tr("Table {n}", n=at[e.id].table) }}</strong> {{ tr(WINDS[at[e.id].seat]) }}</span>{% elif r %}<span data-where>{{ tr("Not playing this round") }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  </div>
+</section>
+<section id="board"><h2>{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}</h2>
+  <div data-live="live-board">
+  {% if t.started %}{{ leaderboard(t, board) }}
+  {% if second_board(t) %}<h2>{{ tr("Second chance") }}</h2>{{ leaderboard(t, second_board(t), true) }}{% endif %}
+  {% else %}<p>{{ tr("The leaderboard starts with the first round.") }}</p>{% endif %}
+  </div>
+</section>
+{% if table %}<section id="timetable"><h2>{{ tr("Timetable") }}</h2><div data-live="live-timetable">{{ timetable(table) }}</div></section>{% endif %}
+{% if not t.finished_at %}<p class="actions">{{ bell() }}</p>{% endif %}
+</div>
+{% if r %}{{ party(t.ruleset, latest_big(t.ruleset, r.game_tables|map(attribute="hands")|sum(start=[]))) }}{% endif %}
+{% endblock %}

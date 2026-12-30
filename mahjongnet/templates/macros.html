@@ -164,7 +164,9 @@
   "follow": "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z", "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",
   "calendar": "M4 5.5h16V20H4zM4 10h16M8 3v4M16 3v4", "chart": "M4 4v16h16M8 15l4-5 3 3 5-7", "star": "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z",
   "person": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20.5c0-3.5 3.5-5.5 8-5.5s8 2 8 5.5", "bell": "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4", "admin": "M12 3l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6z",
-  "leave": "M14 4H5v16h9M10 12h11M17.5 8.5L21 12l-3.5 3.5",
+  "live": "M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14",
+  "people": "M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 19.5c0-3 3-4.5 6.5-4.5s6.5 1.5 6.5 4.5M16 5.3a3.5 3.5 0 0 1 0 6.4M18 15.3c2 .6 3.5 2 3.5 4.2", "history": "M4 5v5h5M4.5 10a8 8 0 1 1-.5 4M12 8v4.5l3 2",
+  "screen": "M3 5h18v11H3zM8 20h8M12 16v4", "leave": "M14 4H5v16h9M10 12h11M17.5 8.5L21 12l-3.5 3.5",
   "settings": "M4 8h9M17 8h3M15 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM4 16h3M11 16h9M9 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"} %}
 {% macro way(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ WAYS[name] }}"/></svg>{% endmacro %}
 {% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5L17.5 10"/></svg>{% endmacro %}
@@ -243,7 +245,7 @@
   <tbody>
     {% set cut = none if second else cut_of(t, board) %}
     {% for s in board %}
-    <tr{% if s.player.id == cut %} class="cut"{% endif %}><td class="rank">{{ s.rank }}</td>
+    <tr data-entry="{{ s.player.id }}"{% if s.player.id == cut %} class="cut"{% endif %}><td class="rank">{{ s.rank }}</td>
       <th scope="row">{{ s.player.name }}{% if s.player.kind == "withdrawn" %} <span class="mark">{{ tr("Withdrawn") }}</span>{% endif %}
         <span class="meta">{% for points in s.rounds %}{% if points is not none or not t.knockout and not t.started[loop.index0].stage %}<span class="round">{{ ranked(points, ranking) }}</span>{% endif %}{% endfor %}</span></th>
       {% if match %}<td><strong>{{ ranked(s.points, ranking) }}</strong></td>{% endif %}

@@ -7004,3 +7004,66 @@ msgstr "Langkah {n} dari {all}"
 
 msgid "Where (optional)"
 msgstr "Di mana (opsional)"
+
+msgid "All hands and score entry"
+msgstr "Semua permainan dan pengisian skor"
+
+msgid "Find a name"
+msgstr "Cari nama"
+
+msgid "Find a seat"
+msgstr "Cari tempat duduk"
+
+msgid "For players and spectators"
+msgstr "Untuk pemain dan penonton"
+
+msgid "Keep the screen on"
+msgstr "Biarkan layar tetap menyala"
+
+msgid "Live view"
+msgstr "Pantau langsung"
+
+msgid "Names"
+msgstr "Nama"
+
+msgid "Nobody is playing at this table now. It shows up here by itself when they do."
+msgstr "Belum ada yang bermain di meja ini. Meja ini muncul di sini dengan sendirinya saat ada yang bermain."
+
+msgid "Nobody is playing right now. The tables show up here by themselves when the next round starts."
+msgstr "Saat ini belum ada yang bermain. Meja-meja muncul di sini dengan sendirinya saat babak berikutnya dimulai."
+
+msgid "Not playing this round"
+msgstr "Tidak bermain di babak ini"
+
+msgid "Other tables"
+msgstr "Meja lain"
+
+msgid "Tap a name to keep it on top of this page."
+msgstr "Ketuk nama untuk menyematkannya di bagian atas halaman ini."
+
+msgid "Tap a table to see it large."
+msgstr "Ketuk meja untuk melihatnya lebih besar."
+
+msgid "The last hand"
+msgstr "Permainan terakhir"
+
+msgid "The leaderboard starts with the first round."
+msgstr "Klasemen dimulai sejak babak pertama."
+
+msgid "There's nobody with that name here."
+msgstr "Tidak ada yang bernama itu di sini."
+
+msgid "Unpin"
+msgstr "Lepas sematan"
+
+msgid "What to show"
+msgstr "Yang ditampilkan"
+
+msgid "Your table: {n}"
+msgstr "Meja Anda: {n}"
+
+msgid "Pause"
+msgstr "Jeda"
+
+msgid "Forward"
+msgstr "Maju"

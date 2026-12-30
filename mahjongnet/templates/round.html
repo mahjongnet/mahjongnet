@@ -42,7 +42,7 @@
   {% endif %}
   {% endif %}
 </div>
-<p class="actions">{% if not r.closed_at %}{{ bell(calls=role) }}{% endif %}{% if role %}<a class="button small quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>{% endif %}</p>
+<p class="actions">{% if not r.closed_at %}{{ bell(calls=role) }}<a class="button small quiet" href="{{ t.path }}/live">{{ tr("Live view") }}</a>{% endif %}{% if role %}<a class="button small quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>{% endif %}</p>
 {{ post_text(post) }}
 <div data-live="tables" data-stamp="{{ stamp(t) }}">
 {% if pace.ends_at %}<p>{{ tr("Likely to end at about") }} <time datetime="{{ about(pace.ends_at).isoformat() }}Z">{{ about(pace.ends_at)|clock }}</time></p>{% endif %}

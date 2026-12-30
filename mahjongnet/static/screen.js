@@ -2,8 +2,8 @@
 /* The big screen of a tournament: shows its parts in turn, page by page, as large as they fit. Nobody has to touch it. */
 document.addEventListener("DOMContentLoaded", () => {
   const TURN = 12000, ASK = 3000, SIZES = [2.4, 2, 1.7, 1.4, 1.2, 1], KEY = "mahjongnet:screen";
-  const buttons = [...document.querySelectorAll("[data-show]")], full = document.querySelector("[data-full]");
-  let choice = "all", view = "", page = 0, turning = 0, idle = 0, awake = null;
+  const buttons = [...document.querySelectorAll("[data-show]")], full = document.querySelector("[data-full]"), pause = document.querySelector("[data-pause]");
+  let choice = "all", view = "", page = 0, turning = 0, idle = 0, awake = null, paused = false;
   try { choice = localStorage.getItem(KEY) || "all"; } catch { /* never mind */ }
 
   const all = () => [...document.querySelectorAll("[data-view]")];
@@ -46,17 +46,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const [, items, each, pages] = fit(section);
     page = Math.min(page, pages - 1);
     items.forEach((item, i) => { item.hidden = Math.floor(i / each) !== page; });
-    section.querySelector("[data-pages]").textContent = pages > 1 ? `${page + 1}/${pages}` : "";
+    section.querySelector("[data-pages]").textContent = [pages > 1 ? `${page + 1}/${pages}` : "", paused ? "❚❚" : ""].filter(Boolean).join(" ");
     for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.show === choice);
     return pages;
   }
-  function turn() {
-    const found = views(), at = found.findIndex(el => el.dataset.view === view);
-    if (at >= 0 && page + 1 < show()) page++;
-    else { view = found[(at + 1) % found.length].dataset.view; page = 0; }
+  /* To the next page, or with -1 to the one before. */
+  function turn(by = 1) {
+    const found = views(), at = found.findIndex(el => el.dataset.view === view), pages = show();
+    if (at >= 0 && page + by >= 0 && page + by < pages) page += by;
+    else { view = found[(Math.max(at, 0) + by + found.length) % found.length].dataset.view; page = by < 0 ? Infinity : 0; }                  // show() makes that the last page
     show();
   }
-  function start() { clearInterval(turning); turning = setInterval(turn, TURN); }
+  function start() { clearInterval(turning); if (!paused) turning = setInterval(turn, TURN); }
+  /* By hand. Unless it's paused, the page they went to gets its full time. */
+  function go(by) { turn(by); start(); }
+  function hold() {
+    paused = !paused;
+    pause.setAttribute("aria-pressed", paused);
+    show();
+    start();
+  }
+  pause.addEventListener("click", hold);
+  for (const button of document.querySelectorAll("[data-turn]")) button.addEventListener("click", () => go(Number(button.dataset.turn)));
 
   for (const button of buttons) button.addEventListener("click", () => {
     choice = button.dataset.show;
@@ -143,7 +154,12 @@ document.addEventListener("DOMContentLoaded", () => {
   stage.addEventListener("click", next);
   again.addEventListener("click", open);
   addEventListener("keydown", event => {
-    if (box.hidden) return;
+    if (box.hidden) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const by = {ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1}[event.key];
+      if (by) { event.preventDefault(); go(by); } else if (event.key === " " && !event.repeat && !event.target.closest("a, button")) { event.preventDefault(); hold(); }
+      return;
+    }
     if (event.key === "Escape") return end();
     if (stage.hidden || event.repeat || ![" ", "Enter", "ArrowRight", "ArrowDown", "PageDown"].includes(event.key)) return;         // what the buttons of a presenter send too
     event.preventDefault();

@@ -313,7 +313,7 @@ def look(request: Request, user: User | None) -> dict:
 
 
 # The pages that everybody can open and that somebody may want to send to a friend, and which parts of the address after "?" belong to them.
-_SHARED = re.compile(r"/tournament/\d+(/timetable|/changes|/round/\d+(/table/\d+)?)?|/play/(?!new$|guests$)[^/]+|/c/[^/]+(/leaderboard|/calendar|/statistics|/hall-of-fame|/events/\d+)?"
+_SHARED = re.compile(r"/tournament/\d+(/timetable|/changes|/live(/\d+)?|/round/\d+(/table/\d+)?)?|/play/(?!new$|guests$)[^/]+|/c/[^/]+(/leaderboard|/calendar|/statistics|/hall-of-fame|/events/\d+)?"
                      r"|/u/[^/]+(/statistics|/collection|/achievements|/against/[^/]+)?|/leaderboard|/hall-of-fame|/log|/patterns(/[^/]+)?|/tour|/venues(/\d+)?")
 _KEPT = ("ruleset", "season", "month", "players", "by", "order", "page")
 

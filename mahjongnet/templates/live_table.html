@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import bell, clock, hand_text, on_table, party %}
+{# One table as large as a phone allows, also for one that stands on the table. It stays with the table's number when the next round starts. #}
+{% block title %}{{ tr("Table {n}", n=number) }} · {{ tr("Live view") }} · {{ t.name }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("live.js") }}" defer></script>{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ t.path }}/live">{{ tr("Live view") }} · {{ t.name }}</a></p>
+<div data-live="one-table" data-stamp="{{ stamp(t) }}">
+<h1>{{ tr("Table {n}", n=number) }}{% if table and 0 < r.main_tables < number %} <span class="mark">{{ tr("Second chance") }}</span>{% endif %}</h1>
+{% if table %}
+{% set state = table.states[-1] %}{% set hands = table.hands %}{% set names = table.seats|map(attribute="entry.name")|list %}
+<p>{{ round_name(r.number, r.stage) }} {% if r.closed_at %}<span class="mark">{{ tr("Round closed") }}</span>{% elif table.done %}<span class="mark live">{{ tr("Finished") }}</span>{% endif %}</p>
+{{ clock(r) }}
+<div class="around">
+  {% for s in table.seats %}
+  {% set wind = (s.seat - state.deals) % 4 if not table.done else s.seat %}
+  <div class="side side-{{ s.seat }}{% if not wind and not table.done %} deals{% endif %}"><span class="wind">{{ tr(WINDS[wind]) }}</span><span class="who">{{ s.entry.name }}</span><strong>{{ (s.points or 0)|standing(t) }}</strong></div>
+  {% endfor %}
+  <div class="middle"><span>{{ tr("Hands played") }}</span><strong>{{ tr("{n} of {all}", n=table.played, all=r.hands) }}</strong></div>
+</div>
+{% if not table.done %}{{ on_table(t, state) }}{% endif %}
+{% if hands %}<h2>{{ tr("The last hand") }}</h2><p>{{ hand_text(hands[-1].result, names, t.ruleset)|trim }}{% if hands[-1].value %} · {{ hands[-1].value|worth }}{% endif %}</p>{% endif %}
+{% else %}<p>{{ tr("The tournament is over") if t.finished_at else tr("Nobody is playing at this table now. It shows up here by itself when they do.") }}</p>{% endif %}
+<p class="actions">{% if table %}<a class="button small quiet" href="{{ table.path }}">{{ tr("All hands and score entry") }}</a>{% endif %}</p>
+<nav class="actions" aria-label="{{ tr("Other tables") }}">
+  {% if number > 1 %}<a class="button small quiet" href="{{ t.path }}/live/{{ number - 1 }}">‹ {{ tr("Table {n}", n=number - 1) }}</a>{% endif %}
+  {% if number < last %}<a class="button small quiet" href="{{ t.path }}/live/{{ number + 1 }}">{{ tr("Table {n}", n=number + 1) }} ›</a>{% endif %}</nav>
+</div>
+<p class="actions"><button type="button" class="small quiet" data-awake aria-pressed="false" hidden>{{ tr("Keep the screen on") }}</button> {{ bell() }}</p>
+{% if table and not r.closed_at %}{{ party(t.ruleset, latest_big(t.ruleset, table.hands)) }}{% endif %}
+{% endblock %}
