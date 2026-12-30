@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import club_list %}
+{% block title %}{{ tr("Clubs") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Clubs") }}</h1>
+{% if mine %}
+<h2>{{ tr("Your clubs") }}</h2>
+{{ club_list(mine, handle=false) }}
+{% if others %}<h2>{{ tr("Other clubs") }}</h2>{% endif %}
+{% endif %}
+{% if others %}{{ club_list(others, handle=false) }}{% elif not mine %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if may_start(user) or not user and settings.open_signups and settings.open_clubs %}
+<p><a class="button quiet" href="/new-club">{{ tr("Start a club") }}</a></p>
+{% endif %}
+{% endblock %}

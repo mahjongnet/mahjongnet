@@ -65,7 +65,7 @@ def test_boards(event):  # noqa: F811
 def test_pages(browser, monkeypatch):
     budi, guest = browser("budi"), browser()
     budi.submit("/new-club", title="Klub Bogor", name="bogor")
-    assert "There are none yet" in guest.get("/leaderboard").text and 'href="/leaderboard"' in guest.get("/").text
+    assert "There are none yet" in guest.get("/leaderboard").text and 'href="/leaderboard"' in guest.get("/more").text
     played(budi, ["@budi", "<b>Ani", "Joko", "Dewi"], 1, club="bogor")
     played(budi, ["@budi", "Ani", "Joko", "Dewi"], 2, club="bogor")
     played(budi, ["@budi", "Ani", "Joko", "Dewi"], 3, club="-", ruleset="orama-108", end=False)

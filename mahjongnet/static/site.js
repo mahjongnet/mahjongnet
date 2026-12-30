@@ -110,7 +110,7 @@ Object.assign(Site, {
     const form = event.target, action = form.getAttribute("action");
     if (event.defaultPrevented || form.method !== "post" || form.closest("header")) return;
     const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === action);
-    const place = {path: location.pathname, at: Date.now(), action, n: same.indexOf(form), top: (form.closest("details") || form).getBoundingClientRect().top, scroll: scrollY, floats: Boolean(form.closest(".calling"))};
+    const place = {path: location.pathname, at: Date.now(), action, n: same.indexOf(form), top: (form.closest("details") || form).getBoundingClientRect().top, scroll: scrollY, tab: Tabs.shown()?.id, floats: Boolean(form.closest(".calling"))};
     try { sessionStorage.setItem("mahjongnet:place", JSON.stringify(place)); } catch { /* then it opens at its top */ }
   },
   arrived() {
@@ -119,6 +119,8 @@ Object.assign(Site, {
       place = JSON.parse(sessionStorage.getItem("mahjongnet:place"));
       sessionStorage.removeItem("mahjongnet:place");
     } catch { /* as above */ }
+    const tab = place?.tab && place.path === location.pathname && Date.now() - place.at < 20000 && document.getElementById(place.tab);
+    if (tab && !location.hash) Tabs.open(tab);
     if (!place?.scroll || place.path !== location.pathname || Date.now() - place.at > 20000 || document.querySelector("main > .flash.error:not([hidden])")) return;
     const same = [...document.querySelectorAll("form")].filter(one => one.getAttribute("action") === place.action), form = !place.floats && same[Math.min(place.n, same.length - 1)];
     const el = form && (form.closest("details") || form), kept = form && form.closest("[data-keep]");
@@ -199,6 +201,49 @@ const Clock = {
     }
     Clock.tick();
     setInterval(Clock.tick, 250);
+  },
+};
+/* A long page in parts, of which one is shown at a time: each is a [data-tab], and nav[data-tabs] leads to something in it. The part is in the address, so going back leads there. */
+const Tabs = {
+  parts: [],
+  part: hash => (hash.length > 1 && document.getElementById(hash.slice(1))?.closest("[data-tab]")) || null,
+  links: () => document.querySelectorAll("[data-tabs] a"),
+  open(part) {
+    for (const one of Tabs.parts) one.hidden = one !== part;
+    for (const link of Tabs.links()) if (Tabs.part(link.hash) === part) {
+      link.setAttribute("aria-current", "true");
+      link.parentElement.scrollLeft = link.offsetLeft - (link.parentElement.offsetWidth - link.offsetWidth) / 2;                 // where they don't all fit
+    } else link.removeAttribute("aria-current");
+  },
+  shown: () => Tabs.parts.find(part => !part.hidden),
+  /* To the part itself, or to something further down in it. */
+  go(hash) {
+    const part = Tabs.part(hash), nav = document.querySelector("[data-tabs]");
+    if (!part) return;
+    Tabs.open(part);
+    Site.held = null;                                                // this means to scroll
+    if ([...Tabs.links()].some(link => link.hash === hash)) {
+      const call = document.querySelector(".calling"), above = part.getBoundingClientRect().top - nav.offsetHeight - (call ? call.offsetHeight + 8 : 0);
+      if (above < 0) scrollBy({top: above, behavior: "instant"});    // it starts at its top, but the page doesn't move if that's in sight
+    } else document.getElementById(hash.slice(1)).scrollIntoView({behavior: "instant"});
+  },
+  start() {
+    Tabs.parts = [...document.querySelectorAll("[data-tab]")];
+    if (!Tabs.parts.length) return;
+    Tabs.open(Tabs.part(location.hash) || Tabs.parts[0]);
+    if ([...Tabs.links()].some(link => link.hash === location.hash)) {                                     // to a whole part: the page starts at its top, though the browser means to scroll there
+      const top = () => scrollTo({top: 0, behavior: "instant"});
+      top();
+      if (document.readyState !== "complete") addEventListener("load", () => requestAnimationFrame(top), {once: true});
+    } else if (Tabs.part(location.hash)) Tabs.go(location.hash);
+    document.addEventListener("click", event => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link || !Tabs.part(link.hash)) return;
+      event.preventDefault();
+      history.replaceState(null, "", link.hash);
+      Tabs.go(link.hash);
+    });
+    addEventListener("hashchange", () => Tabs.go(location.hash));
   },
 };
 /* Tables that wait for a referee, on the phones of referees and organizers. */
@@ -549,6 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
   menu();
   Site.tellZone();
   Site.times();
+  Tabs.start();
   Site.arrived();
   Calls.look();
   Party.look();

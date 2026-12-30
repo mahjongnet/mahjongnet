@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import way %}
+{# Everything that isn't in the main menu itself. What's only somebody's own is behind their name. #}
+{% block title %}{{ tr("Menu") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Menu") }}</h1>
+<ul class="list all-ways">
+  {% for path, sign, name, shown in (("/leaderboard", "board", tr("Leaderboard"), true), ("/hall-of-fame", "star", tr("Hall of fame"), true), ("/log", "over", tr("Finished games"), true), ("/following", "follow", tr("Following"), user),
+                                     ("/patterns", "list", tr("Patterns"), true), ("/tools", "tools", tr("Tools"), true), ("/venues", "pin", tr("Venues"), true), ("/invite", "invite", tr("Invite people"), may_invite_friends(user))) if shown %}
+  <li><a href="{{ path }}">{{ way(sign) }}<strong>{{ name }}</strong></a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

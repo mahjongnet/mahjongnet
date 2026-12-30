@@ -62,6 +62,13 @@ def now(db: Session) -> Now:
                db.scalars(select(CasualGame).where(CasualGame.ended_at.is_(None), _recent()).order_by(CasualGame.id.desc()).limit(MOST_NOW)).all())
 
 
+def playing(db: Session, user: User) -> tuple[list[tuple[Tournament, Seat]], Sequence[CasualGame]]:
+    """What somebody is in the middle of: their seats in tournaments, and the casual games that they play in or enter the scores of."""
+    rows = db.scalars(select(Seat).join(Seat.entry).join(Seat.round).where(Entry.user_id == user.id, Seat.table > 0, Round.started_at.is_not(None), Round.closed_at.is_(None)).order_by(Round.started_at.desc())).all()
+    theirs = (CasualGame.owner_id == user.id) | CasualGame.players.any((CasualPlayer.user_id == user.id) & CasualPlayer.seat.is_not(None))
+    return [(seat.round.tournament, seat) for seat in rows if not seat.round.tournament.finished_at], db.scalars(select(CasualGame).where(CasualGame.ended_at.is_(None), _recent(), theirs).order_by(CasualGame.id.desc()).limit(3)).all()
+
+
 def over():
     """A subquery of everything that's over: whether it's `casual`, its `id`, the ids of its `club` and its `venue` if it has them, and `at` what time. Casual games count once they've been left alone
     for a day, too, unless nobody played a hand."""

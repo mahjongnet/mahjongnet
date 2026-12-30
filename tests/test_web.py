@@ -341,7 +341,7 @@ def test_menu(browser):
     assert 'class="account"' not in b.get("/").text
     b = browser("budi")
     menu = b.get("/log").text.split('class="account"')[1].split("</details>")[0]
-    for path in ("/u/budi", "/play", "/calendar", "/settings/notifications", "/settings", "/#clubs"):
+    for path in ("/u/budi", "/play", "/calendar", "/settings/notifications", "/settings", "/clubs"):
         assert f'<a href="{path}">' in menu
     assert 'action="/logout"' in menu
     from mahjongnet import accounts, clubs
@@ -351,6 +351,27 @@ def test_menu(browser):
             clubs.create(db, accounts.find(db, "budi"), f"club{n}", f"Klub {n}")
     menu = b.get("/log").text.split('class="account"')[1].split("</details>")[0]
     assert "Klub 3" in menu and "Klub 4" not in menu and "All your clubs" in menu and 'id="clubs"' in b.get("/").text
+
+
+def test_main_menu(browser):
+    """The same five ways on every page, and which one they're on."""
+    current = lambda b, path: re.findall(r'<a href="([^"]+)" aria-current="(?:page|true)"', b.get(path).text.split('class="places"')[1].split("</nav>")[0])  # noqa: E731
+    guest, b = browser(), browser("budi")
+    for path, where in (("/", "/"), ("/calendar", "/calendar"), ("/clubs", "/clubs"), ("/more", "/more"), ("/leaderboard", "/more"), ("/patterns/mcr", "/more"), ("/log", "/log"), ("/login", None)):
+        assert current(guest, path) == ([where] if where else []), path
+    assert current(b, "/play/new") == ["/play"] and current(b, "/settings") == []
+    page = guest.get("/more").text
+    assert all(f'<a href="{path}">' in page for path in ("/leaderboard", "/hall-of-fame", "/log", "/patterns", "/tools", "/venues")) and 'href="/following"' not in page and 'href="/following"' in b.get("/more").text
+
+
+def test_clubs_and_their_parts(browser):
+    boss = browser("admin1")
+    a_club(boss)
+    guest, name = browser(), re.search(r'href="(/c/[^"/]+)"', boss.get("/clubs").text)[1]
+    assert "Your clubs" in boss.get("/clubs").text and name in guest.get("/clubs").text and "Your clubs" not in guest.get("/clubs").text
+    page, seen = boss.get(name).text, guest.get(name).text
+    assert f"{name}/settings" in page.split('id="manage"')[1] and 'id="manage"' not in seen and f"{name}/settings" not in seen
+    assert f"{name}/leaderboard" in seen.split('id="results"')[1].split("</section>")[0]
 
 
 def test_share_button(browser):

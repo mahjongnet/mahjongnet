@@ -14,27 +14,32 @@
 <div class="card"><p>{{ tr("Nobody has an account on this server yet. The first one is its admin's.") }}</p>
   <p><a class="button" href="/register">{{ tr("Create the admin's account") }}</a></p></div>
 {% endif %}
-<nav class="ways" aria-label="{{ tr("Where to go") }}">
-  {% if user %}<a class="button first" href="/play/new">{{ way("open") }}{{ tr("Open a table") }}</a>
-  <a class="button quiet" href="/play"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t7z"/></svg>{{ tr("Your games") }}</a>
-  <a class="button quiet" href="/following">{{ way("follow") }}{{ tr("Following") }}</a>{% endif %}
-  <a class="button quiet" href="/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
-  <a class="button quiet" href="/log">{{ way("over") }}{{ tr("Finished games") }}</a>
-  <a class="button quiet" href="/patterns">{{ way("list") }}{{ tr("Patterns") }}</a>
-  <a class="button quiet" href="/venues">{{ way("pin") }}{{ tr("Venues") }}</a>
-  {% if may_invite_friends(user) %}<a class="button quiet" href="/invite">{{ way("invite") }}{{ tr("Invite people") }}</a>{% endif %}
-</nav>
+<div data-live="yours">
+{# What they're in the middle of comes before everything else. #}
+{% for t, seat in seats %}
+<a class="yours" href="{{ t.path }}/round/{{ t.open_round.number }}/table/{{ seat.table }}"><strong>{{ tr("Your table: {n}", n=seat.table) }}</strong>
+  <span class="meta">{{ t.name }} · {{ round_name(t.open_round.number, t.open_round.stage) }}</span></a>
+{% endfor %}
+{% for g in games %}
+{% set has = points(g) %}
+<a class="yours" href="{{ g.path }}"><strong>{{ tr("Go on with your game") }}</strong>
+  <span class="four">{% for p in g.seated %}<span><span class="who">{{ p.label }}</span> <b>{{ has[p.id]|standing(g) }}</b></span>{% endfor %}</span>
+  <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a>
+{% endfor %}
+</div>
+{% if user %}<p><a class="button{% if seats or games %} quiet{% endif %} wide" href="/play/new">{{ way("open") }}{{ tr("Open a table") }}</a></p>{% endif %}
 {% for c, n in waiting %}
 <p class="flash"><a href="{{ c.path }}">{{ c.title }}: {{ many("{n} person wants to join", "{n} people want to join", n) }}</a></p>
 {% endfor %}
 <div data-live="now" data-stamp="{{ stamp(now) }}">
-{% if now.tournaments or now.games %}
+{% set others_play = now.games|reject("in", games)|list %}
+{% if now.tournaments or others_play %}
 <h2>{{ tr("Being played now") }}</h2>
 <ul class="list">
   {% for t in now.tournaments %}
   <li><a href="{{ t.path }}"><strong>{{ t.name }}</strong> <span class="meta">{{ t.club.title }} · {{ ruleset_name(t.ruleset) }}</span></a>{{ status(t) }}</li>
   {% endfor %}
-  {% for g in now.games %}
+  {% for g in others_play %}
   {% set has = points(g) %}
   <li><a href="{{ g.path }}"><span class="four">{% for p in g.seated %}<span><span class="who">{{ p.label }}</span> <strong>{{ has[p.id]|standing(g) }}</strong></span>{% endfor %}</span>
     <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }}</span></a></li>
@@ -44,7 +49,7 @@
 </div>
 {% if user %}
 <h2>{{ tr("What's next") }}</h2>
-{% if events %}{{ event_list(events, true) }}{% else %}<p class="quiet">{{ tr("Nothing is planned yet.") }}</p>{% endif %}
+{% if events %}{{ event_list(events, true, user=user) }}{% else %}<p class="quiet">{{ tr("Nothing is planned yet.") }}</p>{% endif %}
 <p><a class="button quiet" href="/calendar">{{ way("calendar") }}{{ tr("Full calendar") }}</a></p>
 {% endif %}
 {% if coming %}
@@ -58,9 +63,7 @@
 {% if mine %}
 <h2 id="clubs">{{ tr("Your clubs") }}</h2>
 {{ club_list(mine, handle=false) }}
-{% if others %}
-<details class="more"><summary>{{ tr("Other clubs") }} ({{ others|length }})</summary>{{ club_list(others, handle=false) }}</details>
-{% endif %}
+{% if others %}<p><a href="/clubs">{{ tr("All clubs") }}</a></p>{% endif %}
 {% elif others %}
 <h2 id="clubs">{{ tr("Clubs") }}</h2>
 {{ club_list(others, handle=false) }}

@@ -106,7 +106,7 @@ the results in them are made up.
 
 **A tournament, as its organizer sees it**
 
-![A tournament's page with the clock, the organizer's buttons and the live leaderboard](mahjongnet/static/tour/organizer.webp)
+![A tournament's page with the clock, the organizer's own table, the way to the round, and who's at the top](mahjongnet/static/tour/organizer.webp)
 
 **A club's leaderboard, and results to share**
 

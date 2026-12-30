@@ -7628,3 +7628,48 @@ msgstr "Tersisa {n} ubin di dinding."
 
 msgid "Play a hand until it's ready to win, and see which throws were the best."
 msgstr "Mainkan satu tangan sampai siap menang, dan lihat buangan mana yang terbaik."
+
+msgid "Main menu"
+msgstr "Menu utama"
+
+msgid "Home"
+msgstr "Beranda"
+
+msgid "Games"
+msgstr "Sesi"
+
+msgid "Events"
+msgstr "Acara"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "You're coming"
+msgstr "Anda ikut"
+
+msgid "Go on with your game"
+msgstr "Lanjutkan sesi Anda"
+
+msgid "Add or change players"
+msgstr "Tambah atau ubah pemain"
+
+msgid "At the top"
+msgstr "Peringkat teratas"
+
+msgid "For referees"
+msgstr "Untuk wasit"
+
+msgid "Manage"
+msgstr "Kelola"
+
+msgid "Now"
+msgstr "Sekarang"
+
+msgid "Plan the timetable"
+msgstr "Susun jadwal"
+
+msgid "The first three"
+msgstr "Tiga besar"
+
+msgid "No casual tables are open in this club."
+msgstr "Tidak ada meja santai yang terbuka di klub ini."

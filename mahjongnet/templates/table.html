@@ -12,33 +12,28 @@
 {% endblock %}
 {% block content %}
 <p class="back"><a href="{{ t.path }}/round/{{ r.number }}">{{ round_name(r.number, r.stage) }} · {{ t.name }}</a></p>
-<h1>{{ tr("Table {n}", n=table.number) }}{% if 0 < r.main_tables < table.number %} <span class="mark">{{ tr("Second chance") }}</span>{% endif %}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
-{% if who.official and not r.closed_at and not t.finished_at %}{{ calls(waiting, csrf, "") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
+{% if who.official and not r.closed_at and not t.finished_at %}{{ calls(waiting, csrf, "") }}{% endif %}
+{# What's needed for the next hand comes first. While there's a form for it, the four scores are in its buttons: see static/score.js. #}
 <div data-live="top" data-stamp="{{ stamp(t) }}">
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or table.done_at else 1 }}"></div>
+  <div class="titled"><h1>{{ tr("Table {n}", n=table.number) }}{% if 0 < r.main_tables < table.number %} <span class="mark">{{ tr("Second chance") }}</span>{% endif %}</h1>{{ clock(r) }}</div>
   <p>{{ rules_link(t.ruleset, table.path) }} · {{ tr("Hands played: {n} of {all}", n=state.deals, all=r.hands) }}
     {% if r.closed_at %}<span class="mark">{{ tr("Round closed") }}</span>{% elif table.done %}<span class="mark live">{{ tr("Finished") }}</span>{% endif %}
-    {% if table.scorer %}<span class="meta">{{ tr("Scores entered by {name}", name=table.scorer.name) }}</span>{% endif %}</p>
-  {{ clock(r) }}
+    {% if table.scorer and not is_scorer %}<span class="meta">{{ tr("Scores entered by {name}", name=table.scorer.name) }}</span>{% endif %}</p>
   {% if not table.done %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
     {% for s in seats %}
     <div><span class="wind" data-wind="{{ s.seat }}">{{ tr(WINDS[(s.seat - state.deals) % 4]) }}</span><span class="who">{{ s.entry.name }}</span><strong>{{ (s.points or 0)|standing(t) }}</strong></div>
     {% endfor %}
   </div>
-  {% if not why_not %}{{ undo(hands, undone, names, t.ruleset) }}{% endif %}
   {% for f in table.open_flags %}
   <div class="flash warn flagged"><span>⚑ {% if f.hand and not f.hand.removed %}{{ tr("Hand {n}", n=hands.index(f.hand) + 1) }}: {% endif %}{{ f.note or tr("Somebody says this is wrong.") }}</span>
     {% if who.official %}<form method="post" action="{{ table.path }}/resolve/{{ f.id }}">{{ token(csrf) }}<button class="small quiet">{{ tr("Resolved") }}</button></form>{% endif %}</div>
   {% endfor %}
-  {% if may_call and not who.official %}
-  {% if table.open_call %}
+  {% if may_call and not who.official and table.open_call %}
   <div class="flash warn flagged" role="status"><span>{{ tr("{name} is on the way.", name=table.open_call.coming) if table.open_call.coming else tr("A referee has been called.") }}</span>
     <form method="post" action="{{ table.path }}/answer">{{ token(csrf) }}<button class="small quiet" name="done" value="1">{{ tr("No longer needed") }}</button></form></div>
-  {% else %}
-  <form class="call-one" method="post" action="{{ table.path }}/call">{{ token(csrf) }}<button class="small quiet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-3 4 3 4H6"/></svg>{{ tr("Call a referee") }}</button></form>
-  {% endif %}
   {% endif %}
   {% if can_claim %}
   <form class="card" method="post" action="{{ table.path }}/claim">{{ token(csrf) }}
@@ -57,6 +52,13 @@
 {% if not why_not %}
 {% include "score_form.html" %}
 {% endif %}
+<div data-live="after">
+  {% if not why_not %}{{ undo(hands, undone, names, t.ruleset) }}{% endif %}
+  {% if may_call and not who.official and not table.open_call %}
+  <form class="call-one" method="post" action="{{ table.path }}/call">{{ token(csrf) }}<button class="small quiet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h12l-3 4 3 4H6"/></svg>{{ tr("Call a referee") }}</button></form>
+  {% endif %}
+</div>
+{% if who.official and not r.closed_at and not t.finished_at %}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
 
 <div data-live="graph">{{ score_graph(graph, t) }}</div>
 <div data-live="hands">

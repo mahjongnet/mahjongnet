@@ -7,10 +7,54 @@
 <h1>{{ t.name }}</h1>
 <p>{{ t.date|day }}{% if t.time %}, {{ t.time }}{% endif %}{% if t.place %} · {% if t.venue %}<a href="{{ t.venue.path }}">{{ t.place }}</a>{% else %}{{ t.place }}{% endif %}{% endif %} {{ status(t) }}</p>
 {% if t.fee %}<p>{{ tr("Entry fee: {fee}", fee=t.fee) }}</p>{% endif %}
-{% if role and t.open_round %}{{ calls(waiting, csrf, "tournament") }}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
-{% if t.about %}<p class="lines">{{ t.about|linked }}</p>{% endif %}
+{% if role and t.open_round %}{{ calls(waiting, csrf, "tournament") }}{% endif %}
 {% set playing = t.entries|selectattr("kind", "equalto", "player")|list %}
 {% set waiting = t.entries|selectattr("kind", "equalto", "waiting")|list %}
+{% set seat = me and t.open_round and t.open_round.seats|selectattr("entry_id", "equalto", me.id)|selectattr("table")|first %}
+{# One part at a time, which static/site.js sees to. Without it they're all below each other. #}
+<nav class="parts" data-tabs aria-label="{{ tr("What to show") }}">
+  <a href="#now">{{ tr("Now") if t.open_round else tr("Overview") }}</a>{% if t.started %}<a href="#leaderboard">{{ tr("Results") if t.finished_at else tr("Leaderboard") }}</a>{% endif %}{% if t.started or table %}<a href="#rounds">{{ tr("Rounds") }}</a>{% endif %}
+  <a href="#players">{{ tr("Players") }}</a>{% if role %}<a href="#manage">{{ tr("Manage") }}</a>{% endif %}
+</nav>
+<section id="now" data-tab>
+<div data-live="now" data-stamp="{{ stamp(t) }}">
+{{ clock(t.open_round) }}
+{% if seat %}<a class="yours" href="{{ t.path }}/round/{{ t.open_round.number }}/table/{{ seat.table }}"><strong>{{ tr("Your table: {n}", n=seat.table) }}</strong>
+  <span class="meta">{{ round_name(t.open_round.number, t.open_round.stage) }}</span></a>{% endif %}
+</div>
+{% if role == "organizer" %}
+{% if t.open_round %}
+<p><a class="button wide" href="{{ t.path }}/round/{{ t.open_round.number }}">{{ tr("Go to: {what}", what=round_name(t.open_round.number, t.open_round.stage)) }}</a></p>
+{% elif t.finished_at %}
+{% elif t.draft %}
+<p><a class="button wide" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Continue preparing: {what}", what=round_name(t.draft.number, t.draft.stage)) }}</a></p>
+{% elif playing|length < 4 %}
+<p class="quiet">{{ tr("Add at least four players to draw the first round.") }}</p>
+{% elif t.rounds|length < t.all_rounds %}
+{% set next = t.rounds|length + 1 %}{% set stage = t.stage_at(next) %}
+<form class="card" method="post" action="{{ t.path }}/round/{{ next }}/draw">{{ token(csrf) }}
+  <h2>{{ round_name(next, stage) }}</h2>
+  {% set seated = not t.knockout or t.started and t.second_chance == "yes" %}
+  {% if t.knockout %}<p>{{ goes_on(t, [next - 1, 1]|max) }}{% if t.started %} {{ tr("Correct any wrong scores first.") }}{% elif playing|length % 4 %} {{ tr("Not all tables can be full now. Substitutes fill the last one, or else chance decides who goes on without playing.") }}{% endif %}</p>{% endif %}
+  {% if t.knockout and not seated %}<input type="hidden" name="seating" value="random">
+  {% elif stage and not t.knockout %}<input type="hidden" name="seating" value="score"><p>{{ who_plays(t, stage) }} {{ tr("Correct any wrong scores first.") }}</p>
+  {% else %}<label>{{ tr("Seating in the second chance") if t.knockout else tr("Seating") }} <select name="seating">
+    {% for key, label in DRAWS.items() if not t.knockout or key != "ladder" %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
+  </select></label>{% endif %}
+  {% set most = new_opponents(playing|length) %}{% if next == 1 and not t.knockout and most and t.rounds_planned > most %}<p class="hint">{{ many("With {all} players, everyone can have new opponents for {n} round. After that some meet again.", "With {all} players, everyone can have new opponents for {n} rounds. After that some meet again.", most, all=playing|length) }}</p>{% endif %}
+  {% if t.last_stages and not stage and playing|length < STAGE_SIZE[t.last_stages[0]] %}<p class="flash warn">{{ tr("The cutoff leaves {n} players, but there are only {all}. Add more, or choose a smaller cutoff in the settings.", n=STAGE_SIZE[t.last_stages[0]], all=playing|length) }}</p>{% endif %}
+  {% if absent %}<p class="flash warn">{{ many("{n} person hasn't checked in yet: {names}.", "{n} people haven't checked in yet: {names}.", absent|length, names=absent[:12]|map(attribute="name")|join(", ") ~ (" …" if absent|length > 12 else "")) }}
+    <a href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a></p>{% endif %}
+  <button>{{ tr("Draw the tables") }}</button>
+  <p class="hint">{{ tr("Only the club's organizers and referees see them until you start the round.") }}</p>
+</form>
+{% endif %}
+{% if role == "organizer" and t.started and not t.open_round and not t.finished_at %}
+<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="{{ "wide" if t.rounds|length >= t.all_rounds else "plain" }}" name="done" value="1">{{ tr("Finish the tournament") }}</button></form>
+{% endif %}
+{% elif role and t.draft %}
+<p><a class="button wide" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("{what}, not started yet", what=round_name(t.draft.number, t.draft.stage)) }}</a></p>
+{% endif %}
 {% if me and not t.started %}
 <div class="card">
   <p><strong>{% if me.kind == "waiting" %}{{ tr("{name}, you're number {n} on the waiting list.", name=me.name, n=waiting.index(me) + 1) }}
@@ -44,106 +88,25 @@
     <label>{{ tr("Your address there") }} <input name="address" required maxlength="300" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="@budi@mahjong.example"></label>
     <button>{{ tr("Next") }}</button></form></details>
 {% endif %}
-{# For players and spectators. What only organizers need comes after it. #}
-{% set seat = me and t.open_round and t.open_round.seats|selectattr("entry_id", "equalto", me.id)|selectattr("table")|first %}
+{% if t.about %}<p class="lines">{{ t.about|linked }}</p>{% endif %}
 <div data-live="tools">
-{% if role %}<h2>{{ tr("For players and spectators") }}</h2>{% endif %}
+{% if t.started and board %}
+<h2>{{ tr("The first three") if t.finished_at else tr("At the top") }}</h2>
+{% set top = 3 if t.finished_at else 5 %}
+<table class="board"><thead class="hidden"><tr><th scope="col">{{ tr("Rank") }}</th><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Points") }}</th></tr></thead>
+  <tbody>{% for s in board %}{% if loop.index <= top or me and s.player.id == me.id %}<tr{% if me and s.player.id == me.id %} class="me"{% endif %}><td class="rank">{{ s.rank }}</td><th scope="row">{{ s.player.name }}</th><td><strong>{{ ranked(s.points, t.ranking.ranking) }}</strong></td></tr>{% endif %}{% endfor %}</tbody></table>
+<p><a href="#leaderboard">{{ tr("The whole leaderboard") }}</a></p>
+{% endif %}
 <nav class="ways" aria-label="{{ tr("For players and spectators") }}">
-  {% if seat %}<a class="button first" href="{{ t.path }}/round/{{ t.open_round.number }}/table/{{ seat.table }}">{{ way("open") }}{{ tr("Your table: {n}", n=seat.table) }}</a>{% endif %}
-  {% if t.started and not t.finished_at %}<a class="button {{ "quiet" if seat else "first" }}" href="{{ t.path }}/live">{{ way("live") }}{{ tr("Live view") }}</a>{% endif %}
+  {% if t.started and not t.finished_at %}<a class="button quiet" href="{{ t.path }}/live">{{ way("live") }}{{ tr("Live view") }}</a>{% endif %}
   {% if t.open_round %}<a class="button quiet" href="{{ t.path }}/live#names">{{ way("person") }}{{ tr("Find a seat") }}</a>{% endif %}
-  {% if t.started %}<a class="button quiet" href="#leaderboard">{{ way("board") }}{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}</a>{% endif %}
-  {% if table %}<a class="button quiet" href="#timetable">{{ way("over") }}{{ tr("Timetable") }}</a>{% endif %}
-  <a class="button quiet" href="#players">{{ way("people") }}{{ tr("Players") }}</a>
   <a class="button quiet" href="/patterns/{{ t.ruleset }}?back={{ t.path }}" data-patterns="{{ tr("Close") }}">{{ way("list") }}{{ tr("Patterns") }}</a>
   {% if t.venue and not t.finished_at %}<a class="button quiet" href="{{ t.venue.path }}">{{ way("pin") }}{{ tr("How to get there") }}</a>{% endif %}
   {% if not t.started and not t.finished_at %}<a class="button quiet" href="{{ t.path }}/calendar.ics">{{ way("calendar") }}{{ tr("Add to my calendar") }}</a>{% endif %}
-  {% if t.started %}<a class="button quiet" href="{{ t.path }}/penalties">{{ way("end") }}{{ tr("Penalties") }}</a>
-  <a class="button quiet" href="{{ t.path }}/changes">{{ way("history") }}{{ tr("Change log") }}</a>
-  {% if role != "organizer" %}<a class="button quiet" href="{{ t.path }}/screen">{{ way("screen") }}{{ tr("Big screen") }}</a>{% endif %}{% endif %}</nav></div>
-{% if role == "organizer" %}
-<h2>{{ tr("For organizers") }}</h2>
-<nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button{% if playing|length >= 4 %} quiet{% endif %}" href="{{ t.path }}/players">{{ tr("Players") }}</a>
-  <a class="button quiet" href="{{ t.path }}/check-in">{{ tr("Check-in and fees") if t.fee else tr("Check-in") }}</a>
-  <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
-  <a class="button quiet" href="{{ t.path }}/timetable">{{ tr("Timetable") }}</a>
-  <a class="button quiet" href="{{ t.path }}/screen">{{ tr("Big screen") }}</a>
-  <a class="button quiet" href="{{ t.path }}/print">{{ tr("Print and export") }}</a>
-  <a class="button quiet" href="{{ t.path }}/settings">{{ tr("Tournament settings") }}</a>
-  <a class="button quiet" href="{{ t.club.path }}/new?copy={{ t.id }}">{{ tr("Make another like it") }}</a></nav>
-{% if t.finished_at %}
-<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="plain">{{ tr("Open the tournament again") }}</button></form>
-{% elif t.open_round %}
-<p><a class="button" href="{{ t.path }}/round/{{ t.open_round.number }}">{{ tr("Go to: {what}", what=round_name(t.open_round.number, t.open_round.stage)) }}</a></p>
-{% elif t.draft %}
-<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("Continue preparing: {what}", what=round_name(t.draft.number, t.draft.stage)) }}</a></p>
-{% elif playing|length < 4 %}
-<p class="quiet">{{ tr("Add at least four players to draw the first round.") }}</p>
-{% elif t.rounds|length < t.all_rounds %}
-{% set next = t.rounds|length + 1 %}{% set stage = t.stage_at(next) %}
-<form class="card" method="post" action="{{ t.path }}/round/{{ next }}/draw">{{ token(csrf) }}
-  <h2>{{ round_name(next, stage) }}</h2>
-  {% set seated = not t.knockout or t.started and t.second_chance == "yes" %}
-  {% if t.knockout %}<p>{{ goes_on(t, [next - 1, 1]|max) }}{% if t.started %} {{ tr("Correct any wrong scores first.") }}{% elif playing|length % 4 %} {{ tr("Not all tables can be full now. Substitutes fill the last one, or else chance decides who goes on without playing.") }}{% endif %}</p>{% endif %}
-  {% if t.knockout and not seated %}<input type="hidden" name="seating" value="random">
-  {% elif stage and not t.knockout %}<input type="hidden" name="seating" value="score"><p>{{ who_plays(t, stage) }} {{ tr("Correct any wrong scores first.") }}</p>
-  {% else %}<label>{{ tr("Seating in the second chance") if t.knockout else tr("Seating") }} <select name="seating">
-    {% for key, label in DRAWS.items() if not t.knockout or key != "ladder" %}<option value="{{ key }}"{% if key == t.seating %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}
-  </select></label>{% endif %}
-  {% set most = new_opponents(playing|length) %}{% if next == 1 and not t.knockout and most and t.rounds_planned > most %}<p class="hint">{{ many("With {all} players, everyone can have new opponents for {n} round. After that some meet again.", "With {all} players, everyone can have new opponents for {n} rounds. After that some meet again.", most, all=playing|length) }}</p>{% endif %}
-  {% if t.last_stages and not stage and playing|length < STAGE_SIZE[t.last_stages[0]] %}<p class="flash warn">{{ tr("The cutoff leaves {n} players, but there are only {all}. Add more, or choose a smaller cutoff in the settings.", n=STAGE_SIZE[t.last_stages[0]], all=playing|length) }}</p>{% endif %}
-  {% if absent %}<p class="flash warn">{{ many("{n} person hasn't checked in yet: {names}.", "{n} people haven't checked in yet: {names}.", absent|length, names=absent[:12]|map(attribute="name")|join(", ") ~ (" …" if absent|length > 12 else "")) }}
-    <a href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a></p>{% endif %}
-  <button>{{ tr("Draw the tables") }}</button>
-  <p class="hint">{{ tr("Only the club's organizers and referees see them until you start the round.") }}</p>
-</form>
-{% endif %}
-{% elif role %}
-<nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ t.path }}/check-in">{{ tr("Check-in") }}</a>
-  <a class="button quiet" href="{{ t.path }}/codes">{{ tr("Table codes") }}</a>
-  <a class="button quiet" href="{{ t.path }}/print">{{ tr("Print and export") }}</a></nav>
-{% if t.draft %}<p><a class="button" href="{{ t.path }}/round/{{ t.draft.number }}">{{ tr("{what}, not started yet", what=round_name(t.draft.number, t.draft.stage)) }}</a></p>{% endif %}
-{% endif %}
-{% if role == "organizer" and t.started and not t.open_round and not t.finished_at %}
-<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="{{ "wide" if t.rounds|length >= t.all_rounds else "plain" }}" name="done" value="1">{{ tr("Finish the tournament") }}</button></form>
-{% endif %}
-{% if t.started %}
-<div data-live="board" data-stamp="{{ stamp(t) }}">
-{{ clock(t.open_round) }}
-<h2 id="leaderboard">{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
-{{ leaderboard(t, board) }}
-{% if second_board(t) %}<h2>{{ tr("Second chance") }}</h2>
-{{ leaderboard(t, second_board(t), true) }}{% endif %}
-{% if t.open_round %}<p class="hint">{{ tr("{what} is being played, so these places can still change. This page updates by itself.", what=round_name(t.open_round.number, t.open_round.stage)) }}</p>{% endif %}
-<h2>{{ tr("Rounds") }}</h2>
-<ul class="list">
-  {% for r in t.started|reverse %}
-  <li><a href="{{ t.path }}/round/{{ r.number }}"><strong>{{ round_name(r.number, r.stage) }}</strong>
-    <span class="meta">{{ many("{n} table", "{n} tables", r.tables|length) }}</span></a>
-    {% if not r.closed_at %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}</li>
-  {% endfor %}
-</ul>
-</div>
-{% endif %}
+  {% if t.started %}<a class="button quiet" href="{{ t.path }}/screen">{{ way("screen") }}{{ tr("Big screen") }}</a>{% endif %}</nav></div>
 {% if picture %}{{ share_data(picture) }}{{ share_button() }}{% endif %}
 {{ post_text(post) }}
-{% if table %}<div data-live="timetable"{% if not t.started %} data-stamp="{{ stamp(t) }}"{% endif %}><h2 id="timetable">{{ tr("Timetable") }}</h2>{{ timetable(table) }}</div>{% endif %}
-<h2 id="players">{{ tr("Players") }} ({{ playing|length }}{% if t.places and not t.started %}/{{ t.places }}{% endif %})</h2>
-{% if t.entries %}
-<ol class="names">
-  {% for e in t.entries %}
-  <li value="{{ e.number }}">{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% elif e.actor %}<a href="{{ e.actor.url }}" rel="noopener">{{ e.name }}</a> <span class="meta">{{ e.actor.domain }}</span>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
-  {% endfor %}
-</ol>
-{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
-{% if me and t.started %}
-<details class="more"><summary>{{ tr("Take your account out of this tournament") }}</summary>
-  <form class="card" method="post" action="{{ t.path }}/leave">{{ token(csrf) }}
-    <p>{{ tr("Your name stays in the scores, like a guest's, but it no longer leads to your account.") }}</p>
-    <button class="quiet">{{ tr("Take my account out") }}</button></form></details>
-{% endif %}
-{{ talking(talk, user, csrf, t.path) }}
-<h2>{{ tr("Rules") }}</h2>
+<details class="folds" id="rules" data-keep><summary><h2>{{ tr("Rules") }}</h2></summary>
 <dl class="rules">
   <dt>{{ tr("Ruleset") }}</dt><dd>{{ rules_link(t.ruleset, t.path) }}</dd>
   <dt>{{ tr("Format") }}</dt><dd>{{ tr(CHOICES.finals[t.finals]) }}</dd>
@@ -161,4 +124,67 @@
   <dt>{{ label }}</dt><dd>{{ tr(CHOICES[key][values[key]]) }}</dd>
   {% endfor %}
 </dl>
+</details>
+{{ talking(talk, user, csrf, t.path) }}
+</section>
+{% if t.started %}
+<section id="board" data-tab>
+<div data-live="board">
+<h2 id="leaderboard">{{ tr("Final results") if t.finished_at else tr("Leaderboard") }}{% if t.open_round %} <span class="mark live">{{ tr("Live") }}</span>{% endif %}</h2>
+{{ leaderboard(t, board) }}
+{% if second_board(t) %}<h2>{{ tr("Second chance") }}</h2>
+{{ leaderboard(t, second_board(t), true) }}{% endif %}
+{% if t.open_round %}<p class="hint">{{ tr("{what} is being played, so these places can still change. This page updates by itself.", what=round_name(t.open_round.number, t.open_round.stage)) }}</p>{% endif %}
+</div>
+<nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ t.path }}/penalties">{{ way("end") }}{{ tr("Penalties") }}</a>
+  <a class="button quiet" href="{{ t.path }}/changes">{{ way("history") }}{{ tr("Change log") }}</a></nav>
+</section>
+{% endif %}
+{% if t.started or table %}
+<section id="rounds" data-tab>
+{% if t.started %}<div data-live="rounds">
+<h2>{{ tr("Rounds") }}</h2>
+<ul class="list">
+  {% for r in t.started|reverse %}
+  <li><a href="{{ t.path }}/round/{{ r.number }}"><strong>{{ round_name(r.number, r.stage) }}</strong>
+    <span class="meta">{{ many("{n} table", "{n} tables", r.tables|length) }}</span></a>
+    {% if not r.closed_at %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+</div>{% endif %}
+{% if table %}<div data-live="timetable"><h2 id="timetable">{{ tr("Timetable") }}</h2>{{ timetable(table) }}</div>{% endif %}
+</section>
+{% endif %}
+<section id="people" data-tab>
+<h2 id="players">{{ tr("Players") }} ({{ playing|length }}{% if t.places and not t.started %}/{{ t.places }}{% endif %})</h2>
+{% if t.entries %}
+<ol class="names">
+  {% for e in t.entries %}
+  <li value="{{ e.number }}">{% if e.user %}<a href="{{ e.user.path }}">{{ e.name }}</a>{% elif e.actor %}<a href="{{ e.actor.url }}" rel="noopener">{{ e.name }}</a> <span class="meta">{{ e.actor.domain }}</span>{% else %}{{ e.name }}{% endif %}{% if e.kind != "player" %} <span class="mark">{{ tr(KINDS[e.kind]) }}</span>{% endif %}</li>
+  {% endfor %}
+</ol>
+{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% if me and t.started %}
+<details class="more"><summary>{{ tr("Take your account out of this tournament") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/leave">{{ token(csrf) }}
+    <p>{{ tr("Your name stays in the scores, like a guest's, but it no longer leads to your account.") }}</p>
+    <button class="quiet">{{ tr("Take my account out") }}</button></form></details>
+{% endif %}
+</section>
+{% if role %}
+<section id="manage" data-tab>
+<h2>{{ tr("For organizers") if role == "organizer" else tr("For referees") }}</h2>
+<nav class="ways" aria-label="{{ tr("For organizers") if role == "organizer" else tr("For referees") }}">
+  {% if role == "organizer" %}<a class="button quiet" href="{{ t.path }}/players">{{ way("people") }}{{ tr("Add or change players") }}</a>{% endif %}
+  <a class="button quiet" href="{{ t.path }}/check-in">{{ way("over") }}{{ tr("Check-in and fees") if t.fee and role == "organizer" else tr("Check-in") }}</a>
+  <a class="button quiet" href="{{ t.path }}/codes">{{ way("codes") }}{{ tr("Table codes") }}</a>
+  <a class="button quiet" href="{{ t.path }}/print">{{ way("print") }}{{ tr("Print and export") }}</a>
+  {% if role == "organizer" %}<a class="button quiet" href="{{ t.path }}/timetable">{{ way("history") }}{{ tr("Plan the timetable") }}</a>
+  <a class="button quiet" href="{{ t.path }}/screen">{{ way("screen") }}{{ tr("Big screen") }}</a>
+  <a class="button quiet" href="{{ t.club.path }}/new?copy={{ t.id }}">{{ way("open") }}{{ tr("Make another like it") }}</a>
+  <a class="button quiet" href="{{ t.path }}/settings">{{ way("settings") }}{{ tr("Tournament settings") }}</a>{% endif %}</nav>
+{% if t.open_round %}<p class="actions">{{ bell(calls=true) }}</p>{% endif %}
+{% if role == "organizer" and t.finished_at %}<form method="post" action="{{ t.path }}/finish">{{ token(csrf) }}<button class="plain">{{ tr("Open the tournament again") }}</button></form>{% endif %}
+</section>
+{% endif %}
 {% endblock %}

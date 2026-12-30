@@ -42,15 +42,15 @@
 </ul>
 {% endmacro %}
 
-{# From a calendar: nights.Item. With `days`, the first of each day can be jumped to. #}
-{% macro event_list(items, with_club=false, days=false) %}
+{# From a calendar: nights.Item. With `days`, the first of each day can be jumped to. `user`: says at which ones they're expected. #}
+{% macro event_list(items, with_club=false, days=false, user=none) %}
 <ul class="list">
   {% for item in items %}
   {% set one = item.of %}
   <li{% if days and (loop.first or loop.previtem.date != item.date) %} id="day-{{ item.date[8:]|int }}"{% endif %}><a href="{{ one.path }}"><strong>{% if item.is_night and one.cancelled %}<s>{{ one.title }}</s>{% else %}{{ one.title if item.is_night else one.name }}{% endif %}</strong>
     <span class="meta">{{ item.date|weekday }}, {{ item.date|day }}{% if one.time %}, {{ one.time }}{% endif %}{% if one.place %} · {{ one.place }}{% endif %}{% if with_club %} · {{ one.actor.title if item.away else one.club.title }}{% endif %}
       {%- if item.is_night and one.coming and not one.cancelled %} · {{ many("{n} person is coming", "{n} people are coming", one.coming|length) }}{% endif %}</span></a>
-    {% if item.away %}<span class="mark">{{ one.actor.domain }}</span>{% elif not item.is_night %}{{ status(one) }}{% elif one.cancelled %}<span class="mark warn">{{ tr("Cancelled") }}</span>{% endif %}</li>
+    {% if item.away %}<span class="mark">{{ one.actor.domain }}</span>{% elif user and not (item.is_night and one.cancelled) and (one.coming if item.is_night else one.entries|rejectattr("kind", "equalto", "withdrawn"))|selectattr("user_id", "equalto", user.id)|list %}<span class="mark live">{{ tr("You're coming") }}</span>{% elif not item.is_night %}{{ status(one) }}{% elif one.cancelled %}<span class="mark warn">{{ tr("Cancelled") }}</span>{% endif %}</li>
   {% endfor %}
 </ul>
 {% endmacro %}
@@ -119,12 +119,15 @@
 
 {# Whose turn it is to deal, and what's on the table. `state`: for the next hand. #}
 {% macro on_table(t, state) %}
-{% if t.ruleset in ("mcr", "riichi") %}
+{% if t.ruleset == "riichi" %}
+<details class="stakes" id="stakes" data-keep><summary>{{ wind_of(state) }}<span class="in-pot">{{ tr("Pot") }} <b>{{ (1000 * state.bets)|grouped }}</b></span></summary>{{ pot(state) }}</details>
+{% elif t.ruleset == "mcr" %}<div class="stakes">{{ wind_of(state) }}</div>{% endif %}
+{% endmacro %}
+
+{% macro wind_of(state) %}
 {% set wind = state.deals // 4 % 4 %}
-<div class="round-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ wind + 1 }}z"/></svg>
-  <p><strong>{{ tr("{wind} round", wind=tr(WINDS[wind])) }}</strong> <span>{{ tr("Hand {n} of {all}", n=state.deals % 4 + 1, all=4) }}{% if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}</span></p></div>
-{% endif %}
-{% if t.ruleset == "riichi" %}{{ pot(state) }}{% endif %}
+<span class="round-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ wind + 1 }}z"/></svg>
+  <span><strong>{{ tr("{wind} round", wind=tr(WINDS[wind])) }}</strong> <span>{{ tr("Hand {n} of {all}", n=state.deals % 4 + 1, all=4) }}{% if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}</span></span></span>
 {% endmacro %}
 
 {# The riichi bets that nobody has won yet, so that a table can count its sticks. `over`: no hand is left to win them with. #}
@@ -133,10 +136,10 @@
   {% if state.bets %}<p>{{ many("{n} riichi bet on the table", "{n} riichi bets on the table", state.bets) }}</p>{% endif %}
   {% if over %}<p>{{ tr("It goes to whoever is first when the game ends.") }}</p>
   {% else %}<p class="meta">{{ tr("Riichi in this hand is added when the hand is entered.") }}</p>
-  {% if state.counters %}<details><summary><strong>{{ tr("Counters (honba)") }}</strong> <b>+{{ many("{n} point", "{n} points", 300 * state.counters) }}</b></summary>
+  {% if state.counters %}<p class="and"><strong>{{ tr("Counters (honba)") }}</strong> <b>+{{ many("{n} point", "{n} points", 300 * state.counters) }}</b></p>
     <p>{{ many("{n} counter", "{n} counters", state.counters) }} × 300. {{ tr("The winner gets this on top, from the other players and not from the pot.") }}</p>
     <p>{{ tr("Win on a discard: whoever discarded the tile pays all {n}.", n=300 * state.counters) }}</p>
-    <p>{{ tr("Self-drawn win: each of the three others pays {n}.", n=100 * state.counters) }}</p></details>{% endif %}{% endif %}</div>
+    <p>{{ tr("Self-drawn win: each of the three others pays {n}.", n=100 * state.counters) }}</p>{% endif %}{% endif %}</div>
 {% endmacro %}
 
 {% macro number(key, label, value, required=true, usually=false) %}
@@ -171,7 +174,7 @@
 {% endmacro %}
 {% macro envelope() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 6.5l9 7 9-7"/></svg>{% endmacro %}
 {# For the ways on the front page and those of clubs. #}
-{% set WAYS = {"tools": "M5 3h14v18H5zM8.5 6.5h7v3h-7zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01", "end": "M6 21V4M6 5h12l-3 4 3 4H6", "open": "M12 5v14M5 12h14", "board": "M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10M2 20h20",
+{% set WAYS = {"home": "M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z", "play": "M6.5 3h11v18h-11zM12 7.5v9M9.2 10h5.6v3.6H9.2z", "codes": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v.01M20 20v-3M14.5 20h2.5", "print": "M7 9V3.5h10V9M7 17H3.5V9h17v8H17M7 14h10v6.5H7z", "menu": "M4.5 4.5h5.5V10H4.5zM14 4.5h5.5V10H14zM4.5 14H10v5.5H4.5zM14 14h5.5v5.5H14z", "tools": "M5 3h14v18H5zM8.5 6.5h7v3h-7zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01", "end": "M6 21V4M6 5h12l-3 4 3 4H6", "open": "M12 5v14M5 12h14", "board": "M3 20v-7h6v7M9 20V5h6v15M15 20V10h6v10M2 20h20",
   "pin": "M12 21.5s-7-6.5-7-11.8a7 7 0 0 1 14 0c0 5.3-7 11.8-7 11.8zM12 7.2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
   "list": "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01", "over": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12.5l3 3 5-6", "invite": "M10 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M19 7v6M16 10h6",
   "follow": "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z", "event": "M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 15v5M8 20h8", "message": "M3 5.5h18v13H3zM3 6.5l9 7 9-7",

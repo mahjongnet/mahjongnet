@@ -29,7 +29,7 @@ def test_the_page_opens_for_anyone(browser):
     b = browser()
     assert set(RULES) == set(tournaments.RULESETS)
     assert b.get("/patterns").status_code == 200 and b.get("/patterns/chess").status_code == 404
-    assert 'href="/patterns"' in b.get("/").text
+    assert 'href="/patterns"' in b.get("/more").text
 
 
 def test_back_to_the_game(browser):

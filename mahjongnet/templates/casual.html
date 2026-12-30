@@ -12,14 +12,15 @@
 {% if can_hand_over %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
+{% set about %}<span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span>{% endset %}
 {% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
 <h1>{{ tr("Casual play") }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 <div data-live="top" data-stamp="{{ stamp(t) }}">
   <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ rules_link(t.ruleset, t.path) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
-    {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}
-    <span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span></p>
+    {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}{% if why_not or t.ended_at %}
+    {{ about }}{% endif %}</p>
   {% if not t.ended_at %}
   {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }} <a href="#manage">{{ tr("End the game") }}</a>{% endif %}</p>{% if state.bets %}{{ pot(state, over=true) }}{% endif %}{% else %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
@@ -28,7 +29,6 @@
     {% endfor %}
   </div>
   {% endif %}
-  {% if not why_not and not t.ended_at %}{{ undo(hands, undone, names_in(hands[-1]) if hands else [], t.ruleset) }}{% endif %}
   {% if t.ended_at or board|length > 4 %}
   <h2>{{ tr("Everyone so far") if not t.ended_at else tr("Final scores") }}</h2>
   <table class="board">
@@ -45,6 +45,8 @@
 {% if not why_not %}
 {% include "score_form.html" %}
 {% endif %}
+{% if not why_not and not t.ended_at %}<div data-live="after">{{ undo(hands, undone, names_in(hands[-1]) if hands else [], t.ruleset) }}
+  <p>{{ about }}</p></div>{% endif %}
 
 <div data-live="graph">{{ score_graph(graph, t) }}</div>
 {% if user and (owner or can_hand_over or playing or can_end and not t.ended_at) %}

@@ -77,7 +77,19 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     coming = [] if user else db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None), Tournament.id.not_in(playing)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
     past = [] if user else db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     waiting = [(club, len(asking)) for club in mine if clubs.among(club, user, club.approving) and (asking := clubs.waiting(club))]
-    return render(request, "front.html", user, now=now, waiting=waiting, events=nights.with_away(nights.upcoming(db, user, mine, playing), elsewhere.coming(db, user, 2)) if user else [], points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
+    seats, games = watching.playing(db, user) if user else ([], [])
+    return render(request, "front.html", user, now=now, waiting=waiting, seats=seats, games=games, events=nights.with_away(nights.upcoming(db, user, mine, playing), elsewhere.coming(db, user, 2)) if user else [], points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
+
+
+@router.get("/more")
+def more_page(request: Request, user: User | None = Depends(current_user)):
+    return render(request, "more.html", user)
+
+
+@router.get("/clubs")
+def clubs_page(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
+    everyone, mine = db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title)).limit(1000)).all(), casual.clubs_of(db, user) if user else []
+    return render(request, "clubs.html", user, mine=mine, others=[club for club in everyone if club not in mine])
 
 
 def _points(game: CasualGame) -> dict[int, int]:

@@ -172,7 +172,7 @@ def friend_link(b, **form):
 def test_inviting_friends(budi, admin, browser, monkeypatch):
     sari, wei = browser(), browser()
     join(sari, link(budi, "/c/jakarta", kind="player"), "sari")
-    assert 'href="/invite"' in sari.get("/").text and browser().get("/invite").status_code == 303
+    assert 'href="/invite"' in sari.get("/more").text and browser().get("/invite").status_code == 303
     path = friend_link(sari, uses="2")
     assert "sari invites you to join." in wei.get(path).text
     assert join(wei, path, "wei").headers["location"] == "/"
@@ -186,7 +186,7 @@ def test_inviting_friends(budi, admin, browser, monkeypatch):
     assert browser().get(path).status_code == 200
     monkeypatch.setattr(settings, "open_invites", False)             # also stops the links there are
     assert browser().get(path).status_code == 404 and sari.get("/invite").status_code == sari.submit("/invite").status_code == 403
-    assert 'href="/invite"' not in sari.get("/").text
+    assert 'href="/invite"' not in sari.get("/more").text
     monkeypatch.setattr(settings, "open_invites", True)
     sari.submit(f"/invite/{n}/withdraw")
     assert browser().get(path).status_code == 404

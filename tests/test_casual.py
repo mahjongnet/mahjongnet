@@ -358,6 +358,20 @@ def test_the_length_of_a_riichi_game(browser):
     assert '"most": 200' in b.get(opened(b, ruleset="riichi")).text and '"most": 200' in b.get(opened(b, ruleset="orama-108", length="east")).text
 
 
+def test_going_on_from_the_front_page(people):
+    """A game that somebody is in the middle of is on top, and not among the others again. Its scores are in the buttons for who won."""
+    budi, sari, visitor = people
+    path = opened(budi)
+    for b in (budi, visitor):
+        page = b.get("/").text
+        assert page.count(f'href="{path}"') == 1 and ("Go on with your game" in page) == (b is budi)
+    page = budi.get(path).text
+    assert page.count("data-has=") == 4 and page.index('id="score"') < page.index('data-live="after"')
+    assert "data-has=" not in visitor.get(path).text and "Table opened by" in visitor.get(path).text and page.count("Table opened by") == 1
+    budi.submit(f"{path}/end", ended="1")
+    assert path not in budi.get("/").text
+
+
 def test_drawing_lots_for_the_seats(browser, monkeypatch):
     names = ["Ani", "Budi", "Citra", "Dewi"]
     assert casual.drawn(names, "no") == casual.drawn(names, "nonsense") == names

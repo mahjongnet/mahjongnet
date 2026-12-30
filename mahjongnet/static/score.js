@@ -936,6 +936,9 @@ document.addEventListener("DOMContentLoaded", () => {
     $("score-title").textContent = say(editing ? texts.correcting : state.same ? texts.again : texts.hand, {n: number + 1});
     for (const el of form.querySelectorAll("[data-wind]")) el.textContent = winds[(Number(el.dataset.wind) - east + 4) % 4];
 
+    const has = document.querySelectorAll(".scores.total strong");      // these boxes make way for the form: see style.css. An older hand may be somebody else's
+    for (const el of form.querySelectorAll("[data-has]")) el.textContent = editing ? "" : has[el.dataset.has]?.textContent ?? "";
+
     if (riichi) riichiSteps(state);
     rules.facts = facts(state);
     const winner = checked("winner"), won = /^\d$/.test(winner);

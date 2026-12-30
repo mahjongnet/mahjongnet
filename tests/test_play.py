@@ -342,7 +342,7 @@ def test_substitutes_are_not_ranked(browser):
         t.entries[3].kind = "substitute"
         db.commit()
     page = event.browser().get(event.path).text
-    assert page.count('class="rank"') == 3
+    assert page.split('id="board"')[1].count('class="rank"') == 3
 
 
 def test_many_phones_at_once(event):

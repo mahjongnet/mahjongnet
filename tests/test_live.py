@@ -54,9 +54,9 @@ def test_one_table(browser):
 
 def test_the_tools(browser):
     event = Event(browser)
-    tools = lambda b: b.get(event.path).text.split('data-live="tools"')[1].split("</nav>")[0]  # noqa: E731
+    tools = lambda b: b.get(event.path).text.split("data-tabs")[1]  # noqa: E731
     page = tools(browser())
-    for link in (f"{event.path}/live", f"{event.path}/live#names", "#leaderboard", "#players", f"{event.path}/penalties", f"{event.path}/changes", f"{event.path}/screen"):
+    for link in (f"{event.path}/live", f"{event.path}/live#names", "#leaderboard", "#rounds", "#players", f"{event.path}/penalties", f"{event.path}/changes", f"{event.path}/screen"):
         assert f'href="{link}"' in page, link
     assert "Your table" not in page
     player = browser("sari")
@@ -68,4 +68,7 @@ def test_the_tools(browser):
     assert "Your table: 2" in tools(player) and event.table(2) in tools(player)
     assert f'data-me="{entry}"' in player.get(f"{event.path}/live").text
     boss = event.boss.get(event.path).text
-    assert "For organizers" in boss and boss.index("For players and spectators") < boss.index("For organizers")
+    assert "For organizers" in boss and boss.index("For players and spectators") < boss.index("For organizers") and 'href="#manage"' in boss and 'id="manage"' not in tools(player)
+    assert boss.index("Go to: Round 1") < boss.index('id="board"')      # what they do next is in the first part
+    home = player.get("/").text
+    assert home.index("Your table: 2") < home.index("Being played now") and event.table(2) in home and "Your table" not in event.boss.get("/").text

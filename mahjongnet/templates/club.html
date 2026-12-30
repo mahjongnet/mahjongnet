@@ -6,11 +6,8 @@
 <div class="with-logo">{{ logo(club, 72) }}<div><h1>{{ club.title }}</h1>
 <div class="under"><span class="address">{{ club.address }}</span>
   {% if club.city %}<span>{{ club.city }}{% if club.country %}, {{ club.country }}{% endif %}</span>{% endif %}
-  {% if role == "organizer" %}<a href="{{ club.path }}/settings">{{ way("settings") }}{{ tr("Club settings") }}</a>{% endif %}
   {% if followers %}<span>{{ many("{n} follower", "{n} followers", followers) }}</span>{% endif %}</div>
 <div class="sharing">{% if user %}{{ follow_button(club.path, follow, csrf) }}{% endif %}{{ share_page(share, true) }}</div></div></div>
-{% if club.description %}<p class="lines">{{ club.description|linked }}</p>{% endif %}
-{% if club.venues %}<p>{{ tr("Plays at:") }} {% for v in club.venues %}<a href="{{ v.path }}">{{ v.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 {% if not belongs(club, user) and (club.joining != "added" or asked) %}
 {% if asked and club.joining != "open" %}
 <form class="card" method="post" action="{{ club.path }}/join/withdraw">{{ token(csrf) }}
@@ -39,25 +36,25 @@
   {% endfor %}
 </section>
 {% endif %}
+{# One part at a time: see static/site.js. #}
+<nav class="parts" data-tabs aria-label="{{ tr("What to show") }}">
+  <a href="#now">{{ tr("Overview") }}</a><a href="#results">{{ tr("Results") }}</a><a href="#people">{{ tr("People") }}</a>{% if role %}<a href="#manage">{{ tr("Manage") }}</a>{% endif %}
+</nav>
+<section id="now" data-tab>
+{% if club.description %}<p class="lines">{{ club.description|linked }}</p>{% endif %}
+{% if club.venues %}<p>{{ tr("Plays at:") }} {% for v in club.venues %}<a href="{{ v.path }}">{{ v.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <nav class="ways" aria-label="{{ tr("Where to go") }}">
   {% if role == "organizer" %}<a class="button first" href="{{ club.path }}/new">{{ way("event") }}{{ tr("New tournament") }}</a>{% endif %}
   {% if user %}<a class="button {{ "quiet" if role == "organizer" else "first" }}" href="/play/new?club={{ club.name }}">{{ way("open") }}{{ tr("Open a table") }}</a>{% endif %}
-  <a class="button quiet" href="{{ club.path }}/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
-  <a class="button quiet" href="{{ club.path }}/hall-of-fame">{{ way("star") }}{{ tr("Hall of fame") }}</a>
   <a class="button quiet" href="{{ club.path }}/calendar">{{ way("calendar") }}{{ tr("Calendar") }}</a>
-  <a class="button quiet" href="{{ club.path }}/statistics">{{ way("chart") }}{{ tr("Statistics") }}</a>
-  {% if may_add_to(club, user) %}<a class="button quiet" href="{{ club.path }}/invitations">{{ way("invite") }}{{ tr("Add people") }}</a>{% endif %}
-  {% if role == "organizer" %}<a class="button quiet" href="{{ club.path }}/message">{{ way("message") }}{{ tr("Send a message") }}</a>{% endif %}
 </nav>
-{% if open_games %}
-<details class="more"><summary>{{ tr("Casual tables still open") }} ({{ open_games|length }})</summary>
-<p class="hint">{{ tr("If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list.") }}</p>
-<ul class="list">
-  {% for g in open_games %}
-  <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
-    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at|on }} · {{ tr("Table run by {name}", name=g.owner.label) if g.handed else tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
-  {% endfor %}
-</ul></details>
+{% if nights %}
+<h2>{{ tr("Game nights") }}</h2>
+{{ night_list(nights) }}
+{% endif %}
+{% if current or not past %}
+<h2>{{ tr("Tournaments") }}</h2>
+{% if current %}{{ tournament_list(current, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% endif %}
 {% if season %}
 <h2>{{ tr("Season") }}: {{ season.name }}</h2>
@@ -67,19 +64,22 @@
 {% endif %}
 <p><a href="{{ season.path }}">{{ tr("The whole leaderboard") }}</a> <span class="meta">{{ tr("until {time}", time=season.ends|day) }}{% if top.lines %} · {{ ruleset_name(top.ruleset) }}{% endif %}</span></p>
 {% endif %}
-{% if nights %}
-<h2>{{ tr("Game nights") }}</h2>
-{{ night_list(nights) }}
-{% endif %}
-{% if current or not past %}
-<h2>{{ tr("Tournaments") }}</h2>
-{% if current %}{{ tournament_list(current, false) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
-{% endif %}
+</section>
+<section id="results" data-tab>
+<nav class="ways" aria-label="{{ tr("Results") }}">
+  <a class="button quiet" href="{{ club.path }}/leaderboard">{{ way("board") }}{{ tr("Leaderboard") }}</a>
+  <a class="button quiet" href="{{ club.path }}/hall-of-fame">{{ way("star") }}{{ tr("Hall of fame") }}</a>
+  <a class="button quiet" href="{{ club.path }}/statistics">{{ way("chart") }}{{ tr("Statistics") }}</a>
+  <a class="button quiet" href="/log?club={{ club.name }}">{{ way("over") }}{{ tr("Finished games") }}</a>
+</nav>
 {% if past %}
 <h2>{{ tr("Past tournaments") }}</h2>
 {{ tournament_list(past[:3], false) }}
 {% if past|length > 3 %}<details class="more"><summary>{{ tr("Older") }} ({{ past|length - 3 }})</summary>{{ tournament_list(past[3:], false) }}</details>{% endif %}
 {% endif %}
+</section>
+<section id="people" data-tab>
+{% if may_add_to(club, user) %}<p><a class="button quiet" href="{{ club.path }}/invitations">{{ way("invite") }}{{ tr("Add people") }}</a></p>{% endif %}
 <h2>{{ tr("Who runs it") }}</h2>
 <ul class="list">
   {% for r in club.roles if r.role in OFFICIALS %}
@@ -98,5 +98,25 @@
   <form class="card" method="post" action="{{ club.path }}/leave">{{ token(csrf) }}
     <p>{{ tr("Your games and points there stay, and you can join again.") if club.joining == "open" else tr("Your games and points there stay. To come back, somebody in the club has to add you again.") }}</p>
     <button class="danger" name="sure" value="1">{{ tr("Leave the club") }}</button></form></details>
+{% endif %}
+</section>
+{% if role %}
+<section id="manage" data-tab>
+{% if role == "organizer" %}<nav class="ways" aria-label="{{ tr("Manage") }}">
+  <a class="button quiet" href="{{ club.path }}/settings">{{ way("settings") }}{{ tr("Club settings") }}</a>
+  <a class="button quiet" href="{{ club.path }}/message">{{ way("message") }}{{ tr("Send a message") }}</a>
+</nav>{% endif %}
+{% if open_games %}
+<details class="more" open><summary>{{ tr("Casual tables still open") }} ({{ open_games|length }})</summary>
+<p class="hint">{{ tr("If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list.") }}</p>
+<ul class="list">
+  {% for g in open_games %}
+  <li><a href="{{ g.path }}"><strong>{{ g.seated|map(attribute="label")|join(", ") }}</strong>
+    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ (g.hands[-1] if g.hands else g).created_at|on }} · {{ tr("Table run by {name}", name=g.owner.label) if g.handed else tr("Table opened by {name}", name=g.owner.label) }}</span></a></li>
+  {% endfor %}
+</ul></details>
+{% endif %}
+{% if not open_games %}<p class="quiet">{{ tr("No casual tables are open in this club.") }}</p>{% endif %}
+</section>
 {% endif %}
 {% endblock %}
