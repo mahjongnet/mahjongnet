@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import password, token %}
 {% block title %}{{ tr("Choose a new password") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Choose a new password") }}</h1>
@@ -7,8 +7,7 @@
 <p>{{ tr("For {name}, whose username is @{username}.", name=person.label, username=person.username) }}</p>
 <form class="card" method="post" action="/reset/{{ code }}">{{ token(csrf) }}
   <input type="hidden" name="username" value="{{ person.username }}" autocomplete="username">
-  <label>{{ tr("New password") }} <input type="password" name="password" required minlength="8" autocomplete="new-password">
-    <span class="hint">{{ tr("At least 8 characters.") }}</span></label>
+  {{ password("password", tr("New password"), true) }}
   <button>{{ tr("Save and log in") }}</button>
 </form>
 {% else %}

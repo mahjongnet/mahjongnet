@@ -99,10 +99,14 @@ button.plain { border: 0; background: none; color: var(--link); padding: 0; font
 
 .card { display: grid; gap: 1rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; padding: 1rem; margin: 1rem 0; }
 .card > * { margin: 0; min-width: 0; }
-label { display: grid; gap: .3rem; font-weight: 600; align-content: start; min-width: 0; }
+label, .field { display: grid; gap: .3rem; font-weight: 600; align-content: start; min-width: 0; }
 input, select, textarea { width: 100%; min-height: 48px; padding: .55rem .7rem; border: 1px solid var(--faint); border-radius: .5rem; background: var(--sheet);
   color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400; }
 input[type=radio], input[type=checkbox] { width: 1.3rem; height: 1.3rem; min-height: 0; margin: .1rem 0 0; accent-color: var(--link); flex: none; }
+.at { display: flex; align-items: center; gap: .5rem; }
+.at > [aria-hidden] { color: var(--faint); font-size: 1.25rem; }
+.eye { flex: none; padding: 0 .8rem; }
+.eye:not([aria-pressed=true]) .crossed { display: none; }
 .hint { display: block; color: var(--faint); font-weight: 400; font-size: .875rem; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 fieldset:disabled { opacity: .65; }

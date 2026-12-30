@@ -7,8 +7,8 @@
 <form class="card" method="post" action="/new-club">{{ token(csrf) }}
   <label>{{ tr("Name of the club") }} <input name="title" value="{{ title or "" }}" required maxlength="80"></label>
   <label>{{ tr("Short name for its address") }}
-    <input name="name" data-suggest="title" value="{{ name or "" }}" required pattern="[a-zA-Z0-9_]{2,32}" autocapitalize="none" autocomplete="off" spellcheck="false">
-    <span class="hint">{{ tr("Letters a-z, digits and _. Its address will be !name@{domain}, and it can't be changed later.", domain=settings.domain) }}</span></label>
+    <input name="name" data-suggest="title" value="{{ name or "" }}" required pattern="[a-zA-Z0-9_]{2,32}" title="{{ tr("Use letters from a to z, without accents or spaces. Numbers and _ are fine too.") }}" autocapitalize="none" autocomplete="off" spellcheck="false">
+    <span class="hint">{{ tr("For example jakarta, without spaces. Its address will be !name@{domain}, and it can't be changed later.", domain=settings.domain) }}</span></label>
   <label>{{ tr("About the club (optional)") }} <textarea name="description" rows="3" maxlength="2000">{{ description or "" }}</textarea></label>
   <button>{{ tr("Start it") }}</button>
 </form>

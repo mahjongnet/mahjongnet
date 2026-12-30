@@ -218,8 +218,8 @@ msgstr "Kata sandi"
 msgid "Name people see (optional)"
 msgstr "Nama yang dilihat orang (opsional)"
 
-msgid "At least 8 characters."
-msgstr "Minimal 8 karakter."
+msgid "At least 8 characters. Tap the eye to check what you typed."
+msgstr "Minimal 8 karakter. Ketuk ikon mata untuk memeriksa yang Anda ketik."
 
 msgid "Have an account?"
 msgstr "Sudah punya akun?"
@@ -297,8 +297,8 @@ msgstr "Nama klub"
 msgid "Short name for its address"
 msgstr "Nama pendek untuk alamatnya"
 
-msgid "Letters a-z, digits and _. Its address will be !name@{domain}, and it can't be changed later."
-msgstr "Huruf a-z, angka, dan _. Alamatnya akan menjadi !nama@{domain}, dan tidak bisa diubah nanti."
+msgid "For example jakarta, without spaces. Its address will be !name@{domain}, and it can't be changed later."
+msgstr "Misalnya jakarta, tanpa spasi. Alamatnya akan menjadi !nama@{domain}, dan tidak bisa diubah nanti."
 
 msgid "About the club (optional)"
 msgstr "Tentang klub (opsional)"
@@ -1866,8 +1866,8 @@ msgstr "Tersalin"
 msgid "Click or tap to copy"
 msgstr "Klik atau ketuk untuk menyalin"
 
-msgid "Letters a-z, digits and _. Your address will be @name@{domain}."
-msgstr "Huruf a-z, angka, dan _. Alamat Anda akan menjadi @nama@{domain}."
+msgid "You log in with this name. For example budi or sari88, without spaces. Your address will be @name@{domain}."
+msgstr "Nama ini dipakai untuk masuk. Misalnya budi atau sari88, tanpa spasi. Alamat Anda akan menjadi @nama@{domain}."
 
 msgid "Choose your username carefully: it can never be changed. The name people see can be changed at any time, in Settings."
 msgstr "Pilih nama pengguna dengan cermat: nama pengguna tidak pernah bisa diubah. Nama yang dilihat orang bisa diubah kapan saja, di Pengaturan."
@@ -6788,3 +6788,9 @@ msgstr "Ketuk lokasinya di peta, atau tempel koordinatnya, plus code-nya, atau t
 
 msgid "Paste its coordinates, its plus code or a long link from a map app."
 msgstr "Tempel koordinatnya, plus code-nya, atau tautan panjang dari aplikasi peta."
+
+msgid "Use letters from a to z, without accents or spaces. Numbers and _ are fine too."
+msgstr "Pakai huruf a sampai z, tanpa aksen atau spasi. Angka dan _ juga boleh."
+
+msgid "Show the password"
+msgstr "Tampilkan kata sandi"

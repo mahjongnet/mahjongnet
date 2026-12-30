@@ -64,7 +64,7 @@ def register(db: Session, name: str, password: str, display_name: str = "", invi
     first = nobody_yet(db)
     if not (settings.open_signups or first or invite):
         raise ServiceError(tr("Accounts on this server are by invitation. Ask your club for one."), 403)
-    name = check_name(db, name)
+    name = check_name(db, name.strip().removeprefix("@"))
     check_password(password, name)
     private, public = generate_keypair()
     user = User(username=name, domain=settings.domain, local=True, ap_id=urls.user(name), inbox=f"{urls.base()}/ap/u/{name}/inbox",

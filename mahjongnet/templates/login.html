@@ -1,13 +1,12 @@
 {% extends "base.html" %}
-{% from "macros.html" import token %}
+{% from "macros.html" import password, token %}
 {% block title %}{{ tr("Log in") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Log in") }}</h1>
 <form class="card" method="post" action="/login">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next }}">
   <label>{{ tr("Username") }}
-    <input name="username" value="{{ username or "" }}" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-  <label>{{ tr("Password") }}
-    <input type="password" name="password" required autocomplete="current-password"></label>
+    <span class="at"><span aria-hidden="true">@</span><input name="username" value="{{ username or "" }}" required autocomplete="username" autocapitalize="none" spellcheck="false"></span></label>
+  {{ password("password", tr("Password")) }}
   <button>{{ tr("Log in") }}</button>
 </form>
 <p>{{ tr("Forgot your password? Ask the server's admin for a link to choose a new one.") }}{% if settings.contact %} {{ settings.contact }}{% endif %}</p>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, city_fields, token %}
+{% from "macros.html" import password, avatar, city_fields, token %}
 {% block title %}{{ tr("Settings") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Settings") }}</h1>
@@ -53,8 +53,8 @@
 </form>
 <form class="card" method="post" action="/settings/password">{{ token(csrf) }}
   <h2>{{ tr("Change your password") }}</h2>
-  <label>{{ tr("Password now") }} <input type="password" name="old" required autocomplete="current-password"></label>
-  <label>{{ tr("New password") }} <input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+  {{ password("old", tr("Password now")) }}
+  {{ password("new", tr("New password"), true) }}
   <button>{{ tr("Change it") }}</button>
 </form>
 {% endblock %}

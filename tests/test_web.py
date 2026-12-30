@@ -361,3 +361,12 @@ def test_share_button(browser):
     assert address("/u/budi") == [settings.base_url + "/u/budi"] and address("/log") == [settings.base_url + "/log"]
     for path in ("/", "/settings", "/messages", "/play", "/play/new", "/calendar", "/u/nobody"):
         assert not address(path)
+
+
+def test_an_at_before_the_username(browser):
+    """The form shows one, so some people type it too."""
+    b = browser()
+    assert b.submit("/register", username=" @Sari", password=PASSWORD).status_code == 303
+    assert "sari" in b.get("/settings").text
+    assert browser().submit("/register", username="@@tuti", password=PASSWORD).status_code == 400
+    assert browser().submit("/login", username="@sari", password=PASSWORD).status_code == 303

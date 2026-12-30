@@ -550,6 +550,13 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("refreshed", post);
   for (const el of document.querySelectorAll("[data-offset]")) el.value = Site.offset(new Date(`${el.dataset.offset}T12:00`));
   for (const what of ["pointermove", "pointerdown"]) document.addEventListener(what, point);
+  for (const button of document.querySelectorAll("[data-peek]")) {
+    const field = button.previousElementSibling;
+    const show = seen => { field.type = seen ? "text" : "password"; button.setAttribute("aria-pressed", seen); };
+    button.hidden = false;
+    button.addEventListener("click", () => show(field.type === "password"));
+    field.form.addEventListener("submit", () => show(false));        // or the browser would remember it as an ordinary text
+  }
   for (const button of document.querySelectorAll("[data-print]")) { button.hidden = false; button.addEventListener("click", () => print()); }
   if (document.querySelector("[data-stamp]")) {
     if (!document.body.classList.contains("screen")) setInterval(() => document.hidden || Site.refresh(), 10000);            // a big screen asks more often
