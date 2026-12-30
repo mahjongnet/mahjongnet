@@ -376,9 +376,6 @@ msgstr "Nama turnamen"
 msgid "Date"
 msgstr "Tanggal"
 
-msgid "Place (optional)"
-msgstr "Tempat (opsional)"
-
 msgid "Rules"
 msgstr "Aturan"
 
@@ -6606,9 +6603,6 @@ msgstr "Tulis negara dan kotanya."
 msgid "Say which country it's in, too."
 msgstr "Tulis juga negaranya."
 
-msgid "Somewhere else"
-msgstr "Di tempat lain"
-
 msgid "Such as how many tables there are, and whether they're automatic."
 msgstr "Misalnya berapa jumlah mejanya, dan apakah mejanya otomatis."
 
@@ -6983,3 +6977,30 @@ msgstr "Dengan {all} pemain, semua orang bisa mendapat lawan baru selama {n} bab
 
 msgid "Usually everyone meets as many new opponents as possible. That works for 5 rounds with 16 or 20 players, 7 with 24, and 9 with 28 or 32. Further down, where it says seating, you can let the best play each other instead, or play a ladder, in which the winners move up a table."
 msgstr "Biasanya semua orang bertemu lawan baru sebanyak mungkin. Itu bisa selama 5 babak dengan 16 atau 20 pemain, 7 babak dengan 24, dan 9 babak dengan 28 atau 32. Di bawah, pada bagian tempat duduk, Anda juga bisa memilih supaya yang terbaik saling bertemu, atau sistem tangga: pemenang naik satu meja."
+
+msgid "Check it"
+msgstr "Periksa kembali"
+
+msgid "Choose a venue, or type any place or address."
+msgstr "Pilih tempat main, atau ketik nama tempat atau alamat apa saja."
+
+msgid "Do you play there often? Then give it a page with a map and opening hours."
+msgstr "Sering main di sana? Buatkan halaman dengan peta dan jam buka."
+
+msgid "Name and place"
+msgstr "Nama dan tempat"
+
+msgid "Players and fee"
+msgstr "Pemain dan biaya"
+
+msgid "Rounds and time"
+msgstr "Babak dan waktu"
+
+msgid "Rules of play"
+msgstr "Aturan main"
+
+msgid "Step {n} of {all}"
+msgstr "Langkah {n} dari {all}"
+
+msgid "Where (optional)"
+msgstr "Di mana (opsional)"

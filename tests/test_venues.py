@@ -146,14 +146,14 @@ def test_casual_game(boss, browser):
 
 def test_events(boss, browser):
     path = add(boss)
-    night = a_night(boss, venue=number(path), every="week")
-    t = a_tournament(boss, venue=number(path), date=(date.today() + timedelta(days=3)).isoformat())
+    night = a_night(boss, venue=number(path), place="", every="week")
+    t = a_tournament(boss, venue=number(path), place="", date=(date.today() + timedelta(days=3)).isoformat())
     guest = browser()
     for event in (night, t):
         page = guest.get(event).text
         assert path in page and "Kopi Naga, Tanjung Redeb" in page and event in guest.get(path).text
     assert "LOCATION:Kopi Naga\\, Jl. Pemuda 1" in guest.get(f"{t}/calendar.ics").text.replace("\r\n ", "")
-    assert "Kopi Naga" in boss.get(f"{t}/settings").text and f'value="{number(path)}" selected' in boss.get(f"{t}/settings").text
+    assert "Kopi Naga" in boss.get(f"{t}/settings").text and f'data-chosen="{number(path)}"' in boss.get(f"{t}/settings").text
     boss.submit(f"{path}/edit", **CAFE | {"name": "Kopi Baru"})
     assert "Kopi Baru, Tanjung Redeb" in guest.get(night).text and "Kopi Baru, Tanjung Redeb" in guest.get(t).text
     boss.submit(f"{path}/delete", sure="1")
@@ -275,3 +275,29 @@ def test_a_short_plus_code_needs_a_town(boss):
     add(boss, **where | {"name": "Lain"}, at="8V22+22 Singapore")                                    # there's one in the same city by now
     with SessionLocal() as db:
         assert [(round(v.lat, 1), round(v.lon, 1)) for v in db.scalars(select(Venue))] == [(1.3, 103.9), (1.3, 103.9)]
+
+
+def test_any_place_in_the_box(boss, browser):
+    """A tournament's place: a venue, or whatever somebody writes."""
+    path = add(boss)
+
+    def where(**values):
+        t = a_tournament(boss, 0, **values)
+        with SessionLocal() as db:
+            found = db.scalars(select(Tournament).order_by(Tournament.id.desc())).first()
+            return t, found.place, str(found.venue_id or "")
+    assert where(place="Warung Bu Siti, Jl. Mawar 3")[1:] == ("Warung Bu Siti, Jl. Mawar 3", "")
+    assert where(place="Kopi Naga, Tanjung Redeb")[1:] == ("Kopi Naga, Tanjung Redeb", number(path))                         # written out
+    assert where(place="Kopi Naga")[1:] == ("Kopi Naga", "")         # that could be another one
+    t, *found = where(place="Warung Bu Siti", venue=number(path))    # they chose one, and then wrote something else
+    assert found == ["Warung Bu Siti", ""]
+    assert 'value="Warung Bu Siti"' in boss.get(f"{t}/settings").text and 'data-chosen=""' in boss.get(f"{t}/settings").text
+    page = boss.get(f"/c/jakarta/new?venue={number(path)}").text
+    assert 'value="Kopi Naga, Tanjung Redeb"' in page and f'data-chosen="{number(path)}"' in page
+
+
+def test_steps_of_the_form(boss):
+    page = boss.get("/c/jakarta/new").text
+    assert page.count("data-part>") == 6 and "data-stepped" in page and "forms.js" in page
+    wrong = boss.submit("/c/jakarta/new", name="", date="2027-01-09")    # everything on one page, to see what's wrong
+    assert wrong.status_code == 400 and "data-stepped" not in wrong.text and "Seating, ranking and scoring" in wrong.text

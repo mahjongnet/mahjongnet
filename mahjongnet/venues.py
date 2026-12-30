@@ -229,9 +229,13 @@ def delete(db: Session, user: User, venue: Venue) -> None:
 
 def chosen(db: Session, values: Mapping[str, str]) -> dict:
     """`venue_id` and `place` from the form of an event: a venue's name and city, or what was written."""
-    number = values.get("venue", "")
+    number, written = values.get("venue", ""), clean_line(values.get("place", ""), 120)
+    if written:                                                      # what they see counts, also if they had chosen a venue before
+        same = [v for v in db.scalars(select(Venue).where(func.instr(written, Venue.name) == 1).order_by(Venue.id)) if v.spot == written]
+        venue = next((v for v in same if str(v.id) == number), same[0] if same else None)
+        return {"venue_id": venue and venue.id, "place": written}
     if not number:
-        return {"venue_id": None, "place": clean_line(values.get("place", ""), 120)}
+        return {"venue_id": None, "place": ""}
     venue = one(db, number)
     return {"venue_id": venue.id, "place": venue.spot}
 

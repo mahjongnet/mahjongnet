@@ -1,13 +1,19 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
+{% from "macros.html" import token, choice, number, ruleset_choice, hand_rules, riichi_rules, place_field %}
 {% set heading = tr("Tournament settings") if t else tr("New tournament") %}
 {% set drawn = t is not none and (t.rounds|selectattr("stage")|list|length > 0 or t.knockout and t.started|length > 0) %}
+{# A new one is made in steps by static/forms.js. After a mistake, and for the settings, everything is on one page. #}
+{% set stepped = not t and not error %}
 {% set locked = t is not none and t.started|length > 0 %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("forms.js") }}" defer></script>{% endblock %}
+{% macro part(title) %}<section data-part>{% if stepped %}<h2 tabindex="-1">{{ title }}</h2>{% endif %}{% endmacro %}
 {% block content %}
 <p class="back"><a href="{{ t.path if t else club.path }}">{{ t.name if t else club.title }}</a></p>
 <h1>{{ heading }}</h1>
-<form class="card" method="post" action="{{ t.path ~ "/settings" if t else club.path ~ "/new" }}">{{ token(csrf) }}
+<form class="card" method="post" action="{{ t.path ~ "/settings" if t else club.path ~ "/new" }}"{% if stepped %} data-stepped{% endif %}>{{ token(csrf) }}
+  {% if stepped %}<div class="steps" data-steps="{{ tr("Step {n} of {all}", n="{n}", all="{all}") }}" hidden><span data-where role="status"></span><progress max="6" value="1" aria-hidden="true"></progress></div>{% endif %}
+  {{ part(tr("Name and place")) }}
   {% if other %}<input type="hidden" name="copy" value="{{ other.id }}">
   <label class="choice"><input type="checkbox" name="players" value="1"{% if values.players %} checked{% endif %}>
     <span>{{ tr("With the same players as {name}", name=other.name) }}<span class="hint">{{ tr("Without those who withdrew or were waiting.") }}</span></span></label>{% endif %}
@@ -16,9 +22,13 @@
     <label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
   </div>
-  {{ venue_choice(groups, values.venue, (t.path ~ "/settings") if t else (club.path ~ "/new" ~ ("?copy=" ~ other.id if other else "")), values.place) }}
+  {{ place_field(groups, values.venue, (t.path ~ "/settings") if t else (club.path ~ "/new" ~ ("?copy=" ~ other.id if other else "")), values.place) }}
+  </section>
+  {{ part(tr("Rules of play")) }}
   {{ ruleset_choice(values, locked) }}
   {% if locked %}<p class="flash warn">{{ tr("A round has started, so the rules for scoring and ranking can't change any more.") }}</p>{% endif %}
+  </section>
+  {{ part(tr("Format")) }}
   {{ choice("finals", tr("How the tournament goes"), values.finals, {
     "none": tr("The simplest. The most points after the last round win."),
     "final": tr("They play one more round for places 1 to 4."),
@@ -44,6 +54,8 @@
     <h3>{{ tr("How long does it take?") }}</h3>
     <p>{{ tr("A round of 8 hands takes about an hour, and in Riichi about 90 minutes. Add 10 to 15 minutes between rounds: 4 rounds fill an afternoon.") }}</p>
   </details>
+  </section>
+  {{ part(tr("Rounds and time")) }}
   {% set rounds %}<span class="uncut">{{ tr("Rounds") }}</span><span class="takes">{{ tr("Rounds before the cutoff") }}</span>{% endset %}
   <div class="pair three">
     <div class="counted">{{ number("rounds_planned", rounds, values.rounds_planned) }}</div>
@@ -72,7 +84,9 @@
     "no": tr("They can go home, or watch."),
   }) }}</div>
   <p class="flash sum" role="status" data-sum="{{ {"none": 0, "final": 1, "semifinal": 2, "best16": 3, "best32": 4}|tojson|forceescape }}" data-rounds="{{ tr("Rounds in all: {n}.", n="{n}") }}" data-hours="{{ tr("With breaks of 10 minutes that's about {n} hours.", n="{n}") }}" hidden></p>
-  <details class="more"{% if error %} open{% endif %}><summary>{{ tr("Sign-up, fee and description") }}</summary>
+  </section>
+  {{ part(tr("Players and fee")) }}
+  {% if not stepped %}<details class="more"{% if error %} open{% endif %}><summary>{{ tr("Sign-up, fee and description") }}</summary>{% endif %}
     <label>{{ tr("Entry fee (optional)") }} <input name="fee" value="{{ values.fee }}" maxlength="40" placeholder="Rp50.000">
       <span class="hint">{{ tr("Everyone sees what it costs, and you get a list to tick off who has paid. The site itself takes no money.") }}</span></label>
     <label>{{ tr("About the tournament (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
@@ -87,7 +101,10 @@
     }) }}{% endif %}
     <div class="pair">{{ number("places", tr("Places (optional)"), values.places, false) }}</div>
     <p class="hint">{{ tr("Whoever signs up after that goes on a waiting list. Choose a multiple of four so that nobody sits out.") }}</p>
-  </details>
+  {% if not stepped %}</details>{% endif %}
+  </section>
+  {{ part(tr("Check it")) }}
+  {% if stepped %}<div data-check data-change="{{ tr("Change") }}"></div>{% endif %}
   <details class="more"{% if error %} open{% endif %}><summary>{{ tr("Seating, ranking and scoring") }}</summary>
     {{ choice("seating", tr("Seating"), values.seating, {
       "random": tr("All rounds are planned ahead, so that as few people as possible meet again. Nobody does for 5 rounds with 16 or 20 players, 7 with 24, and 9 with 28 or 32."),
@@ -112,7 +129,9 @@
     <label class="choice"><input type="checkbox" name="keep" value="1"{% if values.keep %} checked{% endif %}>
       <span>{{ tr("Start the club's next tournaments with these rules") }}</span></label>
   </details>
-  <button>{{ tr("Save") if t else tr("Create it and add players") }}</button>
+  </section>
+  {% if stepped %}<div class="onward"><button type="button" class="quiet" data-back hidden>{{ tr("Back") }}</button><button type="button" data-next hidden>{{ tr("Next") }}</button></div>{% endif %}
+  <button data-send>{{ tr("Save") if t else tr("Create it and add players") }}</button>
 </form>
 {% if t %}
 <p><a href="{{ t.path }}/delete">{{ tr("Delete the tournament") }}</a></p>

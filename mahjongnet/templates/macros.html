@@ -359,15 +359,26 @@
 {% endmacro %}
 
 {# `groups`: from venues.nearest. `written`: what's written if none of them is chosen, or none if that can't be. `back`: this form. #}
-{% macro venue_choice(groups, chosen, back, written=none) %}
+{% macro venue_choice(groups, chosen, back) %}
 <div class="where">
   {% if groups %}<label>{{ tr("Venue (optional)") }} <select name="venue">
-    <option value="">{{ tr("Not chosen") if written is none else tr("Somewhere else") }}</option>
+    <option value="">{{ tr("Not chosen") }}</option>
     {% for g in groups %}<optgroup label="{{ tr("Your club's venues") if g.ours else g.town }}">
     {% for v in g.venues %}<option value="{{ v.id }}"{% if v.id|string == chosen|string %} selected{% endif %}>{{ v.name }}{% if g.ours %}, {{ v.city }}{% endif %}</option>
     {% endfor %}</optgroup>{% endfor %}</select></label>{% endif %}
-  {% if written is not none %}<label class="written">{{ tr("Place (optional)") }} <input name="place" value="{{ written }}" maxlength="120"></label>{% endif %}
   <p class="hint">{{ tr("Is it missing? Add it first, then you come back here.") }} <a href="/venues/new?back={{ back|urlencode }}">{{ tr("Add a venue") }}</a></p>
+</div>
+{% endmacro %}
+
+{# The same in one box, where any other place can be written, too. static/forms.js suggests the venues. #}
+{% macro place_field(groups, chosen, back, written) %}
+{% set ns = namespace(all=[], spot=written, chosen="") %}
+{% for g in groups %}{% for v in g.venues %}{% set ns.all = ns.all + [{"id": v.id, "spot": v.spot}] %}{% if v.id|string == chosen|string and (not written or written == v.spot) %}{% set ns.spot = v.spot %}{% set ns.chosen = v.id %}{% endif %}{% endfor %}{% endfor %}
+<div class="where"><label>{{ tr("Where (optional)") }}
+  <span class="finds"><input name="place" value="{{ ns.spot }}" maxlength="120" list="known-places" data-venues="{{ ns.all|tojson|forceescape }}" data-chosen="{{ ns.chosen }}"><ul class="people" id="places" role="listbox" aria-label="{{ tr("Venues") }}" hidden></ul></span>
+  <span class="hint">{{ tr("Choose a venue, or type any place or address.") }}</span></label>
+  <datalist id="known-places">{% for v in ns.all %}<option value="{{ v.spot }}"></option>{% endfor %}</datalist>
+  <p class="hint">{{ tr("Do you play there often? Then give it a page with a map and opening hours.") }} <a href="/venues/new?back={{ back|urlencode }}" data-away>{{ tr("Add a venue") }}</a></p>
 </div>
 {% endmacro %}
 

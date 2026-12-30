@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, venue_choice %}
+{% from "macros.html" import token, place_field %}
 {% set heading = tr("Edit") ~ ": " ~ night.title if night else tr("New game night") %}
 {% block title %}{{ heading }} · {{ club.title }}{% endblock %}
+{% block scripts %}<script src="{{ static_url("forms.js") }}" defer></script>{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ night.path if night else club.path ~ "/calendar" }}">{{ night.title if night else tr("Calendar") }}</a></p>
 <h1>{{ heading }}</h1>
@@ -10,7 +11,7 @@
   <div class="pair"><label>{{ tr("Date") }} <input type="date" name="date" value="{{ values.date }}" required></label>
     <label>{{ tr("Start time (optional)") }} <input type="time" name="time" value="{{ values.time }}"></label>
     <label>{{ tr("Until (optional)") }} <input type="time" name="until" value="{{ values.until }}"></label></div>
-  {{ venue_choice(groups, values.venue, night.path ~ "/edit" if night else club.path ~ "/events/new", values.place) }}
+  {{ place_field(groups, values.venue, night.path ~ "/edit" if night else club.path ~ "/events/new", values.place) }}
   {% if not night %}
   <div class="pair"><label>{{ tr("Repeat it") }} <select name="every"><option value="">{{ tr("No, only once") }}</option>
       {% for key, label in every.items() %}<option value="{{ key }}"{% if key == values.every %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>

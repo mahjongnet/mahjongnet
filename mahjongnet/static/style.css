@@ -207,7 +207,22 @@ button[data-bell] { white-space: normal; }
 .ranking [aria-sort] a { font-weight: 700; color: var(--ink); }
 .where { display: grid; gap: 1rem; }
 .where > * { margin: 0; min-width: 0; }
-.where:has(option:checked:not([value=""])) .written { display: none; }
+.finds { display: block; position: relative; }
+.finds .people { top: calc(100% + 4px); left: 0; right: 0; }
+/* The parts of a long form, and going through them. */
+[data-part] { display: grid; gap: 1rem; min-width: 0; }
+[data-part] > * { margin: 0; min-width: 0; }
+[data-part][hidden] { display: none; }
+[data-part] > h2 { outline: none; }
+.steps { color: var(--faint); }
+.steps progress { display: block; width: 100%; height: .5rem; margin-top: .4rem; accent-color: var(--link); }
+.onward { display: flex; gap: .8rem; }
+.onward button { flex: 1; margin: 0; }
+.onward:not(:has(button:not([hidden]))) { display: none; }
+[data-check] { display: grid; gap: 1.2rem; }
+[data-check] section > div { display: flex; align-items: center; justify-content: space-between; }
+[data-check] .rules { margin: 0; }
+[data-check] .both { grid-column: 1 / -1; }
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
 .tabs a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--rule); border-radius: .6rem; background: var(--sheet); text-decoration: none; }
 .tabs [aria-current] { background: var(--link); color: var(--link-ink); border-color: var(--link); font-weight: 600; }
