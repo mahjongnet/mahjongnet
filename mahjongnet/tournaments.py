@@ -37,7 +37,7 @@ CHOICES = {
                "anyone": later("Anyone can sign up")},
     "elsewhere": {"no": later("No"), "yes": later("Yes")},           # whether people from other servers can sign up as well
     "seating": SEATINGS,
-    "finals": {"none": later("None: the last round decides"), "final": later("A final for the best four"), "semifinal": later("A semifinal for the best eight, then a final"), "knockout": later("Knockout from the first round")},
+    "finals": {"none": later("None: the last round decides"), "final": later("A final for the best four"), "semifinal": later("A semifinal for the best eight, then a final"), "knockout": later("Knockout from the first round"), "orama": later("ORAMA knockout")},
     "second_chance": {"yes": later("Yes"), "no": later("No")},       # whether those who are out of a knockout go on playing
     "carry": {"zero": later("Nothing: everyone starts from zero"), "half": later("Half of them"), "all": later("All of them")},
     "score_entry": {"table": later("One player at each table"), "officials": later("Only referees and organizers")},
@@ -54,6 +54,7 @@ CHOICES = {
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
 }
 STAGES = {"semifinal": later("Semifinal"), "final": later("Final")}
+KNOCKOUTS = ("knockout", "orama")
 STAGE_SIZE = {"semifinal": 8, "final": 4}
 CARRY = {"zero": 0, "half": .5, "all": 1}
 # Which of them each ruleset has, its default first. Where there's only one, it isn't shown.
@@ -184,15 +185,15 @@ def change(db: Session, t: Tournament, who: str, values: Mapping[str, str], keep
     new = _read(db, {**values_of(t), **values} if t.started else values)
     if t.started:
         new = {key: value for key, value in new.items() if key not in ("ruleset", "ranking", "scoring")}
-    other, lost = "knockout" in (t.finals, new["finals"]) and t.finals != new["finals"], False
+    other, lost = t.finals != new["finals"] and (t.knockout or new["finals"] in KNOCKOUTS), False
     if other and t.started:
-        raise ServiceError(tr("The first round has started, so it's too late to change to or from a knockout."))
+        raise ServiceError(tr("The first round has started, so it's too late to change to or from a knockout, or to another kind."))
     if other:                                                        # the first round is drawn in another way
         lost = _players_changed(t)
-    drawn = [r for r in t.rounds if not r.stage] if new["finals"] != "knockout" else t.rounds
+    drawn = [r for r in t.rounds if not r.stage] if new["finals"] not in KNOCKOUTS else t.rounds
     if len(drawn) < len(t.rounds) and any(new[key] != getattr(t, key) for key in ("rounds_planned", "finals", "carry")):
         raise ServiceError(tr("The best players have been drawn already, so the rounds and the final can't change any more."))
-    if new["rounds_planned"] < len(drawn) and new["finals"] != "knockout":
+    if new["rounds_planned"] < len(drawn) and new["finals"] not in KNOCKOUTS:
         raise ServiceError(tr("Round {n} has been drawn already, so there can't be fewer rounds than that.", n=len(drawn)))
     if t.started and (changed := {key: [getattr(t, key), new[key]] for key in LOGGED if getattr(t, key) != new[key]}):
         changelog.note(t, who, "settings", **changed)
@@ -588,7 +589,8 @@ def _undecided(t: Tournament) -> bool:
 def through(t: Tournament) -> tuple[list[int], bool]:
     """Who goes on in a knockout after the last round, the best first, and whether chance had to decide between equals.
 
-    Those are the best two of each table and whoever had no opponents, and then the best of the others. If somebody left, the next one takes their place.
+    Those are the best two of each table (or only the best: see winners_only) and whoever had no opponents, and then the best of the others. If somebody left,
+    the next one takes their place.
     """
     r = t.started[-1]
     own, was = {s.player.id: s.rank for s in totals(t, [r], "main")}, {s.player.id: s.rank for s in _knockout_board(t, t.started[:-1])}
@@ -601,13 +603,21 @@ def through(t: Tournament) -> tuple[list[int], bool]:
         return Random(f"{r.id}-{n}").random()
 
     tables = [sorted((seat.entry_id for seat in table if seat.entry_id in playing), key=lambda n: (*worth(n), lot(n))) for table in r.tables[:r.main_tables]]
-    at = {n: (table, place) for table, players in enumerate(tables) for place, n in enumerate(players)}
+    alone = t.winners_only(r.number)
+    at = {n: (table, min(place, 1) if alone else place) for table, players in enumerate(tables) for place, n in enumerate(players)}
     free = [seat.entry_id for seat in r.main if not seat.table and seat.entry_id in playing]
     order = sorted(at, key=lambda n: (at[n][1], *worth(n), lot(n)))
-    size = min(seating.going_on(len(r.main)), (len(order) + len(free)) // 4 * 4)
+    size = min(seating.knockout(len(r.main), alone)[1], (len(order) + len(free)) // 4 * 4)
     on, out = order[:max(0, size - len(free))], order[max(0, size - len(free)):]
     even = any(worth(a) == worth(b) and (at[a][0] == at[b][0] or at[a][1] == at[b][1]) for a in on for b in out)
     return (on + free)[:size], even
+
+
+def goes_on(t: Tournament, number: int) -> str:
+    """Who goes on from a round of a knockout, in words."""
+    if t.winners_only(number):
+        return tr("The best at each table goes on, and then the best of all others, until there are {n} players.", n=t.bracket[1] if len(t.bracket) > 1 else 4)
+    return tr("The best two at each table go on, and then the best of the others until all tables are full.")
 
 
 def second_board(t: Tournament) -> list[standings.Standing]:
@@ -724,7 +734,7 @@ def _draw(db: Session, t: Tournament, number: int, how: str) -> Round:
     if t.knockout:
         how = "random" if how == "ladder" else how                   # its tables aren't in any order
         found, main = _knockout_tables(t, players, substitutes, played, how)
-        stage = {0: "final", 1: "semifinal"}.get(len(seating.knockout(main * 4 + (0 if t.started else len(found.sitting_out)))) - 1, "")
+        stage = {0: "final", 1: "semifinal"}.get(len(seating.knockout(main * 4 + (0 if t.started else len(found.sitting_out)), t.winners_only(number))) - 1, "")
     elif stage:
         best, how = _best(t, stage)[0], "score"
         # In the semifinal the best two only meet in the final.

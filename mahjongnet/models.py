@@ -448,18 +448,22 @@ class Tournament(Base):
 
     @property
     def knockout(self) -> bool:
-        return self.finals == "knockout"
+        return self.finals in ("knockout", "orama")
+
+    def winners_only(self, number: int) -> bool:
+        """Whether only the best of each table is sure to go on from a round, and all others are compared with each other. Otherwise the best two are."""
+        return self.finals == "orama" and number == 1
 
     @property
     def bracket(self) -> list[int]:
         """How many play in each round of a knockout. Before the first is drawn it depends on who has signed up."""
         if drawn := [len(r.main) for r in self.rounds]:
-            return drawn[:-1] + seating.knockout(drawn[-1])
+            return drawn[:-1] + seating.knockout(drawn[-1], self.winners_only(len(drawn)))
         kinds = [e.kind for e in self.entries]
         players, missing = kinds.count("player"), -kinds.count("player") % 4
         if players < 4 or self.places and self.signup != "closed":    # people are still coming
-            return seating.knockout(self.places or 4)
-        return seating.knockout(players + missing if kinds.count("substitute") >= missing else players)
+            return seating.knockout(self.places or 4, self.winners_only(1))
+        return seating.knockout(players + missing if kinds.count("substitute") >= missing else players, self.winners_only(1))
 
     @property
     def all_rounds(self) -> int:

@@ -140,9 +140,21 @@ def going_on(players: int) -> int:
     return size if size - sure <= tables and size < players else max(4, size - 4)
 
 
-def knockout(players: int) -> list[int]:
-    """How many play in each round, until there are four in the final."""
+def first_cut(players: int) -> int:
+    """How many go on from the first round of an ORAMA knockout: the best of each table and then the best of all others, until there are 64.
+
+    With so many tables that their winners alone are more than that, it's 128. With fewer than 128 players it's the power of two that's closest to half of them.
+    """
+    tables, free = divmod(players, 4)
+    sizes = [size for size in (4, 8, 16, 32, 64, 128) if tables + free <= size < players]
+    return next(size for size in sizes if size >= 64) if players >= 128 else min(sizes, key=lambda size: (abs(2 * size - players), -size))
+
+
+def knockout(players: int, orama: bool = False) -> list[int]:
+    """How many play in each round, until there are four in the final. `orama`: with the first round of an ORAMA knockout."""
     sizes = [players]
+    if orama and players > 4:
+        sizes.append(first_cut(players))
     while sizes[-1] > 4:
         sizes.append(going_on(sizes[-1]))
     return sizes

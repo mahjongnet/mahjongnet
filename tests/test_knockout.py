@@ -188,3 +188,42 @@ def test_penalties_stay_where_they_were_given(browser):
     _, final, side, _ = look(cup, 2)
     assert cup.boss.submit(f"{cup.path}/penalties", round="2", entry=str(entry(side[0][0])), points="7", off="raw", reason="Late").status_code in (302, 303)
     assert dict((n, p) for _, n, p in second())[side[0][0]] == -7 and {n: p for _, n, p in cup.board()}[side[0][0]] == BETTER[side[0][0]]
+
+
+def test_sizes_of_an_orama_knockout():
+    for n in range(128, 257):
+        if n // 4 + n % 4 <= 64:
+            assert seating.knockout(n, True) == [n, 64, 32, 16, 8, 4]
+    assert seating.knockout(260, True)[1:] == seating.knockout(400, True)[1:] == [128, 64, 32, 16, 8, 4]
+    assert [seating.knockout(n, True)[1] for n in (127, 100, 66, 16, 12, 8, 5)] == [64, 64, 32, 8, 8, 4, 4] and seating.knockout(4, True) == [4]
+    for n in range(5, 401):
+        first = seating.knockout(n, True)[1]
+        assert n // 4 + n % 4 <= first < n
+
+
+@pytest.mark.parametrize("n", [128, 130, 132, 144])
+def test_orama_knockout(browser, n):
+    cup = Cup(browser, n, finals="orama", ruleset="orama-108")
+    before = cup.boss.get(cup.path).text
+    assert "until there are 64 players" in before and "ORAMA knockout" in before
+    points = {number: 1000 - number for number in range(1, n + 1)}
+    cup.play(1, points)
+    _, tables, side, free = look(cup, 1)
+    assert len(tables) == n // 4 and not side and len(free) == n % 4
+    winners = {min(table) for table in tables}
+    others = sorted({number for table in tables for number in table} - winners)
+    on = winners | {*free} | {*others[:64 - len(winners) - len(free)]}
+    assert browser().get(cup.path).text.count('class="cut"') == 1 and {number for _, number, _ in cup.board()[:64]} == on
+    for number, (size, stage) in enumerate([(64, ""), (32, ""), (16, ""), (8, "semifinal"), (4, "final")], 2):
+        cup.play(number, points)
+        found, main, side, out = look(cup, number)
+        assert (found, people(main)) == (stage, sorted(on)) and len(on) == size and len(people(side) + out) == n - size
+        on = {player for table in main for player in sorted(table)[:2]}
+    assert cup.board()[0][1] == 1 and cup.draw(7).status_code == 400
+
+
+def test_kinds_of_knockout(browser):
+    cup = Cup(browser, 8, finals="knockout")
+    assert cup.boss.submit(f"{cup.path}/settings", finals="orama", name="Cup", date="2027-01-09", rounds_planned="4", hands="8", ranking="raw").status_code == 303
+    cup.play(1, BETTER)
+    assert cup.boss.submit(f"{cup.path}/settings", finals="knockout").status_code == 400 and cup.boss.submit(f"{cup.path}/settings", place="Menteng").status_code == 303

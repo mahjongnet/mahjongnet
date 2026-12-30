@@ -6834,8 +6834,8 @@ msgstr "Dua terbaik di setiap meja lolos, lalu yang terbaik dari sisanya sampai 
 msgid "The final has been played, so there are no more rounds."
 msgstr "Final sudah dimainkan, jadi tidak ada babak lagi."
 
-msgid "The first round has started, so it's too late to change to or from a knockout."
-msgstr "Babak pertama sudah dimulai, jadi sistem gugur tidak bisa lagi dipilih atau dibatalkan."
+msgid "The first round has started, so it's too late to change to or from a knockout, or to another kind."
+msgstr "Babak pertama sudah dimulai, jadi sistem gugur tidak bisa lagi dipilih, dibatalkan, atau diganti jenisnya."
 
 msgid "The same players, perhaps at other tables."
 msgstr "Pemainnya sama, mungkin di meja lain."
@@ -6857,3 +6857,15 @@ msgstr "Tampilkan kata sandi"
 
 msgid "At least 8 characters. Tap the eye to check what you typed."
 msgstr "Minimal 8 karakter. Ketuk ikon mata untuk memeriksa yang Anda ketik."
+
+msgid "ORAMA knockout"
+msgstr "Sistem gugur ORAMA"
+
+msgid "The best at each table goes on, and then the best of all others, until there are {n} players."
+msgstr "Juara setiap meja lolos, lalu yang terbaik dari semua pemain lain, sampai ada {n} pemain."
+
+msgid "Those who are first at their table come first, then the best of all others."
+msgstr "Urutannya: juara setiap meja dulu, lalu yang terbaik dari semua pemain lain."
+
+msgid "For 128 players or more. The first round leaves 64: the best at each table, and then those with the most points from all tables. After that the best two at each table go on: 64, 32, 16, 8, and 4 in the final."
+msgstr "Untuk 128 pemain atau lebih. Babak pertama menyisakan 64: juara setiap meja, lalu yang poinnya paling tinggi dari semua meja. Setelah itu dua terbaik di setiap meja lolos: 64, 32, 16, 8, dan 4 di final."

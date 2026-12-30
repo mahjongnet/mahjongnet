@@ -92,7 +92,7 @@ def tournament_text(t: Tournament, board) -> str:
     table = timetable.of(t)
     return _text([bold(t.name), t.club.title],
                  [f"📅 {day(t.date)}{f', {t.time}' if t.time else ''}", f"📍 {t.place}" if t.place else "",
-                  f"🀄 {tournaments.RULESETS[t.ruleset]} · {tr('Knockout') if t.knockout else ' + '.join([many('{n} round', '{n} rounds', t.rounds_planned), *(tr(tournaments.STAGES[s]) for s in t.last_stages)])}", f"💰 {tr('Entry fee: {fee}', fee=t.fee)}" if t.fee else "",
+                  f"🀄 {tournaments.RULESETS[t.ruleset]} · {tr(tournaments.CHOICES['finals'][t.finals]) if t.knockout else ' + '.join([many('{n} round', '{n} rounds', t.rounds_planned), *(tr(tournaments.STAGES[s]) for s in t.last_stages)])}", f"💰 {tr('Entry fee: {fee}', fee=t.fee)}" if t.fee else "",
                   f"👥 {tr('Places left: {n} of {all}.', n=max(0, t.places - playing), all=t.places)}" if t.places else ""],
                  [f"{timetable.shown(row.start)} {title(row)}" for row in table.rows] if table else [],
                  [f"{tr('Sign up to play') if tournaments.signup_open(t) else tr('Follow it here')}: {link}"])

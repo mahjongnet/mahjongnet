@@ -29,7 +29,7 @@
         <ol>{% for seat in table %}<li><span class="wind">{{ tr(WINDS[seat.seat]) }}</span> <span>{{ seat.entry.name }}</span>{{ climb(climbs[seat.entry_id]) }}</li>{% endfor %}</ol></div>
       {% endfor %}
     </div>
-    <p>{% if t.knockout %}{% if r.stage != "final" %}{{ tr("The best two at each table go on, and then the best of the others until all tables are full.") }} {% endif %}{% elif r.stage == "semifinal" %}{{ tr("The best two at each table go to the final.") }} {% endif %}{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}{% if r.sitting_out %}{% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %} {{ tr("Go on without playing: {names}", names=names) if t.knockout and r.number == 1 else tr("Sitting out: {names}", names=names) }}{% endif %}</p>
+    <p>{% if t.knockout %}{% if r.stage != "final" %}{{ goes_on(t, r.number) }} {% endif %}{% elif r.stage == "semifinal" %}{{ tr("The best two at each table go to the final.") }} {% endif %}{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}{% if r.sitting_out %}{% set names = r.sitting_out|map(attribute="entry.name")|join(", ") %} {{ tr("Go on without playing: {names}", names=names) if t.knockout and r.number == 1 else tr("Sitting out: {names}", names=names) }}{% endif %}</p>
   </section>
   {% endif %}
   {% if t.started|length > 1 or t.started and (not r or r.game_tables|selectattr("hands")|list) %}

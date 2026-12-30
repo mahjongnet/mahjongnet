@@ -7,7 +7,7 @@
 {% set organizer = role == "organizer" and not r.started_at %}
 {% if not r.started_at %}
 <p><span class="mark warn">{{ tr("Not started") }}</span> {{ tr("Only the club's organizers and referees can see this.") }}</p>
-{% if t.knockout %}<p>{{ tr("The best two at each table go on, and then the best of the others until all tables are full.") }}</p>
+{% if t.knockout %}<p>{{ goes_on(t, [r.number - 1, 1]|max) }}</p>
 {% if by_lot %}<p class="flash warn">{{ tr("Some were exactly equal, so chance decided who plays.") }}</p>{% endif %}
 {% if again %}<p class="quiet">{{ many("One pair has played each other before.", "{n} pairs have played each other before.", again) }}</p>{% endif %}
 {% elif r.stage %}<p>{{ tr("The best eight, as the leaderboard is now. The best two only meet in the final.") if r.stage == "semifinal" else tr("The best two of each table in the semifinal.") if t.finals == "semifinal" else tr("The best four, as the leaderboard is now.") }}</p>
@@ -71,7 +71,7 @@
   {% endfor %}
 </div>
 {% endfor %}
-{% if t.knockout %}{% if r.stage != "final" and r.started_at %}<p>{{ tr("The best two at each table go on, and then the best of the others until all tables are full.") }}</p>{% endif %}
+{% if t.knockout %}{% if r.stage != "final" and r.started_at %}<p>{{ goes_on(t, r.number) }}</p>{% endif %}
 {% elif r.stage == "semifinal" %}<p>{{ tr("The best two at each table go to the final.") }}</p>{% endif %}
 <p class="hint">{{ tr("The winds are for the first hand.") }}{% if r.seating == "ladder" and r.tables|length > 1 %} {{ tr("Ladder: whoever wins a table moves up one, and whoever comes last moves down one.") }}{% endif %}</p>
 {% if r.sitting_out %}

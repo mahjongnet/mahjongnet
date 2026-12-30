@@ -249,7 +249,7 @@
   </tbody>
 </table>
 {% if second %}<p class="hint">{{ tr("Only for those who are out of the knockout, and only with the points from their games after that.") }}</p>
-{% elif t.knockout %}<p class="hint">{% if cut_of(t, board) %}{{ tr("Whoever is above the thick line goes on.") }} {{ tr("Those who are first at their table come first, then those who are second.") }} {% endif %}{{ tr("Everyone starts each round from zero. The points are from the last round of the knockout that somebody played.") }}</p>
+{% elif t.knockout %}<p class="hint">{% if cut_of(t, board) %}{{ tr("Whoever is above the thick line goes on.") }} {{ tr("Those who are first at their table come first, then the best of all others.") if t.winners_only(t.started|length) else tr("Those who are first at their table come first, then those who are second.") }} {% endif %}{{ tr("Everyone starts each round from zero. The points are from the last round of the knockout that somebody played.") }}</p>
 {% elif cut_of(t, board) %}<p class="hint">{{ tr("Whoever is above the thick line goes to the semifinal.") if t.finals == "semifinal" else tr("Whoever is above the thick line goes to the final.") }} {{ tr("Between equals, the better single round decides.") }}</p>
 {% elif t.started and t.started[-1].stage %}<p class="hint">{{ tr("The final decides the first four places.") if t.started[-1].stage == "final" else tr("The best two at each table go to the final.") }}
   {{ {"zero": tr("Everyone in it started from zero, so others can have more points."), "half": tr("Everyone in it kept half of their points, so others can have more."), "all": tr("Everyone in it kept their points.")}[t.carry] }}</p>{% endif %}

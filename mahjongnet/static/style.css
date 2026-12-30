@@ -706,7 +706,7 @@ main:has(.tour) { max-width: 66rem; }
 }
 
 form:has([name="joining"]:not([value="apply"]):checked) .asks { display: none; }
-form:has([name="finals"]:is([value="none"], [value="knockout"]):checked) .takes, form:not(:has([name="finals"][value="knockout"]:checked)) .chance { display: none; }
+form:has([name="finals"]:is([value="none"], [value="knockout"], [value="orama"]):checked) .takes, form:not(:has([name="finals"]:is([value="knockout"], [value="orama"]):checked)) .chance { display: none; }
 .takes > fieldset, .chance > fieldset { margin: 0; }
 .board tr.cut { border-bottom: 4px solid var(--link); }
 .fits.down > li.cut { border-bottom: .2em solid var(--link); }
