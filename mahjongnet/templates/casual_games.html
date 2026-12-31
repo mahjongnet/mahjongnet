@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% from "macros.html" import casual_list %}
+{% from "macros.html" import casual_list, way %}
 {% block title %}{{ tr("Casual play") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Casual play") }}</h1>
 <p>{{ tr("One table, for as many hands as you like. You enter the scores, and can change who plays between hands.") }}</p>
-<p><a class="button" href="/play/new">{{ tr("Open a table") }}</a></p>
+<p class="actions"><a class="button" href="/play/new">{{ tr("Open a table") }}</a>
+  <a class="button quiet" href="/log">{{ way("over") }}{{ tr("Finished games") }}</a></p>
 <h2>{{ tr("Your casual games") }}</h2>
 {% if games %}{{ casual_list(games) }}{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% if games %}<p><a href="/play/guests">{{ tr("Has a guest made an account? Give them their old results") }}</a></p>{% endif %}

@@ -2,7 +2,7 @@
 {% from "macros.html" import logged, logo %}
 {% block title %}{{ tr("Log of finished games") }} · {{ settings.name }}{% endblock %}
 {% block content %}
-<p class="back"><a href="/">{{ tr("Front page") }}</a></p>
+<p class="back">{% if user %}<a href="/play">{{ tr("Casual play") }}</a>{% else %}<a href="/">{{ tr("Front page") }}</a>{% endif %}</p>
 <h1>{{ tr("Log of finished games") }}</h1>
 <p>{{ tr("Every tournament and casual game that's over, with all its hands.") }}</p>
 {% if choices|length > 1 %}
