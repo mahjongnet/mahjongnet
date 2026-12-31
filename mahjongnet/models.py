@@ -773,6 +773,7 @@ class CasualGame(Base):
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
     length: Mapped[int | None]                                       # hands until it's over, without those that are repeated. None: until it's ended
+    endings: Mapped[list] = mapped_column(JSON, default=list)        # which of casual.ENDINGS it's played with
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     ended_at: Mapped[datetime | None]
     version: Mapped[int] = mapped_column(default=0)

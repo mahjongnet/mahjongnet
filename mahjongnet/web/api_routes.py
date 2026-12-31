@@ -94,14 +94,14 @@ def _hands(hands: list[Hand] | list[CasualHand], states: list[dict]) -> list[dic
 
 def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
     found = {
-        "code": game.code, "url": urls.casual(game.code), "ruleset": game.ruleset, "options": game.scoring, "length": next(k for k, n in casual.LENGTHS.items() if n == game.length),
+        "code": game.code, "url": urls.casual(game.code), "ruleset": game.ruleset, "options": game.scoring, "length": casual.length_of(game), "endings": game.endings,
         "club": _club(game.club), "venue": _venue(game.venue), "owner": _user(game.owner), "created_at": _at(game.created_at), "ended_at": _at(game.ended_at), "start_points": riichi.START_POINTS if game.ruleset == "riichi" else 0,
         "players": [{"id": p.id, "name": p.label, "username": _account(p.user), "seat": p.seat} for p in game.players],
         "scores": [{"player": s.player.id, "rank": s.rank, "points": s.points, "hands": s.hands} for s in casual.totals(game)], "hands_played": len(game.hands),
     }
     if full:
         states = game.states
-        found |= {"hands": _hands(game.hands, states), "next": states[-1], "can_edit": not casual.why_not(game, user)}
+        found |= {"hands": _hands(game.hands, states), "next": states[-1], "over": over.why if (over := casual.finish(game)) else None, "can_edit": not casual.why_not(game, user)}
     return found
 
 
@@ -163,7 +163,7 @@ def ruleset(ruleset: str):
     rules, offered = tournaments.RULES[ruleset], tournaments.OFFERED[ruleset]
     page = rules.for_page(rules.Options())
     names = {key: tr(p.name) for key, p in rules.PATTERNS.items()}
-    return {"ruleset": ruleset, "name": tournaments.RULESETS[ruleset], "options": {key: list(offered[key]) for key in OPTIONS if offered[key]}, "lengths": list(casual.LENGTHS) if ruleset == "riichi" else ["free"],
+    return {"ruleset": ruleset, "name": tournaments.RULESETS[ruleset], "options": {key: list(offered[key]) for key in OPTIONS if offered[key]}, "lengths": list(casual.LENGTHS) if ruleset == "riichi" else ["free"], "endings": list(casual.ENDINGS) if ruleset == "riichi" else [],
             "names": names, "rules": page, "tiles": tiles.TILES, "flowers": tiles.FLOWERS if ruleset in ("orama-108", "mcr") else []}
 
 
@@ -270,6 +270,7 @@ class NewGame(BaseModel):
     club: str = Field("", description="The name of a club that they belong to, or empty")
     venue: int | None = Field(None, description="The `id` of one of /venues")
     length: Literal["free", "east", "south"] = Field("free", description="Only for Riichi")
+    endings: list[Literal["sudden", "stop", "below"]] = Field([], description="Only for Riichi with a length. See docs/api.md")
     draw: Literal["no", "east", "all"] = Field("no", description="Whether the server draws who's East, or all the seats")
 
 
@@ -286,7 +287,7 @@ def open_table(new: NewGame, user: User = Depends(writer), db: Session = Depends
     offered = tournaments.OFFERED.get(new.ruleset)
     if offered is None or any(key not in OPTIONS or value not in offered[key] for key, value in new.options.items()):
         raise ServiceError(tr("This ruleset or one of its options doesn't exist."))
-    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""))
+    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""), new.endings)
     return _game(game, user)
 
 

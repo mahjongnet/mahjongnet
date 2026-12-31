@@ -12,17 +12,25 @@
 {% if can_hand_over %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
-{% set about %}<span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time></span>{% endset %}
+{% set about %}<span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time>{% for key, name in (("sudden", tr("Sudden death")), ("stop", tr("East may stop")), ("below", tr("Below 0 ends the game"))) if key in t.endings %} · {{ name }}{% endfor %}</span>{% endset %}
 {% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
 <h1 class="lineup">{{ names|join(", ") }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>
 <div data-live="top" data-stamp="{{ stamp(t) }}">
-  <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
+  <div id="state" data-hands="{{ hands|length }}" data-state="{{ state|tojson|forceescape }}" data-can="{{ "" if why_not or t.ended_at else 1 }}" data-over="{{ 1 if finish and finish.why != "stop" }}" data-seats="{{ seated|map(attribute="id")|join(",") }}"></div>
   <p>{{ rules_link(t.ruleset, t.path) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}{% if why_not or t.ended_at %}
     {{ about }}{% endif %}</p>
   {% if not t.ended_at %}
-  {% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("All the hands of this game have been played.") }}{% if owner %} {{ tr("Check the scores, then end the game below.") }} <a href="#manage">{{ tr("End the game") }}</a>{% endif %}</p>{% if state.bets %}{{ pot(state, over=true) }}{% endif %}{% else %}{{ on_table(t, state) }}{% endif %}
+  {% if finish %}
+  <div class="flash"><p>{% if finish.why == "target" %}{{ tr("The game is over: {name} has {n} points.", name=finish.player.label, n=finish.points|grouped) }}
+    {%- elif finish.why == "below" %}{{ tr("The game is over: {name} has less than 0 points.", name=finish.player.label) }}
+    {%- elif finish.why == "stop" %}{{ tr("{name} won the last hand as East and is in first place, so they may end the game here.", name=finish.player.label) }}
+    {%- else %}{{ tr("All the hands of this game have been played.") }}{% endif %}
+    {%+ if owner %}{{ tr("To play on, just enter the next hand.") if finish.why == "stop" else tr("Check the scores, then end the game.") }}{% endif %}</p>
+    {% if owner %}<form method="post" action="{{ t.path }}/end">{{ token(csrf) }}<button name="ended" value="1" data-when-sent>{{ way("end") }}{{ tr("End the game") }}</button></form>{% endif %}</div>
+  {% if finish.why == "stop" %}{{ on_table(t, state) }}{% elif state.bets %}{{ pot(state, over=true) }}{% endif %}
+  {% else %}{% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("Sudden death: the game is over as soon as somebody has {n} points after a hand.", n=TARGET|grouped) }}</p>{% endif %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
     {% for p in seated %}
     <div><span class="wind">{{ tr(WINDS[(p.seat - state.deals) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|standing(t) }}</strong></div>

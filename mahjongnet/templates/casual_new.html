@@ -28,6 +28,10 @@
     <label class="choice"><input type="radio" name="length" value="{{ value }}"{% if value == length %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
     {% endfor %}
     <p class="hint">{{ tr("Hands that are repeated because East won or was tenpai come on top.") }}</p></fieldset>
+  <fieldset class="endings"{{ only(["riichi"], values.ruleset) }}><legend>{{ tr("Other ways to end") }}</legend>
+    {% for value, name, hint in (("sudden", tr("Sudden death"), tr("Everyone starts with 25,000 points. If nobody has 30,000 after the last hand, one more round is played, until somebody has.")), ("stop", tr("East may stop"), tr("If East wins the last hand and is in first place, they may end the game instead of playing the hand again.")), ("below", tr("Below 0"), tr("The game is over as soon as somebody has less than 0 points."))) %}
+    <label class="choice"><input type="checkbox" name="ending" value="{{ value }}"{% if value in endings %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
+    {% endfor %}</fieldset>
   {{ riichi_rules(values, casual=true) }}
   {{ hand_rules(values) }}
   <p class="hint">{{ tr("Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named.") }}</p>

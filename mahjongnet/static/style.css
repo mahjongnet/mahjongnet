@@ -182,6 +182,10 @@ h1 .with-logo { color: inherit; text-decoration: none; }
 .flash { background: var(--wash); border-radius: .6rem; padding: .7rem 1rem; }
 .float { position: fixed; top: .5rem; left: 1rem; right: 1rem; z-index: 5; max-width: 42rem; margin: 0 auto; box-shadow: 0 6px 20px #0005; }
 html { overflow-anchor: none; }                                       /* site.js keeps things in place */
+.flash > p { margin: 0; }
+.flash > form { margin: .7rem 0 0; }
+.flash:has(> form) { margin: .6rem 0; }
+form:has([name=length][value=free]:checked) .endings { display: none; }                           /* these need a last hand */
 .flash.warn { background: var(--warn); }
 .flash.error { background: var(--bad); }
 .names { columns: 12rem; padding-left: 2.2rem; }

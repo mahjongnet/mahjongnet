@@ -931,7 +931,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showQueue();
     if (orama) keepNotes();
     const number = editing ? editing.number : done() + queue.length, state = stateNow(), east = state.deals % 4;
-    form.hidden = !editing && (!canScore() || state.deals >= most);
+    form.hidden = !editing && (!canScore() || state.deals >= most || Boolean($("state").dataset.over));
     for (const el of form.querySelectorAll("[data-name]")) el.textContent = (editing?.names || players)[el.dataset.name];
     $("score-title").textContent = say(editing ? texts.correcting : state.same ? texts.again : texts.hand, {n: number + 1});
     for (const el of form.querySelectorAll("[data-wind]")) el.textContent = winds[(Number(el.dataset.wind) - east + 4) % 4];

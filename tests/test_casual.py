@@ -364,7 +364,7 @@ def test_the_length_of_a_riichi_game(browser):
     for n in range(2, 6):
         assert send(b, path, n, **win | {"winner": (n - 1) % 4, "discarder": n % 4}).status_code == 200, n
     page = b.get(path).text
-    assert "All the hands of this game have been played." in page and "end the game below" in page and "East round" not in page
+    assert "All the hands of this game have been played." in page and "then end the game." in page and "East round" not in page
     assert send(b, path, 6, **win).status_code == 400
     south = opened(b, ruleset="riichi", length="south")
     assert "<strong>East round</strong> <span>Hand 1 of 4<" in b.get(south).text
@@ -372,6 +372,73 @@ def test_the_length_of_a_riichi_game(browser):
         send(b, south, n, **win | {"winner": n % 4, "discarder": (n + 1) % 4})
     assert "<strong>South round</strong> <span>Hand 1 of 4<" in b.get(south).text and "#t2z" in b.get(south).text
     assert '"most": 200' in b.get(opened(b, ruleset="riichi")).text and '"most": 200' in b.get(opened(b, ruleset="orama-108", length="east")).text
+
+
+def ends(b, endings, hands, length="east"):
+    """Why the game is over after these hands, each (winner, discarder, han) or who was tenpai in a draw. Seats: Budi, Sari, Joko, Dewi."""
+    path = opened(b, ruleset="riichi", length=length, ending=endings)
+    for n, hand in enumerate(hands):
+        result = {"winner": None, "tenpai": hand, "riichi": []} if isinstance(hand, list) else {"winner": hand[0], "discarder": hand[1], "han": hand[2], "fu": 30, "riichi": []}
+        r = send(b, path, n, seats_of(path), **result)
+        assert r.status_code == 200, r.text
+    with SessionLocal() as db:
+        found = casual.finish(casual.find(db, path.rsplit("/")[-1]))
+        return path, found and (found.why, found.player and found.player.label, found.points)
+
+
+def seats_of(path):
+    with SessionLocal() as db:
+        return [p.id for p in casual.find(db, path.rsplit("/")[-1]).seated]
+
+
+SMALL = [(1, 2, 1), (2, 3, 1), (3, 0, 1)]                            # three times 1000, so nobody is far ahead before the last hand
+
+
+def test_sudden_death(browser):
+    b = browser("budi")
+    browser("sari")
+    path, found = ends(b, ["sudden"], [*SMALL, (0, 3, 1)])
+    page = b.get(path).text
+    assert found is None and "Sudden death: the game is over as soon as somebody has 30,000 points" in page and "<strong>South round</strong>" in page and '"most": 8' in page and 'data-over=""' in page
+    path, found = ends(b, ["sudden"], [*SMALL, (0, 3, 1), (1, 2, 4)])
+    page = b.get(path).text
+    assert found == ("target", "sari", 34_000) and "The game is over: sari has 34,000 points." in page and 'data-over="1"' in page and 'name="ended"' in page
+    assert ends(b, ["sudden"], [(1, 2, 4), (2, 3, 1), (3, 0, 1), (0, 3, 1)])[1] == ("target", "sari", 33_000)             # somebody had enough in time
+    path, found = ends(b, ["sudden"], [*SMALL, (0, 3, 1)] * 2)
+    assert found == ("played", None, 0) and send(b, path, 9, seats_of(path), winner=None, riichi=[], tenpai=[]).status_code == 400
+    assert ends(b, [], [*SMALL, (0, 3, 1)])[1] == ("played", None, 0)
+
+
+def test_the_dealer_may_stop(browser):
+    b, sari = browser("budi"), browser("sari")
+    path, found = ends(b, ["stop"], [*SMALL, (3, 0, 4)])
+    assert found[:2] == ("stop", "Dewi")
+    page = b.get(path).text
+    assert "Dewi won the last hand as East" in page and "To play on" in page and 'data-over=""' in page and "<strong>East round</strong>" in page
+    assert "To play on" not in sari.get(path).text and "Dewi won the last hand as East" in sari.get(path).text
+    assert send(b, path, 9, seats_of(path), winner=0, discarder=1, han=1, fu=30, riichi=[]).status_code == 200                       # they played on
+    assert "All the hands" in b.get(path).text
+    assert ends(b, [], [*SMALL, (3, 0, 4)])[1] is None
+    assert ends(b, ["stop"], [*SMALL[:2], (3, 0, 4)])[1] is None     # they weren't East
+    assert ends(b, ["stop"], [(1, 2, 4), *SMALL[1:], (3, 0, 1)])[1] is None                                                          # not first
+    assert ends(b, ["stop"], [*SMALL, (3, 0, 4), [3]])[1] is None    # tenpai isn't enough
+    assert ends(b, ["stop", "sudden"], [*SMALL, (3, 0, 2)])[1] is None                                                               # first, but without 30,000
+    assert ends(b, ["stop", "sudden"], [*SMALL, (3, 0, 4)])[1][0] == "stop"
+
+
+def test_below_zero(browser):
+    b = browser("budi")
+    browser("sari")
+    path, found = ends(b, ["below"], [(1, 2, 13)])
+    assert found == ("below", "Pak Joko", -7000) and "The game is over: Pak Joko has less than 0 points." in b.get(path).text
+    assert ends(b, ["below"], [(1, 2, 8), (2, 3, 1)], "south")[1] is None and ends(b, [], [(1, 2, 13)])[1] is None
+    assert b.submit(f"{path}/end", ended="1").status_code == 303 and "The game is over" not in b.get(path).text
+    page = b.get("/play/new").text                                   # the next one has the last one's rules, and without a length there are none
+    assert 'value="below" checked' not in page
+    ends(b, ["below", "stop", "nonsense"], [])
+    page = b.get("/play/new").text
+    assert 'value="below" checked' in page and 'value="stop" checked' in page and 'value="sudden" checked' not in page
+    assert ends(b, ["below"], [(1, 2, 13)], "free")[1] is None and 'value="below" checked' not in b.get("/play/new").text
 
 
 def test_going_on_from_the_front_page(people):

@@ -21,6 +21,7 @@ from .tournaments import CHOICES, read_choices, scoring_of
 
 MOST_HANDS = 200
 LENGTHS = {"free": None, "east": 4, "south": 8}                    # of a Riichi game, in hands. The first is the default
+ENDINGS = ("sudden", "stop", "below")                                # of a Riichi game with a length: sudden death, the dealer may stop, and somebody below 0. See finish
 DRAWS = ("no", "east", "all")                                        # who sits where: as written, only East by lot, or all seats
 MOST_PLAYERS = 40
 
@@ -32,6 +33,15 @@ class Total:
     points: int
     hands: int
     table: int = 0                                                   # the points without uma and oka, which come once in a game however long it is
+
+
+@dataclass(frozen=True)
+class Finish:
+    """Why a game is over, or can be. "played": all hands. "target": somebody has enough in sudden death. "below": somebody has less than 0.
+    "stop": East has won the last hand and is first, so they may end it, or play on."""
+    why: str
+    player: CasualPlayer | None = None
+    points: int = 0                                                  # what the player has on the table
 
 
 def find(db: Session, code: str) -> CasualGame | None:
@@ -80,6 +90,32 @@ def totals(game: CasualGame) -> list[Total]:
     for n, p in enumerate(order, 1):
         ranks.setdefault(points[p.id], n)
     return [Total(ranks[points[p.id]], p, points[p.id], hands[p.id], table[p.id]) for p in order]
+
+
+def most_hands(game: CasualGame) -> int:
+    """How often the deal can pass. Sudden death is one round more."""
+    return game.length + 4 * ("sudden" in game.endings) if game.length else MOST_HANDS
+
+
+def finish(game: CasualGame) -> Finish | None:
+    """What the hands so far say about the end. It's only shown: whoever runs the table ends the game, as the last hand could be wrong."""
+    state = game.states[-1]
+    if game.ended_at or not game.length or not game.hands or state.get("same"):             # somebody else has won on the same tile
+        return None
+    points = {s.player.id: riichi.START_POINTS + s.points for s in totals(game)}
+    seated = sorted(game.seated, key=lambda p: -points[p.id])
+    first, last, east = seated[0], seated[-1], game.seated[state["deals"] % 4]
+    if "below" in game.endings and points[last.id] < 0:
+        return Finish("below", last, points[last.id])
+    if state["deals"] >= game.length:
+        if "sudden" in game.endings and points[first.id] >= riichi.TARGET:
+            return Finish("target", first, points[first.id])
+        return Finish("played") if state["deals"] >= most_hands(game) else None
+    repeated = game.hands[-1].result["winner"] is not None and state["counters"]           # after a win there are only counters if East won
+    if "stop" in game.endings and repeated and state["deals"] == game.length - 1 and east is first and points[first.id] > points[seated[1].id]:
+        if "sudden" not in game.endings or points[first.id] >= riichi.TARGET:
+            return Finish("stop", first, points[first.id])
+    return None
 
 
 def end_bonus(game: CasualGame) -> dict[int, int]:
@@ -251,9 +287,9 @@ def drawn(names: Sequence[str], draw: str) -> list[str]:
     return names
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "") -> CasualGame:
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = ()) -> CasualGame:
     """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi.
-    `draw`: one of DRAWS. `venue`: its number, if they said where."""
+    `draw`: one of DRAWS. `venue`: its number, if they said where. `endings`: some of ENDINGS, only with a length."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen = read_choices(values)
@@ -261,6 +297,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
         raise ServiceError(tr("Choose which club this game belongs to, if any."))
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
     game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
+    game.endings = [key for key in ENDINGS if key in endings] if game.length else []
     game.club = _club(clubs_of(db, user), club)
     game.venue = venues.one(db, venue) if venue else None
     with db.no_autoflush:
@@ -358,7 +395,7 @@ def add(db: Session, game: CasualGame, user: User, client_id: str, data: Mapping
         raise ServiceError(tr("This game has ended."), 403)
     if len(game.hands) >= MOST_HANDS:
         raise ServiceError(tr("A game can have {n} hands at most. Open another table to play on.", n=MOST_HANDS))
-    if game.length and game.states[-1]["deals"] >= game.length:
+    if game.length and game.states[-1]["deals"] >= most_hands(game):  # a phone without a connection can't know of an earlier end, so what they played counts
         raise ServiceError(tr("All the hands of this game have been played."))
     seats = data.get("seats")                                        # who it was when the hand was played, as it may be sent later
     if not isinstance(seats, list) or len(seats) != 4 or not all(type(n) is int for n in seats) or len(set(seats) & {p.id for p in game.players}) != 4:

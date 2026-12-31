@@ -40,13 +40,14 @@
     <div><dt>{{ tr("Length of the game") }}</dt><dd>{{ tr("Repeated hands don't count. That's why a round can take more than four hands.") }}</dd></div>
   </dl>
 </details>
-<details class="section"><summary><span><strong>{{ tr("The end of the game") }}</strong> <small>{{ tr("And sudden death") }}</small></span></summary>
+<details class="section"><summary><span><strong>{{ tr("The end of the game") }}</strong> <small>{{ tr("The last hand and sudden death") }}</small></span></summary>
   <p class="gist">{{ tr("An east game is over when everybody has been East once. A south game is over after twice.") }}</p>
   <dl class="facts">
     <div><dt>{{ tr("If East stays in the last hand") }}</dt><dd>{{ tr("The hand is repeated, even if East is in the lead.") }}</dd></div>
-    <div><dt>{{ tr("If somebody falls below zero") }}</dt><dd>{{ tr("The game goes on.") }}</dd></div>
-    <div><dt>{{ tr("Sudden death (a house rule)") }}</dt><dd>{{ tr("If nobody has 30,000 points after the south round, a west round follows. It ends as soon as somebody has 30,000 points at the end of a hand.") }}</dd></div>
-    <div><dt>{{ tr("On this site") }}</dt><dd>{{ tr("East and south games always end on time, without sudden death. To play with it, choose “Free” as the length when you open a table, and end the game yourselves.") }}</dd></div>
+    <div><dt>{{ tr("If somebody falls below zero") }}</dt><dd>{{ tr("The game goes on. As a house rule, it's over at once. With exactly 0 you're still in.") }}</dd></div>
+    <div><dt>{{ tr("East may stop (a house rule)") }}</dt><dd>{{ tr("If East wins the last hand and is in first place, they may end the game there. With sudden death they also need 30,000 points.") }}</dd></div>
+    <div><dt>{{ tr("Sudden death (a house rule)") }}</dt><dd>{{ tr("If nobody has 30,000 points after the south round, a west round follows. It ends as soon as somebody has 30,000 points at the end of a hand, or else after the west round. After an east game, the south round is the extra one. Riichi bets on the table don't count.") }}</dd></div>
+    <div><dt>{{ tr("On this site") }}</dt><dd>{{ tr("You choose these three house rules when you open a table for an east or south game. Tournaments are played without them.") }}</dd></div>
   </dl>
 </details>
 <details class="section"><summary><span><strong>{{ tr("Draws") }}</strong> <small>{{ tr("Payments for tenpai") }}</small></span></summary>

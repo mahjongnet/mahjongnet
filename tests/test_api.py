@@ -136,11 +136,11 @@ def test_mistakes(browser):
 def test_riichi(browser):
     b, _ = browser("budi"), browser("sari")
     ask = Program(browser(), key_of(b))
-    game = ask("POST", "/games", 201, {"players": FOUR, "ruleset": "riichi", "length": "east", "options": {"red_fives": "yes"}})
+    game = ask("POST", "/games", 201, {"players": FOUR, "ruleset": "riichi", "length": "east", "endings": ["below"], "options": {"red_fives": "yes"}})
     for n, hand in enumerate((draw([0], [0]), win(1, 2, riichi=[1]))):
         ask("POST", f"/games/{game['code']}/hands", 200, {"id": f"program-hand-{n}", "seats": seats(game), **hand})
     found = ask("GET", f"/games/{game['code']}")
-    assert found["start_points"] == 25000 and found["length"] == "east" and found["hands"][1]["state"]["deals"] == 0 and len(found["hands"]) == 2
+    assert found["start_points"] == 25000 and found["length"] == "east" and found["endings"] == ["below"] and found["over"] is None and found["hands"][1]["state"]["deals"] == 0 and len(found["hands"]) == 2
 
 
 def test_reading(event):  # noqa: F811

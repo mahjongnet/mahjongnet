@@ -3574,9 +3574,6 @@ msgstr "Permainan yang diulang karena Timur menang atau tenpai tidak ikut dihitu
 msgid "All the hands of this game have been played."
 msgstr "Semua permainan dalam sesi ini sudah selesai."
 
-msgid "Check the scores, then end the game below."
-msgstr "Periksa skornya, lalu akhiri sesi di bawah."
-
 msgid "Result"
 msgstr "Hasil"
 
@@ -7272,9 +7269,6 @@ msgstr "Permainan yang diulang tidak dihitung. Karena itu satu putaran bisa lebi
 msgid "The end of the game"
 msgstr "Akhir sesi"
 
-msgid "And sudden death"
-msgstr "Dan sudden death"
-
 msgid "An east game is over when everybody has been East once. A south game is over after twice."
 msgstr "Sesi satu putaran (Timur saja) selesai setelah semua pemain menjadi Timur satu kali. Sesi dua putaran (Timur dan Selatan) selesai setelah dua kali."
 
@@ -7287,20 +7281,11 @@ msgstr "Permainan diulang, sekalipun Timur sedang memimpin."
 msgid "If somebody falls below zero"
 msgstr "Kalau poin seorang pemain di bawah nol"
 
-msgid "The game goes on."
-msgstr "Sesi tetap berlanjut."
-
 msgid "Sudden death (a house rule)"
 msgstr "Sudden death (aturan tambahan)"
 
-msgid "If nobody has 30,000 points after the south round, a west round follows. It ends as soon as somebody has 30,000 points at the end of a hand."
-msgstr "Kalau tidak ada yang mencapai 30.000 poin setelah putaran Selatan, permainan dilanjutkan ke putaran Barat. Sesi selesai begitu ada yang mencapai 30.000 poin di akhir sebuah permainan."
-
 msgid "On this site"
 msgstr "Di situs ini"
-
-msgid "East and south games always end on time, without sudden death. To play with it, choose “Free” as the length when you open a table, and end the game yourselves."
-msgstr "Sesi satu atau dua putaran selalu berakhir sesuai panjangnya, tanpa sudden death. Untuk memainkannya, pilih “Bebas” sebagai panjang sesi saat membuka meja, lalu akhiri sendiri sesinya."
 
 msgid "Draws"
 msgstr "Seri"
@@ -7916,3 +7901,63 @@ msgstr "{n} pesan dihapus."
 
 msgid "{n} messages deleted."
 msgstr "{n} pesan dihapus."
+
+msgid "Below 0"
+msgstr "Di bawah 0"
+
+msgid "Below 0 ends the game"
+msgstr "Selesai jika ada yang di bawah 0"
+
+msgid "Check the scores, then end the game."
+msgstr "Periksa skornya, lalu akhiri sesi."
+
+msgid "East may stop"
+msgstr "Timur boleh berhenti"
+
+msgid "East may stop (a house rule)"
+msgstr "Timur boleh berhenti (aturan tambahan)"
+
+msgid "Everyone starts with 25,000 points. If nobody has 30,000 after the last hand, one more round is played, until somebody has."
+msgstr "Semua mulai dengan 25.000 poin. Jika belum ada yang punya 30.000 setelah permainan terakhir, satu putaran lagi dimainkan sampai ada yang mencapainya."
+
+msgid "If East wins the last hand and is in first place, they may end the game instead of playing the hand again."
+msgstr "Jika Timur memenangkan permainan terakhir dan berada di peringkat pertama, ia boleh mengakhiri sesi tanpa mengulang permainan itu."
+
+msgid "If East wins the last hand and is in first place, they may end the game there. With sudden death they also need 30,000 points."
+msgstr "Jika Timur memenangkan permainan terakhir dan berada di peringkat pertama, ia boleh mengakhiri sesi di situ. Dengan sudden death, ia juga harus punya 30.000 poin."
+
+msgid "If nobody has 30,000 points after the south round, a west round follows. It ends as soon as somebody has 30,000 points at the end of a hand, or else after the west round. After an east game, the south round is the extra one. Riichi bets on the table don't count."
+msgstr "Jika belum ada yang punya 30.000 poin setelah putaran Selatan, dilanjutkan dengan putaran Barat. Sesi selesai begitu ada yang punya 30.000 poin di akhir suatu permainan, atau paling lambat setelah putaran Barat. Untuk sesi Timur, putaran tambahannya adalah putaran Selatan. Taruhan riichi di meja tidak dihitung."
+
+msgid "Other ways to end"
+msgstr "Cara lain untuk berakhir"
+
+msgid "Sudden death"
+msgstr "Sudden death"
+
+msgid "Sudden death: the game is over as soon as somebody has {n} points after a hand."
+msgstr "Sudden death: sesi selesai begitu ada yang punya {n} poin setelah suatu permainan."
+
+msgid "The game goes on. As a house rule, it's over at once. With exactly 0 you're still in."
+msgstr "Sesi tetap berlanjut. Dengan aturan tambahan, sesi langsung selesai. Dengan tepat 0 poin, Anda masih bertahan."
+
+msgid "The game is over as soon as somebody has less than 0 points."
+msgstr "Sesi selesai begitu ada yang poinnya kurang dari 0."
+
+msgid "The game is over: {name} has less than 0 points."
+msgstr "Sesi selesai: poin {name} kurang dari 0."
+
+msgid "The game is over: {name} has {n} points."
+msgstr "Sesi selesai: {name} punya {n} poin."
+
+msgid "The last hand and sudden death"
+msgstr "Permainan terakhir dan sudden death"
+
+msgid "To play on, just enter the next hand."
+msgstr "Untuk lanjut bermain, cukup catat permainan berikutnya."
+
+msgid "You choose these three house rules when you open a table for an east or south game. Tournaments are played without them."
+msgstr "Tiga aturan tambahan ini dipilih saat membuka meja untuk sesi Timur atau Selatan. Turnamen dimainkan tanpa aturan ini."
+
+msgid "{name} won the last hand as East and is in first place, so they may end the game here."
+msgstr "{name} memenangkan permainan terakhir sebagai Timur dan berada di peringkat pertama, jadi boleh mengakhiri sesi di sini."

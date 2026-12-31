@@ -70,10 +70,14 @@ Only whoever opened a game can change it. `can_edit` says whether the key can. T
 
 ```json
 {"players": ["@budi", "@sari", "Joko", "Dewi"], "ruleset": "riichi", "options": {"uma": "20-10", "red_fives": "yes"},
- "club": "jakarta", "length": "east", "draw": "no", "venue": 3}
+ "club": "jakarta", "length": "east", "endings": ["sudden"], "draw": "no", "venue": 3}
 ```
 
 `players` start with East. An `@` means an account, and anything else is a guest's name. Only `players` and `ruleset` are needed.
+
+`endings` are house rules for Riichi games with a length: `sudden` (another round if nobody has 30,000 points), `stop` (East may end the
+game after winning the last hand in first place) and `below` (somebody below 0 ends it). A game's `over` says when one of them applies:
+`target`, `stop` or `below`, or `played` after the last hand. The server doesn't end the game by itself: send `…/end`.
 
 ## Hands
 
