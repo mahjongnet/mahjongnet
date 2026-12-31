@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from sqlalchemy import func, select
 
+from conftest import PASSWORD
 from mahjongnet import push
 from mahjongnet.db import SessionLocal
 from mahjongnet.models import Device
@@ -233,3 +234,24 @@ def test_comments_and_clubs(browser, sent):
     assert "sari would like to join." == sent.to(boss)[0]["text"]
     budi.submit("/c/jakarta/applications", username="sari", yes="1")
     assert sent.to(phone)[0]["text"] == "You're a member of the club now."
+
+
+def test_the_offer_after_logging_in(browser):
+    """In a browser that somebody hasn't used before, until they answer."""
+    b = browser("budi")
+    for path in ("/", "/calendar"):
+        assert "data-offer" in b.get(path).text and "notify.js" in b.get(path).text
+    assert all("data-offer" not in b.get(path).text for path in ("/install", "/settings/notifications", "/nothing"))
+    assert b.post("/settings/device/answered", json={}).status_code == 403 and "data-offer" in b.get("/").text                       # not from another site
+    assert b.post("/settings/device/answered", json={}, headers=SCRIPT).status_code == 200 and "data-offer" not in b.get("/").text
+    b.submit("/logout")
+    assert "data-offer" not in b.get("/").text
+    b.submit("/login", username="budi", password=PASSWORD)
+    assert "data-offer" not in b.get("/").text                       # they answered here before
+    b.submit("/logout")
+    b.submit("/register", username="sari", password=PASSWORD)
+    assert "data-offer" in b.get("/").text                           # somebody else
+    other = browser()
+    assert "data-offer" not in other.get("/").text
+    other.submit("/login", username="budi", password=PASSWORD)
+    assert "data-offer" in other.get("/").text                       # another device

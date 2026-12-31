@@ -272,7 +272,7 @@ button[data-bell] { white-space: normal; }
 .scores.total strong { font-size: 1.25rem; }
 main > [data-live=calls] { clear: both; }
 /* The buttons for who won a hand show the scores, too, so there's one of each. */
-main:has(> #score:not([hidden])) .scores.total { display: none; }
+main:has(> #score:not([hidden])) :is(.scores.total, [data-offer]) { display: none; }
 .titled { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .titled h1 { min-width: 0; }
 .titled .clock { flex: none; margin: 0; justify-content: flex-end; text-align: right; }

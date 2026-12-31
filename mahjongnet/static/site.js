@@ -473,11 +473,12 @@ async function copy(button) {
   says.textContent = button.dataset.done;
   setTimeout(() => { says.textContent = before; }, 2500);
 }
-/* Installing the site as an app. Some browsers let a page ask for it; for the others /install says how. */
+/* Installing the site as an app. Some browsers let a page ask for it; for the others /install says how.
+   data-app: not in the app itself. data-install: a link that asks at once if it can. data-install-now: a button for those browsers only. */
 let asking = null;
 const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function showInstall() {
-  for (const el of document.querySelectorAll("[data-install]")) el.hidden = installed();
+  for (const el of document.querySelectorAll("[data-app]")) el.hidden = installed();
   for (const el of document.querySelectorAll("[data-install-now]")) el.hidden = !asking;
 }
 async function install(event) {
@@ -492,8 +493,9 @@ addEventListener("beforeinstallprompt", event => { event.preventDefault(); askin
 addEventListener("appinstalled", () => {
   asking = null;
   showInstall();
-  for (const el of document.querySelectorAll("[data-install]")) el.hidden = true;
+  for (const el of document.querySelectorAll("[data-app]")) el.hidden = true;
   for (const el of document.querySelectorAll("[data-installed]")) el.hidden = false;
+  dispatchEvent(new Event("app-installed"));
 });
 /* Keeps the page that's shown without a connection, in the reader's language, and what it needs. */
 async function keepOffline() {

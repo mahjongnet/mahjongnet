@@ -38,17 +38,41 @@ const Notify = {
     Notify.show("off");
   },
 };
+/* The offer on the first pages after a login: see device_offer in web/deps.py. It's over once nothing is left to offer. */
+const Offer = {
+  over: false,
+  answer() {
+    if (Offer.over) return;
+    Offer.over = true;
+    Notify.send("/settings/device/answered", {}).catch(() => {});      // then it's asked again on another page
+  },
+  look() {
+    if (Offer.over) return;
+    const left = name => [...Notify.el.querySelectorAll(name)].some(el => !el.hidden);
+    const more = left("[data-turn-on]") || left("[data-install]");
+    Notify.el.querySelector("[data-not-now]").hidden = !more;
+    if (more) Notify.el.hidden = false;
+    else Offer.answer();                                             // a card that's open stays, to say that they're on
+  },
+};
 document.addEventListener("DOMContentLoaded", () => {
   Notify.el = document.querySelector("[data-key]");
-  const bad = Notify.el.querySelector("[data-bad]"), sent = Notify.el.querySelector("[data-sent]");
-  const does = (name, work) => Notify.el.querySelector(`[data-${name}]`).addEventListener("click", async event => {
+  const bad = Notify.el.querySelector("[data-bad]"), sent = Notify.el.querySelector("[data-sent]"), offer = "offer" in Notify.el.dataset;
+  const does = (name, work) => Notify.el.querySelector(`[data-${name}]`)?.addEventListener("click", async event => {
     const button = event.currentTarget;
-    bad.hidden = sent.hidden = button.disabled = true;
+    bad.hidden = button.disabled = true;
+    if (sent) sent.hidden = true;
     try { await work(); } catch { bad.hidden = false; }
     button.disabled = false;
+    if (offer && !Notify.el.hidden) Offer.look();
   });
   does("turn-on", Notify.on);
   does("turn-off", Notify.off);
   does("test", async () => { await Notify.send("/settings/notifications/test", {}); sent.hidden = false; });
-  Notify.look().catch(() => Notify.show("never"));
+  does("not-now", async () => { Notify.el.hidden = true; Offer.answer(); });
+  const looked = Notify.look().catch(() => Notify.show("never"));
+  if (offer) {
+    looked.then(Offer.look);
+    addEventListener("app-installed", Offer.look);
+  }
 });

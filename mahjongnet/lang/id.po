@@ -7961,3 +7961,18 @@ msgstr "Tiga aturan tambahan ini dipilih saat membuka meja untuk sesi Timur atau
 
 msgid "{name} won the last hand as East and is in first place, so they may end the game here."
 msgstr "{name} memenangkan permainan terakhir sebagai Timur dan berada di peringkat pertama, jadi boleh mengakhiri sesi di sini."
+
+msgid "Not now"
+msgstr "Nanti saja"
+
+msgid "Notifications are on."
+msgstr "Notifikasi sudah aktif."
+
+msgid "Notifications tell you when your table is ready or somebody writes to you."
+msgstr "Notifikasi memberi tahu Anda saat meja Anda siap atau ada yang mengirim pesan."
+
+msgid "On an iPhone or iPad, notifications only work in the installed app."
+msgstr "Di iPhone atau iPad, notifikasi hanya berfungsi di aplikasi yang sudah dipasang."
+
+msgid "The app is this site with its own icon, without an app store."
+msgstr "Aplikasinya adalah situs ini dengan ikon sendiri, tanpa toko aplikasi."

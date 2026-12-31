@@ -8,7 +8,7 @@
   {% if user.is_admin %}<a class="button quiet" href="/admin/overview">{{ tr("Admin page") }}</a>{% endif %}
   <a class="button quiet" href="/settings/notifications">{{ tr("Notifications") }}</a>
   <a class="button quiet" href="/settings/keys">{{ tr("Apps and API keys") }}</a>
-  <a class="button quiet" href="/install" data-install>{{ tr("Install the app") }}</a></p>
+  <a class="button quiet" href="/install" data-app>{{ tr("Install the app") }}</a></p>
 {% set w = written or user %}
 <div class="folds">
 {% call fold(tr("Your profile"), tr("Your name, a few words and a link"), written is defined and written) %}

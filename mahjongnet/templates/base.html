@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ static_url("style.css") }}">
   {% if look.css %}<link rel="stylesheet" href="{{ look.css }}" data-color>{% endif %}
   <script src="{{ static_url("site.js") }}" defer></script>
+  {% if device_offer %}<script src="{{ static_url("notify.js") }}" defer></script>{% endif %}
   {% block scripts %}{% endblock %}
 </head>
 <body{% if big_screen %} class="screen"{% endif %}>
@@ -71,6 +72,20 @@
   {% for kind, message in flashes %}
   <p class="flash {{ kind }}" role="status">{{ message }}</p>
   {% endfor %}
+  {% if device_offer %}
+  {# After the first login in a browser. static/notify.js shows it if there's something to offer there. #}
+  <section class="card" data-offer data-key="{{ device_offer.key }}" data-known="{{ "1" if device_offer.known }}" aria-labelledby="offer-title" hidden>
+    <h2 id="offer-title">{{ tr("On this device") }}</h2>
+    <p><span data-when="off" hidden>{{ tr("Notifications tell you when your table is ready or somebody writes to you.") }}</span>
+      <span data-when="install" hidden>{{ tr("On an iPhone or iPad, notifications only work in the installed app.") }}</span>
+      <strong role="status" data-when="on" hidden>{{ tr("Notifications are on.") }}</strong>
+      <span data-app>{{ tr("The app is this site with its own icon, without an app store.") }}</span></p>
+    <p class="actions"><button type="button" data-when="off" data-turn-on hidden>{{ way("bell") }}{{ tr("Turn on notifications") }}</button>
+      <a class="button quiet" href="/install" data-app data-install>{{ tr("Install the app") }}</a>
+      <button type="button" class="plain" data-not-now>{{ tr("Not now") }}</button></p>
+    <p class="flash error" role="alert" data-bad hidden>{{ tr("That didn't work. Try again when you're online.") }}</p>
+  </section>
+  {% endif %}
   {% if error %}
   <p class="flash error" role="alert">{{ error }}</p>
   {% endif %}
@@ -85,7 +100,7 @@
     {% endfor %}
   </form>
   <a href="/tour">{{ tr("Take the tour") }}</a>
-  <a href="/install" data-install>{{ tr("Install the app") }}</a>
+  <a href="/install" data-app>{{ tr("Install the app") }}</a>
   <details class="look"><summary>{{ tr("Colors") }}</summary>
     <form method="post" action="/look" data-css="{{ color_css("#000000") }}">{{ token(csrf) }}<input type="hidden" name="back" value="{{ here }}">
       <fieldset class="modes-of"><legend class="hidden">{{ tr("Day or night") }}</legend>

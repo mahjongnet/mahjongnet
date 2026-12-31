@@ -11,7 +11,7 @@ from ..db import get_db
 from ..errors import ServiceError
 from ..lang import tr
 from ..models import User
-from .deps import FORM, flash, forget_device, known_device, render, require_user
+from .deps import FORM, flash, forget_device, known_device, offer_answered, render, require_user
 from .play_routes import SCRIPT, sent
 from .routes import go
 
@@ -46,6 +46,12 @@ def notifications_on(request: Request, body: dict = Depends(sent), user: User = 
 def notifications_off(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     forget_device(request, db)
     return {"on": False}
+
+
+@router.post("/settings/device/answered", dependencies=SCRIPT)
+def answered(request: Request, user: User = Depends(require_user)):
+    offer_answered(request, user)
+    return {"offer": False}
 
 
 @router.post("/settings/notifications/test", dependencies=SCRIPT)

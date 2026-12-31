@@ -93,9 +93,24 @@ def require_user(user: User | None = Depends(current_user)) -> User:
 
 
 def start_session(request: Request, user: User) -> None:
-    kept = {key: request.session[key] for key in ("language", "codes", "scorer", "here", "mode", "color") if key in request.session}
+    kept = {key: request.session[key] for key in ("language", "codes", "scorer", "here", "mode", "color", "offered") if key in request.session}
+    # `offer`: see device_offer. With a new password it stays as it was.
+    offer = request.session.get("offer", False) if request.session.get("uid") == user.id else user.id not in kept.get("offered", [])
     request.session.clear()
-    request.session.update(uid=user.id, sv=user.session_version, **kept)
+    request.session.update(uid=user.id, sv=user.session_version, offer=offer, **kept)
+
+
+def device_offer(request: Request, user: User | None, db: Session | None) -> dict | None:
+    """What a page needs to offer notifications and the app, after somebody's first login in this browser and until they answer. See static/notify.js."""
+    if not user or not db or not request.session.get("offer") or request.url.path in ("/install", "/settings/notifications"):
+        return None
+    return {"key": push.public_key(db), "known": known_device(request, user, db)}
+
+
+def offer_answered(request: Request, user: User) -> None:
+    """They aren't asked again in this browser, also when they log in another time."""
+    request.session["offer"] = False
+    request.session["offered"] = [*(n for n in request.session.get("offered", []) if n != user.id), user.id][-10:]
 
 
 def forget_device(request: Request, db: Session) -> None:
@@ -336,7 +351,7 @@ def render(request: Request, name: str, user: User | None, /, status: int = 200,
     db = object_session(user) if user else None
     ctx.update(other_language=other_language(request), user=user, look=look(request, user), csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
                share=share_address(request) if status == 200 else "", here=request.url.path if request.method == "GET" else "/",
-               unread=messages.unread(db, user) if db else 0, clubs_in_menu=[role.club for role in clubs.of_user(db, user)] if db else [])
+               unread=messages.unread(db, user) if db else 0, device_offer=device_offer(request, user, db) if status == 200 and not ctx.get("big_screen") else None, clubs_in_menu=[role.club for role in clubs.of_user(db, user)] if db else [])
     response = templates.TemplateResponse(request, name, ctx, status_code=status)
     response.headers["Vary"] = "Accept, Accept-Language, Cookie"
     return response
