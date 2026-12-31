@@ -1,5 +1,7 @@
 """Private messages, and those to everyone in a club."""
 
+import re
+
 import pytest
 from sqlalchemy import func, select
 
@@ -111,3 +113,62 @@ def test_pages(people, monkeypatch):
         sari.submit("/messages/wei", text=f"Number {n}")
     new, old = wei.get("/messages/sari").text, wei.get("/messages/sari?page=2").text
     assert "Number 2" in new and "Number 0" not in new and new.index("Number 1") < new.index("Number 2") and "Number 0" in old and "data-stamp" not in old
+
+
+def numbers(page):
+    return re.findall(r'name="chosen" value="(\d+)"', page)
+
+
+def test_deleting_messages(people):
+    budi, sari, wei = people
+    for text in ("One", "Two", "Three"):
+        sari.submit("/messages/wei", text=text)
+    chosen = numbers(wei.get("/messages/sari?choose=1").text)
+    assert len(chosen) == 3 and "3 new" in wei.get("/messages").text                               # choosing isn't reading them
+    assert "deleted" not in budi.submit("/messages/sari/delete", chosen=chosen).text and count() == 3
+    wei.submit("/messages/sari/delete", chosen=chosen[:2])
+    page = wei.get("/messages/sari").text
+    assert "2 messages deleted." in page and "Three" in page and "One" not in page and count() == 3
+    assert all(text in sari.get("/messages/wei").text for text in ("One", "Two", "Three"))         # the other still has them
+    sari.submit("/messages/wei/delete", chosen=chosen[:1])
+    assert count() == 2 and "Two" in sari.get("/messages/wei").text                                # both deleted it
+    for wrong in ([], ["x"], ["9" * 30], ["-1"]):
+        wei.submit("/messages/sari/delete", chosen=wrong)
+        assert "Nothing was chosen." in wei.get("/messages/sari").text and count() == 2
+
+
+def test_deleting_conversations(people):
+    budi, sari, wei = people
+    sari.submit("/messages/wei", text="Old news")
+    budi.submit("/messages/wei", text="Stays")
+    page = wei.get("/messages?choose=1").text
+    last = re.search(r'value="(sari:\d+)"', page)[1]
+    sari.submit("/messages/wei", text="Came meanwhile")
+    wei.submit("/messages", chosen=[last])
+    page = wei.get("/messages").text
+    assert "1 conversation deleted." in page and "Came meanwhile" in page and "Stays" in page and "Old news" not in wei.get("/messages/sari").text
+    last = re.search(r'name="last" value="(\d+)"', wei.get("/messages/sari?choose=1").text)[1]
+    assert wei.submit("/messages/sari/delete", last=last).headers["location"] == "/messages"
+    page = wei.get("/messages").text
+    assert 'href="/messages/sari#write"' not in page and "Stays" in page and "Old news" in sari.get("/messages/wei").text
+    wei.get("/messages/budi")
+    assert "New messages" not in wei.get("/").text                   # none that can't be found
+    sari.submit("/messages/wei", text="Again")                       # it starts anew
+    page = wei.get("/messages/sari").text
+    assert "Again" in page and "Came meanwhile" not in page
+    last = re.search(r'name="last" value="(\d+)"', sari.get("/messages/wei?choose=1").text)[1]
+    sari.submit("/messages/wei/delete", last=last)
+    assert count() == 2                                              # what both deleted is gone
+    sari.submit("/messages/wei", text="Again")                       # not taken for a second tap
+    assert count() == 3
+
+
+def test_deleting_one_to_a_club(people):
+    _, sari, wei = people
+    sari.submit("/new-club", title="Klub Bogor", name="bogor")
+    sari.submit("/c/bogor/people", username="wei", role="member")
+    sari.submit("/c/bogor/message", text="No games on Friday")
+    for b, other in ((wei, "sari"), (sari, "wei")):
+        b.submit(f"/messages/{other}/delete", chosen=numbers(b.get(f"/messages/{other}?choose=1").text))
+        assert "No games" not in b.get(f"/messages/{other}").text
+    assert "No games on Friday" in sari.get("/c/bogor/message").text and "1 person" in sari.get("/c/bogor/message").text

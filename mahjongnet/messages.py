@@ -1,6 +1,8 @@
 """Private messages between people on this server. A message to everyone in a club is one to each of them: nobody sees who else got it,
 and answers only go to whoever sent it.
 
+Somebody who deletes a message deletes it for themselves: the other still has it. When both did, it's gone from the database, too.
+
 They aren't encrypted, so whoever runs the server could read them in the database. The pages say so.
 """
 
@@ -10,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import case, func, or_, select, update
+from sqlalchemy import case, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from . import push, ratelimit
@@ -42,7 +44,7 @@ class Thread:
     @property
     def stamp(self) -> str:
         """Another one after each message: see deps.unchanged."""
-        return f"messages-{self.messages[-1].id if self.messages else 0}"
+        return f"messages-{self.messages[-1].id if self.messages else 0}-{len(self.messages)}"
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,11 @@ class Sent:
 
 def _between(a: User, b: User):
     return ((Message.sender_id == a.id) & (Message.to_id == b.id)) | ((Message.sender_id == b.id) & (Message.to_id == a.id))
+
+
+def _kept(user: User):
+    """Those that somebody got or sent, and didn't delete."""
+    return ((Message.to_id == user.id) & Message.to_deleted.is_(False)) | ((Message.sender_id == user.id) & Message.sender_deleted.is_(False))
 
 
 def _text(text: str) -> str:
@@ -80,13 +87,13 @@ def conversations(db: Session, user: User, page: int = 1) -> tuple[list[Conversa
     """The latest first, and whether there are more. What they sent to a whole club isn't a conversation until somebody answers."""
     other = case((Message.sender_id == user.id, Message.to_id), else_=Message.sender_id).label("other")
     new = func.sum(case(((Message.to_id == user.id) & Message.read_at.is_(None), 1), else_=0))
-    found = db.execute(select(other, func.max(Message.id), new).where(or_(Message.to_id == user.id, (Message.sender_id == user.id) & (Message.club == "")))
+    found = db.execute(select(other, func.max(Message.id), new).where(_kept(user), or_(Message.to_id == user.id, Message.club == ""))
                        .group_by(other).order_by(func.max(Message.id).desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
     return [Conversation(db.get_one(User, who), db.get_one(Message, last), n) for who, last, n in found[:PER_PAGE]], len(found) > PER_PAGE
 
 
 def thread(db: Session, user: User, person: User, page: int = 1) -> Thread:
-    found = db.scalars(select(Message).where(_between(user, person)).order_by(Message.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
+    found = db.scalars(select(Message).where(_between(user, person), _kept(user)).order_by(Message.id.desc()).offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1)).all()
     shown = found[:PER_PAGE][::-1]
     names = {m.club for m in shown if m.club}
     return Thread(shown, len(found) > PER_PAGE, dict(db.execute(select(Club.name, Club.title).where(Club.local, Club.name.in_(names))).all()) if names else {})
@@ -106,7 +113,7 @@ def send(db: Session, user: User, person: User, text: str) -> None:
     if has_blocked(db, person, user):
         raise ServiceError(tr("{name} doesn't take messages from you.", name=person.label), 403)
     last = db.scalar(select(Message).where(_between(user, person)).order_by(Message.id.desc()).limit(1))
-    if last and last.sender_id == user.id and last.text == text and last.at > utcnow() - AGAIN:
+    if last and last.sender_id == user.id and last.text == text and last.at > utcnow() - AGAIN and not last.sender_deleted:
         return
     _check(ratelimit.messages, user.id)
     if last is None:
@@ -116,6 +123,27 @@ def send(db: Session, user: User, person: User, text: str) -> None:
     db.add(Message(sender_id=user.id, to_id=person.id, text=text))
     db.commit()
     push.tell(db, [person.id], "message", lambda: (user.label, text), f"/messages/{user.username}")
+
+
+def _delete(db: Session, user: User, person: User, which) -> int:
+    between = _between(user, person) & which
+    n = db.scalar(select(func.count()).select_from(Message).where(between, _kept(user)))
+    db.execute(update(Message).where(between, Message.sender_id == user.id).values(sender_deleted=True))
+    db.execute(update(Message).where(between, Message.to_id == user.id).values(to_deleted=True, read_at=func.coalesce(Message.read_at, utcnow())))
+    # One to a whole club stays in the list of what was sent there.
+    db.execute(delete(Message).where(between, Message.sender_deleted, Message.to_deleted, Message.club == ""))
+    db.commit()
+    return n
+
+
+def delete_some(db: Session, user: User, person: User, numbers: Sequence[int]) -> int:
+    """How many were deleted."""
+    return _delete(db, user, person, Message.id.in_(numbers))
+
+
+def delete_thread(db: Session, user: User, person: User, last: int) -> int:
+    """All up to the last that they saw, so that one that came meanwhile isn't lost."""
+    return _delete(db, user, person, Message.id <= last)
 
 
 # ---- to everyone in a club ------------------------------------------------------------------------

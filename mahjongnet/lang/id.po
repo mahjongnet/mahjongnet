@@ -7877,3 +7877,42 @@ msgstr "Jika server lain menanyakan alamat Anda, alamatnya {address}"
 
 msgid "You find it in your settings there, under Following and followers."
 msgstr "Alamat itu ada di pengaturan Anda di sana, di bagian Mengikuti dan pengikut."
+
+msgid "Choose the conversations to delete. They are only deleted for you: the others still have them."
+msgstr "Pilih percakapan yang ingin dihapus. Percakapan hanya dihapus untuk Anda: orang lain masih memilikinya."
+
+msgid "Choose the messages to delete. They are only deleted for you: {name} still has them."
+msgstr "Pilih pesan yang ingin dihapus. Pesan hanya dihapus untuk Anda: {name} masih memilikinya."
+
+msgid "Delete conversations"
+msgstr "Hapus percakapan"
+
+msgid "Delete messages"
+msgstr "Hapus pesan"
+
+msgid "Delete the chosen ones"
+msgstr "Hapus yang dipilih"
+
+msgid "Delete the whole conversation"
+msgstr "Hapus seluruh percakapan"
+
+msgid "Deletes all messages between the two of you, also older ones, but only for you. This can't be undone."
+msgstr "Menghapus semua pesan di antara Anda berdua, termasuk yang lama, tetapi hanya untuk Anda. Ini tidak bisa dibatalkan."
+
+msgid "Nothing was chosen."
+msgstr "Tidak ada yang dipilih."
+
+msgid "This can't be undone."
+msgstr "Ini tidak bisa dibatalkan."
+
+msgid "{n} conversation deleted."
+msgstr "{n} percakapan dihapus."
+
+msgid "{n} conversations deleted."
+msgstr "{n} percakapan dihapus."
+
+msgid "{n} message deleted."
+msgstr "{n} pesan dihapus."
+
+msgid "{n} messages deleted."
+msgstr "{n} pesan dihapus."

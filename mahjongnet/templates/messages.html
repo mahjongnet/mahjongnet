@@ -1,15 +1,27 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, moment %}
+{% from "macros.html" import avatar, moment, token %}
 {% block title %}{{ tr("Messages") }} · {{ settings.name }}{% endblock %}
 {% block scripts %}<script src="{{ static_url("people.js") }}" defer></script>{% endblock %}
 {% block content %}
 <h1>{{ tr("Messages") }}</h1>
-<form class="card" action="/messages">
+{% if not choose %}<form class="card" action="/messages">
   <label>{{ tr("Write to") }} <input name="to" value="{{ to }}" required maxlength="80"{{ suggests(user.username, true) }}>
     <span class="hint">{{ tr("Type the first letters of a name.") }}</span></label>
   <button>{{ tr("Continue") }}</button>
+</form>{% endif %}
+{% if choose %}
+<form method="post" action="/messages">{{ token(csrf) }}
+<p>{{ tr("Choose the conversations to delete. They are only deleted for you: the others still have them.") }}</p>
+<ul class="list choosing">
+  {% for c in found %}
+  <li><label><input type="checkbox" name="chosen" value="{{ c.person.username }}:{{ c.last.id }}"> <span><strong>{{ c.person.label }}</strong>
+    <span class="meta excerpt">{% if c.last.sender_id == user.id %}{{ tr("You:") }} {% endif %}{{ c.last.text }}</span></span></label></li>
+  {% endfor %}
+</ul>
+<p class="hint">{{ tr("This can't be undone.") }}</p>
+<p class="actions"><button class="danger">{{ tr("Delete the chosen ones") }}</button> <a class="button quiet" href="/messages">{{ tr("Cancel") }}</a></p>
 </form>
-{% if found %}
+{% elif found %}
 <ul class="list">
   {% for c in found %}
   <li><a class="with-logo" href="/messages/{{ c.person.username }}#write">{{ avatar(c.person) }}<span><strong>{{ c.person.label }}</strong>
@@ -18,8 +30,9 @@
     {% if c.unread %}<span class="mark live">{{ tr("{n} new", n=c.unread) }}</span>{% endif %}</li>
   {% endfor %}
 </ul>
+<p><a class="button quiet small" href="/messages?choose=1{% if page > 1 %}&amp;page={{ page }}{% endif %}">{{ tr("Delete conversations") }}</a></p>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
-{% if page > 1 or more %}
+{% if (page > 1 or more) and not choose %}
 <p class="actions">{% if page > 1 %}<a class="button quiet" href="/messages?page={{ page - 1 }}">{{ tr("Newer") }}</a>{% endif %}
   {% if more %}<a class="button quiet" href="/messages?page={{ page + 1 }}">{{ tr("Older") }}</a>{% endif %}</p>
 {% endif %}

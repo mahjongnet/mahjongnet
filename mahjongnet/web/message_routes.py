@@ -23,6 +23,11 @@ def private(response):
     return response
 
 
+def _number(text: str) -> int:
+    """0 if it isn't one that a message can have."""
+    return int(text) if text.isascii() and text.isdigit() and len(text) < 19 else 0
+
+
 def somebody(name: str, db: Session = Depends(get_db)) -> User:
     person = accounts.find(db, name)
     if person is None:
@@ -31,14 +36,26 @@ def somebody(name: str, db: Session = Depends(get_db)) -> User:
 
 
 @router.get("/messages")
-def inbox(request: Request, to: str = "", page: int = PAGE, user: User = Depends(require_user), db: Session = Depends(get_db)):
+def inbox(request: Request, to: str = "", choose: bool = False, page: int = PAGE, user: User = Depends(require_user), db: Session = Depends(get_db)):
     error, status = None, 200
     if to.strip():
         if person := accounts.find(db, to):
             return go(f"/messages/{person.username}#write")
         error, status = tr("There's nobody called {name} on this server.", name=to.strip()[:80]), 404
     found, more = messages.conversations(db, user, page)
-    return private(render(request, "messages.html", user, status=status, error=error, to=to[:80], found=found, more=more, page=page))
+    return private(render(request, "messages.html", user, status=status, error=error, to=to[:80], found=found, more=more, page=page, choose=choose and bool(found)))
+
+
+@router.post("/messages", dependencies=FORM)
+def delete_threads(request: Request, chosen: list[str] = Form([], max_length=messages.PER_PAGE), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """`chosen`: usernames, each with the number of the last message that was shown."""
+    n = 0
+    for one in chosen:
+        name, _, last = one.partition(":")
+        if (person := accounts.find(db, name)) and (number := _number(last)):
+            n += messages.delete_thread(db, user, person, number) > 0
+    flash(request, many("{n} conversation deleted.", "{n} conversations deleted.", n) if n else tr("Nothing was chosen."))
+    return go("/messages")
 
 
 def _thread(request: Request, db: Session, user: User, person: User, page: int = 1, status: int = 200, **more):
@@ -47,14 +64,14 @@ def _thread(request: Request, db: Session, user: User, person: User, page: int =
 
 
 @router.get("/messages/{name}")
-def thread(request: Request, page: int = PAGE, person: User = Depends(somebody), user: User = Depends(require_user), db: Session = Depends(get_db)):
+def thread(request: Request, page: int = PAGE, choose: bool = False, person: User = Depends(somebody), user: User = Depends(require_user), db: Session = Depends(get_db)):
     if person.id == user.id:
         return go("/messages")
-    if page == 1:
+    if page == 1 and not choose:
         if same := unchanged(request, messages.thread(db, user, person)):
             return same
         messages.mark_read(db, user, person)
-    return _thread(request, db, user, person, page)
+    return _thread(request, db, user, person, page, choose=choose)
 
 
 @router.post("/messages/{name}", dependencies=FORM)
@@ -66,6 +83,15 @@ def send(request: Request, text: str = Form(""), person: User = Depends(somebody
             raise
         return _thread(request, db, user, person, status=e.status, error=e.message, text=text[:messages.MOST * 2])
     return go(f"/messages/{person.username}#write")
+
+
+@router.post("/messages/{name}/delete", dependencies=FORM)
+def delete(request: Request, chosen: list[str] = Form([], max_length=messages.PER_PAGE), last: str = Form(""), person: User = Depends(somebody),
+           user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """`last`: the whole conversation, up to this message."""
+    n = messages.delete_thread(db, user, person, _number(last)) if last else messages.delete_some(db, user, person, [_number(one) for one in chosen])
+    flash(request, many("{n} message deleted.", "{n} messages deleted.", n) if n else tr("Nothing was chosen."))
+    return go("/messages" if last else f"/messages/{person.username}")
 
 
 @router.post("/messages/{name}/block", dependencies=FORM)

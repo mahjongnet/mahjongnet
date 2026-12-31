@@ -131,6 +131,8 @@ class Message(Base):
     at: Mapped[datetime] = mapped_column(default=utcnow)
     read_at: Mapped[datetime | None]
     club: Mapped[str] = mapped_column(default="", index=True)        # the name of the club if it was sent to everyone there. The club may be gone
+    sender_deleted: Mapped[bool] = mapped_column(default=False)      # each of the two deletes it only for themselves
+    to_deleted: Mapped[bool] = mapped_column(default=False)
 
 
 class Block(Base):

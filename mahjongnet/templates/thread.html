@@ -5,7 +5,26 @@
 {% block content %}
 <p class="back"><a href="/messages">{{ tr("Messages") }}</a></p>
 <h1><a class="with-logo" href="{{ person.path }}">{{ avatar(person) }}<span>{{ person.label }}</span></a></h1>
-{% if thread.more %}<p><a class="button quiet small" href="{{ here_is }}?page={{ page + 1 }}">{{ tr("Older") }}</a></p>{% endif %}
+{% if thread.more %}<p><a class="button quiet small" href="{{ here_is }}?page={{ page + 1 }}{% if choose %}&amp;choose=1{% endif %}">{{ tr("Older") }}</a></p>{% endif %}
+{% if choose and thread.messages %}
+<form method="post" action="{{ here_is }}/delete">{{ token(csrf) }}
+<p>{{ tr("Choose the messages to delete. They are only deleted for you: {name} still has them.", name=person.label) }}</p>
+<ul class="list choosing">
+  {% for m in thread.messages %}
+  <li><label><input type="checkbox" name="chosen" value="{{ m.id }}"> <span><span class="lines">{{ m.text }}</span>
+    <span class="meta">{{ tr("You") if m.sender_id == user.id else person.label }} · {{ moment(m.at) }}</span></span></label></li>
+  {% endfor %}
+</ul>
+<p class="hint">{{ tr("This can't be undone.") }}</p>
+<p class="actions"><button class="danger">{{ tr("Delete the chosen ones") }}</button> <a class="button quiet" href="{{ here_is }}">{{ tr("Cancel") }}</a></p>
+</form>
+{% if page == 1 %}
+<details class="more"><summary>{{ tr("Delete the whole conversation") }}</summary>
+  <form method="post" action="{{ here_is }}/delete">{{ token(csrf) }}
+    <p>{{ tr("Deletes all messages between the two of you, also older ones, but only for you. This can't be undone.") }}</p>
+    <button class="danger" name="last" value="{{ thread.messages[-1].id }}">{{ tr("Delete the whole conversation") }}</button></form></details>
+{% endif %}
+{% else %}
 <div data-live="thread"{% if page == 1 %} data-stamp="{{ stamp(thread) }}"{% endif %}>
 {% if thread.messages %}
 <ol class="thread">
@@ -29,5 +48,7 @@
   <form method="post" action="{{ here_is }}/block">{{ token(csrf) }}
     <p>{{ tr("They can't write to you any more, not even with a message to a whole club. You can undo this here.") }}</p>
     <button class="danger" name="on" value="1">{{ tr("Block") }}</button></form></details>
+{% endif %}
+{% if thread.messages %}<p><a class="button quiet small" href="{{ here_is }}?choose=1{% if page > 1 %}&amp;page={{ page }}{% endif %}">{{ tr("Delete messages") }}</a></p>{% endif %}
 {% endif %}
 {% endblock %}
