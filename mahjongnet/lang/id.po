@@ -4589,12 +4589,6 @@ msgstr "Aplikasi dan kunci API"
 msgid "Your new key: {name}"
 msgstr "Kunci baru Anda: {name}"
 
-msgid "It's only shown now. Scan the code with the app, or copy the key into it."
-msgstr "Kunci ini hanya ditampilkan sekarang. Pindai kodenya dengan aplikasi, atau salin kuncinya ke sana."
-
-msgid "Address of this server, if the app asks for it:"
-msgstr "Alamat server ini, jika aplikasi memintanya:"
-
 msgid "Don't show it to anybody. Whoever has it can use it in your name."
 msgstr "Jangan tunjukkan kepada siapa pun. Siapa saja yang memilikinya bisa memakainya atas nama Anda."
 
@@ -8210,3 +8204,15 @@ msgstr "Kode ini tidak berfungsi. Mungkin sudah terlalu lama: minta kode baru di
 
 msgid "This key is only for casual games that were opened with it."
 msgstr "Kunci ini hanya untuk sesi santai yang dibuka dengannya."
+
+msgid "It's only shown now. Scan the code with the app, or copy this link into it. The app then knows this server and your key."
+msgstr "Ini hanya ditampilkan sekarang. Pindai kode ini dengan aplikasinya, atau salin tautan ini ke sana. Aplikasinya lalu mengenali server ini dan kunci Anda."
+
+msgid "Does the app ask for the server and the key separately?"
+msgstr "Apakah aplikasinya meminta server dan kunci secara terpisah?"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Key"
+msgstr "Kunci"

@@ -394,7 +394,7 @@ def make_key(request: Request, name: str = Form(""), access: str = Form(""), use
         key = apikeys.create(db, user, name, access if access in apikeys.ACCESS else "read")
     except ServiceError as e:
         return _keys(request, user, db, e.status, error=e.message, name=name[:60], access=access)
-    return _keys(request, user, db, made={"name": name.strip()[:60], "key": key}, qr=qr(apikeys.link(key)))
+    return _keys(request, user, db, made={"name": name.strip()[:60], "key": key, "link": apikeys.link(key)}, qr=qr(apikeys.link(key)))
 
 
 @router.post("/settings/keys/{number}/delete", dependencies=FORM)

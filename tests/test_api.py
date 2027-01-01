@@ -49,6 +49,7 @@ def test_keys(browser):
     assert key not in b.get("/settings/keys").text and "Never used" in b.get("/settings/keys").text
     said = apikeys.link(key)
     assert said.startswith("mahjongnet://connect#") and parse_qs(said.partition("#")[2]) == {"server": ["http://testserver"], "key": [key]}
+    assert f'data-copy="{html.escape(said)}"' in made.text and 'data-copy="http://testserver"' in made.text
     with SessionLocal() as db:
         kept = db.scalar(select(ApiKey))
         assert key not in (kept.hash, kept.name) and len(kept.hash) == 64

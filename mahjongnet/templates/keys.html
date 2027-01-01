@@ -7,12 +7,18 @@
 {% if made %}
 <section class="card">
   <h2>{{ tr("Your new key: {name}", name=made.name) }}</h2>
-  <p><strong>{{ tr("It's only shown now. Scan the code with the app, or copy the key into it.") }}</strong></p>
+  <p><strong>{{ tr("It's only shown now. Scan the code with the app, or copy this link into it. The app then knows this server and your key.") }}</strong></p>
   <div class="code">{{ qr|safe }}</div>
-  <button type="button" class="copy" data-copy="{{ made.key }}" data-done="{{ tr("Copied") }}"><span class="address">{{ made.key }}</span>
+  <button type="button" class="copy" data-copy="{{ made.link }}" data-done="{{ tr("Copied") }}"><span class="address">{{ made.link }}</span>
     <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
-  <p class="hint">{{ tr("Address of this server, if the app asks for it:") }} {{ settings.base_url }}</p>
   <p class="hint">{{ tr("Don't show it to anybody. Whoever has it can use it in your name.") }}</p>
+  <details class="more"><summary>{{ tr("Does the app ask for the server and the key separately?") }}</summary>
+  <p>{{ tr("Server") }}</p>
+  <button type="button" class="copy" data-copy="{{ settings.base_url }}" data-done="{{ tr("Copied") }}"><span class="address">{{ settings.base_url }}</span>
+    <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button>
+  <p>{{ tr("Key") }}</p>
+  <button type="button" class="copy" data-copy="{{ made.key }}" data-done="{{ tr("Copied") }}"><span class="address">{{ made.key }}</span>
+    <span class="says" role="status">{{ tr("Click or tap to copy") }}</span></button></details>
   <p><a class="button quiet" href="/settings/keys">{{ tr("Done") }}</a></p>
 </section>
 {% else %}

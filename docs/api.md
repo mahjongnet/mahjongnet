@@ -15,12 +15,12 @@ with each request:
 The program then acts as that person. A key can be made to only read, or to only open casual games and change those. No key can use an admin's powers, read messages, or change a
 profile or password. People can delete a key at any time, and a new password ends all of them; the answer is then `401`.
 
-The page also shows the key as a QR code, which says
+The page gives people the server and the key in one link, to copy or as a QR code:
 
     mahjongnet://connect#server=https%3A%2F%2Fapp.mahyong.club&key=mjn_…
 
-An app can scan it, or register for `mahjongnet:` addresses, and then knows the server and the key. The part after `#` is encoded like
-a query string. Check with `GET /me` that it works. Keep the key where other apps can't read it, and never put it into an address.
+An app can scan it, let people paste it, or register for `mahjongnet:` addresses, and then knows the server and the key. So one field is enough to sign
+in: if what's pasted starts with `mahjongnet:`, take both from it. The part after `#` is encoded like a query string. Check with `GET /me` that it works. Keep the key where other apps can't read it, and never put it into an address.
 
 ## Signing in with a code
 
