@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from ..lang import later, tr
-from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, riichi, riichi_examples, zung_jung
+from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, riichi, riichi_examples, variants, zung_jung
 
 RIICHI = {
     "riichi": later("Their hand was concealed and needed one more tile. They said so, and bet 1000 points."),
@@ -26,9 +26,14 @@ class Row:
 
 def _row(ruleset: str, p) -> Row:
     from .deps import pattern_label
-    about = {"zung-jung": examples, "riichi": riichi_examples, "orama-108": orama_examples, "mcr": mcr_examples}[ruleset]
-    notes, tiles, points = about.NOTES, about.EXAMPLES, pattern_label(ruleset, p)
-    local, marks, beside = "", [], []
+    points, local, marks, beside = pattern_label(ruleset, p), "", [], []
+    if ruleset in variants.GAMES:
+        notes, tiles = {p.key: p.note}, {p.key: p.example}
+        if p.flower:
+            marks = [tr("only with flowers")]
+    else:
+        about = {"zung-jung": examples, "riichi": riichi_examples, "orama-108": orama_examples, "mcr": mcr_examples}[ruleset]
+        notes, tiles = about.NOTES, about.EXAMPLES
     if ruleset == "orama-108":
         notes, tiles = notes | about.BONUS_NOTES, tiles | about.BONUS_EXAMPLES
     elif ruleset == "riichi":
@@ -38,7 +43,7 @@ def _row(ruleset: str, p) -> Row:
             marks = [tr("only concealed")]
     elif ruleset == "mcr":
         beside = [tr(mcr.PATTERNS[key].name) for key in p.without.split()]
-    if p.win and "self-drawn" not in p.key:
+    if p.win and "self-drawn" not in p.key and p.key != "zimo":
         marks.append(tr("only self-drawn") if p.win == "self-draw" else tr("only with a discard"))
     if getattr(p, "most", 1) > 1 or p.key == "value-honor":
         points = tr("{n} each", n=points)
@@ -63,6 +68,8 @@ def groups(ruleset: str) -> list[tuple[str, list[Row]]]:
 
 def intro(ruleset: str) -> list[str]:
     """What to know before reading the list."""
+    if ruleset in variants.GAMES:
+        return [tr(text, **values) for text, values in variants.GAMES[ruleset].intro]
     if ruleset == "zung-jung":
         return [tr("The points of all the patterns in the winner's hand are added up. A hand without any is worth 1 point."),
                 tr("More than {n} points only count if a single pattern gives them. Some clubs never count more than {n}.", n=zung_jung.LIMIT)]

@@ -336,6 +336,7 @@ main:has(> #score:not([hidden])) :is(.scores.total, [data-offer]) { display: non
 .times select { margin-left: auto; width: 5rem; flex: none; }
 .extras { width: 100%; border-collapse: collapse; }
 .extras th, .extras td { padding: .25rem .15rem; text-align: center; font-size: .75rem; }
+.extras thead th { overflow-wrap: normal; }
 .extras tbody th { text-align: left; font-size: .85rem; overflow-wrap: anywhere; }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .heading button { flex: none; gap: .4rem; }

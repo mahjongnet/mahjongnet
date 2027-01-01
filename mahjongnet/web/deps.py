@@ -27,7 +27,7 @@ from ..lang import MONTHS, day, later, tr
 from ..links import linked
 from ..models import CasualGame, Device, Tournament, User, utcnow
 from ..watching import Now
-from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, riichi, riichi_examples, tiles, zung_jung
+from ..scoring import examples, mcr, mcr_examples, orama, orama_examples, riichi, riichi_examples, tiles, variants, zung_jung
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).resolve().parent.parent
@@ -210,7 +210,7 @@ CATEGORIES = {"1": later("Basics"), "2": later("One suit"), "3": later("Honors")
 def ruleset_name(ruleset: str) -> Markup:
     """With a globe, or the flag of the country that it's from."""
     return Markup('<svg class="flag{}" aria-hidden="true"><use href="{}#{}"/></svg>{}').format(
-        " round" if ruleset == "zung-jung" else "", static_url("flags.svg"), ruleset, tournaments.RULESETS[ruleset])
+        " round" if ruleset == "zung-jung" else "", static_url("flags.svg"), ruleset, tr(tournaments.RULESETS[ruleset]))
 
 
 def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
@@ -218,6 +218,8 @@ def pattern_groups(ruleset: str) -> list[tuple[str, list]]:
         return [(name, [p for p in orama.PATTERNS.values() if p.number in numbers and not p.auto and not p.old]) for name, numbers in orama.GROUPS.items()]
     if ruleset == "mcr":
         return list(mcr.GROUPS.items())
+    if ruleset in variants.GAMES:
+        return list(variants.GAMES[ruleset].groups.items())
     if ruleset == "riichi":                                          # see riichi.SORTS
         return []
     return [(name, [p for p in zung_jung.PATTERNS.values() if p.number.split(".")[0] == number]) for number, name in CATEGORIES.items()]
@@ -240,7 +242,7 @@ def pattern_label(ruleset: str, p) -> str:
         return f"{p.points}/{p.clean}" if p.clean else str(p.points)
     if ruleset == "riichi":
         return "" if p.han in (0, riichi.MOST_HAN) else f"{p.han}/{p.opened}" if p.opened not in (0, p.han) else str(p.han)
-    return str(p.points)
+    return "×2" if p.key == "no-joker" else str(p.points)
 
 
 TIMEZONES = {"id": "Asia/Jakarta Asia/Pontianak Asia/Makassar Asia/Ujung_Pandang Asia/Jayapura"}
@@ -318,7 +320,7 @@ templates.env.filters.update(day=day, tint=grand.tint, weekday=weekday, linked=l
 templates.env.globals.update(
     tr=tr, many=lang.many, on_top=riichi.on_top, MONTHS=MONTHS, WEEKDAYS=WEEKDAYS, breaks=records.breaks, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, REACTIONS=comments.REACTIONS, round_name=tournaments.round_name, cut_of=tournaments.cut, second_board=tournaments.second_board, goes_on=tournaments.goes_on, who_plays=tournaments.who_plays, best_two=tournaments.best_two, above_the_line=tournaments.above_the_line, STAGE_SIZE=tournaments.STAGE_SIZE, new_opponents=seating.new_opponents, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},
-    PARTY_TILES={"zung-jung": examples.EXAMPLES, "riichi": riichi_examples.EXAMPLES, "orama-108": orama_examples.EXAMPLES, "mcr": mcr_examples.EXAMPLES}, CHOICES=tournaments.CHOICES,
+    PARTY_TILES={"zung-jung": examples.EXAMPLES, "riichi": riichi_examples.EXAMPLES, "orama-108": orama_examples.EXAMPLES, "mcr": mcr_examples.EXAMPLES} | {key: {p.key: p.example for p in game.PATTERNS.values() if p.example} for key, game in variants.GAMES.items()}, MAIN=tournaments.MAIN, VARIANTS=variants.GAMES, CHOICES=tournaments.CHOICES,
     NUMBERS=tournaments.NUMBERS, CLOCK_STEP=tournaments.CLOCK_STEP, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, hosts=nights.hosts, gets_notifications=lambda user: bool(push.of(object_session(user), user)),
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, may_add_to=clubs.may_add_to, belongs=clubs.belongs, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,

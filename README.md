@@ -20,6 +20,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - compare everyone's points from tournaments and casual games, on the whole server or in a club
 - open a table for casual play, without a tournament, for any club or none: with people who have accounts and guests, changing who
   plays between hands, until whoever opened it, or somebody who runs the club it is for, ends the game. Whoever opened it can hand it over
+- play casual games with Hong Kong, Sichuan, Taiwan, Filipino or American rules, too
 - give each person a profile with a picture, a description, a link and the games they played
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted
 - celebrate a rare or very big hand on everyone's phone and the big screen, and follow the points hand by hand in a graph
@@ -209,6 +210,7 @@ Commands: `python -m mahjongnet make-admin NAME` and `python -m mahjongnet reset
 | `mahjongnet/scoring/zung_jung.py` | The 44 patterns, what a hand is worth, and who pays |
 | `mahjongnet/scoring/orama.py` | The same for ORAMA 108: 35 patterns, kongs and fouls |
 | `mahjongnet/scoring/mcr.py`, `riichi.py` | MCR, and Riichi with its repeats, counters, riichi bets, uma and oka |
+| `mahjongnet/scoring/variants.py` | Hong Kong, Sichuan, Taiwan, Filipino and American mahjong, for casual games |
 | `mahjongnet/scoring/examples.py` | What each Zung Jung pattern looks like, and which are common |
 | `mahjongnet/scoring/deals.py` | Whose deal it is, and what's on the table before each hand |
 | `mahjongnet/scoring/standings.py` | Match points, penalties, ranking and ties |

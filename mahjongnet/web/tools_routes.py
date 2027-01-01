@@ -28,7 +28,7 @@ Count = Annotated[int, Query(ge=0, le=100_000)]
 
 def a_ruleset(ruleset: str, request: Request) -> str:
     """The next tool starts with it, too."""
-    if ruleset not in tournaments.RULESETS:
+    if ruleset not in tournaments.MAIN:
         raise nothing()
     if request.session.get("tools") != ruleset:
         request.session["tools"] = ruleset
@@ -45,7 +45,7 @@ def tools_page(request: Request, user: User | None = Depends(current_user)):
 def with_a_ruleset(request: Request):
     """The one that they had last."""
     last = request.session.get("tools")
-    return go(f"{request.url.path}/{last if last in tournaments.RULESETS else next(iter(tournaments.RULESETS))}")
+    return go(f"{request.url.path}/{last if last in tournaments.MAIN else next(iter(tournaments.MAIN))}")
 
 
 @router.get("/calculator/{ruleset}")

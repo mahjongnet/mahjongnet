@@ -6,8 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!form) return;
   const {path, ruleset, most, players, seats, rules, winds, names, texts, trial} = JSON.parse(source.textContent);
   const zungJung = ruleset === "zung-jung", orama = ruleset === "orama-108", mcr = ruleset === "mcr", riichi = ruleset === "riichi";
-  const paged = !mcr;                                                // asked page by page
-  const Rules = orama ? Orama : mcr ? Mcr : riichi ? Riichi : ZungJung;                               // the page only loads its own
+  const variant = Boolean(rules.unit);                               // one of scoring/variants.py
+  const paged = !mcr && !variant;                                    // asked page by page
+  const Rules = variant ? Variants : orama ? Orama : mcr ? Mcr : riichi ? Riichi : ZungJung;                               // the page only loads its own
   const $ = id => document.getElementById(id);
   const say = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => key in values ? values[key] : all);
   const grouped = n => n < 10000 ? String(n) : n.toLocaleString(document.documentElement.lang);
@@ -30,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const done = () => Number($("state").dataset.hands);
   /* What the next hand starts with: see scoring/deals.py. */
-  const after = (state, result) => riichi ? Riichi.after(state, result) : {deals: state.deals + 1};
+  const after = (state, result) => riichi ? Riichi.after(state, result) : variant ? Variants.after(rules, state, result) : {deals: state.deals + 1};
   const atServer = () => ({...JSON.parse($("state").dataset.state), ...(trial && {deals: 4 * Number(checked("round") || 0)})});
   const stateNow = () => editing ? editing.state : queue.reduce((state, item) => after(state, item.body), atServer());
   const canScore = () => Boolean($("state").dataset.can);
@@ -296,6 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const winner = checked("winner"), how = checked("how"), responsible = checked("responsible");
     if (winner === undefined) return null;
     if (winner === "chombo") return checked("chombo") === undefined ? null : {winner: null, chombo: Number(checked("chombo"))};
+    if (variant) return variantResult(winner, how);
     if (winner === "none") return {winner: null, ...extras(), ...(riichi && {riichi: boxes("riichi"), tenpai: [...new Set([...boxes("tenpai"), ...boxes("riichi")])]})};
     if (how === undefined) return null;
     const found = {winner: Number(winner), discarder: how === "self" ? null : Number(how),
@@ -318,6 +320,71 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (checked("mode") === "patterns") return {...found, patterns: chosen()};
     return form.points.value ? {...found, points: Number(form.points.value)} : null;
+  }
+
+  // ---- the rulesets of scoring/variants.py: what was paid at once, and the end of a hand in Sichuan
+
+  const ofSeats = what => [...form.querySelectorAll(`[data-${what}]`)];                               // a list for each seat, in order
+  function atOnce() {
+    const found = {}, bonus = ofSeats("bonus").map(el => Number(el.value)), kongs = [];
+    if (bonus.some(Boolean)) found.at_once = bonus;
+    for (const el of ofSeats("kongs")) {
+      const seat = Number(el.dataset.seat), kind = el.dataset.kongs;
+      if (el.closest("tr").hidden) continue;
+      if (kind === "discard") for (const from of el.value) kongs.push({seat, kind, from: Number(from)});
+      else for (let n = Number(el.value); n; n--) kongs.push({seat, kind});
+    }
+    if (kongs.length) found.paid_kongs = kongs;
+    return found;
+  }
+  function variantResult(winner, how) {
+    if (winner === "none") {
+      const found = {winner: null, ...atOnce()}, ends = ofSeats("ready").map(el => el.closest("label").hidden ? "0" : el.value);
+      if (ends.some(value => Number(value))) found.ready = ends.map(value => Number(value) || 0);
+      if (ends.includes("pig")) found.pigs = ends.flatMap((value, seat) => value === "pig" ? [seat] : []);
+      return found;
+    }
+    if (how === undefined) return null;
+    const found = {winner: Number(winner), discarder: how === "self" ? null : Number(how), ...atOnce()}, liable = checked("liable");
+    if (how === "self" && /^\d$/.test(liable)) found.liable = Number(liable);
+    if (form.same?.checked) found.same_tile = true;
+    if (checked("mode") === "patterns") return {...found, patterns: chosen()};
+    return form.points.value ? {...found, [rules.unit]: Number(form.points.value)} : null;
+  }
+  /* Whoever has won in Sichuan doesn't play on in this hand. */
+  function variantSteps(state, winner, how) {
+    const out = state.out || [], gone = seat => out.includes(Number(seat)), won = /^\d$/.test(winner);
+    for (const radio of form.querySelectorAll('input[name="winner"]')) if (/^\d$/.test(radio.value)) hide(radio.closest(".pick"), gone(radio.value));
+    if (rules.stays === "first") {
+      for (const radio of form.querySelectorAll('input[name="how"]')) if (gone(radio.value)) hide(radio.closest(".pick"), true);
+      $("nobody").textContent = out.length ? texts.nobodyElse : texts.nobody;
+      for (const el of ofSeats("kongs")) el.closest("tr").hidden = el.closest("tr").previousElementSibling.hidden = gone(el.dataset.seat);
+      for (const option of form.querySelectorAll('[data-kongs="discard"] option')) {
+        if (option.value) option.textContent = [...option.value].map(seat => (editing?.names || players)[seat]).join(", ");
+        option.disabled = [...option.value].some(gone);
+      }
+      for (const el of ofSeats("ready")) el.closest("label").hidden = gone(el.dataset.ready);
+      step("ready").hidden = winner !== "none";
+      step("same").hidden = !(won && out.length && how !== undefined && Number(how) === state.discarder);
+      if (step("same").hidden) form.same.checked = false;
+    }
+    if (step("liable")) {
+      step("liable").hidden = !won || how !== "self";
+      for (const el of step("liable").querySelectorAll("[data-seat]")) hide(el, el.dataset.seat === winner);
+      if (checked("liable") === undefined) form.querySelector('input[name="liable"][value="none"]').checked = true;
+    }
+    for (const name of ["kongs", "bonus"]) if (step(name)) step(name).hidden = winner === undefined;
+  }
+  function editVariant({at_once: bonus, paid_kongs: kongs = [], ready, pigs = [], liable, same_tile: same}) {
+    ofSeats("bonus").forEach((el, seat) => { el.value = bonus?.[seat] || 0; });
+    for (const el of ofSeats("kongs")) {
+      const mine = kongs.filter(({seat, kind}) => seat === Number(el.dataset.seat) && kind === el.dataset.kongs);
+      el.value = el.dataset.kongs === "discard" ? mine.map(({from}) => from).sort().join("") : mine.length;
+    }
+    ofSeats("ready").forEach((el, seat) => { el.value = pigs.includes(seat) ? "pig" : ready?.[seat] || 0; });
+    if (liable !== undefined) form.querySelector(`input[name="liable"][value="${liable}"]`).checked = true;
+    if (form.same) form.same.checked = Boolean(same);
+    for (const [name, any] of [["kongs", kongs.length], ["bonus", bonus], ["liable", liable !== undefined]]) if (step(name)) step(name).open = Boolean(any);
   }
 
   // ---- Riichi: fu, once the han are known
@@ -442,6 +509,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   /* Why no hand can have these patterns, or "". */
   function neverWith(patterns) {
+    if (variant) return "";
     const found = Impossible.find(rules, patterns);
     if (!found) return "";
     return found.length === 2 && !found.some(name => name[0] === "@") ? say(texts.clash, {a: names[found[0]], b: names[found[1]]})
@@ -450,6 +518,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* What a hand of another ruleset is worth, and why it can't win if it can't. */
   function worth(now) {
+    if (variant) {
+      const {points, count} = now.patterns ? Variants.value(rules, now.patterns, now.discarder === null) : {points: Variants.worth(rules, now[rules.unit]), count: now[rules.unit]};
+      if (ruleset === "american" && now.patterns && !Object.keys(now.patterns).some(key => key !== "no-joker")) return {points: 0, why: texts.card};
+      return {points, count, why: points !== null ? "" : count < rules.least && rules.unit === "fan" ? say(texts.lowFan, {n: rules.least}) : say(texts.wrong, {n: count})};
+    }
     const found = now.tiles ? patternsOfTiles() : now.patterns, value = found ? Rules.value(rules, found, now.discarder === null) : {points: now.points};
     const wrong = !found && !Rules.possible(rules, value.points), low = (value.counted ?? value.points) < rules.minimum;
     return {...value, why: found && neverWith(found) || (wrong ? say(texts.wrong, {n: value.points}) : low ? say(texts.low, {n: rules.minimum}) : "")};
@@ -933,17 +1006,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const number = editing ? editing.number : done() + queue.length, state = stateNow(), east = state.deals % 4;
     form.hidden = !editing && (!canScore() || state.deals >= most || Boolean($("state").dataset.over));
     for (const el of form.querySelectorAll("[data-name]")) el.textContent = (editing?.names || players)[el.dataset.name];
-    $("score-title").textContent = say(editing ? texts.correcting : state.same ? texts.again : texts.hand, {n: number + 1});
+    $("score-title").textContent = say(editing ? texts.correcting : state.same ? texts.again : state.out?.length ? texts.goesOn : texts.hand, {n: number + 1});
     for (const el of form.querySelectorAll("[data-wind]")) el.textContent = winds[(Number(el.dataset.wind) - east + 4) % 4];
 
     const has = document.querySelectorAll(".scores.total strong");      // these boxes make way for the form: see style.css. An older hand may be somebody else's
     for (const el of form.querySelectorAll("[data-has]")) el.textContent = editing ? "" : has[el.dataset.has]?.textContent ?? "";
 
     if (riichi) riichiSteps(state);
-    rules.facts = facts(state);
+    if (!variant) rules.facts = facts(state);
     const winner = checked("winner"), won = /^\d$/.test(winner);
     step("how").hidden = !won;
     for (const el of step("how").querySelectorAll(":scope > .picks > [data-seat]")) hide(el, el.dataset.seat === winner || Boolean(state.same) && Number(el.dataset.seat) !== state.same.discarder);
+    if (variant) variantSteps(state, winner, checked("how"));
     if (orama) showNotes(winner);
     const how = checked("how"), discard = won && how !== undefined && how !== "self";
     if (step("extras")) {
@@ -964,6 +1038,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const fits = key => {
       const needs = rules.patterns[key].win;
       if (needs && how !== undefined && (needs === "self-draw") !== (how === "self")) return false;
+      if (variant) {
+        const {east: who} = rules.patterns[key];
+        return who === "winner" ? Number(winner) === east : who === "other" ? Number(winner) !== east : who !== "discarder" || Number(how) === east;
+      }
       if (zungJung && key === "win-on-kong" && mode === "tiles" && !tiles.melds.some(m => m.kind === "kong")) return false;
       if (mode === "tiles" && !Tiles.left(tiles) && !Tiles.alone(tiles, key)) return false;
       if (key === "blessing-of-heaven" && Number(winner) !== east) return false;
@@ -972,6 +1050,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const patternBoxes = [...form.querySelectorAll('input[name="pattern"]')];
     for (const box of patternBoxes) if (box.checked && !fits(box.value)) box.checked = false;
+    if (variant) for (const key in Variants.complete(rules, chosen(), false)) for (const box of patternBoxes) if (box.value === key) box.checked = true;
     if (orama) for (const box of patternBoxes) if (rules.patterns[box.value].win) box.closest(".chip").hidden = !fits(box.value);
     if (riichi) sortYaku(mode);
     if (riichi && won && how !== undefined) fuStep(mode, winner);
@@ -1005,8 +1084,8 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (now?.fouls?.[now.winner]) text = orama ? texts.dead : texts.foul;
     else if (now?.dead?.[now.winner]) text = texts.dead;
     else if (now && now.winner === null) {
-      text = now.chombo === undefined ? texts.draw : texts.chombo;
-      changes = riichi ? Riichi.settle(rules, now, state) : Rules.settle(rules, {...now, discarder: null}, 0);
+      text = state.out?.length ? texts.nobodyElse : now.chombo === undefined ? texts.draw : texts.chombo;
+      changes = riichi ? Riichi.settle(rules, now, state) : Rules.settle(rules, {...now, discarder: null}, 0, state);
     }
     else if (now && riichi) {
       const hand = valued(now), {han, fu} = hand;
@@ -1020,7 +1099,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (now) {
       const value = worth(now);
       text = value.why;
-      if (!text) { text = say(value.limit ? texts.limit : texts.value, {n: value.points}); changes = Rules.settle(rules, now, value.points); }
+      if (!text) { text = say(value.limit ? texts.limit : variant && rules.unit !== "points" ? texts.units : texts.value, {n: value.points, count: value.count}); changes = Rules.settle(rules, now, value.points, state); }
     }
     else if (won && how !== undefined && mode === "tiles") {
       const left = Tiles.left(tiles), needs = ["win-on-kong", "replacement-tile", "after-a-quad"];
@@ -1180,8 +1259,9 @@ document.addEventListener("DOMContentLoaded", () => {
           choose(patterns);
           if (zungJung) someHonors(patterns);
           if (orama) { const {jokers, flowers} = OramaTiles.fromBonuses(patterns, windOf(winner)); Object.assign(tiles, {jokers, flowers}); }
-        } else if (!riichi) form.points.value = points;
+        } else if (!riichi) form.points.value = variant ? editing.result[rules.unit] : points;
       }
+      if (variant) editVariant(editing.result);
       if (step("extras")) {
         for (const el of form.querySelectorAll("[data-extra]")) {
           const {extra, seat} = el.dataset;

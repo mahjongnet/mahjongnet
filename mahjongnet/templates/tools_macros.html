@@ -3,7 +3,7 @@
 
 {% macro ruleset_tabs(tool, ruleset) %}
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">
-  {% for key in RULESETS %}<a href="/tools/{{ tool }}/{{ key }}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+  {% for key in MAIN %}<a href="/tools/{{ tool }}/{{ key }}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
 </nav>
 {% endmacro %}
 

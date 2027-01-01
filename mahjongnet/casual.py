@@ -327,7 +327,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     With one, the game belongs to no club, whatever was chosen. The same if a bot opens it. `key`: the number of the API key that it's opened with."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
-    chosen, held = read_choices(values), nights.to_play_at(db, night) if night else None
+    chosen, held = read_choices(values, casual=True), nights.to_play_at(db, night) if night else None
     if held:
         club, venue = held.club.name, str(held.venue_id or "")
     if club is None and (club := usual_club(db, user)) is None:

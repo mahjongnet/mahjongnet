@@ -8270,3 +8270,591 @@ msgstr "Server"
 
 msgid "Key"
 msgstr "Kunci"
+
+msgid "1 to 9 in one suit, as three sequences."
+msgstr "1 sampai 9 dalam satu jenis, sebagai tiga urutan."
+
+msgid "1112345678999 in one suit and one more tile of it, concealed."
+msgstr "1112345678999 dalam satu jenis ditambah satu ubin lagi dari jenis itu, tertutup."
+
+msgid "3 fan are 8 points, 4 are 16, 5 are 24, 6 are 32, 7 are 48, 8 are 64, 9 are 96, and 10 are 128."
+msgstr "3 fan bernilai 8 poin, 4 fan 16, 5 fan 24, 6 fan 32, 7 fan 48, 8 fan 64, 9 fan 96, dan 10 fan 128."
+
+msgid "A concealed hand, and the winner drew the winning tile."
+msgstr "Tangan tertutup, dan pemenang mengambil sendiri ubin kemenangan."
+
+msgid "A hand needs at least {n} fan to win."
+msgstr "Tangan perlu setidaknya {n} fan untuk menang."
+
+msgid "A hand only wins if it's on a card that everyone plays with. This is the practice card of mahyong.club. With another card, such as the yearly ones, type the points of the hand."
+msgstr "Tangan hanya menang jika ada di kartu yang dipakai bersama. Ini kartu latihan dari mahyong.club. Dengan kartu lain, seperti kartu tahunan, ketik saja poin tangannya."
+
+msgid "A hand without any joker is worth twice as much. Not for the two hands of singles and pairs, which can't have jokers."
+msgstr "Tangan tanpa joker bernilai dua kali lipat. Tidak berlaku untuk dua tangan tunggal dan pasangan, yang memang tidak boleh memakai joker."
+
+msgid "A pair of each wind, and any two dragons."
+msgstr "Sepasang setiap angin, dan dua naga mana saja."
+
+msgid "A self-drawn win is counted by itself."
+msgstr "Menang dengan mengambil sendiri dihitung otomatis."
+
+msgid "A triplet of dragons. Each counts."
+msgstr "Trio naga. Masing-masing dihitung."
+
+msgid "A triplet of the round's wind."
+msgstr "Trio dari angin putaran."
+
+msgid "A triplet of the winner's own wind. If it's the round's wind too, both count."
+msgstr "Trio dari angin pemenang sendiri. Jika itu juga angin putaran, keduanya dihitung."
+
+msgid "Added to a triplet"
+msgstr "Ditambahkan ke trio"
+
+msgid "After somebody has won, the others play on until three have won or the wall runs out. Whoever discarded the winning tile pays. If the winner drew it, everyone who still plays pays the points and 1 more."
+msgstr "Setelah ada yang menang, yang lain terus bermain sampai tiga pemain menang atau dinding habis. Pembuang ubin kemenangan yang membayar. Jika pemenang mengambilnya sendiri, semua yang masih bermain membayar poinnya ditambah 1."
+
+msgid "All Chow"
+msgstr "Semua Chow"
+
+msgid "All Down"
+msgstr "Semua di Meja"
+
+msgid "All Flush"
+msgstr "Satu Jenis Saja"
+
+msgid "All Pong"
+msgstr "Semua Pong"
+
+msgid "All Pung"
+msgstr "Semua Pung"
+
+msgid "All Up"
+msgstr "Semua di Tangan"
+
+msgid "All eight flowers win at once, whatever the other tiles are."
+msgstr "Kedelapan bunga langsung menang, apa pun ubin lainnya."
+
+msgid "All five sets were open, and the winning tile was a discard, too."
+msgstr "Kelima set terbuka, dan ubin kemenangannya juga dari buangan."
+
+msgid "All five sets were open. Single counts as well."
+msgstr "Kelima set terbuka. Tunggal juga dihitung."
+
+msgid "All four of a tile, without having made a kong of them. Each counts."
+msgstr "Keempat ubin yang sama, tanpa dijadikan kong. Masing-masing dihitung."
+
+msgid "All four red or all four black ones."
+msgstr "Keempat bunga merah atau keempat bunga hitam."
+
+msgid "All four red or all four black ones. Own Flower doesn't count beside it in the same color."
+msgstr "Keempat bunga merah atau keempat bunga hitam. Bunga Sendiri dengan warna yang sama tidak dihitung lagi."
+
+msgid "All four sets are open, and only one tile was left in the hand. All Triplets counts as well."
+msgstr "Keempat set terbuka, dan hanya satu ubin tersisa di tangan. Semua Trio juga dihitung."
+
+msgid "All from Others"
+msgstr "Semua dari Pemain Lain"
+
+msgid "All kongs of this hand that aren't entered yet, whoever wins. If somebody won on the tile thrown right after a kong, leave that kong out: it isn't paid."
+msgstr "Semua kong di permainan ini yang belum dicatat, siapa pun yang menang. Jika ada yang menang dengan ubin yang dibuang tepat setelah kong, jangan catat kong itu: tidak dibayar."
+
+msgid "All the tiles are of one suit."
+msgstr "Semua ubin dari satu jenis."
+
+msgid "All three pay the hand's points. Whoever discarded the winning tile pays twice as much, and if the winner drew it, everybody does."
+msgstr "Ketiganya membayar poin tangan itu. Pembuang ubin kemenangan membayar dua kali lipat, dan jika pemenang mengambilnya sendiri, semuanya begitu."
+
+msgid "American"
+msgstr "Amerika"
+
+msgid "Another player wins with the first tile they draw."
+msgstr "Pemain lain menang dengan ubin pertama yang diambilnya."
+
+msgid "Any flower, each wind and dragon, and each 1 and 9. It has to be concealed, and can't have jokers."
+msgstr "Satu bunga mana saja, setiap angin dan naga, serta setiap 1 dan 9. Harus tertutup, dan tidak boleh memakai joker."
+
+msgid "Any four flowers, and fives in three suits."
+msgstr "Empat bunga mana saja, dan angka lima dalam tiga jenis."
+
+msgid "Any number in three suits, any dragon and any wind."
+msgstr "Angka mana saja dalam tiga jenis, naga dan angin mana saja."
+
+msgid "Around the Table"
+msgstr "Keliling Meja"
+
+msgid "Back to Back"
+msgstr "Back to Back"
+
+msgid "Before the Fifth"
+msgstr "Sebelum Kelima"
+
+msgid "Bisaklat"
+msgstr "Bisaklat"
+
+msgid "Choose how much each of the others paid somebody in this hand, all together: 2 for each secret or sagasa, and 1 for each kang, for thirteen flowers, and for no flowers after the deal."
+msgstr "Pilih berapa yang dibayar setiap pemain lain kepada seseorang di permainan ini, seluruhnya: 2 untuk setiap secret atau sagasa, dan 1 untuk setiap kang, untuk tiga belas bunga, dan jika tidak ada bunga setelah pembagian."
+
+msgid "Choose which hand of the card it was."
+msgstr "Pilih tangan mana di kartu itu."
+
+msgid "Concealed and Self-Drawn"
+msgstr "Tertutup dan Ambil Sendiri"
+
+msgid "Does one player pay for all three?"
+msgstr "Apakah satu pemain membayar untuk ketiganya?"
+
+msgid "Dragons in Four Winds"
+msgstr "Naga di Empat Angin"
+
+msgid "Each kong in the winner's hand."
+msgstr "Setiap kong di tangan pemenang."
+
+msgid "East again: {n} time"
+msgstr "Timur lagi: {n} kali"
+
+msgid "East again: {n} times"
+msgstr "Timur lagi: {n} kali"
+
+msgid "East deals again after winning, or if nobody won."
+msgstr "Timur tetap menjadi bandar setelah menang, atau jika tidak ada yang menang."
+
+msgid "East deals again after winning."
+msgstr "Timur tetap menjadi bandar setelah menang."
+
+msgid "East wins with the tiles that were dealt."
+msgstr "Timur menang dengan ubin yang dibagikan."
+
+msgid "East wins with the tiles that were dealt. Before the Fifth and All Up count as well."
+msgstr "Timur menang dengan ubin yang dibagikan. Sebelum Kelima dan Semua di Tangan juga dihitung."
+
+msgid "Eight Flowers"
+msgstr "Delapan Bunga"
+
+msgid "Eighteen Arhats"
+msgstr "Delapan Belas Arhat"
+
+msgid "Escalera"
+msgstr "Escalera"
+
+msgid "Even Crossing"
+msgstr "Genap Menyilang"
+
+msgid "Even Pairs"
+msgstr "Pasangan Genap"
+
+msgid "Even numbers"
+msgstr "Angka genap"
+
+msgid "Even with a Flower"
+msgstr "Genap dengan Bunga"
+
+msgid "Every hand that wins has this."
+msgstr "Setiap tangan yang menang memiliki ini."
+
+msgid "Everyone holds 16 tiles, and the points are counted in tai."
+msgstr "Setiap pemain memegang 16 ubin, dan poinnya dihitung dalam tai."
+
+msgid "Everyone holds 16 tiles, so a hand that wins has five sets and a pair."
+msgstr "Setiap pemain memegang 16 ubin, jadi tangan yang menang memiliki lima set dan satu pasangan."
+
+msgid "Everyone holds 16 tiles, so a hand that wins has five sets and a pair. Winds and dragons are flowers."
+msgstr "Setiap pemain memegang 16 ubin, jadi tangan yang menang memiliki lima set dan satu pasangan. Angin dan naga adalah bunga."
+
+msgid "Everyone holds 16 tiles. Winds and dragons are flowers."
+msgstr "Setiap pemain memegang 16 ubin. Angin dan naga adalah bunga."
+
+msgid "Filipino"
+msgstr "Filipina"
+
+msgid "Five Concealed Triplets"
+msgstr "Lima Trio Tertutup"
+
+msgid "Five sequences and a pair, without winds, dragons and flowers. It was won on a discard that could finish a sequence at either end."
+msgstr "Lima urutan dan satu pasangan, tanpa angin, naga, dan bunga. Menang dengan buangan yang bisa melengkapi urutan di kedua ujungnya."
+
+msgid "Five sequences and a pair."
+msgstr "Lima urutan dan satu pasangan."
+
+msgid "Five triplets or kongs and a pair."
+msgstr "Lima trio atau kong dan satu pasangan."
+
+msgid "Five triplets that the winner drew. All Triplets counts as well."
+msgstr "Lima trio yang diambil sendiri oleh pemenang. Semua Trio juga dihitung."
+
+msgid "Fives in the Garden"
+msgstr "Lima di Taman"
+
+msgid "For these you choose the patterns or type what the hand was worth. Tiles and photos can't be read."
+msgstr "Untuk aturan ini, pilih polanya atau ketik nilai tangannya. Ubin dan foto tidak bisa dibaca."
+
+msgid "Four Corners"
+msgstr "Empat Penjuru"
+
+msgid "Four kongs and a pair."
+msgstr "Empat kong dan satu pasangan."
+
+msgid "Four triplets or kongs and a pair."
+msgstr "Empat trio atau kong dan satu pasangan."
+
+msgid "Four triplets that the winner drew."
+msgstr "Empat trio yang diambil sendiri oleh pemenang."
+
+msgid "Golden Wait"
+msgstr "Tunggu Emas"
+
+msgid "Hand value: {count} fan, {n} points"
+msgstr "Nilai tangan: {count} fan, {n} poin"
+
+msgid "Hand value: {count} tai, {n} points"
+msgstr "Nilai tangan: {count} tai, {n} poin"
+
+msgid "Hand {n}: the others play on"
+msgstr "Permainan {n}: yang lain terus bermain"
+
+msgid "Hands that count alone"
+msgstr "Tangan yang dihitung sendiri"
+
+msgid "How did they end?"
+msgstr "Bagaimana keadaan tangan mereka?"
+
+msgid "If the hand had none of these, leave them all empty."
+msgstr "Jika tidak ada satu pun di tangan itu, biarkan semuanya kosong."
+
+msgid "If the wall runs out, those who aren't ready give back what they got for kongs, and pay those who are what their hands could have been worth. Whoever still has the suit they had to throw pays 16 to each of the others instead."
+msgstr "Jika dinding habis, yang belum siap mengembalikan hasil kong-nya, dan membayar kepada yang siap sebesar nilai tangan mereka seandainya menang. Yang masih memiliki jenis yang harus dibuang membayar 16 kepada setiap pemain lain sebagai gantinya."
+
+msgid "If the winner drew the tile, but somebody had discarded their fourth open set, or their third set of dragons, that player pays for everyone."
+msgstr "Jika pemenang mengambil sendiri ubinnya, tetapi ada yang membuang ubin untuk set terbuka keempatnya atau set naga ketiganya, pemain itu membayar untuk semuanya."
+
+msgid "It was the same tile that the last winner won on"
+msgstr "Ubinnya sama dengan ubin kemenangan pemenang sebelumnya"
+
+msgid "Jokers"
+msgstr "Joker"
+
+msgid "Jokers can take the place of any tile in a set of three or more."
+msgstr "Joker bisa menggantikan ubin apa pun dalam set berisi tiga atau lebih."
+
+msgid "Kongs"
+msgstr "Kong"
+
+msgid "Kongs are paid at once: 2 points by everyone for a concealed one, 2 by whoever discarded the tile, and 1 by everyone for a triplet that's added to."
+msgstr "Kong langsung dibayar: 2 poin oleh semua untuk kong tertutup, 2 oleh yang membuang ubinnya, dan 1 oleh semua untuk trio yang ditambah."
+
+msgid "Last Discard"
+msgstr "Buangan Terakhir"
+
+msgid "Last Tile of the Wall"
+msgstr "Ubin Dinding Terakhir"
+
+msgid "Mixed Terminals"
+msgstr "Ujung dan Kehormatan"
+
+msgid "More rulesets"
+msgstr "Jenis aturan lainnya"
+
+msgid "No Flowers"
+msgstr "Tanpa Bunga"
+
+msgid "No Joker"
+msgstr "Tanpa Joker"
+
+msgid "No set was made with somebody's discard, apart from the winning tile."
+msgstr "Tidak ada set yang dibuat dengan buangan, kecuali ubin kemenangan."
+
+msgid "No set was made with somebody's discard, apart from the winning tile. If the winner drew that too, it's 3 for both."
+msgstr "Tidak ada set yang dibuat dengan buangan, kecuali ubin kemenangan. Jika itu juga diambil sendiri, nilainya 3 untuk keduanya."
+
+msgid "Nobody else: the wall ran out"
+msgstr "Tidak ada lagi: dinding habis"
+
+msgid "Nobody has won on this tile before."
+msgstr "Belum ada yang menang dengan ubin ini."
+
+msgid "Not ready"
+msgstr "Belum siap"
+
+msgid "Numbers in a row"
+msgstr "Angka berurutan"
+
+msgid "Odd Going Down"
+msgstr "Ganjil Menurun"
+
+msgid "Odd numbers"
+msgstr "Angka ganjil"
+
+msgid "One Suit"
+msgstr "Satu Jenis"
+
+msgid "One of each 1, 9, wind and dragon, and one of them twice."
+msgstr "Satu dari setiap 1, 9, angin, dan naga, dengan salah satunya dua kali."
+
+msgid "One of each wind, all three dragons, and any flower."
+msgstr "Satu dari setiap angin, ketiga naga, dan satu bunga mana saja."
+
+msgid "One suit and its dragon: red goes with characters, white with dots, and green with bamboo."
+msgstr "Satu jenis dan naganya: merah untuk aksara, putih untuk koin, dan hijau untuk bambu."
+
+msgid "One suit, any five numbers in a row."
+msgstr "Satu jenis, lima angka berurutan mana saja."
+
+msgid "One suit, with winds or dragons."
+msgstr "Satu jenis, dengan angin atau naga."
+
+msgid "One suit, without winds and dragons."
+msgstr "Satu jenis, tanpa angin dan naga."
+
+msgid "Only 1s and 9s."
+msgstr "Hanya 1 dan 9."
+
+msgid "Only 1s, 9s, winds and dragons. All Pung counts as well."
+msgstr "Hanya 1, 9, angin, dan naga. Semua Pung juga dihitung."
+
+msgid "Only one kind of tile could complete the hand."
+msgstr "Hanya satu macam ubin yang bisa melengkapi tangan."
+
+msgid "Only one suit."
+msgstr "Hanya satu jenis."
+
+msgid "Only the tai of the hand. The 3 points that every hand has, and what East pays or gets more, are added for you."
+msgstr "Hanya tai dari tangan itu. 3 poin yang dimiliki setiap tangan, dan tambahan untuk Timur, dihitung otomatis."
+
+msgid "Only winds and dragons."
+msgstr "Hanya angin dan naga."
+
+msgid "Only winds and dragons. All Triplets doesn't count beside it."
+msgstr "Hanya angin dan naga. Semua Trio tidak dihitung lagi."
+
+msgid "Own Flower"
+msgstr "Bunga Sendiri"
+
+msgid "Paningit"
+msgstr "Paningit"
+
+msgid "Pure Flush"
+msgstr "Satu Jenis Murni"
+
+msgid "Ready"
+msgstr "Siap"
+
+msgid "Root"
+msgstr "Akar"
+
+msgid "Round Wind"
+msgstr "Angin Putaran"
+
+msgid "Set of Flowers"
+msgstr "Satu Set Bunga"
+
+msgid "Seven Flowers"
+msgstr "Tujuh Bunga"
+
+msgid "Seven Rob One"
+msgstr "Tujuh Merampok Satu"
+
+msgid "Seven flowers win at once, whatever the other tiles are."
+msgstr "Tujuh bunga langsung menang, apa pun ubin lainnya."
+
+msgid "Seven pairs and a set."
+msgstr "Tujuh pasangan dan satu set."
+
+msgid "Seven pairs instead of sets."
+msgstr "Tujuh pasangan sebagai pengganti set."
+
+msgid "Shot after a Kong"
+msgstr "Buangan setelah Kong"
+
+msgid "Siete Pares"
+msgstr "Siete Pares"
+
+msgid "Single"
+msgstr "Tunggal"
+
+msgid "Singles and pairs"
+msgstr "Tunggal dan pasangan"
+
+msgid "Some things are paid at once, whoever wins. Each of the others pays 2 for a concealed kong (secret) or a triplet that's added to (sagasa), and 1 for a kong with somebody's tile (kang), for thirteen flowers, or for having no flowers after the deal."
+msgstr "Beberapa hal langsung dibayar, siapa pun yang menang. Setiap pemain lain membayar 2 untuk kong tertutup (secret) atau trio yang ditambah (sagasa), dan 1 untuk kong dengan ubin pemain lain (kang), untuk tiga belas bunga, atau jika tidak ada bunga setelah pembagian."
+
+msgid "Somebody was adding the winning tile to an open triplet."
+msgstr "Seseorang sedang menambahkan ubin kemenangan ke trio terbuka."
+
+msgid "Somebody who has won already doesn't play on in this hand."
+msgstr "Yang sudah menang tidak bermain lagi di permainan ini."
+
+msgid "Somebody wins on East's first discard."
+msgstr "Seseorang menang dengan buangan pertama Timur."
+
+msgid "Somebody with seven flowers wins when another player gets the last one. That player pays."
+msgstr "Pemain dengan tujuh bunga menang saat pemain lain mendapat yang terakhir. Pemain itu yang membayar."
+
+msgid "Still had the suit they had to throw"
+msgstr "Masih memegang jenis yang harus dibuang"
+
+msgid "The classic Cantonese game, with at least 3 fan to win."
+msgstr "Permainan Kanton klasik, dengan setidaknya 3 fan untuk menang."
+
+msgid "The discard after the last tile of the wall."
+msgstr "Buangan setelah ubin terakhir dari dinding."
+
+msgid "The flower with the number of the winner's seat: 1 for East, 2 for South. There's a red one and a black one."
+msgstr "Bunga dengan nomor tempat duduk pemenang: 1 untuk Timur, 2 untuk Selatan. Ada yang merah dan ada yang hitam."
+
+msgid "The hand"
+msgstr "Tangannya"
+
+msgid "The hand waited with two pairs, and the winning tile made one of them a triplet."
+msgstr "Tangannya menunggu dengan dua pasangan, dan ubin kemenangan menjadikan salah satunya trio."
+
+msgid "The hand was won before the fifth discard."
+msgstr "Menang sebelum buangan kelima."
+
+msgid "The hands that win are on a card, and there are jokers."
+msgstr "Tangan yang menang ada di sebuah kartu, dan ada joker."
+
+msgid "The last tile of the wall, or the discard after it."
+msgstr "Ubin terakhir dari dinding, atau buangan setelahnya."
+
+msgid "The last tile of the wall."
+msgstr "Ubin terakhir dari dinding."
+
+msgid "The numbers are fan. A hand without any is worth 1 point, and each fan doubles that, up to 16 points for 4 fan."
+msgstr "Angkanya adalah fan. Tangan tanpa fan bernilai 1 poin, dan setiap fan menggandakannya, sampai 16 poin untuk 4 fan."
+
+msgid "The numbers are fan. They're added up, but never to more than {n}, and a hand needs at least {least} to win."
+msgstr "Angkanya adalah fan. Semuanya dijumlahkan, tetapi paling banyak {n}, dan tangan perlu setidaknya {least} untuk menang."
+
+msgid "The numbers are tai. A hand is worth {n} points, and one more for each tai."
+msgstr "Angkanya adalah tai. Tangan bernilai {n} poin, ditambah satu untuk setiap tai."
+
+msgid "The same number"
+msgstr "Angka sama"
+
+msgid "The wall ran out. For everyone who still played, choose what their hand could have been worth at most. The rest is worked out for you."
+msgstr "Dinding habis. Untuk setiap pemain yang masih bermain, pilih nilai tertinggi yang mungkin dari tangannya. Sisanya dihitung otomatis."
+
+msgid "The winner drew the winning tile."
+msgstr "Pemenang mengambil sendiri ubin kemenangan."
+
+msgid "The winner had no flowers at all."
+msgstr "Pemenang tidak punya bunga sama sekali."
+
+msgid "The winner had no flowers at all. Winds and dragons are flowers, too."
+msgstr "Pemenang tidak punya bunga sama sekali. Angin dan naga juga bunga."
+
+msgid "The winning tile completed the pair."
+msgstr "Ubin kemenangan melengkapi pasangan."
+
+msgid "The winning tile was discarded right after making a kong. That kong isn't paid."
+msgstr "Ubin kemenangan dibuang tepat setelah membuat kong. Kong itu tidak dibayar."
+
+msgid "The winning tile was the middle one of a sequence."
+msgstr "Ubin kemenangan adalah yang di tengah urutan."
+
+msgid "The winning tile was the one drawn after a kong."
+msgstr "Ubin kemenangan adalah yang diambil setelah kong."
+
+msgid "Then whoever discarded it deals next."
+msgstr "Maka pembuangnya menjadi bandar berikutnya."
+
+msgid "There are only numbers, and no sequences are taken from others. Everyone chooses a suit to do without, and has to throw its tiles first."
+msgstr "Hanya ada angka, dan urutan tidak boleh diambil dari buangan. Setiap pemain memilih satu jenis untuk ditinggalkan, dan harus membuang ubinnya lebih dulu."
+
+msgid "They add a few more patterns. Everyone draws another tile for each."
+msgstr "Menambah beberapa pola. Untuk setiap bunga, pemain mengambil ubin lain."
+
+msgid "Three Pillars"
+msgstr "Tiga Pilar"
+
+msgid "Three Siblings"
+msgstr "Tiga Bersaudara"
+
+msgid "Three suits only. After somebody has won, the others play on."
+msgstr "Hanya tiga jenis angka. Setelah ada yang menang, yang lain terus bermain."
+
+msgid "Three suits, and any flower."
+msgstr "Tiga jenis, dan satu bunga mana saja."
+
+msgid "Three suits."
+msgstr "Tiga jenis."
+
+msgid "Three triplets of winds, and a pair of the fourth."
+msgstr "Tiga trio angin, dan sepasang angin keempat."
+
+msgid "Three triplets of winds, and a pair of the fourth. Half Flush counts as well, but the seat and the round wind don't."
+msgstr "Tiga trio angin, dan sepasang angin keempat. Setengah Satu Jenis juga dihitung, tetapi angin duduk dan angin putaran tidak."
+
+msgid "Three triplets that the winner drew."
+msgstr "Tiga trio yang diambil sendiri oleh pemenang."
+
+msgid "Triplets of all four winds. The seat and the round wind don't count beside it."
+msgstr "Trio dari keempat angin. Angin duduk dan angin putaran tidak dihitung lagi."
+
+msgid "Two Stairs"
+msgstr "Dua Tangga"
+
+msgid "Two suits, any four numbers in a row."
+msgstr "Dua jenis, empat angka berurutan mana saja."
+
+msgid "Two suits."
+msgstr "Dua jenis."
+
+msgid "Two suits. It has to be concealed, and can't have jokers."
+msgstr "Dua jenis. Harus tertutup, dan tidak boleh memakai joker."
+
+msgid "Two triplets of dragons, and a pair of the third."
+msgstr "Dua trio naga, dan sepasang naga ketiga."
+
+msgid "Type the {unit}"
+msgstr "Ketik {unit}"
+
+msgid "What was paid at once"
+msgstr "Yang langsung dibayar"
+
+msgid "Whoever discarded the winning tile pays all the points. If the winner drew it, each of the others pays half of them."
+msgstr "Pembuang ubin kemenangan membayar semua poin. Jika pemenang mengambilnya sendiri, setiap pemain lain membayar separuhnya."
+
+msgid "Whoever discarded the winning tile pays. If the winner drew it, all three do. Between East and the winner it's 1 more, and 2 more for each time that East has dealt again."
+msgstr "Pembuang ubin kemenangan yang membayar. Jika pemenang mengambilnya sendiri, ketiganya membayar. Antara Timur dan pemenang ditambah 1, dan 2 lagi untuk setiap kali Timur menjadi bandar lagi."
+
+msgid "Wide Stairs"
+msgstr "Tangga Lebar"
+
+msgid "Win"
+msgstr "Menang"
+
+msgid "With a discard from"
+msgstr "Dengan buangan dari"
+
+msgid "With any card: the value of the hand, already doubled if it had no joker. Who pays twice is worked out for you."
+msgstr "Dengan kartu apa pun: nilai tangannya, sudah digandakan jika tanpa joker. Siapa yang membayar dua kali dihitung otomatis."
+
+msgid "With the eight flowers"
+msgstr "Dengan delapan bunga"
+
+msgid "Without flowers"
+msgstr "Tanpa bunga"
+
+msgid "added to a triplet"
+msgstr "ditambahkan ke trio"
+
+msgid "concealed"
+msgstr "tertutup"
+
+msgid "only with flowers"
+msgstr "hanya dengan bunga"
+
+msgid "paid at once by each of the others"
+msgstr "langsung dibayar oleh setiap pemain lain"
+
+msgid "with a discard from {name}"
+msgstr "dengan buangan dari {name}"
+
+msgid "with flowers"
+msgstr "dengan bunga"
+
+msgid "{names} won already. The others play on until three have won or the wall runs out."
+msgstr "{names} sudah menang. Yang lain terus bermain sampai tiga pemain menang atau dinding habis."
+
+msgid "{name} doesn't fit to who was East."
+msgstr "{name} tidak cocok dengan siapa yang menjadi Timur."

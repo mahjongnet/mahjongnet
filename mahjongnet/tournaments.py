@@ -20,10 +20,11 @@ from .accounts import clean_line, clean_text
 from .errors import ServiceError
 from .lang import day, later, tr
 from .models import AdminNote, Club, Entry, GameTable, KeyValue, RemoteActor, Round, Seat, Tournament, User, utcnow
-from .scoring import mcr, orama, riichi, standings, zung_jung
+from .scoring import mcr, orama, riichi, standings, variants, zung_jung
 
-RULESETS = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
-RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama}
+MAIN = {"zung-jung": "Zung Jung", "mcr": "MCR", "riichi": "Riichi", "orama-108": "ORAMA 108"}
+RULESETS = MAIN | variants.NAMES                                    # the others are only for casual games, and have no tools
+RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama} | variants.GAMES
 KINDS = {"player": later("Playing"), "substitute": later("Substitute"), "waiting": later("Waiting list"), "withdrawn": later("Withdrawn")}
 SEATINGS = {"random": later("New opponents"), "score": later("By score"), "ladder": later("Ladder"), "balanced": later("Balanced")}
 # The same with a few words on each, for when a round is drawn.
@@ -32,7 +33,7 @@ DRAWS = {"random": later("New opponents: as few as possible meet again"), "score
 
 # What organizers choose between, the default first.
 CHOICES = {
-    "ruleset": RULESETS,
+    "ruleset": MAIN,
     "signup": {"closed": later("The organizers add everyone"), "accounts": later("People with an account can sign up"),
                "anyone": later("Anyone can sign up")},
     "elsewhere": {"no": later("No"), "yes": later("Yes")},           # whether people from other servers can sign up as well
@@ -54,6 +55,7 @@ CHOICES = {
     "oka": {"none": later("None"), "20": later("20,000 for the first")},
     "red_fives": {"no": later("None"), "yes": later("Three: one 5 of each suit")},
     "listed_limit": {"full": later("Pay their full value"), "capped": later("Cap at 320")},
+    "flowers": {"no": later("Without flowers"), "yes": later("With the eight flowers")},
 }
 STAGES = {"best32": later("Best 32"), "best16": later("Best 16"), "semifinal": later("Semifinal"), "final": later("Final")}
 KNOCKOUTS = ("knockout", "orama")
@@ -70,6 +72,8 @@ OFFERED = {
     "orama-108": {"ranking": ("raw",), "ties": ("wins", "shared"), "penalties": ("raw",), "minimum": ("0", "5"), "listed_limit": (),
                   "uma": (), "oka": (), "red_fives": ()},
 }
+OFFERED = {key: {**offered, "flowers": ()} for key, offered in OFFERED.items()}
+OFFERED |= {key: {**dict.fromkeys(OFFERED["riichi"], ()), "flowers": ("no", "yes") if key == "hong-kong" else ()} for key in variants.GAMES}
 NUMBERS = {"rounds_planned": (1, 50), "hands": (1, 64), "minutes": (5, 600), "places": (4, 400), "final_hands": (1, 64), "final_minutes": (0, 600)}
 USUAL = {"zung-jung": {"hands": "8", "minutes": "60"}, "mcr": {"hands": "16", "minutes": "120"}, "riichi": {"hands": "8", "minutes": "90"},
          "orama-108": {"hands": "8", "minutes": ""}}                 # what a form starts with when a ruleset is chosen
@@ -107,15 +111,18 @@ def copied_values(t: Tournament) -> dict[str, str]:
     return {**_offered(values_of(t)), "date": (day + timedelta(weeks=weeks)).isoformat(), "copy": str(t.id), "players": "1"}
 
 
-def read_choices(values: Mapping[str, str]) -> dict[str, str]:
+def read_choices(values: Mapping[str, str], casual: bool = False) -> dict[str, str]:
+    """`casual`: for a casual game, which can have any ruleset."""
     chosen = {key: values.get(key, DEFAULTS[key]) for key in CHOICES}
-    if any(chosen[key] not in options for key, options in CHOICES.items()):
+    if any(chosen[key] not in options for key, options in (CHOICES | ({"ruleset": RULESETS} if casual else {})).items()):
         raise ServiceError(tr("That can't be done."))
     return _offered(chosen)
 
 
 def scoring_of(chosen: Mapping[str, str], casual: bool = False) -> dict:
     """The ruleset's options."""
+    if chosen["ruleset"] in variants.GAMES:
+        return asdict(variants.Flowers(chosen["flowers"]) if chosen["ruleset"] == "hong-kong" else variants.Options())
     return asdict({
         "zung-jung": lambda: zung_jung.Options(int(chosen["minimum"]), chosen["listed_limit"]),
         "mcr": mcr.Options,

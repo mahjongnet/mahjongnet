@@ -125,7 +125,7 @@ def result(thing: Tournament | CasualGame, who: User | Club, at: datetime) -> di
     texts, address = {}, thing.ap_id if isinstance(thing, Tournament) else urls.casual(thing.code)
     for code in lang.catalogs():
         with lang.using(code):
-            title = f"{found['name'] or tr('Casual play')} · {tournaments.RULESETS[thing.ruleset]}"
+            title = f"{found['name'] or tr('Casual play')} · {tr(tournaments.RULESETS[thing.ruleset])}"
             texts[code] = _html_of(found, title) + f'<p><a href="{address}">{address}</a></p>'
     return {"id": result_id(key(thing), who), "type": "Note", "attributedTo": who.ap_id, "to": [PUBLIC], "cc": [followers(who)], "published": time(at), "url": address,
             "content": texts["en"], "contentMap": texts, "mahjongResult": found}

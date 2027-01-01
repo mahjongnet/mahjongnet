@@ -67,7 +67,7 @@ def real_hands():
 
 
 def test_real_hands_are_never_refused():
-    seen = dict.fromkeys(RULES, 0)
+    seen = dict.fromkeys(("zung-jung", "riichi", "orama-108", "mcr"), 0)
     for ruleset, patterns, facts in real_hands():
         assert impossible.find(ruleset, patterns, facts) == (), (ruleset, patterns, facts)
         seen[ruleset] += 1

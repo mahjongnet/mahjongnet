@@ -1,13 +1,17 @@
 {% extends "base.html" %}
 {% from "macros.html" import example_tiles %}
 {% macro tile(t) %}<svg class="tile" role="img" aria-label="{{ tile_name(t) }}"><use href="{{ static_url("tiles.svg") }}#t{{ t }}"/></svg>{% endmacro %}
-{% block title %}{{ tr("Patterns") }}: {{ RULESETS[ruleset] }} · {{ settings.name }}{% endblock %}
+{% block title %}{{ tr("Patterns") }}: {{ tr(RULESETS[ruleset]) }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <p class="back">{% if back %}<a href="{{ back }}">{{ tr("Back to the game") }}</a>{% else %}<a href="/">{{ tr("Front page") }}</a>{% endif %}</p>
 <h1>{{ tr("Riichi: how to play, and patterns") if ruleset == "riichi" else tr("Patterns") }}</h1>
 <nav class="tabs" aria-label="{{ tr("Ruleset") }}">
-  {% for key in RULESETS %}<a href="/patterns/{{ key }}{% if back %}?back={{ back }}{% endif %}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+  {% for key in MAIN %}<a href="/patterns/{{ key }}{% if back %}?back={{ back }}{% endif %}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
 </nav>
+<details class="more"{% if ruleset in VARIANTS %} open{% endif %}><summary>{{ tr("More rulesets") }}</summary>
+<nav class="tabs" aria-label="{{ tr("More rulesets") }}">
+  {% for key in VARIANTS %}<a href="/patterns/{{ key }}{% if back %}?back={{ back }}{% endif %}"{% if key == ruleset %} aria-current="page"{% endif %}>{{ ruleset_name(key) }}</a>{% endfor %}
+</nav></details>
 {% if ruleset == "riichi" %}
 <details class="sheet folds" id="how"><summary><h2>{{ tr("How to play Riichi") }}</h2></summary>
 <p>{{ tr("You draw and discard as in other kinds of mahjong. Riichi, dora and furiten are what makes this one special.") }}</p>
@@ -26,7 +30,7 @@
     <div><dt>{{ tr("KANG: four of the same tile, which counts as one set") if ruleset == "orama-108" else tr("Kong: four of the same tile, which counts as one set") }}</dt><dd>{{ example_tiles([(["6z", "6z", "6z", "6z"], true)]) }}</dd></div>
     <div><dt>{{ tr("Pair: two of the same tile") }}</dt><dd>{{ example_tiles([(["9m", "9m"], true)]) }}</dd></div>
   </dl>
-  <p>{{ tr("A hand that wins has four sets and a pair. Only a few special hands are made differently. A set is open if one of its tiles was somebody's discard, and concealed if not.") }}</p>
+  {% if ruleset not in ("taiwan", "filipino", "american") %}<p>{{ tr("A hand that wins has four sets and a pair. Only a few special hands are made differently. A set is open if one of its tiles was somebody's discard, and concealed if not.") }}</p>{% endif %}
 </details>
 {% if ruleset == "riichi" %}
 {% include "how_riichi.html" %}

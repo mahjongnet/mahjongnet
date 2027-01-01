@@ -80,14 +80,23 @@
 </fieldset>
 {% endmacro %}
 
-{# `short`: for somebody who knows them. #}
-{% macro ruleset_choice(values, locked=false, short=false) %}
+{# `short`: for somebody who knows them. `every`: also those that only casual games have. #}
+{% macro ruleset_choice(values, locked=false, short=false, every=false) %}
 {{ choice("ruleset", tr("Ruleset"), values.ruleset, {} if short else {
   "zung-jung": tr("Points are won from the other players."),
   "mcr": tr("Mahjong Competition Rules, the Chinese official rules: 81 patterns, and 8 points to win."),
   "riichi": tr("Japanese mahjong with the rules of the European Mahjong Association: riichi, dora and repeats. Red fives can be added."),
   "orama-108": tr("PB ORAMA's rules for sport mahjong, with jokers and flowers. Nobody loses points."),
 }, locked) }}
+{% if every %}
+<details class="more"{% if values.ruleset in VARIANTS %} open{% endif %}><summary>{{ tr("More rulesets") }}</summary>
+  {% for key, hint in (("hong-kong", tr("The classic Cantonese game, with at least 3 fan to win.")), ("sichuan", tr("Three suits only. After somebody has won, the others play on.")), ("taiwan", tr("Everyone holds 16 tiles, and the points are counted in tai.")),
+    ("filipino", tr("Everyone holds 16 tiles. Winds and dragons are flowers.")), ("american", tr("The hands that win are on a card, and there are jokers."))) %}
+  <label class="choice"><input type="radio" name="ruleset" value="{{ key }}"{% if values.ruleset == key %} checked{% endif %}>
+    <span>{{ ruleset_name(key) }}{% if not short %}<span class="hint">{{ hint }}</span>{% endif %}</span></label>
+  {% endfor %}
+  <p class="hint">{{ tr("For these you choose the patterns or type what the hand was worth. Tiles and photos can't be read.") }}</p></details>
+{% endif %}
 {% endmacro %}
 
 {% macro hand_rules(values, locked=false) %}
@@ -138,13 +147,14 @@
 {% macro on_table(t, state) %}
 {% if t.ruleset == "riichi" %}
 <details class="stakes" id="stakes" data-keep><summary>{{ wind_of(state) }}<span class="in-pot">{{ tr("Pot") }} <b>{{ (1000 * state.bets)|grouped }}</b></span></summary>{{ pot(state) }}</details>
-{% elif t.ruleset == "mcr" %}<div class="stakes">{{ wind_of(state) }}</div>{% endif %}
+{% elif t.ruleset in ("mcr", "hong-kong", "taiwan") %}<div class="stakes">{{ wind_of(state) }}</div>
+{% elif state.out %}<p class="flash">{{ tr("{names} won already. The others play on until three have won or the wall runs out.", names=seat_names(state.out, t.seated|map(attribute="label")|list)) }}</p>{% endif %}
 {% endmacro %}
 
 {% macro wind_of(state) %}
 {% set wind = state.deals // 4 % 4 %}
 <span class="round-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ wind + 1 }}z"/></svg>
-  <span><strong>{{ tr("{wind} round", wind=tr(WINDS[wind])) }}</strong> <span>{{ tr("Hand {n} of {all}", n=state.deals % 4 + 1, all=4) }}{% if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}</span></span></span>
+  <span><strong>{{ tr("{wind} round", wind=tr(WINDS[wind])) }}</strong> <span>{{ tr("Hand {n} of {all}", n=state.deals % 4 + 1, all=4) }}{% if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% elif state.repeats %} · {{ many("East again: {n} time", "East again: {n} times", state.repeats) }}{% endif %}</span></span></span>
 {% endmacro %}
 
 {# For an organizer of `guest`, a club that's invited to a game night. #}
@@ -233,9 +243,21 @@
 {%- elif ruleset == "orama-108" %}{{ tr("{name} won with ZI-MO", name=names[result.winner]) if result.discarder is none else tr("{name} won with HU on a tile from {other}", name=names[result.winner], other=names[result.discarder]) }}
 {%- elif result.discarder is none %}{{ tr("{name} drew the winning tile", name=names[result.winner]) }}
 {%- else %}{{ tr("{name} won on a tile from {other}", name=names[result.winner], other=names[result.discarder]) }}
-{%- if result.responsible == "nobody" %}. {{ tr("Nobody is responsible") }}{% elif result.responsible != "discarder" %}. {{ tr("{name} is responsible", name=names[result.responsible]) }}
+{%- if result.responsible == "nobody" %}. {{ tr("Nobody is responsible") }}{% elif result.responsible is defined and result.responsible != "discarder" %}. {{ tr("{name} is responsible", name=names[result.responsible]) }}
 {%- elif result.liable is defined %}. {{ tr("{name} is liable", name=names[result.liable]) }}{% endif %}
 {%- endif %}
+{% endmacro %}
+
+{# What the rulesets of scoring/variants.py have besides. #}
+{% macro variant_details(ruleset, result, names) %}
+  {% set unit = VARIANTS[ruleset].unit %}
+  {% if result.winner is not none and unit != "points" %}<p>{{ VARIANTS[ruleset].count_of(result) }} {{ unit }}</p>{% endif %}
+  {% if result.at_once or result.paid_kongs or result.ready or result.pigs %}<ul>
+    {% for n in result.at_once or [] %}{% if n %}<li>{{ names[loop.index0] }}: {{ tr("paid at once by each of the others") }} · {{ n }}</li>{% endif %}{% endfor %}
+    {% for kong in result.paid_kongs or [] %}<li>{{ names[kong.seat] }}: {{ tr("Kong") }} · {{ tr("with a discard from {name}", name=names[kong["from"]]) if kong.kind == "discard" else tr("concealed") if kong.kind == "concealed" else tr("added to a triplet") }}</li>{% endfor %}
+    {% for n in result.ready or [] %}{% if n %}<li>{{ names[loop.index0] }}: {{ tr("Ready") }} · {{ n }}</li>{% endif %}{% endfor %}
+    {% for seat in result.pigs or [] %}<li>{{ names[seat] }}: {{ tr("Still had the suit they had to throw") }}</li>{% endfor %}</ul>{% endif %}
+  {% if result.same_tile %}<p>{{ tr("It was the same tile that the last winner won on") }}.</p>{% endif %}
 {% endmacro %}
 
 {# Its tiles, patterns, kongs, fouls and dead hands. #}
@@ -248,6 +270,7 @@
     {% if top.bets %}<li>{{ tr("Pot") }} · {{ tr("+{n} points", n=top.bets|grouped) }} ({% if top.own and top.bets == 1000 %}{{ tr("the winner's own riichi bet") }}{% else %}{{ many("{n} riichi bet", "{n} riichi bets", top.bets // 1000) }}{% if top.own %}, {{ tr("with the winner's own") }}{% endif %}{% endif %})</li>{% endif %}
     {% if top.counters %}<li>{{ tr("Counters (honba)") }} · {{ tr("+{n} points", n=top.counters|grouped) }} ({{ many("{n} counter", "{n} counters", state.counters) }})</li>{% endif %}</ul>
   {% endif %}
+  {% if ruleset in VARIANTS %}{{ variant_details(ruleset, result, names) }}{% endif %}
   {% if result.han %}<p>{{ limit_name(result.han, result.fu) or tr("{han} han, {fu} fu", han=result.han, fu=result.fu) }}</p>{% endif %}
   {% if result.riichi %}<p>{{ tr("Declared riichi: {names}", names=seat_names(result.riichi, names)) }}</p>{% endif %}
   {% if result.more %}<p>{{ tr("The next hand was won on the same tile.") }}</p>{% endif %}

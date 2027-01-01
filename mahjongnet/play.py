@@ -17,7 +17,7 @@ from .accounts import clean_line
 from .errors import ScoreError, ServiceError
 from .lang import tr
 from .models import CasualGame, CasualHand, Flag, GameTable, Hand, HandChange, Penalty, TableCode, Tournament, utcnow
-from .scoring import mcr, orama, riichi, tiles, zung_jung
+from .scoring import mcr, orama, riichi, tiles, variants, zung_jung
 from .tournaments import check_not_finished, others
 
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"                          # none that look like another
@@ -173,7 +173,7 @@ def _read(data: Mapping) -> dict:
     raise wrong
 
 
-READ = {"zung-jung": _read, "orama-108": orama.read, "mcr": mcr.read, "riichi": riichi.read}
+READ = {"zung-jung": _read, "orama-108": orama.read, "mcr": mcr.read, "riichi": riichi.read} | {key: game.read for key, game in variants.GAMES.items()}
 
 
 def score(t: Tournament | CasualGame, result: dict, state: Mapping) -> tuple[int, list[int]]:
@@ -183,6 +183,8 @@ def score(t: Tournament | CasualGame, result: dict, state: Mapping) -> tuple[int
     number = state["deals"]
     if t.ruleset == "riichi":
         return riichi.score(result, riichi.Options(**t.scoring), state)
+    if game := variants.GAMES.get(t.ruleset):
+        return game.score(result, game.Options(**t.scoring), state)
     if t.ruleset in ("orama-108", "mcr"):
         rules = orama if t.ruleset == "orama-108" else mcr
         return rules.score(result, rules.Options(**t.scoring), number)
@@ -246,7 +248,7 @@ def rescore(ruleset: str, hands: Sequence[Hand] | Sequence[CasualHand], states: 
     """After a hand was corrected or removed, those that follow may have other winds, or other counters and bets on the table.
     `change` is called for each of them, with its state."""
     for hand, state in zip(hands, states):
-        if ruleset == "riichi" or "tiles" in hand.result:
+        if ruleset == "riichi" or ruleset in variants.GAMES or "tiles" in hand.result:
             try:
                 change(hand, state)
             except riichi.OrderError as e:

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import token, seat_fields, club_choice, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
+{% from "macros.html" import token, choice, seat_fields, club_choice, ruleset_choice, hand_rules, riichi_rules, venue_choice %}
 {# Two pages, made by static/forms.js. After a mistake everything is on one. #}
 {% set stepped = not error %}
 {% block title %}{{ tr("New casual game") }} · {{ settings.name }}{% endblock %}
@@ -25,7 +25,7 @@
   {% if not night %}{{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}{% endif %}
   </section>
   <section data-part><h2 tabindex="-1">{{ tr("Rules of play") }}</h2>
-  {{ ruleset_choice(values, short=last is not none) }}
+  {{ ruleset_choice(values, short=last is not none, every=true) }}
   <fieldset{{ only(["riichi"], values.ruleset) }}><legend>{{ tr("Length of the game") }}</legend>
     {% for value, name, hint in (("east", tr("East game"), tr("4 hands: the east round.")), ("south", tr("South game"), tr("8 hands: the east round and the south round.")), ("free", tr("Free (∞)"), tr("As many hands as you like, until you end the game."))) %}
     <label class="choice"><input type="radio" name="length" value="{{ value }}"{% if value == length %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
@@ -36,6 +36,7 @@
     <label class="choice"><input type="checkbox" name="ending" value="{{ value }}"{% if value in endings %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
     {% endfor %}</fieldset>
   {{ riichi_rules(values, casual=true) }}
+  {{ choice("flowers", tr("Flowers"), values.flowers, {"yes": tr("They add a few more patterns. Everyone draws another tile for each.")}, ruleset=values.ruleset) }}
   {{ hand_rules(values) }}
   <p class="hint">{{ tr("Anyone can watch a game and find it in the log afterwards, without an account. Use nicknames for guests who'd rather not be named.") }}</p>
   </section>

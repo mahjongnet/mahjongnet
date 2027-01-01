@@ -7,14 +7,16 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from .models import CasualHand, Hand, utcnow
-from .scoring import mcr, orama, riichi, zung_jung
+from .scoring import mcr, orama, riichi, variants, zung_jung
 
 FRESH = timedelta(seconds=90)                                        # for how long pages that show a table celebrate it
 # From how many points on: a single pattern, or a whole hand.
-GRAND = {"zung-jung": (120, 160), "mcr": (64, 88), "orama-108": (20, 40)}
+GRAND = {"zung-jung": (120, 160), "mcr": (64, 88), "orama-108": (20, 40),
+         "hong-kong": (8, 64), "sichuan": (99, 16), "taiwan": (16, 25), "filipino": (99, 14), "american": (50, 70)}
 # How many points somebody gains or loses in a hand, from one tint of green or red to the next: see tint.
-STEPS = {"zung-jung": (30, 90, 200, 400), "mcr": (20, 40, 70, 120), "riichi": (2000, 4000, 8000, 16_000), "orama-108": (30, 60, 100, 180)}
-PATTERNS = {"zung-jung": zung_jung.PATTERNS, "mcr": mcr.PATTERNS, "orama-108": orama.PATTERNS}
+STEPS = {"zung-jung": (30, 90, 200, 400), "mcr": (20, 40, 70, 120), "riichi": (2000, 4000, 8000, 16_000), "orama-108": (30, 60, 100, 180),
+         "hong-kong": (12, 24, 48, 96), "sichuan": (4, 8, 16, 32), "taiwan": (6, 12, 24, 40), "filipino": (8, 16, 24, 40), "american": (40, 60, 100, 160)}
+PATTERNS = {"zung-jung": zung_jung.PATTERNS, "mcr": mcr.PATTERNS, "orama-108": orama.PATTERNS} | {key: game.PATTERNS for key, game in variants.GAMES.items()}
 
 
 def big(ruleset: str, result: Mapping, value: int) -> str | None:

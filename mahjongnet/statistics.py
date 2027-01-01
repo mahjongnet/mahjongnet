@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from . import accounts, casual, grand, tournaments, watching
 from .models import CasualGame, Club, Tournament, User
-from .scoring import deals, orama, riichi
+from .scoring import deals, orama, riichi, variants
 
 MOST_PATTERNS = 10
 MOST_OTHERS = 20
@@ -24,11 +24,12 @@ MOST_LAST = 10                                                       # games aga
 # These come with luck or say how a hand was held, and aren't something that people aim for.
 LEFT_OUT = {"riichi": {*riichi.BONUS, "open-hand"}, "mcr": {"flower"}, "zung-jung": set(),
             "orama-108": {key for key in orama.PATTERNS if "joker" in key or "flower" in key}}
+LEFT_OUT |= {key: {p.key for p in game.PATTERNS.values() if p.auto or p.key in ("own-flower", "no-flowers", "no-joker")} for key, game in variants.GAMES.items()}
 
 
 @dataclass(frozen=True)
 class Deal:
-    """A win, or a hand that nobody won. `again`: another win on the same tile as the one before, so it isn't another hand."""
+    """A win, or a hand that nobody won. `again`: another win in the same hand as the one before, so it isn't another hand."""
     seats: tuple[Hashable, ...]
     winner: int | None
     discarder: int | None
@@ -135,8 +136,8 @@ MOST_KNOWN = 5000
 def _deals(ruleset: str, hands: Sequence, seats: Sequence[tuple[Hashable, ...]]) -> list[Deal]:
     found, declared = [], []
     for hand, who, state in zip(hands, seats, deals.states(ruleset, [h.result for h in hands])):
-        result, again = hand.result, bool(state.get("same"))
-        if "chombo" in result:                                       # the hand is played again
+        result, again = hand.result, bool(state.get("same") or state.get("out"))                          # in Sichuan the others play on after a win
+        if "chombo" in result or state.get("out") and result["winner"] is None:                            # the hand is played again, or had a winner before
             continue
         if not again:
             declared = result.get("riichi", [])

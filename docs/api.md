@@ -83,7 +83,7 @@ known yet; then use the device's. Only their own key can read it. Servers that h
 | Address | |
 |---|---|
 | `GET /` (without the slash) | The server: its name, version, rulesets, languages and `features`, which were added later |
-| `GET /rulesets/{ruleset}` | `zung-jung`, `mcr`, `riichi` or `orama-108`: options, patterns and tiles |
+| `GET /rulesets/{ruleset}` | `zung-jung`, `mcr`, `riichi`, `orama-108`, or one that only casual games have (feature `more-rulesets`): `hong-kong`, `sichuan`, `taiwan`, `filipino`, `american`. Its options, patterns and tiles |
 | `GET /now` | What's being played now |
 | `GET /log` | What's over |
 | `GET /leaderboard?ruleset=&club=&by=&show=&page=` | `by`: `total`, `tournament` or `casual`. `show`: ranked by the `total` of the points or the `average` of a hand, which leaves out uma and oka |
@@ -169,6 +169,19 @@ Nobody won: `{"winner": null}`. Otherwise there's `winner`, and `discarder`, whi
 | `mcr` | `fouls`: how many each seat made, such as `[0, 1, 0, 0]`. Tiles can have `flowers`: `1r`–`4r` are the red ones (spring, summer, autumn, winter) and `1b`–`4b` the black ones (plum, orchid, chrysanthemum, bamboo). They don't have to be in `lucky` then |
 | `riichi` | `riichi`: the seats that declared it. `fu`: always together with `patterns`. `tenpai`: the seats, if nobody won. `chombo`: a seat, with `"winner": null`. `more`: `true` if somebody else also won on this tile; their hand comes next. `liable`: a seat |
 | `orama-108` | `kongs`: `[concealed, open]` for each seat. `fouls`: penalties for each seat. `dead`: `true` or `false` for each seat. Tiles have `jokers`, `joker` and `flowers` (as in `mcr`) instead of `win` |
+| `hong-kong` | `fan` instead of `points`. `liable`: the seat that pays a self-drawn win for all three |
+| `taiwan` | `tai` instead of `points`, without the 3 points that every hand has |
+| `filipino` | `at_once`: for each seat, what each of the others paid it at once, whoever won, such as `[2, 0, 0, 0]` for a secret |
+| `american` | With another card than the practice card, `points`, already doubled for a hand without jokers |
+| `sichuan` | `fan` instead of `points`. `paid_kongs`: `[{"seat": 0, "kind": "concealed"}, {"seat": 1, "kind": "discard", "from": 2}]`, those made since the last result; a kind is `concealed`, `added` or `discard`. Leave out one whose next discard won. See below |
+
+`hong-kong`, `sichuan`, `taiwan`, `filipino` and `american` don't take `tiles`, and have no tournaments: `tournament_rulesets` in `GET /` has those that do.
+The server adds patterns that follow from others, and for a self-drawn win.
+
+In `sichuan` the others play on after somebody has won, so a hand has several results, one for each winner. It's over after the third, or with
+`{"winner": null}` when the wall has run out. That one also has `ready`, what each seat's hand could have been worth in points (0 if it wasn't ready or has won already),
+and `pigs`, the seats that still had the suit they had to throw. `"same_tile": true` says that somebody won on the same tile as the winner before.
+In `state`, `out` are the seats that have won already. The seat that deals is `deals % 4` in every ruleset.
 
 A correction is a whole new result, with the hand's `revision`. If somebody else was faster, the answer is `409`.
 

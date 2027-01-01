@@ -177,7 +177,7 @@ def test_kong_page(browser):
 # ---- how many points ------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("ruleset", tournaments.RULESETS)
+@pytest.mark.parametrize("ruleset", tournaments.MAIN)
 def test_questions(ruleset, browser):
     for n in range(60):
         q = practice.question(ruleset, n)
@@ -203,7 +203,7 @@ def test_worth():
     assert dealer.points == 12_000 and dealer.others == [("discarder", -12_000), ("rest", 0)]
     assert [who for who, _ in practice.worth("riichi", {"seat": 1, "self_draw": True, "tiles": tiles}).others] == ["east", "rest"]
     for wrong in ({}, {"tiles": 5}, {"seat": 9}, {"seat": True}, {"seat": "0"}, {"table": -1}, {"tiles": {"hand": ["1m"], "melds": [], "win": "1m"}}, {"lucky": 3, "tiles": {}}):
-        for ruleset in tournaments.RULESETS:
+        for ruleset in tournaments.MAIN:
             with pytest.raises(ScoreError):
                 practice.worth(ruleset, wrong)
 
@@ -214,7 +214,7 @@ def test_pages(browser):
     page = b.get("/tools").text
     assert all(f'href="/tools/{path}"' in page for path in ("calculator", "practice", "throw"))
     assert b.get("/tools/calculator").headers["location"] == "/tools/calculator/zung-jung"
-    for ruleset in tournaments.RULESETS:
+    for ruleset in tournaments.MAIN:
         page = b.get(f"/tools/calculator/{ruleset}").text
         data = json.loads(re.search(r'id="score-data">(.*?)</script>', page, re.S)[1])
         assert data["trial"] and data["players"] == ["East", "South", "West", "North"] and 'id="photo"' in page and 'value="none"><span>Nobody' not in page

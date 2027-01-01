@@ -162,9 +162,11 @@ def test_reading(event):  # noqa: F811
     assert ask("GET", f"/leaderboard?club={club}")["lines"] and ask("GET", f"/clubs/{club}")["people"][0]["username"] == "budi" and ask("GET", "/clubs")["clubs"]
     ask("GET", "/leaderboard?club=nowhere", 404)
     assert ask("GET", "/people/budi")["name"] == "budi" and "rulesets" in ask("GET", "/people/budi/statistics") and "records" in ask("GET", "/people/budi/games")
-    for ruleset in ask("GET", "")["rulesets"]:
+    about = ask("GET", "")
+    assert len(about["rulesets"]) == 9 and len(about["tournament_rulesets"]) == 4
+    for ruleset in about["rulesets"]:
         rules = ask("GET", f"/rulesets/{ruleset}")
-        assert set(rules["rules"]["patterns"]) <= set(rules["names"]) and len(rules["tiles"]) == 34
+        assert set(rules["rules"]["patterns"]) <= set(rules["names"]) and len(rules["tiles"]) == (34 if ruleset in about["tournament_rulesets"] else 0)
     ask("GET", "/rulesets/x", 404)
     paths = ask("GET", "/openapi.json")["paths"]
     assert f"{API}/games/{{code}}/hands" in paths and all(path.startswith(API) for path in paths)

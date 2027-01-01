@@ -27,7 +27,7 @@ def of_game(game: CasualGame) -> dict | None:
     hands = len(game.hands)
     if not game.ended_at or not hands:
         return None
-    about = [tr("Casual play") if game.club else "", f"{day(zones.local(game.ended_at).date().isoformat())} · {tournaments.RULESETS[game.ruleset]} · {many('{n} hand', '{n} hands', hands)}"]
+    about = [tr("Casual play") if game.club else "", f"{day(zones.local(game.ended_at).date().isoformat())} · {tr(tournaments.RULESETS[game.ruleset])} · {many('{n} hand', '{n} hands', hands)}"]
     return _picture(game.club.title if game.club else tr("Casual play"), about, tr("Final scores"),
                     [(s.rank, s.player.label, standing(s.points, game)) for s in casual.totals(game) if s.hands], game.club)
 
@@ -37,7 +37,7 @@ def of_tournament(t: Tournament, board) -> dict | None:
     if not t.started or t.open_round:
         return None
     ranking = t.ranking["ranking"]
-    about = [t.club.title, " · ".join(filter(None, [day(t.date), t.place, tournaments.RULESETS[t.ruleset]]))]
+    about = [t.club.title, " · ".join(filter(None, [day(t.date), t.place, tr(tournaments.RULESETS[t.ruleset])]))]
     headline = tr("Final results") if t.finished_at else tr("After this: {what}", what=tournaments.round_name(0, t.started[-1].stage)) if t.started[-1].stage else tr("After round {n} of {all}", n=len(t.started), all=max(t.all_rounds, len(t.started)))
     return _picture(t.name, about, headline, [(s.rank, s.player.name, ranked(s.points, ranking)) for s in board], t.club)
 
@@ -92,7 +92,7 @@ def tournament_text(t: Tournament, board) -> str:
     table = timetable.of(t)
     return _text([bold(t.name), t.club.title],
                  [f"📅 {day(t.date)}{f', {t.time}' if t.time else ''}", f"📍 {t.place}" if t.place else "",
-                  f"🀄 {tournaments.RULESETS[t.ruleset]} · {tr(tournaments.CHOICES['finals'][t.finals]) if t.knockout else ' + '.join([many('{n} round', '{n} rounds', t.rounds_planned), *(tr(tournaments.STAGES[s]) for s in t.last_stages)])}", f"💰 {tr('Entry fee: {fee}', fee=t.fee)}" if t.fee else "",
+                  f"🀄 {tr(tournaments.RULESETS[t.ruleset])} · {tr(tournaments.CHOICES['finals'][t.finals]) if t.knockout else ' + '.join([many('{n} round', '{n} rounds', t.rounds_planned), *(tr(tournaments.STAGES[s]) for s in t.last_stages)])}", f"💰 {tr('Entry fee: {fee}', fee=t.fee)}" if t.fee else "",
                   f"👥 {tr('Places left: {n} of {all}.', n=max(0, t.places - playing), all=t.places)}" if t.places else ""],
                  [f"{timetable.shown(row.start)} {title(row)}" for row in table.rows] if table else [],
                  [f"{tr('Sign up to play') if tournaments.signup_open(t) else tr('Follow it here')}: {link}"])

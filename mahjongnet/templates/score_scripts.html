@@ -1,9 +1,11 @@
 {# What score_form.html needs. `t`: a tournament or a casual game. #}
-<script src="{{ static_url("impossible_" ~ t.ruleset|replace("-", "_") ~ ".js") }}" defer></script>
+{% if t.ruleset in VARIANTS %}<script src="{{ static_url("tiles.js") }}" defer></script>
+<script src="{{ static_url("variants.js") }}" defer></script>
+{% else %}<script src="{{ static_url("impossible_" ~ t.ruleset|replace("-", "_") ~ ".js") }}" defer></script>
 <script src="{{ static_url("impossible.js") }}" defer></script>
 <script src="{{ static_url("tiles.js") }}" defer></script>
 {% for name in {"zung-jung": ["zung_jung.js"], "mcr": ["mcr.js", "mcr_tiles.js"], "riichi": ["riichi.js", "riichi_tiles.js"],
                 "orama-108": ["orama.js", "orama_tiles.js"]}[t.ruleset] %}
 <script src="{{ static_url(name) }}" defer></script>
-{% endfor %}
+{% endfor %}{% endif %}
 <script src="{{ static_url("score.js") }}" defer></script>

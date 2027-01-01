@@ -5,10 +5,10 @@ import re
 import pytest
 
 from mahjongnet import tournaments
-from mahjongnet.scoring import mcr, orama, riichi, zung_jung
+from mahjongnet.scoring import mcr, orama, riichi, variants, zung_jung
 from test_casual import opened
 
-RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama}
+RULES = {"zung-jung": zung_jung, "mcr": mcr, "riichi": riichi, "orama-108": orama} | variants.GAMES
 
 
 @pytest.mark.parametrize("ruleset", RULES)

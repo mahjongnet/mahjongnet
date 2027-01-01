@@ -30,8 +30,8 @@ from .play_routes import a_table, revision_in, sent
 from .routes import a_club, a_tournament, nothing
 
 PER_PAGE = 50
-FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys", "sign-in-link", "language"]                         # what was added since the first version, for programs that also talk with older servers
-OPTIONS = ("minimum", "listed_limit", "uma", "oka", "red_fives")     # of tournaments.CHOICES, those that casual games have
+FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys", "sign-in-link", "language", "more-rulesets"]                         # what was added since the first version, for programs that also talk with older servers
+OPTIONS = ("minimum", "listed_limit", "uma", "oka", "red_fives", "flowers")                            # of tournaments.CHOICES, those that casual games have
 
 
 # ---- who's asking ---------------------------------------------------------------------------------
@@ -164,7 +164,7 @@ def _fresh(request: Request, stamp: str, user: User | None, more: str = "") -> t
 
 @router.get("", summary="About the server")
 def about():
-    return {"name": settings.name, "software": "mahjongnet", "version": __version__, "api": 1, "url": settings.base_url, "rulesets": list(tournaments.RULESETS), "features": FEATURES, "languages": list(lang.catalogs()),
+    return {"name": settings.name, "software": "mahjongnet", "version": __version__, "api": 1, "url": settings.base_url, "rulesets": list(tournaments.RULESETS), "tournament_rulesets": list(tournaments.MAIN), "features": FEATURES, "languages": list(lang.catalogs()),
             "documentation": f"{HOME}/blob/main/docs/api.md", "openapi": f"{settings.base_url}/api/v1/openapi.json"}
 
 
@@ -180,8 +180,8 @@ def ruleset(ruleset: str):
     rules, offered = tournaments.RULES[ruleset], tournaments.OFFERED[ruleset]
     page = rules.for_page(rules.Options())
     names = {key: tr(p.name) for key, p in rules.PATTERNS.items()}
-    return {"ruleset": ruleset, "name": tournaments.RULESETS[ruleset], "options": {key: list(offered[key]) for key in OPTIONS if offered[key]}, "lengths": list(casual.LENGTHS) if ruleset == "riichi" else ["free"], "endings": list(casual.ENDINGS) if ruleset == "riichi" else [],
-            "names": names, "rules": page, "tiles": tiles.TILES, "flowers": tiles.FLOWERS if ruleset in ("orama-108", "mcr") else []}
+    return {"ruleset": ruleset, "name": tr(tournaments.RULESETS[ruleset]), "options": {key: list(offered[key]) for key in OPTIONS if offered[key]}, "lengths": list(casual.LENGTHS) if ruleset == "riichi" else ["free"], "endings": list(casual.ENDINGS) if ruleset == "riichi" else [],
+            "names": names, "rules": page, "tiles": tiles.TILES if ruleset in tournaments.MAIN else [], "flowers": tiles.FLOWERS if ruleset in ("orama-108", "mcr") else []}
 
 
 @router.get("/now", summary="What's being played now")

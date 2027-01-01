@@ -2,21 +2,23 @@
 
 `deals`: how often the deal has passed. The seat that deals is `deals % 4`, and the round's wind changes after every four.
 In Riichi there are also the counters and riichi bets on the table, and `same`: see riichi.after. static/riichi.js does the same.
+The rulesets of variants.py have their own, too: see `after` there.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
-from . import riichi
+from . import riichi, variants
 
 START = {"deals": 0}
 
 
 def states(ruleset: str, results: Iterable[Mapping]) -> list[dict]:
     """The state before each hand, and at the end the one for the next hand."""
-    after = riichi.after if ruleset == "riichi" else lambda state, result: {"deals": state["deals"] + 1}
-    found = [riichi.START if ruleset == "riichi" else START]
+    game = variants.GAMES.get(ruleset)
+    after = game.after if game else riichi.after if ruleset == "riichi" else lambda state, result: {"deals": state["deals"] + 1}
+    found = [game.start if game else riichi.START if ruleset == "riichi" else START]
     for result in results:
         found.append(after(found[-1], result))
     return found
