@@ -251,3 +251,132 @@ def test_the_same_weekday_each_month(first, then):
         on = nights._next(series, on)
         found.append(on.isoformat())
     assert found == then
+
+
+# ---- clubs that invite each other
+
+def two_clubs(boss, browser):
+    """Budi runs jakarta and sari runs bogor, where rina is a member."""
+    from mahjongnet.models import User
+    sari, rina = browser("sari"), browser("rina")
+    with SessionLocal() as db:
+        db.scalar(select(User).where(User.username == "sari")).can_start_clubs = True
+        db.commit()
+    assert sari.submit("/new-club", title="Klub Bogor", name="bogor").status_code == 303
+    sari.submit("/c/bogor/people", username="rina", role="member")
+    return sari, rina
+
+
+def test_inviting_a_club(boss, browser):
+    sari, rina = two_clubs(boss, browser)
+    assert 'value="bogor"' in boss.get("/c/jakarta/events/new").text and 'value="jakarta"' not in boss.get("/c/jakarta/events/new").text
+    for wrong in ("nope", "jakarta"):
+        assert boss.submit("/c/jakarta/events/new", **NIGHT, invited=wrong).status_code == 400
+    path = a_night(boss, invited="bogor")
+    month = f"/c/bogor/calendar?month={NIGHT['date'][:7]}"
+    form = f'action="{path}/answer"'
+    assert "without an answer yet: Klub Bogor" in boss.get(path).text and "Klub Bogor" not in browser().get(path).text                       # nobody else knows before they accept
+    assert path not in rina.get(month).text and path not in rina.get("/").text and "invitation to a" not in rina.get("/c/bogor").text
+    assert "1 invitation to a game night" in sari.get("/").text and form in sari.get("/c/bogor").text and form in sari.get(path).text and form not in boss.get(path).text
+    for b in (boss, rina):
+        assert b.submit(f"{path}/answer", guest="bogor", yes="1").status_code == 403
+    assert sari.submit(f"{path}/answer", guest="nope", yes="1").status_code == 404
+
+    rina.submit(f"{path}/coming", come="yes")
+    rina.submit(f"{path}/coming", come="no")
+    assert sari.submit(f"{path}/answer", guest="bogor", yes="1").headers["location"] == path
+    for page in (month, "/c/bogor", "/", f"/calendar?month={NIGHT['date'][:7]}"):
+        assert path in rina.get(page).text, page
+    assert "Hosted by Klub Jakarta" in rina.get(month).text and "Hosted by" not in boss.get(f"/c/jakarta/calendar?month={NIGHT['date'][:7]}").text
+    assert "Klub Jakarta with Klub Bogor" in boss.get("/").text and "invitation to" not in sari.get("/").text
+    boss.submit(f"{path}/coming", come="yes")
+    assert 'href="/u/budi"' in rina.get(path).text.split("<h2>")[1] and 'href="/c/bogor"' in browser().get(path).text
+    assert sari.submit(f"{path}/edit", **NIGHT).status_code == sari.submit(f"{path}/cancel", off="yes").status_code == 403                # the host stays in charge
+
+    boss.submit(f"{path}/edit", **NIGHT | {"title": "Lain"}, invited="bogor")
+    assert path in rina.get(month).text                              # still accepted
+    assert sari.submit(f"{path}/answer", guest="bogor").headers["location"] == "/c/bogor"
+    assert path not in rina.get(month).text and sari.submit(f"{path}/answer", guest="bogor", yes="1").status_code == 409
+    boss.submit(f"{path}/edit", **NIGHT, invited="bogor")
+    boss.submit(f"{path}/edit", **NIGHT)
+    assert form not in sari.get("/c/bogor").text and sari.submit(f"{path}/answer", guest="bogor", yes="1").status_code == 409
+    boss.submit(f"{path}/edit", **NIGHT, invited="bogor")
+    sari.submit("/c/bogor/delete", sure="1")
+    assert boss.get(path).status_code == 200 and "Klub Bogor" not in boss.get(path).text
+
+
+def test_inviting_ones_own_other_club(boss):
+    boss.submit("/new-club", title="Klub Bogor", name="bogor")
+    path = a_night(boss, invited="bogor")
+    assert path in boss.get("/c/bogor").text and "Accept" not in boss.get("/c/bogor").text
+
+
+def test_inviting_to_all_that_repeat(boss, browser):
+    sari, rina = two_clubs(boss, browser)
+    path = a_night(boss, every="week", invited="bogor")
+    made = len(dates())
+
+    def shared():
+        with SessionLocal() as db:
+            found = [g.accepted for n in db.scalars(select(GameNight).order_by(GameNight.date)) for g in n.guests]
+            return len(found), sum(found)
+    assert shared() == (made, 0) and sari.get("/c/bogor").text.count("/answer") == 1
+    sari.submit(f"{path}/answer", guest="bogor", yes="1")
+    assert shared() == (made, made)
+    with SessionLocal() as db:                                       # those that are made later are theirs, too
+        last = db.scalars(select(GameNight).order_by(GameNight.date.desc())).first()
+        last.series.last_date = (date.fromisoformat(last.date) - timedelta(days=7)).isoformat()
+        db.delete(last)
+        db.flush()
+        nights.extend_all(db)
+    assert shared() == (made, made)
+    boss.submit("/c/jakarta/events/3/edit", **NIGHT | {"date": dates()[2]})                                     # just this one without them
+    assert shared() == (made - 1, made - 1)
+    boss.submit("/c/jakarta/events/2/edit", **NIGHT | {"date": dates()[1]}, invited="bogor", after="1")
+    assert shared() == (made, made - 1) and sari.get("/c/bogor").text.count("/answer") == 1
+    sari.submit("/c/jakarta/events/3/answer", guest="bogor", yes="1")
+    assert shared() == (made, made)
+    sari.submit("/c/jakarta/events/2/answer", guest="bogor")
+    assert shared() == (0, 0)
+    with SessionLocal() as db:
+        assert db.scalar(select(GameNight)).series.guests == {}
+    boss.submit(f"{path}/stop")
+    assert len(dates()) == 1
+
+
+def test_tables_of_a_game_night(boss, browser):
+    sari, rina = two_clubs(boss, browser)
+    cafe = boss.submit("/venues/new", name="Kopi Naga", country="Indonesia", province="DKI", city="Jakarta").headers["location"]
+    later, off, now = a_night(boss), a_night(boss, date=date.today().isoformat(), time="", until=""), a_night(boss, date=date.today().isoformat(), time="", until="", place="", venue=cafe.rsplit("/", 1)[1], invited="bogor")
+    boss.submit(f"{off}/cancel", off="yes")
+    number = lambda path: path.rsplit("/", 1)[1]
+    new = lambda path: f"/play/new?night={number(path)}"
+    seats = {f"seat{n}": name for n, name in enumerate(FOUR)}
+    for path in (later, off):
+        assert new(path) not in boss.get(path).text and boss.get(new(path)).status_code == boss.submit("/play/new", **seats, night=number(path)).status_code == 400
+    assert new(now) in boss.get("/play/new").text and new(now) not in rina.get("/play/new").text            # not yet: bogor hasn't answered
+    sari.submit(f"{now}/answer", guest="bogor", yes="1")
+    rina.submit(f"{now}/coming", come="yes")
+    assert new(now) in rina.get("/play/new").text and new(now) in rina.get(now).text
+    page = rina.get(new(now)).text
+    assert "This table is for:" in page and "Which club is it for?" not in page and 'name="venue"' not in page
+    again = rina.submit("/play/new", seat0="@rina", night=number(now))
+    assert again.status_code == 400 and f'name="night" value="{number(now)}"' in again.text
+
+    path = rina.submit("/play/new", **seats, night=number(now)).headers["location"]
+    send(rina, path, 1, **WIN)
+    with SessionLocal() as db:
+        game = db.scalar(select(CasualGame))
+        assert game.club.name == "jakarta" and game.venue.name == "Kopi Naga" and game.night.path == now
+    assert path in browser().get(now).text and now in browser().get(path).text and browser().get(f"/api/v1/games/{path.rsplit('/', 1)[1]}").json()["event"]["url"].endswith(now)
+    rina.submit(f"{path}/club", club="+", other="bogor")
+    rina.submit(f"{path}/club", club="bogor")
+    assert path in browser().get(now).text                           # it can count for the other club instead
+    rina.submit(f"{path}/club", club="-")
+    assert path not in browser().get(now).text                       # but it isn't the evening's without one of them
+    path = rina.submit("/play/new", **seats, night=number(now)).headers["location"]
+    boss.submit(f"{path}/club/take-out", club="jakarta")
+    assert path not in browser().get(now).text
+    path = rina.submit("/play/new", **seats, night=number(now)).headers["location"]
+    boss.submit(f"{now}/delete")
+    assert browser().get(path).status_code == 200 and now not in browser().get(path).text

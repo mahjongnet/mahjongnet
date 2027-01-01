@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.orm import Session, object_session
 
-from .. import __version__, casual, clubs, comments, grand, invites, lang, messages, pace, push, ratelimit, records, seating, theme, timetable, tournaments, zones
+from .. import __version__, casual, clubs, comments, grand, invites, lang, messages, nights, pace, push, ratelimit, records, seating, theme, timetable, tournaments, zones
 from ..config import HOME, settings
 from ..db import get_db
 from ..lang import MONTHS, day, later, tr
@@ -319,7 +319,7 @@ templates.env.globals.update(
     tr=tr, many=lang.many, on_top=riichi.on_top, MONTHS=MONTHS, WEEKDAYS=WEEKDAYS, breaks=records.breaks, language=lang.current, LANGUAGES=lang.catalogs, static_url=static_url, tour_picture=tour_picture, settings=settings, version=__version__,
     HOME=HOME, USUAL_COLOR=theme.USUAL, COLORS=COLORS, color_css=theme.address, ROLES=clubs.ROLES, KINDS=tournaments.KINDS, DRAWS=tournaments.DRAWS, REACTIONS=comments.REACTIONS, round_name=tournaments.round_name, cut_of=tournaments.cut, second_board=tournaments.second_board, goes_on=tournaments.goes_on, who_plays=tournaments.who_plays, best_two=tournaments.best_two, above_the_line=tournaments.above_the_line, STAGE_SIZE=tournaments.STAGE_SIZE, new_opponents=seating.new_opponents, big=grand.big, latest_big=grand.latest, PATTERN_NAMES={key: {p.key: p.name for p in rules.PATTERNS.values()} for key, rules in tournaments.RULES.items()},
     PARTY_TILES={"zung-jung": examples.EXAMPLES, "riichi": riichi_examples.EXAMPLES, "orama-108": orama_examples.EXAMPLES, "mcr": mcr_examples.EXAMPLES}, CHOICES=tournaments.CHOICES,
-    NUMBERS=tournaments.NUMBERS, CLOCK_STEP=tournaments.CLOCK_STEP, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, gets_notifications=lambda user: bool(push.of(object_session(user), user)),
+    NUMBERS=tournaments.NUMBERS, CLOCK_STEP=tournaments.CLOCK_STEP, ruleset_name=ruleset_name, RULESETS=tournaments.RULESETS, signup_open=tournaments.signup_open, may_start=clubs.may_start, hosts=nights.hosts, gets_notifications=lambda user: bool(push.of(object_session(user), user)),
     may_invite_friends=invites.may_invite_friends, may_invite_to=invites.may_invite_to, may_add_to=clubs.may_add_to, belongs=clubs.belongs, OFFICIALS=clubs.OFFICIALS, minutes=ratelimit.minutes, MOST_FRIENDS=invites.MOST_FRIENDS,
     INVITED=invites.KINDS, INVITE_DAYS=invites.DAYS, WINDS=WINDS, OFFERED=tournaments.OFFERED, only=only, usual=usual, ranked=ranked, pattern_label=pattern_label, suggests=suggests,
     HAN=[*range(1, 12), riichi.MOST_HAN], FU=riichi.FU, MOST_POINTS=mcr.MOST_POINTS, limit_name=riichi.name_of, pattern_points=pattern_points,

@@ -31,6 +31,9 @@
 {% for c, n in waiting %}
 <p class="flash"><a href="{{ c.path }}">{{ c.title }}: {{ many("{n} person wants to join", "{n} people want to join", n) }}</a></p>
 {% endfor %}
+{% for c, n in invited %}
+<p class="flash"><a href="{{ c.path }}">{{ c.title }}: {{ many("{n} invitation to a game night", "{n} invitations to game nights", n) }}</a></p>
+{% endfor %}
 <div data-live="now" data-stamp="{{ stamp(now) }}">
 {% set others_play = now.games|reject("in", games)|list %}
 {% if now.tournaments or others_play %}

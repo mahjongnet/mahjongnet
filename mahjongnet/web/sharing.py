@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
-from .. import casual, timetable, tournaments, urls, zones
+from .. import casual, nights, timetable, tournaments, urls, zones
 from ..config import settings
 from ..lang import many, tr
 from ..models import CasualGame, GameNight, Round, Tournament
@@ -104,5 +104,5 @@ def title(row: timetable.Row) -> str:
 
 def night_text(night: GameNight) -> str:
     time = f", {night.time}{f'–{night.until}' if night.until else ''}" if night.time else ""
-    return _text([bold(night.title), night.club.title], [f"📅 {weekday(night.date)}, {day(night.date)}{time}", f"📍 {night.place}" if night.place else ""],
+    return _text([bold(night.title), nights.hosts(night)], [f"📅 {weekday(night.date)}, {day(night.date)}{time}", f"📍 {night.place}" if night.place else ""],
                  [f"{tr('Say if you are coming')}: {settings.base_url}{night.path}"])

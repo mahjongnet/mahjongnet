@@ -18,6 +18,9 @@
       {% for key, label in every.items() %}<option value="{{ key }}"{% if key == values.every %} selected{% endif %}>{{ tr(label) }}</option>{% endfor %}</select></label>
     <label>{{ tr("Last day, if it repeats (optional)") }} <input type="date" name="ends" value="{{ values.ends }}"></label></div>
   {% endif %}
+  {% if others %}<fieldset><legend>{{ tr("Invite other clubs (optional)") }}</legend>
+    <div class="club-ticks">{% for c in others %}<label class="choice"><input type="checkbox" name="invited" value="{{ c.name }}"{% if c.name in invited %} checked{% endif %}> <span>{{ c.title }}{% if c.city %}<span class="hint">{{ c.city }}</span>{% endif %}</span></label>{% endfor %}</div>
+    <p class="hint">{{ tr("Their organizers get an invitation. Once they accept, it's in their club's calendar, too. Your club stays in charge.") }}</p></fieldset>{% endif %}
   <label>{{ tr("More about it (optional)") }} <textarea name="about" rows="3" maxlength="2000">{{ values.about }}</textarea>
     <span class="hint">{{ tr("Anyone can see this, also without an account.") }}</span></label>
   {% if night and night.series %}<label class="choice"><input type="checkbox" name="after" value="1"> <span>{{ tr("Change all that come after it, too") }}

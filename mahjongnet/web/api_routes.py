@@ -95,7 +95,7 @@ def _hands(hands: list[Hand] | list[CasualHand], states: list[dict]) -> list[dic
 def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
     found = {
         "code": game.code, "url": urls.casual(game.code), "ruleset": game.ruleset, "options": game.scoring, "length": casual.length_of(game), "endings": game.endings,
-        "club": _club(game.club), "venue": _venue(game.venue), "owner": _user(game.owner), "created_at": _at(game.created_at), "ended_at": _at(game.ended_at), "start_points": riichi.START_POINTS if game.ruleset == "riichi" else 0,
+        "club": _club(game.club), "venue": _venue(game.venue), "event": {"title": game.night.title, "url": f"{settings.base_url}{game.night.path}"} if game.night else None, "owner": _user(game.owner), "created_at": _at(game.created_at), "ended_at": _at(game.ended_at), "start_points": riichi.START_POINTS if game.ruleset == "riichi" else 0,
         "players": [{"id": p.id, "name": p.label, "username": _account(p.user), "seat": p.seat} for p in game.players],
         "scores": [{"player": s.player.id, "rank": s.rank, "points": s.points, "hands": s.hands} for s in casual.totals(game)], "hands_played": len(game.hands),
     }

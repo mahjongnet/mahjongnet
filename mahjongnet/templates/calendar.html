@@ -21,6 +21,6 @@
   <tbody>{% for week in weeks %}<tr>{% for d in week %}<td>{% if d in days %}<a href="#day-{{ d }}">{{ d }}</a>{% elif d %}{{ d }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table>
 {% if items %}
-{{ event_list(items, not club, true) }}
+{{ event_list(items, not club, true, at=club) }}
 {% else %}<p class="quiet">{{ tr("Nothing is planned this month.") }}</p>{% endif %}
 {% endblock %}

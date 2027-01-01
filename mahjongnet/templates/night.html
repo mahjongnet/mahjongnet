@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, logo, pencil, post as post_text, talking, token, way %}
+{% from "macros.html" import avatar, invitation, logo, pencil, post as post_text, talking, token, way %}
 {% block title %}{{ night.title }} · {{ club.title }}{% endblock %}
 {% block content %}
 <p class="back"><a href="{{ club.path }}/calendar?month={{ night.date[:7] }}">{{ logo(club, 28) }}{{ club.title }}</a></p>
@@ -7,6 +7,9 @@
 {% if night.cancelled %}<p class="flash warn">{{ tr("This is cancelled.") }}</p>{% elif over %}<p class="quiet">{{ tr("It's over.") }}</p>{% endif %}
 <p><strong>{{ night.date|weekday }}, {{ night.date|day }}{% if night.time %}, {{ night.time }}{% if night.until %}–{{ night.until }}{% endif %}{% endif %}</strong>{% if night.place %}<br>{% if night.venue %}<a href="{{ night.venue.path }}">{{ night.place }}</a>{% else %}{{ night.place }}{% endif %}{% endif %}
   {% if night.series %}<br><span class="meta">{{ tr(every[night.series.every]) }}{% if night.series.ends %}, {{ tr("until {time}", time=night.series.ends|day) }}{% endif %}</span>{% endif %}</p>
+{% if guests %}<p>{{ tr("Hosted by {club}", club=club.title) }}, {{ tr("with") }} {% for c in guests %}<a href="{{ c.path }}">{{ c.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% for g in run if not g.accepted and not over and not night.cancelled %}<section class="card">{{ invitation(night, g.club, csrf) }}</section>{% endfor %}
+{% if can_play %}<p><a class="button wide" href="/play/new?night={{ night.id }}">{{ way("open") }}{{ tr("Open a table") }}</a></p>{% endif %}
 {% if night.about %}<p class="lines">{{ night.about|linked }}</p>{% endif %}
 {% if not over and not night.cancelled %}
 {% if user %}
@@ -16,16 +19,32 @@
 {% else %}<p><a class="button" href="/login?next={{ night.path|urlencode }}">{{ tr("Log in to say you're coming") }}</a></p>{% endif %}
 <p><a class="button quiet" href="{{ night.path }}/calendar.ics">{{ way("calendar") }}{{ tr("Add to my calendar") }}</a></p>
 {% endif %}
+{% if night.games or can_play %}
+<h2>{{ tr("Tables") }}</h2>
+{% if night.games %}<ul class="list">
+  {% for g in night.games %}
+  {% set has = points(g) %}
+  <li><a href="{{ g.path }}"><span class="four">{% for p in g.seated %}<span><span class="who">{{ p.label }}</span> <strong>{{ has[p.id]|standing(g) }}</strong></span>{% endfor %}</span>
+    <span class="meta">{{ ruleset_name(g.ruleset) }} · {{ many("{n} hand", "{n} hands", g.hands|length) }} · {{ tr("Finished") if g.ended_at else tr("Being played") }}</span></a></li>
+  {% endfor %}
+</ul>{% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
+{% endif %}
 <h2>{{ tr("Who's coming") }} ({{ night.coming|length }})</h2>
+{% set only_for = tr("Only members of these clubs, and who's coming too, see the names.") if guests else tr("Only the club's members, and who's coming too, see the names.") %}
 {% if not night.coming %}<p class="quiet">{{ tr("Nobody yet.") }}</p>
 {% elif sees %}
 <ul class="members">{% for a in night.coming %}<li><a class="with-logo" href="{{ a.user.path }}">{{ avatar(a.user) }}<span>{{ a.user.label }}</span></a></li>{% endfor %}</ul>
-<p class="hint">{{ tr("Only the club's members, and who's coming too, see the names.") }}</p>
-{% else %}<p class="quiet">{{ tr("Only the club's members, and who's coming too, see the names.") }}</p>{% endif %}
+<p class="hint">{{ only_for }}</p>
+{% else %}<p class="quiet">{{ only_for }}</p>{% endif %}
 {% if post %}{{ post_text(post) }}{% endif %}
 {{ talking(talk, user, csrf, night.path) }}
+{% for g in run if g.accepted and (not over or night.series) %}
+<details class="more"><summary>{{ tr("Take {club} out of this", club=g.club.title) }}</summary><form class="card" method="post" action="{{ night.path }}/answer">{{ token(csrf) }}<input type="hidden" name="guest" value="{{ g.club.name }}">
+  <p>{{ tr("This takes it out of your club's calendar. Those who said they're coming stay on the list.") }}{% if night.series %} {{ tr("That's for all that are still to come.") }}{% endif %}</p><button class="danger" name="yes" value="">{{ tr("Take the club out") }}</button></form></details>
+{% endfor %}
 {% if role == "organizer" %}
 <h2>{{ tr("For organizers") }}</h2>
+{% if unanswered %}<p>{{ tr("Invited, without an answer yet: {clubs}", clubs=unanswered|map(attribute="title")|join(", ")) }}</p>{% endif %}
 <nav class="ways" aria-label="{{ tr("Where to go") }}"><a class="button quiet" href="{{ night.path }}/edit">{{ pencil() }}{{ tr("Edit") }}</a>
   {% if not night.series %}<a class="button quiet" href="{{ club.path }}/events/new?copy={{ night.id }}">{{ tr("Same again a week later") }}</a>{% endif %}</nav>
 <form method="post" action="{{ night.path }}/cancel">{{ token(csrf) }}

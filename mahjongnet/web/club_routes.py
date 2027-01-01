@@ -8,10 +8,11 @@ from sqlalchemy.orm import Session
 from .. import club_statistics, clubs, comments, nights, records, seasons, venues
 from ..db import get_db
 from ..lang import many, tr
+from ..errors import ServiceError
 from ..models import Club, GameNight, Season, Tournament, User
 from . import sharing
 from .deps import FORM, current_user, flash, render, require_user
-from .routes import a_club, a_tournament, go, nothing, our_club
+from .routes import _points, a_club, a_tournament, go, nothing, our_club
 
 router = APIRouter()
 
@@ -54,33 +55,52 @@ def _calendar(request: Request, user: User | None, month: str, of: list[Club] | 
                   before=nights.moved(first, -1), after=nights.moved(first, 1))
 
 
+def _guests(night: GameNight | None) -> list[str]:
+    return [guest.club.name for guest in night.guests] if night else []
+
+
 @router.get("/c/{name}/events/new")
 def new_night_page(request: Request, copy: int = 0, venue: str = "", club: Club = Depends(our_club), user: User = Depends(require_user), db: Session = Depends(get_db)):
     values = nights.values_of(nights.find(club, copy), again=True)
-    return render(request, "night_form.html", user, club=club, night=None, values=values | ({"venue": venue} if venue else {}), every=nights.EVERY, groups=venues.nearest(db, user, club))
+    return render(request, "night_form.html", user, club=club, night=None, values=values | ({"venue": venue} if venue else {}), every=nights.EVERY, groups=venues.nearest(db, user, club), others=nights.others(db, club), invited=_guests(nights.find(club, copy)))
 
 
 @router.post("/c/{name}/events/new", dependencies=FORM)
-def new_night(club: Club = Depends(our_club), values: dict = Depends(the_form), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    return go(nights.create(db, club, user, values).path)
+def new_night(club: Club = Depends(our_club), values: dict = Depends(the_form), invited: list[str] = Form([]), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    return go(nights.create(db, club, user, values, invited).path)
 
 
 @router.get("/c/{name}/events/{number}")
 def night_page(request: Request, night: GameNight = Depends(a_night), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     return render(request, "night.html", user, club=night.club, talk=comments.of(db, night, user), night=night, role=clubs.role(night.club, user), every=nights.EVERY, over=nights.has_ended(night), sees=nights.sees_who(night, user),
-                  me=user is not None and any(a.user_id == user.id for a in night.coming), post="" if night.cancelled else sharing.night_text(night))
+                  me=user is not None and any(a.user_id == user.id for a in night.coming), post="" if night.cancelled else sharing.night_text(night),
+                  guests=nights.guests_of(night), unanswered=[g.club for g in night.guests if not g.accepted], run=[g for g in night.guests if clubs.role(g.club, user) == "organizer"], can_play=nights.can_play(night), points=_points)
 
 
 @router.get("/c/{name}/events/{number}/edit")
 def edit_night_page(request: Request, venue: str = "", night: GameNight = Depends(our_night), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    return render(request, "night_form.html", user, club=night.club, night=night, values=nights.values_of(night) | ({"venue": venue} if venue else {}), every=nights.EVERY, groups=venues.nearest(db, user, night.club))
+    return render(request, "night_form.html", user, club=night.club, night=night, values=nights.values_of(night) | ({"venue": venue} if venue else {}), every=nights.EVERY, groups=venues.nearest(db, user, night.club),
+                  others=nights.others(db, night.club), invited=_guests(night))
 
 
 @router.post("/c/{name}/events/{number}/edit", dependencies=FORM)
-def edit_night(request: Request, night: GameNight = Depends(our_night), values: dict = Depends(the_form), after: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
-    nights.change(db, night, values, bool(after), user.id)
+def edit_night(request: Request, night: GameNight = Depends(our_night), values: dict = Depends(the_form), after: str = Form(""), invited: list[str] = Form([]), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    nights.change(db, night, values, bool(after), user, invited)
     flash(request, tr("Saved."))
     return go(night.path)
+
+
+@router.post("/c/{name}/events/{number}/answer", dependencies=FORM)
+def answer_invitation(request: Request, night: GameNight = Depends(a_night), guest: str = Form(""), yes: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """By an organizer of a club that's invited."""
+    club = clubs.find(db, guest) if guest else None
+    if club is None:
+        raise nothing()
+    if clubs.role(club, user) != "organizer":
+        raise ServiceError(tr("Only the club's organizers can do that."), 403)
+    nights.answer(db, night, club, bool(yes), user.id)
+    flash(request, tr("It's in your club's calendar now.") if yes else tr("It's not in your club's calendar."))
+    return go(night.path if yes else club.path)
 
 
 @router.post("/c/{name}/events/{number}/coming", dependencies=FORM)

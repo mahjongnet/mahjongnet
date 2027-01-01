@@ -42,23 +42,24 @@
 </ul>
 {% endmacro %}
 
-{# From a calendar: nights.Item. With `days`, the first of each day can be jumped to. `user`: says at which ones they're expected. #}
-{% macro event_list(items, with_club=false, days=false, user=none) %}
+{# From a calendar: nights.Item. `at`: the club whose calendar it is, if it's only one. With `days`, the first of each day can be jumped to. `user`: says at which ones they're expected. #}
+{% macro event_list(items, with_club=false, days=false, user=none, at=none) %}
 <ul class="list">
   {% for item in items %}
   {% set one = item.of %}
   <li{% if days and (loop.first or loop.previtem.date != item.date) %} id="day-{{ item.date[8:]|int }}"{% endif %}><a href="{{ one.path }}"><strong>{% if item.is_night and one.cancelled %}<s>{{ one.title }}</s>{% else %}{{ one.title if item.is_night else one.name }}{% endif %}</strong>
-    <span class="meta">{{ item.date|weekday }}, {{ item.date|day }}{% if one.time %}, {{ one.time }}{% endif %}{% if one.place %} · {{ one.place }}{% endif %}{% if with_club %} · {{ one.actor.title if item.away else one.club.title }}{% endif %}
+    <span class="meta">{{ item.date|weekday }}, {{ item.date|day }}{% if one.time %}, {{ one.time }}{% endif %}{% if one.place %} · {{ one.place }}{% endif %}{% if with_club %} · {{ one.actor.title if item.away else hosts(one) if item.is_night else one.club.title }}{% elif at and item.is_night and one.club != at %} · {{ tr("Hosted by {club}", club=one.club.title) }}{% endif %}
       {%- if item.is_night and one.coming and not one.cancelled %} · {{ many("{n} person is coming", "{n} people are coming", one.coming|length) }}{% endif %}</span></a>
     {% if item.away %}<span class="mark">{{ one.actor.domain }}</span>{% elif user and not (item.is_night and one.cancelled) and (one.coming if item.is_night else one.entries|rejectattr("kind", "equalto", "withdrawn"))|selectattr("user_id", "equalto", user.id)|list %}<span class="mark live">{{ tr("You're coming") }}</span>{% elif not item.is_night %}{{ status(one) }}{% elif one.cancelled %}<span class="mark warn">{{ tr("Cancelled") }}</span>{% endif %}</li>
   {% endfor %}
 </ul>
 {% endmacro %}
 
-{% macro night_list(nights, with_club=false) %}
+{# `at`: the club that they're shown at, for those that others host. #}
+{% macro night_list(nights, at) %}
 <ul class="list">{% for n in nights %}
   <li><a href="{{ n.path }}"><strong>{{ n.title }}</strong>
-    <span class="meta">{{ n.date|weekday }}, {{ n.date|day }}{% if n.time %}, {{ n.time }}{% endif %}{% if n.place %} · {{ n.place }}{% endif %}{% if with_club %} · {{ n.club.title }}{% endif %}
+    <span class="meta">{{ n.date|weekday }}, {{ n.date|day }}{% if n.time %}, {{ n.time }}{% endif %}{% if n.place %} · {{ n.place }}{% endif %}{% if n.club != at %} · {{ tr("Hosted by {club}", club=n.club.title) }}{% endif %}
       {%- if n.coming %} · {{ many("{n} person is coming", "{n} people are coming", n.coming|length) }}{% endif %}</span></a></li>{% endfor %}
 </ul>
 {% endmacro %}
@@ -144,6 +145,15 @@
 {% set wind = state.deals // 4 % 4 %}
 <span class="round-wind"><svg class="tile" aria-hidden="true"><use href="{{ static_url("tiles.svg") }}#t{{ wind + 1 }}z"/></svg>
   <span><strong>{{ tr("{wind} round", wind=tr(WINDS[wind])) }}</strong> <span>{{ tr("Hand {n} of {all}", n=state.deals % 4 + 1, all=4) }}{% if state.counters %} · {{ many("{n} counter", "{n} counters", state.counters) }}{% endif %}</span></span></span>
+{% endmacro %}
+
+{# For an organizer of `guest`, a club that's invited to a game night. #}
+{% macro invitation(night, guest, csrf) %}
+<form method="post" action="{{ night.path }}/answer">{{ token(csrf) }}<input type="hidden" name="guest" value="{{ guest.name }}">
+  <p><strong>{{ tr("{club} invites {guest}", club=night.club.title, guest=guest.title) }}</strong><br>
+    <a href="{{ night.path }}">{{ night.title }}</a> <span class="meta">{{ night.date|weekday }}, {{ night.date|day }}{% if night.time %}, {{ night.time }}{% endif %}{% if night.place %} · {{ night.place }}{% endif %}</span></p>
+  <p class="hint">{% if night.series %}{{ tr("It repeats. Your answer is for all of them.") }} {% endif %}{{ tr("If you accept, it's in your club's calendar, and your members can say that they're coming.") }}</p>
+  <p class="actions"><button class="small" name="yes" value="1">{{ tr("Accept") }}</button><button class="small danger" name="yes" value="">{{ tr("Decline") }}</button></p></form>
 {% endmacro %}
 
 {# The riichi bets that nobody has won yet, so that a table can count its sticks. `over`: no hand is left to win them with. #}
@@ -493,6 +503,7 @@
 {%- elif e.what == "removed" %}{{ tr("A hand was removed") }}
 {%- elif e.what == "restored" %}{{ tr("Hand {n} was put back", n=e.hand) if e.hand else tr("A hand that was removed later was put back") }}
 {%- elif e.what == "added" %}{{ tr("Hand {n} was entered by somebody else than who runs the table", n=e.hand) if e.hand else tr("A hand that was removed later was entered") }}
+{%- elif e.what == "lots" %}{{ tr("Lots were drawn for the seats") }}
 {%- elif e.what == "seats" %}{{ tr("The players or their seats were changed") }}
 {%- elif e.what == "renamed" %}{{ tr("{old} is now called {new}", old=d.before, new=d.after) }}
 {%- elif e.what == "linked" %}{{ tr("The guest {name} now has the account {account}", name=d.name, account="@" ~ d.account) }}
@@ -529,11 +540,15 @@
 {% endmacro %}
 
 {# Everything that was changed after the fact, the latest first. `places`: also say at which table. #}
+{# `names`: from East to North. #}
+{% macro seats_text(names) %}{% for name in names %}{{ tr(WINDS[loop.index0]) }} {{ name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+
 {% macro change_log(changes, ruleset, places=false) %}
 {% if not changes %}<p class="quiet">{{ tr("Nothing has been changed.") }}</p>{% endif %}
 <ol class="changes">
   {% for e in changes %}
   <li><strong>{{ edit_text(e)|trim }}</strong>
+    {% if e.what == "lots" %}<span>{{ seats_text(e.data.after) }}</span>{% endif %}
     {% if e.what == "seats" %}<span>{{ tr("Before: {what}", what=e.data.before|join(", ")) }}</span><span>{{ tr("After: {what}", what=e.data.after|join(", ")) }}</span>{% endif %}
     {% if e.what == "settings" %}{% set labels = {"name": tr("Name"), "date": tr("Date"), "time": tr("Time"), "place": tr("Place"), "rounds_planned": tr("Rounds"), "finals": tr("Format"), "carry": tr("Points people keep after the cutoff"), "second_chance": tr("Second chance"),
       "hands": tr("Hands in each round"), "minutes": tr("Minutes for each round"), "final_hands": tr("Hands after the cutoff"), "final_minutes": tr("Minutes after the cutoff"), "score_entry": tr("Who enters scores")} %}

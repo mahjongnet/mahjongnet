@@ -77,8 +77,9 @@ def front(request: Request, user: User | None = Depends(current_user), db: Sessi
     coming = [] if user else db.scalars(select(Tournament).where(Tournament.date >= recent, Tournament.finished_at.is_(None), Tournament.id.not_in(playing)).order_by(Tournament.date, Tournament.time, Tournament.id).limit(30)).all()
     past = [] if user else db.scalars(select(Tournament).where((Tournament.date < recent) | Tournament.finished_at.is_not(None), Tournament.id.not_in(playing)).order_by(Tournament.date.desc(), Tournament.id.desc()).limit(3)).all()
     waiting = [(club, len(asking)) for club in mine if clubs.among(club, user, club.approving) and (asking := clubs.waiting(club))]
+    invited = [(club, len(asked)) for club in mine if clubs.own_role(club, user) == "organizer" and (asked := nights.invitations(db, club))]
     seats, games = watching.playing(db, user) if user else ([], [])
-    return render(request, "front.html", user, now=now, waiting=waiting, seats=seats, games=games, events=nights.with_away(nights.upcoming(db, user, mine, playing), elsewhere.coming(db, user, 2)) if user else [], points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
+    return render(request, "front.html", user, now=now, waiting=waiting, invited=invited, seats=seats, games=games, events=nights.with_away(nights.upcoming(db, user, mine, playing), elsewhere.coming(db, user, 2)) if user else [], points=_points, coming=coming, past=past, mine=mine, others=[club for club in everyone if club not in mine], new=accounts.nobody_yet(db))
 
 
 @router.get("/more")
@@ -553,7 +554,7 @@ def club_page(request: Request, club: Club = Depends(a_club), user: User | None 
     now = seasons.current(club)
     return render(request, "club.html", user, season=now, top=seasons.top(db, now) if now else None, club=club, role=role, current=current[::-1], past=[t for t in club.tournaments if t not in current],
                   members=[r for r in club.roles if r.role not in clubs.OFFICIALS and clubs.shows(club, r, user)], open_games=casual.open_in(db, club) if role else [],
-                  nights=nights.soon(db, [club]), asked=clubs.application(club, user), waiting=clubs.waiting(club) if clubs.may_approve(club, user) else [], followers=following.count(db, club), follow=following.find(db, user, club))
+                  nights=nights.soon(db, [club]), invitations=nights.invitations(db, club) if role == "organizer" else [], asked=clubs.application(club, user), waiting=clubs.waiting(club) if clubs.may_approve(club, user) else [], followers=following.count(db, club), follow=following.find(db, user, club))
 
 
 @router.get("/c/{name}/leaderboard")

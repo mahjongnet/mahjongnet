@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from . import accounts, changelog, clubs, play, push, ratelimit, venues
+from . import accounts, changelog, clubs, nights, play, push, ratelimit, venues
 from .accounts import clean_line
 from .errors import NotAllowed, ServiceError
 from .lang import tr
@@ -205,6 +205,8 @@ def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
     _start(db, game, user, even_if_ended=True)
     if game.club is None or game.club.name != name:
         before, game.club = game.club, _club(db, name)
+        if game.night and game.club not in [game.night.club, *nights.guests_of(game.night)]:
+            game.night = None
         if before is not game.club:
             changelog.note(game, _by(game, user), "club", before=before.title if before else "", after=game.club.title if game.club else "")
     _save(db, game)
@@ -218,7 +220,7 @@ def take_out(db: Session, game: CasualGame, user: User, club: str) -> None:
     if clubs.role(game.club, user) != "organizer":
         raise NotAllowed(tr("Only the club's organizers can do that."))
     changelog.note(game, _by(game, user), "club", before=game.club.title, after="")
-    game.club = None
+    game.club = game.night = None
     _save(db, game)
 
 
@@ -300,21 +302,26 @@ def drawn(names: Sequence[str], draw: str) -> list[str]:
     return names
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = ()) -> CasualGame:
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = (), night: int | None = None) -> CasualGame:
     """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi.
-    `draw`: one of DRAWS. `venue`: its number, if they said where. `endings`: some of ENDINGS, only with a length."""
+    `draw`: one of DRAWS. `venue`: its number, if they said where. `endings`: some of ENDINGS, only with a length.
+    `night`: the number of the game night that it's for, if any. That one says whose it is and where."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
-    chosen = read_choices(values)
+    chosen, held = read_choices(values), nights.to_play_at(db, night) if night else None
+    if held:
+        club, venue = held.club.name, str(held.venue_id or "")
     if club is None and (club := usual_club(db, user)) is None:
         raise ServiceError(tr("Choose which club this game belongs to, if any."))
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
     game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
     game.endings = [key for key in ENDINGS if key in endings] if game.length else []
-    game.club = _club(db, club)
-    game.venue = venues.one(db, venue) if venue else None
     with db.no_autoflush:
+        game.club, game.night = _club(db, club), held
+        game.venue = venues.one(db, venue) if venue else None
         _seat(db, game, drawn(names, draw))
+        if draw in ("east", "all"):                                  # for everyone to see, and the next table starts with the same choice
+            changelog.note(game, _by(game, user), "lots", draw=draw, after=[p.label for p in game.seated])
     db.add(game)
     _save(db, game)
     ratelimit.casual_games.count(user.id)
@@ -332,6 +339,7 @@ def change_seats(db: Session, game: CasualGame, user: User, names: Sequence[str]
     after = [p.id for p in game.seated]
     if after != before and game.all_hands:
         game.swaps = [*game.swaps, {"at": utcnow().isoformat(), "hand": game.all_hands[-1].id, "seats": after}]
+    if after != before and (game.all_hands or game.lots):            # nobody can undo the lots in secret
         changelog.note(game, _by(game, user), "seats", before=who, after=[p.label for p in game.seated])
     _save(db, game)
 

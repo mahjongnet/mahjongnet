@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import avatar, follow_button, logo, night_list, share_page, token, tournament_list, way %}
+{% from "macros.html" import avatar, follow_button, invitation, logo, night_list, share_page, token, tournament_list, way %}
 {% block title %}{{ club.title }} · {{ settings.name }}{% endblock %}
 {% block share %}{% endblock %}
 {% block content %}
@@ -36,6 +36,12 @@
   {% endfor %}
 </section>
 {% endif %}
+{% if invitations %}
+<section class="card">
+  <h2>{{ many("{n} invitation to a game night", "{n} invitations to game nights", invitations|length) }}</h2>
+  {% for n in invitations %}{{ invitation(n, club, csrf) }}{% endfor %}
+</section>
+{% endif %}
 {# One part at a time: see static/site.js. #}
 <nav class="parts" data-tabs aria-label="{{ tr("What to show") }}">
   <a href="#now">{{ tr("Overview") }}</a><a href="#results">{{ tr("Results") }}</a><a href="#people">{{ tr("People") }}</a>{% if role %}<a href="#manage">{{ tr("Manage") }}</a>{% endif %}
@@ -50,7 +56,7 @@
 </nav>
 {% if nights %}
 <h2>{{ tr("Game nights") }}</h2>
-{{ night_list(nights) }}
+{{ night_list(nights, club) }}
 {% endif %}
 {% if current or not past %}
 <h2>{{ tr("Tournaments") }}</h2>

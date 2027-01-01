@@ -178,6 +178,7 @@ class Club(Base):
     nights: Mapped[list[GameNight]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="GameNight.date, GameNight.id")
     seasons: Mapped[list[Season]] = relationship(back_populates="club", cascade="all, delete-orphan", order_by="Season.starts.desc(), Season.id.desc()")
     series: Mapped[list[NightSeries]] = relationship(back_populates="club", cascade="all, delete-orphan")
+    guest_nights: Mapped[list[NightGuest]] = relationship(back_populates="club", cascade="all, delete-orphan")
     casual_games: Mapped[list[CasualGame]] = relationship(back_populates="club", order_by="CasualGame.id")      # they stay if it's deleted
     venues: Mapped[list[Venue]] = relationship(back_populates="club", order_by="Venue.name")                    # so do these
 
@@ -287,6 +288,7 @@ class NightSeries(Base):
     last_date: Mapped[str]                                           # up to which they've been made, also if some were moved or deleted since
     ends: Mapped[str]                                                # the last day that there can be one, or empty
     details: Mapped[dict] = mapped_column(JSON)                      # of those to come: title, time, until, place and about
+    guests: Mapped[dict] = mapped_column(JSON, default=dict)         # of those to come, too: the ids of the clubs that are invited, and whether they've accepted
 
     club: Mapped[Club] = relationship(back_populates="series")
     nights: Mapped[list[GameNight]] = relationship(back_populates="series", order_by="GameNight.date, GameNight.id")
@@ -358,10 +360,24 @@ class GameNight(Base):
     comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
     reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
     coming: Mapped[list[Attendance]] = relationship(back_populates="night", cascade="all, delete-orphan", order_by="Attendance.at")
+    guests: Mapped[list[NightGuest]] = relationship(back_populates="night", cascade="all, delete-orphan")
+    games: Mapped[list[CasualGame]] = relationship(back_populates="night", order_by="CasualGame.id")            # they stay if it's deleted
 
     @property
     def path(self) -> str:
         return f"{self.club.path}/events/{self.id}"
+
+
+class NightGuest(Base):
+    """A club that another one has invited to its game night. Once one of its organizers accepts, it's in that club's calendar, too."""
+    __tablename__ = "night_guests"
+
+    night_id: Mapped[int] = mapped_column(ForeignKey("game_nights.id"), primary_key=True)
+    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), primary_key=True, index=True)
+    accepted: Mapped[bool] = mapped_column(default=False)
+
+    night: Mapped[GameNight] = relationship(back_populates="guests")
+    club: Mapped[Club] = relationship(back_populates="guest_nights")
 
 
 class Attendance(Base):
@@ -770,6 +786,7 @@ class CasualGame(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)      # if any: those who run it can end the game
     venue_id: Mapped[int | None] = mapped_column(ForeignKey("venues.id"), index=True)                       # where it's played, if they said so
+    night_id: Mapped[int | None] = mapped_column(ForeignKey("game_nights.id"), index=True)                  # the game night that it's part of, if any
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
     length: Mapped[int | None]                                       # hands until it's over, without those that are repeated. None: until it's ended
@@ -783,6 +800,7 @@ class CasualGame(Base):
     owner: Mapped[User] = relationship()
     club: Mapped[Club | None] = relationship(back_populates="casual_games")
     venue: Mapped[Venue | None] = relationship(back_populates="casual_games")
+    night: Mapped[GameNight | None] = relationship(back_populates="games")
     comments: Mapped[list[Comment]] = relationship(cascade="all, delete-orphan")
     reactions: Mapped[list[Reaction]] = relationship(cascade="all, delete-orphan")
     players: Mapped[list[CasualPlayer]] = relationship(back_populates="game", cascade="all, delete-orphan", order_by="CasualPlayer.id")
@@ -805,6 +823,11 @@ class CasualGame(Base):
     def handed(self) -> bool:
         """Whether its owner isn't who opened it, or wasn't always."""
         return any(e.what == "handed" for e in self.edits)
+
+    @property
+    def lots(self) -> dict | None:
+        """If lots were drawn for the seats: `draw` (one of casual.DRAWS) and the names from East to North in `after`."""
+        return next((e.data for e in self.edits if e.what == "lots"), None)
 
     @property
     def states(self) -> list[dict]:

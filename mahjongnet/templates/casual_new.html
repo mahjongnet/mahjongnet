@@ -8,18 +8,21 @@
 <p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>
 <h1>{{ tr("New casual game") }}</h1>
 <p>{{ tr("One table, for as many hands as you like. You enter the scores, and can change who plays between hands.") }}</p>
+{% for n in going_on %}<p class="flash"><a href="/play/new?night={{ n.id }}">{{ tr("Are you at {title}? Open the table for it", title=n.title) }}</a></p>{% endfor %}
 <form class="card" method="post" action="/play/new"{% if stepped %} data-stepped{% endif %}>{{ token(csrf) }}
+  {% if night %}<p><input type="hidden" name="night" value="{{ night.id }}">{{ tr("This table is for:") }} <a href="{{ night.path }}">{{ night.title }}</a>
+    <span class="meta">{{ night.club.title }}{% if night.place %} · {{ night.place }}{% endif %}</span></p>{% endif %}
   {% if stepped %}<div class="steps" data-steps="{{ tr("Step {n} of {all}", n="{n}", all="{all}") }}" hidden><span data-where role="status"></span><progress max="2" value="1" aria-hidden="true"></progress></div>{% endif %}
   <section data-part><h2 tabindex="-1">{{ tr("Who sits where?") }}</h2>
   {{ seat_fields(seats, known, user.username) }}
-  {% if last and not again and not error %}<p><a href="/play/new?again=1{% if chosen %}&amp;club={{ chosen }}{% endif %}">{{ tr("The same four as last time: {names}", names=last.seated|map(attribute="label")|join(", ")) }}</a></p>{% endif %}
+  {% if last and not again and not error %}<p><a href="/play/new?again=1{% if night %}&amp;night={{ night.id }}{% elif chosen %}&amp;club={{ chosen }}{% endif %}">{{ tr("The same four as last time: {names}", names=last.seated|map(attribute="label")|join(", ")) }}</a></p>{% endif %}
   <fieldset><legend>{{ tr("Draw lots for the seats?") }}</legend>
     {% for value, name, hint in (("no", tr("No"), tr("Everyone sits as written above.")), ("east", tr("Only for East"), tr("Chance decides who starts as East. The order around the table stays the same.")), ("all", tr("For all seats"), tr("Chance decides where everyone sits."))) %}
     <label class="choice"><input type="radio" name="draw" value="{{ value }}"{% if value == draw %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
     {% endfor %}
     <p class="hint">{{ tr("You'll see the result when the table opens, before the first hand.") }}</p></fieldset>
-  {% if clubs or others %}{{ club_choice(clubs, others, chosen) }}{% endif %}
-  {{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}
+  {% if not night and (clubs or others) %}{{ club_choice(clubs, others, chosen) }}{% endif %}
+  {% if not night %}{{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}{% endif %}
   </section>
   <section data-part><h2 tabindex="-1">{{ tr("Rules of play") }}</h2>
   {{ ruleset_choice(values, short=last is not none) }}

@@ -35,7 +35,7 @@ from .models import Attendance, Device, Entry, GameNight, KeyValue, SignUp, Tour
 
 log = logging.getLogger("uvicorn.error")
 KINDS = {"table": later("My table, when a round of a tournament starts"), "event": later("Game nights and tournaments that I'm coming to: a reminder, and when something changes"),
-         "message": later("Messages"), "comment": later("Comments on my casual games, on what I organize, and where I commented"), "club": later("People who want to join my club, and answers when I ask to join one")}
+         "message": later("Messages"), "comment": later("Comments on my casual games, on what I organize, and where I commented"), "club": later("People who want to join my club, answers when I ask to join one, and game nights that clubs invite each other to")}
 MOST = 10                                                            # devices of one person. The oldest one goes
 BEFORE = timedelta(hours=3)                                          # that something starts, there's a reminder
 MORNING = "09:00"                                                    # as if it started then, if it doesn't say

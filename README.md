@@ -26,7 +26,8 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - collect every pattern you have won with, earn achievements, and see who's ahead between you and a friend
 - play some rounds and then a cutoff, after which the best 4, 8, 16 or 32 play on until the final, with other hands and minutes if they like, or play a knockout from the first round (with a kind for
   128 players or more), with a second chance for those who are out
-- keep a club calendar of tournaments and game nights, where people say whether they're coming. Game nights can repeat by themselves
+- keep a club calendar of tournaments and game nights, where people say whether they're coming. Game nights can repeat by themselves.
+  Clubs can invite each other to them, and tables that are opened from a game night's page are listed there with their scores
 - set up a tournament step by step, with help for choosing its format, and see everything once more before it's created
 - keep a list of venues with their opening hours and fees, choose one for a game, and see those in your own or your club's city first.
   Each venue has an owner who looks after its page

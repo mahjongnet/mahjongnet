@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import way, party, rules_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, pot, scores_row, change_log, hand_text, hand_details, talking, undo, seat_fields, club_choice, venue_choice %}
+{% from "macros.html" import way, party, rules_link, post as post_text, score_graph, share_button, share_data, pencil, token, on_table, pot, scores_row, change_log, hand_text, hand_details, talking, undo, seats_text, seat_fields, club_choice, venue_choice %}
 {% set seated = t.seated %}
 {% set names = seated|map(attribute="label")|list %}
 {% set hands = t.hands %}
@@ -12,7 +12,8 @@
 {% if can_hand_over %}<script src="{{ static_url("people.js") }}" defer></script>{% endif %}
 {% endblock %}
 {% block content %}
-{% set about %}<span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time>{% for key, name in (("sudden", tr("Sudden death")), ("stop", tr("East may stop")), ("below", tr("Below 0 ends the game"))) if key in t.endings %} · {{ name }}{% endfor %}</span>{% endset %}
+{% set about %}<span class="meta">{% if t.club %}<a href="{{ t.club.path }}">{{ t.club.title }}</a> · {% endif %}{% if t.night %}<a href="{{ t.night.path }}">{{ t.night.title }}</a> · {% endif %}{% if t.venue %}<a href="{{ t.venue.path }}">{{ t.venue.name }}</a> · {% endif %}{{ tr("Table run by {name}", name=t.owner.label) if t.handed else tr("Table opened by {name}", name=t.owner.label) }}, <time data-day datetime="{{ t.created_at.isoformat() }}Z">{{ t.created_at|on }}</time>{% for key, name in (("sudden", tr("Sudden death")), ("stop", tr("East may stop")), ("below", tr("Below 0 ends the game"))) if key in t.endings %} · {{ name }}{% endfor %}</span>
+  {%- if t.lots %}<span class="meta">{{ tr("The lots were drawn: {seats}", seats=seats_text(t.lots.after)) }}</span>{% endif %}{% endset %}
 {% if user %}<p class="back"><a href="/play">{{ tr("Casual play") }}</a></p>{% endif %}
 <h1 class="lineup">{{ names|join(", ") }}</h1>
 <p id="offline" class="flash warn" role="status" hidden>{{ tr("No connection. New hands are kept on this phone and sent once it's back.") }}</p>

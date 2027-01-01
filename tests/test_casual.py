@@ -495,6 +495,15 @@ def test_drawing_lots_for_the_seats(browser, monkeypatch):
     page = b.get(b.submit("/play/new", ruleset="riichi", draw="all", **written).headers["location"]).text
     assert "The lots are drawn: East Dewi, South Citra, West Budi, North Ani</p>" in page
     assert "The lots are drawn" not in b.get(b.submit("/play/new", ruleset="riichi", **written).headers["location"]).text
+    assert 'value="no" checked' in b.get("/play/new").text
+    path = b.submit("/play/new", ruleset="riichi", draw="all", **written).headers["location"]
+    assert 'value="all" checked' in b.get("/play/new").text          # the next table starts with the same choice
+    visitor = browser()
+    seen = "The lots were drawn: East Dewi, South Citra, West Budi, North Ani"
+    assert seen in visitor.get(path).text and "Lots were drawn for the seats" in visitor.get(path).text
+    assert "players or their seats were changed" not in visitor.get(path).text
+    b.submit(f"{path}/seats", **written)                             # moving people before the first hand can be seen, too
+    assert seen in visitor.get(path).text and "After: Ani, Budi, Citra, Dewi" in visitor.get(path).text
     again = b.submit("/play/new", ruleset="riichi", draw="east", **written | {"seat1": ""})
     assert again.status_code == 400 and 'value="east" checked' in again.text
 

@@ -6105,9 +6105,6 @@ msgstr "Malam mahjong dan turnamen yang saya ikuti: pengingat, dan kalau ada per
 msgid "Comments on my casual games, on what I organize, and where I commented"
 msgstr "Komentar di sesi santai saya, di acara yang saya adakan, dan di tempat saya berkomentar"
 
-msgid "People who want to join my club, and answers when I ask to join one"
-msgstr "Orang yang ingin bergabung dengan klub saya, dan jawaban saat saya minta bergabung"
-
 msgid "This browser can't get notifications."
 msgstr "Browser ini tidak bisa menerima notifikasi."
 
@@ -7997,3 +7994,87 @@ msgstr "Sesi ini sudah tidak ada di klub itu."
 
 msgid "You don't have to be a member."
 msgstr "Anda tidak harus menjadi anggota."
+
+msgid "Are you at {title}? Open the table for it"
+msgstr "Sedang di {title}? Buka meja untuk acara itu"
+
+msgid "Hosted by {club}"
+msgstr "Diadakan oleh {club}"
+
+msgid "If you accept, it's in your club's calendar, and your members can say that they're coming."
+msgstr "Jika diterima, acara ini masuk ke kalender klub Anda, dan anggota Anda bisa memberi tahu bahwa mereka datang."
+
+msgid "Invite other clubs (optional)"
+msgstr "Undang klub lain (opsional)"
+
+msgid "Invited, without an answer yet: {clubs}"
+msgstr "Diundang, belum menjawab: {clubs}"
+
+msgid "It repeats. Your answer is for all of them."
+msgstr "Acara ini berulang. Jawaban Anda berlaku untuk semuanya."
+
+msgid "It's in your club's calendar now."
+msgstr "Sekarang ada di kalender klub Anda."
+
+msgid "This takes it out of your club's calendar. Those who said they're coming stay on the list."
+msgstr "Acara ini akan dikeluarkan dari kalender klub Anda. Mereka yang sudah bilang akan datang tetap ada di daftar."
+
+msgid "It's not in your club's calendar."
+msgstr "Acara ini tidak ada di kalender klub Anda."
+
+msgid "No tables can be opened for this game night now."
+msgstr "Meja untuk malam mahjong ini tidak bisa dibuka sekarang."
+
+msgid "Only members of these clubs, and who's coming too, see the names."
+msgstr "Hanya anggota klub-klub ini, dan mereka yang juga datang, yang melihat nama-namanya."
+
+msgid "People who want to join my club, answers when I ask to join one, and game nights that clubs invite each other to"
+msgstr "Orang yang ingin bergabung dengan klub saya, jawaban saat saya minta bergabung, dan undangan malam mahjong antarklub"
+
+msgid "Take the club out"
+msgstr "Keluarkan klub"
+
+msgid "Take {club} out of this"
+msgstr "Keluarkan {club} dari acara ini"
+
+msgid "That's for all that are still to come."
+msgstr "Ini berlaku untuk semua yang akan datang."
+
+msgid "Their organizers get an invitation. Once they accept, it's in their club's calendar, too. Your club stays in charge."
+msgstr "Panitia mereka mendapat undangan. Setelah diterima, acara ini juga masuk ke kalender klub mereka. Klub Anda tetap menjadi penyelenggara."
+
+msgid "This table is for:"
+msgstr "Meja ini untuk:"
+
+msgid "Your club isn't invited to this any more."
+msgstr "Klub Anda sudah tidak diundang ke acara ini."
+
+msgid "with"
+msgstr "bersama"
+
+msgid "{club} has accepted the invitation."
+msgstr "{club} menerima undangan."
+
+msgid "{club} invites your club: {title}"
+msgstr "{club} mengundang klub Anda: {title}"
+
+msgid "{club} invites {guest}"
+msgstr "{club} mengundang {guest}"
+
+msgid "{club} isn't taking part."
+msgstr "{club} tidak ikut."
+
+msgid "{club} with {others}"
+msgstr "{club} bersama {others}"
+
+msgid "{n} invitation to a game night"
+msgstr "{n} undangan malam mahjong"
+
+msgid "{n} invitations to game nights"
+msgstr "{n} undangan malam mahjong"
+
+msgid "The lots were drawn: {seats}"
+msgstr "Hasil undian tempat duduk: {seats}"
+
+msgid "Lots were drawn for the seats"
+msgstr "Tempat duduk diundi"
