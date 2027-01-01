@@ -61,8 +61,8 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User | None
     if user is None or request.session.get("sv") != user.session_version:
         request.session.pop("uid", None)
         return None
-    if user.seen_at is None or utcnow() - user.seen_at > timedelta(hours=1):
-        user.seen_at = utcnow()
+    if user.seen_at is None or not user.language or utcnow() - user.seen_at > timedelta(hours=1):
+        user.seen_at, user.language = utcnow(), lang.current()
         db.commit()
     user.powers = _powers(request, user)
     zones.choose(user.zone)

@@ -287,8 +287,10 @@ def stop_powers(request: Request, back: str = Form("/")):
 def language(request: Request, code: str = Form(""), back: str = Form("/"), user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     if code in catalogs():
         request.session["language"] = code
-        if user and (device := known_device(request, user, db)):
-            device.language = code
+        if user:
+            user.language = code
+            if device := known_device(request, user, db):
+                device.language = code
             db.commit()
     return go(safe_path(back))
 

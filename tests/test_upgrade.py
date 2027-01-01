@@ -36,7 +36,7 @@ def before_games_had_clubs(conn):
         ALTER TABLE users DROP COLUMN about; ALTER TABLE users DROP COLUMN link; ALTER TABLE users DROP COLUMN avatar;
         ALTER TABLE users DROP COLUMN mode; ALTER TABLE users DROP COLUMN color;
         DROP TABLE admin_notes; ALTER TABLE users DROP COLUMN suspended; ALTER TABLE users DROP COLUMN seen_at;
-        ALTER TABLE casual_players DROP COLUMN bot; ALTER TABLE users DROP COLUMN bot;
+        ALTER TABLE casual_players DROP COLUMN bot; ALTER TABLE users DROP COLUMN bot; ALTER TABLE users DROP COLUMN language;
         CREATE TABLE casual_games (id INTEGER NOT NULL PRIMARY KEY, code VARCHAR NOT NULL UNIQUE, owner_id INTEGER NOT NULL REFERENCES users (id),
             ruleset VARCHAR NOT NULL, scoring JSON NOT NULL, created_at DATETIME NOT NULL, ended_at DATETIME, version INTEGER NOT NULL, stamp VARCHAR NOT NULL);
         INSERT INTO clubs (id, name, domain, local, ap_id, title, description, created_at) VALUES

@@ -30,7 +30,7 @@ from .play_routes import a_table, revision_in, sent
 from .routes import a_club, a_tournament, nothing
 
 PER_PAGE = 50
-FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys", "sign-in-link"]                         # what was added since the first version, for programs that also talk with older servers
+FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys", "sign-in-link", "language"]                         # what was added since the first version, for programs that also talk with older servers
 OPTIONS = ("minimum", "listed_limit", "uma", "oka", "red_fives")     # of tournaments.CHOICES, those that casual games have
 
 
@@ -221,7 +221,7 @@ def _profile(user: User) -> dict:
 
 @router.get("/me", summary="Whose key it is, and what it can do")
 def me(user: User = Depends(person), key: ApiKey = Depends(caller), db: Session = Depends(get_db)):
-    return {**_profile(user), "key": {"name": key.name, "may_write": key.may_write, "access": apikeys.access_of(key)}, "clubs": [{**_club(r.club), "role": r.role} for r in clubs.of_user(db, user)]}
+    return {**_profile(user), "language": user.language or None, "key": {"name": key.name, "may_write": key.may_write, "access": apikeys.access_of(key)}, "clubs": [{**_club(r.club), "role": r.role} for r in clubs.of_user(db, user)]}
 
 
 @router.delete("/me/key", status_code=204, summary="Sign out: delete the key that this is sent with")

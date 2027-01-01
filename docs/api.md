@@ -64,6 +64,9 @@ For devices without a good browser, or if the app is on another device than the 
 `DELETE /me/key` signs out: it deletes the key that it's sent with. `GET /me` says in `key` what it can do: its `access` is `read`, `games` or `write`.
 A key for `games` can enter, correct and remove hands, change seats, and end a game only if the game was opened with that same key. Otherwise the answer is `403`.
 
+`GET /me` also has the person's `language`, such as `en` or `id`: the one in which they last used the website, so that an app can start in it. It's `null` if that isn't
+known yet; then use the device's. Only their own key can read it. Servers that have it say `"language"` in `features`.
+
 ## In general
 
 - Everything is JSON in UTF-8. Times are in UTC, such as `2026-12-29T12:00:00Z`.

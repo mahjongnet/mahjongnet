@@ -237,3 +237,28 @@ def test_bots_dont_count(browser):
     ask("POST", f"/games/{person['code']}/hands", 200, {"id": "program-hand-2", "seats": seats(person), **WIN})
     ask("POST", f"/games/{person['code']}/end")
     assert len(public("GET", "/log")["records"]) == 1 and len(public("GET", "/leaderboard?ruleset=zung-jung")["lines"]) == 4
+
+
+def test_language(browser):
+    """The one in which they use the website, whatever their app asks for."""
+    b = browser("budi")
+    ask, public = Program(browser(), key_of(b)), Program(browser())
+    assert ask("GET", "/me")["language"] == "en" and "language" in public("GET", "")["features"]
+    b.submit("/language", code="id")
+    assert ask("GET", "/me", **{"Accept-Language": "en"})["language"] == "id"
+    b.submit("/language", code="xx")
+    assert ask("GET", "/me")["language"] == "id" and "language" not in public("GET", "/people/budi")
+    with SessionLocal() as db:                                       # as after the update
+        db.scalar(select(User)).language = ""
+        db.commit()
+    assert ask("GET", "/me")["language"] is None
+    b.get("/")
+    assert ask("GET", "/me")["language"] == "id"
+    # Without having chosen one, it's what their browser asks for.
+    sari = browser("sari")
+    with SessionLocal() as db:
+        db.scalar(select(User).where(User.username == "sari")).language = ""
+        db.commit()
+    sari.get("/", headers={"accept-language": "id"})
+    with SessionLocal() as db:
+        assert db.scalar(select(User.language).where(User.username == "sari")) == "id"

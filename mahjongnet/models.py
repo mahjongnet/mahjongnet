@@ -51,6 +51,7 @@ class User(Base):
     seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
     zone: Mapped[str] = mapped_column(default="")                    # the time zone that they picked, such as Asia/Makassar; empty: as their device is set
+    language: Mapped[str] = mapped_column(default="")                # in which they last used the site, for their apps: see deps.current_user. Empty: not known yet
     country: Mapped[str] = mapped_column(default="")                 # where they play. Only they see it: see venues.py
     province: Mapped[str] = mapped_column(default="")
     city: Mapped[str] = mapped_column(default="")
