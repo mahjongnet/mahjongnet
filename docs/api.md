@@ -12,7 +12,7 @@ with each request:
 
     Authorization: Bearer mjn_…
 
-The program then acts as that person. A key can be made to only read. No key can use an admin's powers, read messages, or change a
+The program then acts as that person. A key can be made to only read, or to only open casual games and change those. No key can use an admin's powers, read messages, or change a
 profile or password. People can delete a key at any time, and a new password ends all of them; the answer is then `401`.
 
 The page also shows the key as a QR code, which says
@@ -21,6 +21,28 @@ The page also shows the key as a QR code, which says
 
 An app can scan it, or register for `mahjongnet:` addresses, and then knows the server and the key. The part after `#` is encoded like
 a query string. Check with `GET /me` that it works. Keep the key where other apps can't read it, and never put it into an address.
+
+## Signing in with a code
+
+With it, nobody has to copy a key. It also suits devices without a good keyboard. Servers that have it say `"sign-in"` in the `features` of `GET /`.
+
+1. Ask for a code, without a key:
+
+       POST /sign-in   {"app": "Score App", "access": "games"}
+       → {"secret": "…", "code": "WXKP-BTNR", "page": "https://app.mahyong.club/app", "expires_in": 600, "interval": 5}
+
+   `access` is `games`, to open casual games and enter scores in those, or `read`. A key that can do more has to be made under Settings.
+2. Show the code and a link to the `page`. People type the code there, logged in, and allow it. The page takes no code from its address, so that nobody
+   can be sent there with somebody else's.
+3. Meanwhile, ask every `interval` seconds:
+
+       POST /sign-in/key   {"secret": "…"}
+       → {"status": "waiting"}, {"status": "refused"}, or once {"status": "allowed", "key": "mjn_…"}
+
+   `404` means that the code is too old, or that the server was restarted: ask for a new one. Keep the `secret` to yourself.
+
+`DELETE /me/key` signs out: it deletes the key that it's sent with. `GET /me` says in `key` what it can do: its `access` is `read`, `games` or `write`.
+A key for `games` can enter, correct and remove hands, change seats, and end a game only if the game was opened with that same key. Otherwise the answer is `403`.
 
 ## In general
 

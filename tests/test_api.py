@@ -54,7 +54,7 @@ def test_keys(browser):
         assert key not in (kept.hash, kept.name) and len(kept.hash) == 64
         number = kept.id
     ask = Program(browser(), key)
-    assert ask("GET", "/me")["username"] == "budi" and ask.last.json()["key"] == {"name": "My <b>app", "may_write": True}
+    assert ask("GET", "/me")["username"] == "budi" and ask.last.json()["key"] == {"name": "My <b>app", "may_write": True, "access": "write"}
     assert "Never used" not in b.get("/settings/keys").text
     browser("sari").submit(f"/settings/keys/{number}/delete")        # not hers
     ask("GET", "/me")

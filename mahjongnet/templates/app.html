@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Sign in to an app") }} · {{ settings.name }}{% endblock %}
+{% block content %}
+<h1>{{ tr("Sign in to an app") }}</h1>
+{% if done and done.answer == "allowed" %}
+<section class="card"><h2>{{ tr("Done") }}</h2>
+  <p><strong>{{ tr("Go back to {app}. It goes on by itself in a few seconds.", app=done.app) }}</strong></p>
+  <p class="hint">{{ tr("You can end this at any time under Settings, Apps and API keys.") }}</p></section>
+{% elif done %}
+<section class="card"><p><strong>{{ tr("{app} didn't get access.", app=done.app) }}</strong></p></section>
+{% elif asking %}
+<form class="card" method="post" action="/app">{{ token(csrf) }}<input type="hidden" name="code" value="{{ code }}">
+  <h2>{{ tr("An app that calls itself “{app}” wants to use your account @{name}", app=asking.app, name=user.username) }}</h2>
+  <p>{{ tr("It could read what you can see, open casual games in your name, and enter scores in those. It can't change tournaments or other games.") if asking.access == "games" else tr("It could only read what you can see of games, clubs and people.") }}</p>
+  <p>{{ tr("It can't read your messages, and never learns your password.") }}</p>
+  <p><strong>{{ tr("Only allow it if you see this code on your own device now. Never do it because somebody sent you a code.") }}</strong></p>
+  <p><button name="answer" value="allow">{{ tr("Allow") }}</button> <button class="quiet" name="answer" value="refuse">{{ tr("Refuse") }}</button></p></form>
+{% else %}
+<form class="card" method="post" action="/app">{{ token(csrf) }}
+  <label>{{ tr("The code that the app shows") }} <input name="code" value="{{ code }}" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" autofocus></label>
+  <button>{{ tr("Next") }}</button></form>
+{% endif %}
+{% endblock %}

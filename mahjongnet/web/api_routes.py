@@ -30,7 +30,7 @@ from .play_routes import a_table, revision_in, sent
 from .routes import a_club, a_tournament, nothing
 
 PER_PAGE = 50
-FEATURES = ["bots", "bot-accounts"]                                                  # what was added since the first version, for programs that also talk with older servers
+FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys"]                         # what was added since the first version, for programs that also talk with older servers
 OPTIONS = ("minimum", "listed_limit", "uma", "oka", "red_fives")     # of tournaments.CHOICES, those that casual games have
 
 
@@ -63,6 +63,22 @@ def person(user: User | None = Depends(viewer)) -> User:
 def writer(user: User = Depends(person), key: ApiKey = Depends(caller)) -> User:
     if not key.may_write:
         raise ServiceError(tr("This key can only read."), 403)
+    if key.games_only:
+        raise ServiceError(tr("This key is only for casual games that were opened with it."), 403)
+    return user
+
+
+def opener(user: User = Depends(person), key: ApiKey = Depends(caller)) -> User:
+    """For opening casual games, which a key for games can do, too."""
+    if not key.may_write:
+        raise ServiceError(tr("This key can only read."), 403)
+    return user
+
+
+def scorer(user: User = Depends(opener), key: ApiKey = Depends(caller), game: CasualGame = Depends(a_game)) -> User:
+    """For casual games. A key for games only reaches those that were opened with it."""
+    if key.games_only and game.key_id != key.id:
+        raise ServiceError(tr("This key is only for casual games that were opened with it."), 403)
     return user
 
 
@@ -205,7 +221,35 @@ def _profile(user: User) -> dict:
 
 @router.get("/me", summary="Whose key it is, and what it can do")
 def me(user: User = Depends(person), key: ApiKey = Depends(caller), db: Session = Depends(get_db)):
-    return {**_profile(user), "key": {"name": key.name, "may_write": key.may_write}, "clubs": [{**_club(r.club), "role": r.role} for r in clubs.of_user(db, user)]}
+    return {**_profile(user), "key": {"name": key.name, "may_write": key.may_write, "access": apikeys.access_of(key)}, "clubs": [{**_club(r.club), "role": r.role} for r in clubs.of_user(db, user)]}
+
+
+@router.delete("/me/key", status_code=204, summary="Sign out: delete the key that this is sent with")
+def sign_out(user: User = Depends(person), key: ApiKey = Depends(caller), db: Session = Depends(get_db)):
+    apikeys.delete(db, user, key.id)
+
+
+class App(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    app: str = Field(max_length=200, description="What the app is called. People see it when they're asked, and in the list of their keys")
+    access: Literal["read", "games"] = Field("games", description="`games`: also open casual games, and enter scores in those")
+
+
+class Secret(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    secret: str = Field(max_length=200)
+
+
+@router.post("/sign-in", status_code=201, summary="Get a code with which somebody can sign in to an app")
+def sign_in(new: App, request: Request):
+    secret, code = apikeys.ask(new.app, new.access, address(request))
+    return {"secret": secret, "code": code, "page": f"{settings.base_url}/app", "expires_in": apikeys.MINUTES * 60, "interval": apikeys.INTERVAL}
+
+
+@router.post("/sign-in/key", summary="Whether they allowed it. If so, the key, once")
+def signed_in(sent: Secret, db: Session = Depends(get_db)):
+    status, key = apikeys.collect(db, sent.secret)
+    return {"status": status, **({"key": key} if key else {})}
 
 
 @router.get("/me/games", summary="The latest casual games that they opened or play in")
@@ -286,11 +330,11 @@ HAND = {"requestBody": {"required": True, "content": {"application/json": {"sche
 
 
 @router.post("/games", status_code=201, summary="Open a table")
-def open_table(new: NewGame, user: User = Depends(writer), db: Session = Depends(get_db)):
+def open_table(new: NewGame, user: User = Depends(opener), key: ApiKey = Depends(caller), db: Session = Depends(get_db)):
     offered = tournaments.OFFERED.get(new.ruleset)
     if offered is None or any(key not in OPTIONS or value not in offered[key] for key, value in new.options.items()):
         raise ServiceError(tr("This ruleset or one of its options doesn't exist."))
-    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""), new.endings, bots=new.bots)
+    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""), new.endings, bots=new.bots, key=key.id)
     return _game(game, user)
 
 
@@ -301,39 +345,39 @@ def one_game(request: Request, game: CasualGame = Depends(a_game), user: User | 
 
 
 @router.post("/games/{code}/hands", summary="Enter a hand", openapi_extra=HAND)
-def add_hand(game: CasualGame = Depends(a_game), user: User = Depends(writer), data: dict = Depends(sent), db: Session = Depends(get_db)):
+def add_hand(game: CasualGame = Depends(a_game), user: User = Depends(scorer), data: dict = Depends(sent), db: Session = Depends(get_db)):
     return _saved(casual.add(db, game, user, data.get("id"), data))
 
 
 @router.put("/games/{code}/hands/{hid}", summary="Correct a hand", openapi_extra=HAND)
-def correct_hand(hid: int, game: CasualGame = Depends(a_game), user: User = Depends(writer), data: dict = Depends(sent), db: Session = Depends(get_db)):
+def correct_hand(hid: int, game: CasualGame = Depends(a_game), user: User = Depends(scorer), data: dict = Depends(sent), db: Session = Depends(get_db)):
     return _saved(casual.correct(db, game, user, hid, revision_in(data), data))
 
 
 @router.delete("/games/{code}/hands/{hid}", status_code=204, summary="Remove a hand. It stays in the history")
-def remove_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
+def remove_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), user: User = Depends(scorer), db: Session = Depends(get_db)):
     casual.remove(db, game, user, hid, revision)
 
 
 @router.post("/games/{code}/hands/{hid}/restore", summary="Put back the last hand, which was removed a moment ago")
-def restore_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
+def restore_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), user: User = Depends(scorer), db: Session = Depends(get_db)):
     return _saved(casual.restore(db, game, user, hid, revision))
 
 
 @router.post("/games/{code}/seats", summary="Change who plays from the next hand on")
-def change_seats(seats: Players, game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
+def change_seats(seats: Players, game: CasualGame = Depends(a_game), user: User = Depends(scorer), db: Session = Depends(get_db)):
     casual.change_seats(db, game, user, seats.players, seats.bots)
     return _game(game, user)
 
 
 @router.post("/games/{code}/end", summary="End the game")
-def end(game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
+def end(game: CasualGame = Depends(a_game), user: User = Depends(scorer), db: Session = Depends(get_db)):
     casual.end(db, game, user, True)
     return _game(game, user)
 
 
 @router.post("/games/{code}/reopen", summary="Play on after all")
-def reopen(game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
+def reopen(game: CasualGame = Depends(a_game), user: User = Depends(scorer), db: Session = Depends(get_db)):
     casual.end(db, game, user, False)
     return _game(game, user)
 

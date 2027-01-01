@@ -351,7 +351,7 @@ def render(request: Request, name: str, user: User | None, /, status: int = 200,
     db = object_session(user) if user else None
     ctx.update(other_language=other_language(request), user=user, look=look(request, user), csrf=csrf_token(request), flashes=request.session.pop("flash") if "flash" in request.session and "x-live" not in request.headers else [],
                share=share_address(request) if status == 200 else "", here=request.url.path if request.method == "GET" else "/",
-               unread=messages.unread(db, user) if db else 0, device_offer=device_offer(request, user, db) if status == 200 and not ctx.get("big_screen") else None, clubs_in_menu=[role.club for role in clubs.of_user(db, user)] if db else [])
+               unread=messages.unread(db, user) if db else 0, device_offer=device_offer(request, user, db) if status == 200 and not ctx.get("big_screen") and request.url.path != "/app" else None, clubs_in_menu=[role.club for role in clubs.of_user(db, user)] if db else [])
     response = templates.TemplateResponse(request, name, ctx, status_code=status)
     response.headers["Vary"] = "Accept, Accept-Language, Cookie"
     return response

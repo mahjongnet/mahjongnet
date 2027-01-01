@@ -10,5 +10,5 @@
   <button>{{ tr("Log in") }}</button>
 </form>
 <p>{{ tr("Forgot your password? Ask the server's admin for a link to choose a new one.") }}{% if settings.contact %} {{ settings.contact }}{% endif %}</p>
-<p>{{ tr("No account yet?") }} <a href="/register">{{ tr("Sign up") }}</a></p>
+<p>{{ tr("No account yet?") }} <a href="/register?next={{ next|urlencode }}">{{ tr("Sign up") }}</a></p>
 {% endblock %}

@@ -8147,3 +8147,66 @@ msgstr "Akun ini bukan bot lagi"
 
 msgid "For an account with which a computer plays. It leaves its clubs and the leaderboards, and its next games don't count."
 msgstr "Untuk akun yang dimainkan komputer. Akun ini keluar dari klub dan klasemen, dan sesi berikutnya tidak dihitung."
+
+msgid "Sign in to an app"
+msgstr "Masuk ke aplikasi"
+
+msgid "Go back to {app}. It goes on by itself in a few seconds."
+msgstr "Kembalilah ke {app}. Aplikasi itu lanjut sendiri dalam beberapa detik."
+
+msgid "You can end this at any time under Settings, Apps and API keys."
+msgstr "Anda bisa mengakhirinya kapan saja di Pengaturan, Aplikasi dan kunci API."
+
+msgid "{app} didn't get access."
+msgstr "{app} tidak mendapat akses."
+
+msgid "An app that calls itself “{app}” wants to use your account @{name}"
+msgstr "Aplikasi yang menyebut dirinya “{app}” ingin memakai akun Anda @{name}"
+
+msgid "It could read what you can see, open casual games in your name, and enter scores in those. It can't change tournaments or other games."
+msgstr "Aplikasi ini bisa membaca yang bisa Anda lihat, membuka sesi santai atas nama Anda, dan mencatat skornya. Aplikasi ini tidak bisa mengubah turnamen atau sesi lain."
+
+msgid "It could only read what you can see of games, clubs and people."
+msgstr "Aplikasi ini hanya bisa membaca sesi, klub, dan orang yang bisa Anda lihat."
+
+msgid "It can't read your messages, and never learns your password."
+msgstr "Aplikasi ini tidak bisa membaca pesan Anda, dan tidak pernah mengetahui kata sandi Anda."
+
+msgid "Only allow it if you see this code on your own device now. Never do it because somebody sent you a code."
+msgstr "Izinkan hanya jika Anda sedang melihat kode ini di perangkat Anda sendiri. Jangan pernah mengizinkan karena seseorang mengirimi Anda kode."
+
+msgid "Allow"
+msgstr "Izinkan"
+
+msgid "Refuse"
+msgstr "Tolak"
+
+msgid "The code that the app shows"
+msgstr "Kode yang ditampilkan aplikasi"
+
+msgid "Open casual games, and enter scores only in those"
+msgstr "Membuka sesi santai, dan mencatat skor hanya di sesi itu"
+
+msgid "Only its own casual games"
+msgstr "Hanya sesi santainya sendiri"
+
+msgid "Does an app show you a code?"
+msgstr "Apakah aplikasi menampilkan kode?"
+
+msgid "Enter it here"
+msgstr "Masukkan di sini"
+
+msgid "The app has to say what it's called."
+msgstr "Aplikasi harus menyebutkan namanya."
+
+msgid "Too many apps are asking. Try again in {time}."
+msgstr "Terlalu banyak aplikasi yang meminta. Coba lagi dalam {time}."
+
+msgid "Too many wrong codes. Try again in {time}."
+msgstr "Terlalu banyak kode yang salah. Coba lagi dalam {time}."
+
+msgid "This code doesn't work. It may be too old: get a new one in the app."
+msgstr "Kode ini tidak berfungsi. Mungkin sudah terlalu lama: minta kode baru di aplikasi."
+
+msgid "This key is only for casual games that were opened with it."
+msgstr "Kunci ini hanya untuk sesi santai yang dibuka dengannya."

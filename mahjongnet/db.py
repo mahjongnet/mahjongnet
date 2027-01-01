@@ -19,7 +19,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import settings
 
-SCHEMA_VERSION = 34
+SCHEMA_VERSION = 35
 log = logging.getLogger("uvicorn.error")
 
 
@@ -370,11 +370,20 @@ def _add_bot_accounts(conn) -> None:
     conn.exec_driver_sql("ALTER TABLE users ADD COLUMN bot BOOLEAN NOT NULL DEFAULT 0")
 
 
+def _add_keys_for_games(conn) -> None:
+    for sql in (
+        "ALTER TABLE api_keys ADD COLUMN games_only BOOLEAN NOT NULL DEFAULT 0",
+        "ALTER TABLE casual_games ADD COLUMN key_id INTEGER REFERENCES api_keys (id) ON DELETE SET NULL",
+        "CREATE INDEX ix_casual_games_key_id ON casual_games (key_id)",
+    ):
+        conn.exec_driver_sql(sql)
+
+
 MIGRATIONS: dict[int, Callable] = {2: _add_scores, 3: _add_signups, 4: _add_invites, 5: _add_casual, 6: _add_members, 7: _add_club_of_games,
                                     8: _add_swaps, 9: _add_logos, 10: _add_profiles, 11: _add_edits, 12: _add_length, 13: _add_colors, 14: _add_admin,
                                     15: _add_public_members, 16: _add_clock, 17: _add_api_keys, 18: _add_following, 19: _add_arrivals, 20: _add_timetable, 21: _add_nights, 22: _add_joining, 23: _add_finals,
                                     24: _add_company, 25: _add_zones, 26: _add_venues, 27: _add_knockout, 28: _add_schedule, 29: _add_hidden_follows, 30: _add_deleted_messages, 31: _add_endings,
-                                    32: _add_invited_clubs, 33: _add_bots, 34: _add_bot_accounts}
+                                    32: _add_invited_clubs, 33: _add_bots, 34: _add_bot_accounts, 35: _add_keys_for_games}
 
 
 class Base(DeclarativeBase):

@@ -377,7 +377,7 @@ def change_password(request: Request, old: str = Form(""), new: str = Form(""), 
 
 
 def _keys(request: Request, user: User, db: Session, status: int = 200, **ctx):
-    response = render(request, "keys.html", user, status=status, **{"keys": apikeys.of(db, user), "made": None, "name": "", "access": "write", **ctx})
+    response = render(request, "keys.html", user, status=status, **{"keys": apikeys.of(db, user), "made": None, "name": "", "access": "write", "access_of": apikeys.access_of, **ctx})
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -391,7 +391,7 @@ def keys_page(request: Request, user: User = Depends(require_user), db: Session 
 def make_key(request: Request, name: str = Form(""), access: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
     """The answer is the only page that ever shows the key."""
     try:
-        key = apikeys.create(db, user, name, access == "write")
+        key = apikeys.create(db, user, name, access if access in apikeys.ACCESS else "read")
     except ServiceError as e:
         return _keys(request, user, db, e.status, error=e.message, name=name[:60], access=access)
     return _keys(request, user, db, made={"name": name.strip()[:60], "key": key}, qr=qr(apikeys.link(key)))
@@ -402,6 +402,29 @@ def delete_key(request: Request, number: int, user: User = Depends(require_user)
     apikeys.delete(db, user, number)
     flash(request, tr("The key is deleted."))
     return go("/settings/keys")
+
+
+def _app(request: Request, user: User, status: int = 200, **ctx):
+    response = render(request, "app.html", user, status=status, **{"asking": None, "done": None, "code": "", **ctx})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.get("/app")
+def app_page(request: Request, user: User = Depends(require_user)):
+    """Where people sign in to an app with the code that it shows. A code in the address is ignored: a link from somebody else can't bring one."""
+    return _app(request, user)
+
+
+@router.post("/app", dependencies=FORM)
+def app_answer(request: Request, code: str = Form("", max_length=100), answer: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """First with the code, then also with the answer."""
+    try:
+        if answer in ("allow", "refuse"):
+            return _app(request, user, done=apikeys.answer(db, user, code, answer == "allow"))
+        return _app(request, user, asking=apikeys.asking_with(user, code), code=code)
+    except ServiceError as e:
+        return _app(request, user, e.status, error=e.message, code=code[:20])
 
 
 @router.post("/settings/bot", dependencies=FORM)

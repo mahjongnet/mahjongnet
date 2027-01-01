@@ -320,11 +320,11 @@ def drawn(names: Sequence[str], draw: str) -> list[str]:
     return names
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = (), night: int | None = None, bots: Collection[int] = ()) -> CasualGame:
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = (), night: int | None = None, bots: Collection[int] = (), key: int | None = None) -> CasualGame:
     """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi.
     `draw`: one of DRAWS. `venue`: its number, if they said where. `endings`: some of ENDINGS, only with a length.
     `night`: the number of the game night that it's for, if any. That one says whose it is and where. `bots`: the places in `names` for which a computer plays.
-    With one, the game belongs to no club, whatever was chosen. The same if a bot opens it."""
+    With one, the game belongs to no club, whatever was chosen. The same if a bot opens it. `key`: the number of the API key that it's opened with."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen, held = read_choices(values), nights.to_play_at(db, night) if night else None
@@ -332,7 +332,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
         club, venue = held.club.name, str(held.venue_id or "")
     if club is None and (club := usual_club(db, user)) is None:
         raise ServiceError(tr("Choose which club this game belongs to, if any."))
-    game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
+    game = CasualGame(code=play.new_code(), owner_id=user.id, key_id=key, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
     game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
     game.endings = [key for key in ENDINGS if key in endings] if game.length else []
     with db.no_autoflush:

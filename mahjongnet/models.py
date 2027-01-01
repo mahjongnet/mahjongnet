@@ -98,6 +98,7 @@ class ApiKey(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str]                                                # what they wrote that it's for
     may_write: Mapped[bool]                                          # or else it can only read
+    games_only: Mapped[bool] = mapped_column(default=False)          # it can only write in the casual games that were opened with it
     hash: Mapped[str] = mapped_column(unique=True)
     session_version: Mapped[int]                                     # the user's when it was made. It only works while that's the same
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
@@ -788,6 +789,7 @@ class CasualGame(Base):
     club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"), index=True)      # if any: those who run it can end the game
     venue_id: Mapped[int | None] = mapped_column(ForeignKey("venues.id"), index=True)                       # where it's played, if they said so
     night_id: Mapped[int | None] = mapped_column(ForeignKey("game_nights.id"), index=True)                  # the game night that it's part of, if any
+    key_id: Mapped[int | None] = mapped_column(ForeignKey("api_keys.id", ondelete="SET NULL"), index=True)  # the key that it was opened with, if any and while that exists
     ruleset: Mapped[str]
     scoring: Mapped[dict] = mapped_column(JSON)                      # the ruleset's options
     length: Mapped[int | None]                                       # hands until it's over, without those that are repeated. None: until it's ended

@@ -62,6 +62,8 @@ inbox = Limiter(600, 60)                                             # address: 
 
 api_key = Limiter(300, 60)                                           # key
 api_address = Limiter(300, 60)                                       # address: requests to the API without a key
+app_codes = Limiter(60, 600)                                         # address: apps that ask to sign somebody in. A game's server may ask for many people
+wrong_app_codes = Limiter(10, 900)                                   # user
 
 
 backups = Limiter(10, 3600)                                          # user: each is a copy of the whole database
