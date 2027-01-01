@@ -56,10 +56,15 @@ def _recent():
     return (CasualGame.created_at > since) | CasualGame.all_hands.any(CasualHand.created_at > since)
 
 
+def with_bots():
+    """Games in which a computer plays. They stay at their address and in their players' lists, but aren't in the log, and don't count for anything."""
+    return CasualGame.players.any(CasualPlayer.bot)
+
+
 def now(db: Session) -> Now:
     return Now(db.scalars(select(Tournament).where(Tournament.finished_at.is_(None), Tournament.rounds.any(Round.started_at.is_not(None) & Round.closed_at.is_(None)))
                           .order_by(Tournament.id.desc()).limit(MOST_NOW)).all(),
-               db.scalars(select(CasualGame).where(CasualGame.ended_at.is_(None), _recent()).order_by(CasualGame.id.desc()).limit(MOST_NOW)).all())
+               db.scalars(select(CasualGame).where(CasualGame.ended_at.is_(None), _recent(), ~with_bots()).order_by(CasualGame.id.desc()).limit(MOST_NOW)).all())
 
 
 def playing(db: Session, user: User) -> tuple[list[tuple[Tournament, Seat]], Sequence[CasualGame]]:
@@ -71,10 +76,10 @@ def playing(db: Session, user: User) -> tuple[list[tuple[Tournament, Seat]], Seq
 
 def over():
     """A subquery of everything that's over: whether it's `casual`, its `id`, the ids of its `club` and its `venue` if it has them, and `at` what time. Casual games count once they've been left alone
-    for a day, too, unless nobody played a hand."""
+    for a day, too, unless nobody played a hand. Those with bots never do."""
     last = select(func.max(CasualHand.created_at)).where(CasualHand.game_id == CasualGame.id, CasualHand.removed.is_(False)).correlate(CasualGame).scalar_subquery()
     games = select(literal(True).label("casual"), CasualGame.id.label("id"), CasualGame.club_id.label("club"), CasualGame.venue_id.label("venue"), func.coalesce(CasualGame.ended_at, last).label("at")).where(
-        last.is_not(None), CasualGame.ended_at.is_not(None) | ~_recent())
+        last.is_not(None), CasualGame.ended_at.is_not(None) | ~_recent(), ~with_bots())
     finished = select(literal(False).label("casual"), Tournament.id.label("id"), Tournament.club_id.label("club"), Tournament.venue_id.label("venue"), Tournament.finished_at.label("at")).where(Tournament.finished_at.is_not(None))
     return union_all(games, finished).subquery()
 

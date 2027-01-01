@@ -8078,3 +8078,72 @@ msgstr "Hasil undian tempat duduk: {seats}"
 
 msgid "Lots were drawn for the seats"
 msgstr "Tempat duduk diundi"
+
+msgid "Bot"
+msgstr "Bot"
+
+msgid "A bot can't play for somebody's account."
+msgstr "Bot tidak bisa bermain atas nama akun seseorang."
+
+msgid "A computer plays here, too, so this game doesn't count for leaderboards and statistics."
+msgstr "Ada komputer yang ikut bermain, jadi sesi ini tidak dihitung untuk peringkat dan statistik."
+
+msgid "A bot can't be in a club."
+msgstr "Bot tidak bisa menjadi anggota klub."
+
+msgid "An admin's account can't be a bot."
+msgstr "Akun admin tidak bisa menjadi bot."
+
+msgid "This account is the only organizer of {club}. Make somebody else one first."
+msgstr "Akun ini satu-satunya panitia {club}. Jadikan orang lain panitia dulu."
+
+msgid "This account is on the list of players of {tournament}, which isn't finished."
+msgstr "Akun ini masih terdaftar sebagai pemain di {tournament}, yang belum selesai."
+
+msgid "marked {name} as a bot"
+msgstr "menandai {name} sebagai bot"
+
+msgid "no longer marks {name} as a bot"
+msgstr "tidak lagi menandai {name} sebagai bot"
+
+msgid "{name} is a bot. Games that somebody else played can't be given to it."
+msgstr "{name} adalah bot. Sesi yang dimainkan orang lain tidak bisa diberikan kepadanya."
+
+msgid "Bots can't play in tournaments."
+msgstr "Bot tidak bisa bermain di turnamen."
+
+msgid "A bot can't join a game that people started without one. Open a new table for it."
+msgstr "Bot tidak bisa masuk ke sesi yang sudah dimulai tanpa bot. Buka meja baru untuknya."
+
+msgid "Games with bots don't belong to clubs."
+msgstr "Sesi dengan bot tidak bisa masuk ke klub."
+
+msgid "This account is marked as a bot now."
+msgstr "Akun ini sekarang ditandai sebagai bot."
+
+msgid "This account is marked as a bot. Only an admin of this server can change that."
+msgstr "Akun ini ditandai sebagai bot. Hanya admin server ini yang bisa mengubahnya."
+
+msgid "Does a computer play with this account?"
+msgstr "Apakah komputer yang bermain dengan akun ini?"
+
+msgid "Then mark it as a bot, so that everyone can see it. Games with a bot don't count for leaderboards and statistics, and bots can't be in clubs or play in tournaments. This account leaves the clubs that it's in."
+msgstr "Kalau begitu, tandai sebagai bot supaya semua orang tahu. Sesi dengan bot tidak dihitung untuk klasemen dan statistik, dan bot tidak bisa masuk klub atau ikut turnamen. Akun ini akan keluar dari klub-klubnya."
+
+msgid "Don't do this with the account that you play with yourself. Only an admin can undo it."
+msgstr "Jangan lakukan ini pada akun yang Anda pakai bermain sendiri. Hanya admin yang bisa membatalkannya."
+
+msgid "Mark this account as a bot"
+msgstr "Tandai akun ini sebagai bot"
+
+msgid "Bots can't be in clubs or start them."
+msgstr "Bot tidak bisa masuk atau membuat klub."
+
+msgid "Games that it played as a bot still won't count."
+msgstr "Sesi yang dimainkannya sebagai bot tetap tidak dihitung."
+
+msgid "This isn't a bot any more"
+msgstr "Akun ini bukan bot lagi"
+
+msgid "For an account with which a computer plays. It leaves its clubs and the leaderboards, and its next games don't count."
+msgstr "Untuk akun yang dimainkan komputer. Akun ini keluar dari klub dan klasemen, dan sesi berikutnya tidak dihitung."

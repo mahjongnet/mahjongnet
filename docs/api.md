@@ -37,7 +37,7 @@ a query string. Check with `GET /me` that it works. Keep the key where other app
 
 | Address | |
 |---|---|
-| `GET /` (without the slash) | The server: its name, version, rulesets and languages |
+| `GET /` (without the slash) | The server: its name, version, rulesets, languages and `features`, which were added later |
 | `GET /rulesets/{ruleset}` | `zung-jung`, `mcr`, `riichi` or `orama-108`: options, patterns and tiles |
 | `GET /now` | What's being played now |
 | `GET /log` | What's over |
@@ -75,6 +75,16 @@ Only whoever opened a game can change it. `can_edit` says whether the key can. T
 
 `players` start with East. An `@` means an account, and anything else is a guest's name. Only `players` and `ruleset` are needed.
 `club` can be any club on the server, also one that the key's owner isn't in. Its organizers can take the game out of it again.
+
+`bots` says for which of the `players` a computer plays, such as `[1, 2, 3]`. They have to be guests, and have `"bot": true` in answers. Accounts that
+are marked as bots don't have to be listed: they always are. A game with a bot stays at its address and in `/me/games`, but it isn't in `/now` and `/log`,
+and doesn't count in leaderboards and statistics. It belongs to no club, so `club` is ignored. An older server refuses `bots`: only send it if `"bots"` is
+in the `features` of `GET /`.
+
+`POST /games/{code}/seats` takes `bots`, too, for guests who weren't in the game before. Once people have played a hand without bots, none can join.
+
+An account is marked as a bot under Settings → Apps and API keys, or by an admin, and has `"bot": true` wherever it's shown (`"bot-accounts"` in `features`).
+It can't be in clubs or play in tournaments.
 
 A game that was opened from the page of a club's game night has its `title` and `url` as `event`.
 

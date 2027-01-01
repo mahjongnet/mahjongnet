@@ -86,7 +86,7 @@ def _places(db: Session, where: Club | User) -> list[Place]:
 def of(db: Session, where: Club | User) -> list[Guest]:
     found: dict[str, Guest] = {}
     for place in _places(db, where):
-        if place.who.user_id is None and getattr(place.who, "actor_id", None) is None:
+        if place.who.user_id is None and getattr(place.who, "actor_id", None) is None and not getattr(place.who, "bot", False):
             found.setdefault(place.who.name.casefold(), Guest(place.who.name)).places.append(place)
     return [guest for _, guest in sorted(found.items())]
 
@@ -128,6 +128,8 @@ def join(db: Session, where: Club | User, by: User, account: str, keys: Sequence
     user = accounts.find(db, account.strip())
     if user is None or not account.strip():
         raise ServiceError(tr("There's nobody called {name} on this server.", name=account.strip()[:80] or "?"))
+    if user.bot:                                                     # people played these
+        raise ServiceError(tr("{name} is a bot. Games that somebody else played can't be given to it.", name=user.label))
     if not keys:
         raise ServiceError(tr("Pick at least one game."))
     done = left = 0

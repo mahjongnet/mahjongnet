@@ -210,3 +210,29 @@ def test_too_many(browser, monkeypatch):
         ask("GET", "")
     ask("GET", "", 429)
     assert int(ask.last.headers["retry-after"]) > 0
+
+
+def test_bots_dont_count(browser):
+    b, _ = browser("budi"), browser("sari")
+    ask, public = Program(browser(), key_of(b)), Program(browser())
+    assert "bots" in public("GET", "")["features"]
+    played = {"players": ["@budi", "Bot Ani", "@sari", "Bot Dewi"], "ruleset": "zung-jung"}
+    for wrong in ([0], [4], [-1], ["x"]):                            # an account can't be a bot
+        ask("POST", "/games", 400, played | {"bots": wrong})
+    game = ask("POST", "/games", 201, played | {"bots": [1, 3], "draw": "all"})
+    path = f"/games/{game['code']}"
+    assert {p["name"] for p in game["players"] if p["bot"]} == {"Bot Ani", "Bot Dewi"}
+    ask("POST", f"{path}/hands", 200, {"id": "program-hand-1", "seats": seats(game), **WIN})
+    assert public("GET", "/now")["games"] == []
+    assert {p["name"] for p in ask("POST", f"{path}/seats", 200, {"players": ["Bot Dewi", "@budi", "Joko", "Bot Ani"]})["players"] if p["bot"]} == {"Bot Ani", "Bot Dewi"}
+    ask("POST", f"{path}/end")
+    assert public("GET", "/log")["records"] == [] and public("GET", "/leaderboard?ruleset=zung-jung")["lines"] == []
+    assert public("GET", "/people/budi/statistics")["hands"] == 0 and public("GET", "/people/budi/games")["records"] == []
+    assert len(ask("GET", "/me/games")["games"]) == 1 and public("GET", path)["hands_played"] == 1
+    page = b.get(f"/play/{game['code']}").text
+    assert page.count('<span class="mark">Bot</span>') >= 2 and "doesn&#39;t count" in page
+    assert "Bot Ani" not in b.get("/play/guests").text and "The same four" not in b.get("/play/new").text
+    person = ask("POST", "/games", 201, {"players": FOUR, "ruleset": "zung-jung"})                                # without any, all is as before
+    ask("POST", f"/games/{person['code']}/hands", 200, {"id": "program-hand-2", "seats": seats(person), **WIN})
+    ask("POST", f"/games/{person['code']}/end")
+    assert len(public("GET", "/log")["records"]) == 1 and len(public("GET", "/leaderboard?ruleset=zung-jung")["lines"]) == 4

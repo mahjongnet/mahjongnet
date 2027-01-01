@@ -562,6 +562,7 @@
 
 {# For the admin page. #}
 {% macro account_marks(p) %}
+{% if p.bot %}<span class="mark">{{ tr("Bot") }}</span>{% endif %}
 {% if p.suspended %}<span class="mark">{{ tr("Suspended") }}</span>{% elif p.is_admin %}<span class="mark live">{{ tr("Admin") }}</span>{% elif p.can_start_clubs %}<span class="mark">{{ tr("Can start clubs") }}</span>{% endif %}
 {% endmacro %}
 

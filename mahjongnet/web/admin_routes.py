@@ -80,7 +80,7 @@ def change_club(request: Request, club: str = Form(""), role: str = Form(""), pe
 def change_person(request: Request, what: str, on: str = Form(""), person: User = Depends(somebody), user: User = Depends(an_admin), db: Session = Depends(get_db)):
     if what == "logout":
         admin.log_out(db, user, person)
-    elif change := {"admin": admin.set_admin, "clubs": admin.set_founder, "suspend": admin.suspend}.get(what):
+    elif change := {"admin": admin.set_admin, "clubs": admin.set_founder, "bot": admin.set_bot, "suspend": admin.suspend}.get(what):
         change(db, user, person, bool(on))
     else:
         raise nothing()

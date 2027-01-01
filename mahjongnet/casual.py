@@ -4,7 +4,7 @@ They can hand it over to somebody else, who then is the game's `owner`."""
 from __future__ import annotations
 
 import secrets
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -55,8 +55,8 @@ def games_of(db: Session, user: User, most: int = 50) -> Sequence[CasualGame]:
 
 
 def last_of(db: Session, user: User) -> CasualGame | None:
-    """The table that they opened last. A new one starts with its rules."""
-    return db.scalar(select(CasualGame).where(CasualGame.owner_id == user.id).order_by(CasualGame.id.desc()).limit(1))
+    """The table that they opened last, without bots. A new one starts with its rules."""
+    return db.scalar(select(CasualGame).where(CasualGame.owner_id == user.id, ~CasualGame.players.any(CasualPlayer.bot)).order_by(CasualGame.id.desc()).limit(1))
 
 
 def values_of(game: CasualGame) -> dict[str, str]:
@@ -72,7 +72,7 @@ def length_of(game: CasualGame) -> str:
 def known_names(db: Session, user: User) -> list[str]:
     """People from the games that they opened before, as they're written in forms."""
     games = db.scalars(select(CasualGame).where(CasualGame.owner_id == user.id).order_by(CasualGame.id.desc()).limit(10))
-    return list(dict.fromkeys(p.written for game in games for p in game.players))[:40]
+    return list(dict.fromkeys(p.written for game in games for p in game.players if not p.bot))[:40]
 
 
 def totals(game: CasualGame) -> list[Total]:
@@ -203,6 +203,8 @@ def _by(game: CasualGame, user: User) -> str:
 def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
     """Also once the game has ended."""
     _start(db, game, user, even_if_ended=True)
+    if name and _has_bots(game):
+        raise ServiceError(tr("Games with bots don't belong to clubs."))
     if game.club is None or game.club.name != name:
         before, game.club = game.club, _club(db, name)
         if game.night and game.club not in [game.night.club, *nights.guests_of(game.night)]:
@@ -268,21 +270,37 @@ def _same(player: CasualPlayer, user: User | None, name: str) -> bool:
     return player.user_id == user.id if user else player.user_id is None and player.name.casefold() == name.casefold()
 
 
-def _seat(db: Session, game: CasualGame, names: Sequence[str]) -> None:
+def _has_bots(game: CasualGame) -> bool:
+    return any(p.bot for p in game.players)
+
+
+def _bots_come(game: CasualGame) -> None:
+    """Games with bots belong to no club. Those that people began without one have to stay as they are: otherwise whoever loses could call in a bot, and nothing would count."""
+    if game.all_hands:
+        raise ServiceError(tr("A bot can't join a game that people started without one. Open a new table for it."))
+    game.club = game.night = None
+
+
+def _seat(db: Session, game: CasualGame, names: Sequence[str], bots: Collection[str] = ()) -> None:
+    """`bots`: those of the names for which a computer plays. Accounts that are bots always are. Who was at the table before stays what they were."""
     people = [_person(db, text) for text in names]
     if len(people) != 4 or not all(name for _, name in people):
         raise ServiceError(tr("Write a name for each of the four seats."))
     if len({("@", user.id) if user else ("", name.casefold()) for user, name in people}) < 4:
         raise ServiceError(tr("Each player can only have one seat. Add an initial if two guests have the same name."))
-    before = list(game.players)
+    if any(user and not user.bot and text in bots for text, (user, _) in zip(names, people)):
+        raise ServiceError(tr("A bot can't play for somebody's account."))
+    before, with_bots = list(game.players), _has_bots(game)
     for player in before:
         player.seat = None
     for seat, (user, name) in enumerate(people):
         player = next((p for p in before if _same(p, user, name)), None)                         # who comes back keeps their points
         if player is None:
-            player = CasualPlayer(user=user, name=name)
+            player = CasualPlayer(user=user, name=name, bot=names[seat] in bots or bool(user and user.bot))
             game.players.append(player)
         player.seat = seat
+    if _has_bots(game) and not with_bots:
+        _bots_come(game)
     played = {n for hand in game.all_hands for n in hand.seats}
     for player in before:
         if player.seat is None and player.id not in played:
@@ -302,10 +320,11 @@ def drawn(names: Sequence[str], draw: str) -> list[str]:
     return names
 
 
-def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = (), night: int | None = None) -> CasualGame:
+def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, str], club: str | None = None, length: str = "free", draw: str = "no", venue: str = "", endings: Sequence[str] = (), night: int | None = None, bots: Collection[int] = ()) -> CasualGame:
     """`club`: a name, or "" for none. None if they weren't asked. `length`: one of LENGTHS, only for Riichi.
     `draw`: one of DRAWS. `venue`: its number, if they said where. `endings`: some of ENDINGS, only with a length.
-    `night`: the number of the game night that it's for, if any. That one says whose it is and where."""
+    `night`: the number of the game night that it's for, if any. That one says whose it is and where. `bots`: the places in `names` for which a computer plays.
+    With one, the game belongs to no club, whatever was chosen. The same if a bot opens it."""
     if wait := ratelimit.casual_games.wait(user.id):
         raise ServiceError(tr("That's many new tables in a short time. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     chosen, held = read_choices(values), nights.to_play_at(db, night) if night else None
@@ -319,7 +338,9 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     with db.no_autoflush:
         game.club, game.night = _club(db, club), held
         game.venue = venues.one(db, venue) if venue else None
-        _seat(db, game, drawn(names, draw))
+        _seat(db, game, drawn(names, draw), {names[n] for n in bots})
+        if user.bot:
+            game.club = game.night = None
         if draw in ("east", "all"):                                  # for everyone to see, and the next table starts with the same choice
             changelog.note(game, _by(game, user), "lots", draw=draw, after=[p.label for p in game.seated])
     db.add(game)
@@ -328,13 +349,13 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     return game
 
 
-def change_seats(db: Session, game: CasualGame, user: User, names: Sequence[str]) -> None:
-    """Who plays from the next hand on."""
+def change_seats(db: Session, game: CasualGame, user: User, names: Sequence[str], bots: Collection[int] = ()) -> None:
+    """Who plays from the next hand on. `bots`: the places in `names` for which a computer plays."""
     _start(db, game, user)
     if game.ended_at:
         raise ServiceError(tr("This game has ended."), 403)
     before, who = [p.id for p in game.seated], [p.label for p in game.seated]
-    _seat(db, game, names)
+    _seat(db, game, names, {names[n] for n in bots})
     db.flush()                                                       # new players get their ids
     after = [p.id for p in game.seated]
     if after != before and game.all_hands:
@@ -378,6 +399,12 @@ def rename(db: Session, game: CasualGame, user: User, player_id: int, text: str)
         raise ServiceError(tr("Pick a player and write their name."))
     if any(_same(p, account, name) for p in game.players if p is not player):
         raise ServiceError(tr("{name} is in this game already.", name=name))
+    if player.bot and account and not account.bot:
+        raise ServiceError(tr("A bot can't play for somebody's account."))
+    if account and account.bot and not player.bot:
+        if not _has_bots(game):
+            _bots_come(game)
+        player.bot = True
     before, player.user, player.name = player.label, account, name
     if before != player.label:
         changelog.note(game, _by(game, user), "renamed", before=before, after=player.label)

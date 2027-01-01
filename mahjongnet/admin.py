@@ -31,6 +31,7 @@ WHAT = {
     "powers": later("turned on their admin powers"), "settings": later("changed the site's settings"),
     "admin-on": later("made {name} an admin"), "admin-off": later("took {name}'s admin role away"),
     "clubs-on": later("let {name} start clubs"), "clubs-off": later("no longer lets {name} start clubs"),
+    "bot-on": later("marked {name} as a bot"), "bot-off": later("no longer marks {name} as a bot"),
     "suspended": later("suspended {name}"), "unsuspended": later("ended the suspension of {name}"),
     "password": later("reset the password of {name}"), "logged-out": later("logged {name} out everywhere"),
     "profile": later("changed the profile of {name}"), "emptied": later("emptied the profile of {name}"),
@@ -102,13 +103,28 @@ def set_admin(db: Session, by: User, user: User, on: bool) -> None:
         raise ServiceError(tr("You can't take your own admin role away. Another admin can."))
     if on and user.suspended:
         raise ServiceError(tr("This account is suspended."))
+    if on and user.bot:
+        raise ServiceError(tr("An admin's account can't be a bot."))
     if user.is_admin != on:
         user.is_admin = on
         note(db, by, "admin-on" if on else "admin-off", user.username)
     db.commit()
 
 
+def set_bot(db: Session, by: User, user: User, on: bool) -> None:
+    """Games that it played stay as they were: see CasualPlayer.bot."""
+    if user.bot != on:
+        if on:
+            clubs.mark_bot(db, user)
+        else:
+            user.bot = False
+        note(db, by, "bot-on" if on else "bot-off", user.username)
+    db.commit()
+
+
 def set_founder(db: Session, by: User, user: User, on: bool) -> None:
+    if on:
+        clubs.check_no_bot(user)
     if user.can_start_clubs != on:
         user.can_start_clubs = on
         note(db, by, "clubs-on" if on else "clubs-off", user.username)

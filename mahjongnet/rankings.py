@@ -157,7 +157,7 @@ def lines(db: Session, club: Club | None = None, local: bool = False, ruleset: s
         for user in db.scalars(select(User)):
             if user.id in users:
                 users[user.id].user, users[user.id].name = user, user.label
-    return ruleset, rulesets, [line for line in found.values() if not local or line.user.local]
+    return ruleset, rulesets, [line for line in found.values() if (not local or line.user.local) and not (line.user and line.user.bot)]
 
 
 def board(db: Session, club: Club | None = None, local: bool = False, ruleset: str = "", by: str = "total", up: bool = False, page: int = 1,

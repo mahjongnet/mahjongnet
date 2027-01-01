@@ -34,5 +34,13 @@
 </ul>
 <p class="hint">{{ tr("An app stops working at once when you delete its key. Changing your password deletes them all.") }}</p>
 {% endif %}
+{% if user.bot %}<p class="flash">{{ tr("This account is marked as a bot. Only an admin of this server can change that.") }}</p>
+{% elif not made %}
+<details class="more"><summary>{{ tr("Does a computer play with this account?") }}</summary>
+  <form class="card" method="post" action="/settings/bot">{{ token(csrf) }}
+    <p>{{ tr("Then mark it as a bot, so that everyone can see it. Games with a bot don't count for leaderboards and statistics, and bots can't be in clubs or play in tournaments. This account leaves the clubs that it's in.") }}</p>
+    <p><strong>{{ tr("Don't do this with the account that you play with yourself. Only an admin can undo it.") }}</strong></p>
+    <button class="danger">{{ tr("Mark this account as a bot") }}</button></form></details>
+{% endif %}
 <p class="hint"><a href="{{ HOME }}/blob/main/docs/api.md" rel="noopener">{{ tr("For developers: how the API works") }}</a></p>
 {% endblock %}

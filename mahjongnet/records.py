@@ -133,6 +133,8 @@ def breaks(hand: Hand | CasualHand) -> Club | bool:
     db = object_session(hand)
     if isinstance(hand, CasualHand):
         game = hand.game
+        if any(p.bot for p in game.players):
+            return False
         ruleset, club, others = game.ruleset, game.club, game.hands
     else:
         game = hand.table.round.tournament

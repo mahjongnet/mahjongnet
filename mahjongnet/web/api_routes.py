@@ -8,7 +8,7 @@ exists has to stay as it is: a change that breaks programs needs a /api/v2.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, Response
 from fastapi.openapi.utils import get_openapi
@@ -30,6 +30,7 @@ from .play_routes import a_table, revision_in, sent
 from .routes import a_club, a_tournament, nothing
 
 PER_PAGE = 50
+FEATURES = ["bots", "bot-accounts"]                                                  # what was added since the first version, for programs that also talk with older servers
 OPTIONS = ("minimum", "listed_limit", "uma", "oka", "red_fives")     # of tournaments.CHOICES, those that casual games have
 
 
@@ -76,7 +77,7 @@ def _at(at: datetime | None) -> str | None:
 
 
 def _user(user: User | None) -> dict | None:
-    return user and {"username": user.username if user.local else f"{user.username}@{user.domain}", "name": user.label, "url": f"{settings.base_url}{user.path}" if user.local else user.ap_id}
+    return user and {"username": user.username if user.local else f"{user.username}@{user.domain}", "name": user.label, "bot": user.bot, "url": f"{settings.base_url}{user.path}" if user.local else user.ap_id}
 
 
 def _club(club: Club | None) -> dict | None:
@@ -96,7 +97,7 @@ def _game(game: CasualGame, user: User | None, full: bool = True) -> dict:
     found = {
         "code": game.code, "url": urls.casual(game.code), "ruleset": game.ruleset, "options": game.scoring, "length": casual.length_of(game), "endings": game.endings,
         "club": _club(game.club), "venue": _venue(game.venue), "event": {"title": game.night.title, "url": f"{settings.base_url}{game.night.path}"} if game.night else None, "owner": _user(game.owner), "created_at": _at(game.created_at), "ended_at": _at(game.ended_at), "start_points": riichi.START_POINTS if game.ruleset == "riichi" else 0,
-        "players": [{"id": p.id, "name": p.label, "username": _account(p.user), "seat": p.seat} for p in game.players],
+        "players": [{"id": p.id, "name": p.label, "username": _account(p.user), "seat": p.seat, "bot": p.bot} for p in game.players],
         "scores": [{"player": s.player.id, "rank": s.rank, "points": s.points, "hands": s.hands} for s in casual.totals(game)], "hands_played": len(game.hands),
     }
     if full:
@@ -147,7 +148,7 @@ def _fresh(request: Request, stamp: str, user: User | None, more: str = "") -> t
 
 @router.get("", summary="About the server")
 def about():
-    return {"name": settings.name, "software": "mahjongnet", "version": __version__, "api": 1, "url": settings.base_url, "rulesets": list(tournaments.RULESETS), "languages": list(lang.catalogs()),
+    return {"name": settings.name, "software": "mahjongnet", "version": __version__, "api": 1, "url": settings.base_url, "rulesets": list(tournaments.RULESETS), "features": FEATURES, "languages": list(lang.catalogs()),
             "documentation": f"{HOME}/blob/main/docs/api.md", "openapi": f"{settings.base_url}/api/v1/openapi.json"}
 
 
@@ -272,11 +273,13 @@ class NewGame(BaseModel):
     length: Literal["free", "east", "south"] = Field("free", description="Only for Riichi")
     endings: list[Literal["sudden", "stop", "below"]] = Field([], description="Only for Riichi with a length. See docs/api.md")
     draw: Literal["no", "east", "all"] = Field("no", description="Whether the server draws who's East, or all the seats")
+    bots: set[Annotated[int, Field(ge=0, le=3)]] = Field(set(), description="Which of the `players`, from 0, a computer plays for. Such a game belongs to no club, and doesn't count in leaderboards and statistics")
 
 
 class Players(BaseModel):
     model_config = ConfigDict(extra="forbid")
     players: list[str] = Field(min_length=4, max_length=4)
+    bots: set[Annotated[int, Field(ge=0, le=3)]] = Field(set(), description="Which of the `players`, from 0, a computer plays for. Who was in the game before stays what they were")
 
 
 HAND = {"requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "description": "See docs/api.md. A correction also has the hand's `revision`."}}}}}
@@ -287,7 +290,7 @@ def open_table(new: NewGame, user: User = Depends(writer), db: Session = Depends
     offered = tournaments.OFFERED.get(new.ruleset)
     if offered is None or any(key not in OPTIONS or value not in offered[key] for key, value in new.options.items()):
         raise ServiceError(tr("This ruleset or one of its options doesn't exist."))
-    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""), new.endings)
+    game = casual.create(db, user, new.players, {"ruleset": new.ruleset, **new.options}, new.club, new.length, new.draw, str(new.venue or ""), new.endings, bots=new.bots)
     return _game(game, user)
 
 
@@ -319,7 +322,7 @@ def restore_hand(hid: int, revision: int, game: CasualGame = Depends(a_game), us
 
 @router.post("/games/{code}/seats", summary="Change who plays from the next hand on")
 def change_seats(seats: Players, game: CasualGame = Depends(a_game), user: User = Depends(writer), db: Session = Depends(get_db)):
-    casual.change_seats(db, game, user, seats.players)
+    casual.change_seats(db, game, user, seats.players, seats.bots)
     return _game(game, user)
 
 

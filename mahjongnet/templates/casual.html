@@ -22,6 +22,7 @@
   <p>{{ rules_link(t.ruleset, t.path) }}{% if t.length %} · {{ tr("East game") if t.length == 4 else tr("South game") }}{% endif %}{% if t.scoring.red_fives == "yes" %} · {{ tr("with red fives") }}{% endif %} · {{ many("{n} hand", "{n} hands", hands|length) }}
     {% if t.ended_at %}<span class="mark">{{ tr("Finished") }}</span>{% else %}<span class="mark live">{{ tr("Being played") }}</span>{% endif %}{% if why_not or t.ended_at %}
     {{ about }}{% endif %}</p>
+  {% if t.players|selectattr("bot")|list %}<p class="hint">{{ tr("A computer plays here, too, so this game doesn't count for leaderboards and statistics.") }}</p>{% endif %}
   {% if not t.ended_at %}
   {% if finish %}
   <div class="flash"><p>{% if finish.why == "target" %}{{ tr("The game is over: {name} has {n} points.", name=finish.player.label, n=finish.points|grouped) }}
@@ -34,7 +35,7 @@
   {% else %}{% if t.length and state.deals >= t.length %}<p class="flash">{{ tr("Sudden death: the game is over as soon as somebody has {n} points after a hand.", n=TARGET|grouped) }}</p>{% endif %}{{ on_table(t, state) }}{% endif %}
   <div class="scores total">
     {% for p in seated %}
-    <div><span class="wind">{{ tr(WINDS[(p.seat - state.deals) % 4]) }}</span><span class="who">{{ p.label }}</span><strong>{{ points[p.id]|standing(t) }}</strong></div>
+    <div><span class="wind">{{ tr(WINDS[(p.seat - state.deals) % 4]) }}</span><span class="who">{{ p.label }}{% if p.bot %} <span class="mark">{{ tr("Bot") }}</span>{% endif %}</span><strong>{{ points[p.id]|standing(t) }}</strong></div>
     {% endfor %}
   </div>
   {% endif %}
@@ -42,7 +43,7 @@
   <h2>{{ tr("Everyone so far") if not t.ended_at else tr("Final scores") }}</h2>
   <table class="board">
     <thead><tr><th scope="col"><span class="hidden">{{ tr("Rank") }}</span></th><th scope="col">{{ tr("Player") }}</th><th scope="col">{{ tr("Hands played") }}</th><th scope="col">{{ tr("Points") }}</th>{% if bonus %}<th scope="col">{{ tr("Result") }}</th>{% endif %}</tr></thead>
-    <tbody>{% for s in board %}<tr><td class="rank">{{ s.rank }}</td><th scope="row">{% if s.player.user %}<a href="{{ s.player.user.path }}">{{ s.player.label }}</a>{% else %}{{ s.player.label }}{% endif %}
+    <tbody>{% for s in board %}<tr><td class="rank">{{ s.rank }}</td><th scope="row">{% if s.player.user %}<a href="{{ s.player.user.path }}">{{ s.player.label }}</a>{% else %}{{ s.player.label }}{% if s.player.bot %} <span class="mark">{{ tr("Bot") }}</span>{% endif %}{% endif %}
       {% if s.player.seat is none and not t.ended_at %}<span class="meta">{{ tr("Not at the table now") }}</span>{% endif %}</th><td>{{ s.hands }}</td>{% if bonus %}<td>{{ (START_POINTS + s.points - bonus[s.player.id])|grouped }}</td><td><strong>{{ s.points|signed }}</strong></td>{% else %}<td><strong>{{ s.points|standing(t) }}</strong></td>{% endif %}</tr>{% endfor %}</tbody>
   </table>
   {% if bonus %}<p class="hint">{{ tr("The result is what was won or lost, with uma, oka and the riichi bets that were left. Uma: {uma}. Oka: {oka}.", uma=tr(CHOICES.uma[t.scoring.uma]), oka=tr(CHOICES.oka[t.scoring.oka])) }}</p>{% endif %}
@@ -60,7 +61,7 @@
 <div data-live="graph">{{ score_graph(graph, t) }}</div>
 {% if user and (owner or can_hand_over or playing or can_end and not t.ended_at) %}
 <details class="card manage" id="manage"><summary>{{ way("settings") }}{{ tr("Manage this game") }}</summary>
-{% if owner and (clubs or others) %}
+{% if owner and (clubs or others) and not t.players|selectattr("bot")|list %}
 <details class="more"><summary>{{ tr("Change the club") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/club">{{ token(csrf) }}
     {{ club_choice(clubs, others, t.club.name if t.club else "") }}

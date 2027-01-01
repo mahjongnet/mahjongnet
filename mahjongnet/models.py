@@ -47,6 +47,7 @@ class User(Base):
     avatar: Mapped[str] = mapped_column(default="")                  # changes whenever the picture does; empty without one
     mode: Mapped[str] = mapped_column(default="")                    # "light" or "dark"; empty: as their device is set
     suspended: Mapped[bool] = mapped_column(default=False)           # by an admin: they can't log in
+    bot: Mapped[bool] = mapped_column(default=False)                 # a computer plays with this account. It can't be in clubs or tournaments: see clubs.mark_bot
     seen_at: Mapped[datetime | None]                                 # when they last used the site, to about an hour
     color: Mapped[str] = mapped_column(default="")                   # #rrggbb that they see the site in; empty for the usual one
     zone: Mapped[str] = mapped_column(default="")                    # the time zone that they picked, such as Asia/Makassar; empty: as their device is set
@@ -849,6 +850,7 @@ class CasualPlayer(Base):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)          # none: a guest
     name: Mapped[str]
     seat: Mapped[int | None]                                         # 0 to 3. None: they aren't at the table now
+    bot: Mapped[bool] = mapped_column(default=False)                 # a computer plays here, as a guest or with an account that was a bot by then. Such games don't count: see watching.with_bots
 
     game: Mapped[CasualGame] = relationship(back_populates="players")
     user: Mapped[User | None] = relationship()

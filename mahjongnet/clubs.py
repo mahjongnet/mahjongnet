@@ -12,7 +12,7 @@ from .accounts import clean_line, clean_text
 from .config import settings
 from .errors import ServiceError
 from .lang import later, tr
-from .models import Application, Club, KeyValue, Role, User, utcnow
+from .models import Application, Club, Entry, KeyValue, Role, Tournament, User, utcnow
 from .security import generate_keypair
 
 ROLES = {"organizer": later("Organizer"), "referee": later("Referee"), "member": later("Member")}
@@ -31,7 +31,29 @@ def _texts(title: str, description: str) -> dict:
 
 
 def may_start(user: User | None) -> bool:
-    return user is not None and (settings.open_clubs or user.is_admin or user.can_start_clubs)
+    return user is not None and not user.bot and (settings.open_clubs or user.is_admin or user.can_start_clubs)
+
+
+def check_no_bot(user: User) -> None:
+    if user.bot:
+        raise ServiceError(tr("A bot can't be in a club."))
+
+
+def mark_bot(db: Session, user: User) -> None:
+    """A computer plays with this account. From now on its games don't count, and it's in no clubs. Only an admin can take that back: otherwise people could choose
+    afterwards which of their games count. The caller commits."""
+    if user.is_admin:
+        raise ServiceError(tr("An admin's account can't be a bot."))
+    ours = of_user(db, user)
+    if needed := [r.club.title for r in ours if r.role == "organizer" and not any(other.role == "organizer" for other in r.club.roles if other is not r)]:
+        raise ServiceError(tr("This account is the only organizer of {club}. Make somebody else one first.", club=", ".join(needed)))
+    if cup := db.scalar(select(Tournament.name).join(Entry, Entry.tournament_id == Tournament.id).where(Entry.user_id == user.id, Entry.kind != "withdrawn", Tournament.finished_at.is_(None)).limit(1)):
+        raise ServiceError(tr("This account is on the list of players of {tournament}, which isn't finished.", tournament=cup))
+    for role in ours:
+        role.club.roles.remove(role)
+    for asked in db.scalars(select(Application).where(Application.user_id == user.id)):
+        db.delete(asked)
+    user.bot, user.can_start_clubs = True, False
 
 
 def check_may_start(user: User) -> None:
@@ -137,6 +159,7 @@ def join(db: Session, club: Club, user: User, text: str = "") -> bool:
     """Join an open club, or ask to. Whether they're in it now."""
     if belongs(club, user):
         return True
+    check_no_bot(user)
     if club.joining == "open":
         set_role(db, club, user.username, "member")
         return True
@@ -201,6 +224,7 @@ def set_role(db: Session, club: Club, name: str, kind: str) -> User:
     elif has:
         club.roles.remove(has)
     elif kind:
+        check_no_bot(user)
         if user.suspended:
             raise ServiceError(tr("This account is suspended."))
         club.roles.append(Role(user=user, role=kind))

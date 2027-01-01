@@ -298,6 +298,8 @@ def sign_up(db: Session, t: Tournament, user: User | None, name: str) -> Entry:
             raise ServiceError(tr("Sign-up for this tournament is closed. Ask the organizers."), 403)
         if t.signup == "accounts" and user is None:
             raise ServiceError(tr("Log in to sign up for this tournament."), 403)
+        if user and user.bot:
+            raise ServiceError(tr("Bots can't play in tournaments."), 403)
         name = clean_line(name, 60)
         if not name:
             raise ServiceError(tr("Write your name."))
@@ -376,6 +378,8 @@ def add_players(db: Session, t: Tournament, who: str, text: str) -> tuple[int, l
         people = [accounts.find(db, name) if name.startswith("@") else None for name in names]
         if unknown := [name for name, user in zip(names, people) if name.startswith("@") and user is None]:
             raise ServiceError(tr("There's no account called {name} on this server. For a guest, leave out the @.", name=", ".join(unknown[:10])))
+        if any(user and user.bot for user in people):
+            raise ServiceError(tr("Bots can't play in tournaments."))
         there = {e.user_id for e in t.entries} | {n for n, times in Counter(user.id for user in people if user).items() if times > 1}
         if again := {f"@{user.username}": 1 for user in people if user and user.id in there}:
             raise ServiceError(tr("These would be on the list twice: {names}", names=", ".join(list(again)[:10])))

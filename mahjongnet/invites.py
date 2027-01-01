@@ -106,6 +106,7 @@ def _role(invite: Invite) -> str:
 
 def use(db: Session, invite: Invite, user: User) -> None:
     """Gives someone what it's for. The caller commits."""
+    clubs.check_no_bot(user)
     taken = db.execute(update(Invite).where(Invite.id == invite.id, Invite.used < Invite.uses).values(used=Invite.used + 1),
                        execution_options={"synchronize_session": False})
     if not taken.rowcount:                                           # somebody else was faster

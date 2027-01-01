@@ -404,6 +404,14 @@ def delete_key(request: Request, number: int, user: User = Depends(require_user)
     return go("/settings/keys")
 
 
+@router.post("/settings/bot", dependencies=FORM)
+def mark_bot(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    clubs.mark_bot(db, user)
+    db.commit()
+    flash(request, tr("This account is marked as a bot now."))
+    return go("/settings/keys")
+
+
 @router.get("/people")
 def people(q: str = "", user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     """What static/people.js suggests. Only for people with an account."""

@@ -23,13 +23,14 @@
   {% if person.id == user.id %}<p>{{ tr("This is you. Another admin can take your admin role away.") }}</p>
   {% elif person.is_admin %}
   <form method="post" action="{{ path }}/admin">{{ token(csrf) }}<button class="danger" name="on" value="">{{ tr("Take their admin role away") }}</button></form>
-  {% elif not person.suspended %}
+  {% elif not person.suspended and not person.bot %}
   <details class="more"><summary>{{ tr("Make them an admin") }}</summary>
     <form method="post" action="{{ path }}/admin">{{ token(csrf) }}
       <p>{{ tr("Admins can change everything on this server, also your account. Most servers only need one.") }}</p>
       <button class="danger" name="on" value="1">{{ tr("Make them an admin") }}</button></form></details>
   {% endif %}
-  {% if person.is_admin or settings.open_clubs %}<p class="hint">{{ tr("They can start clubs, as admins always can.") if person.is_admin else tr("Everyone can start clubs here: see the site settings.") }}</p>
+  {% if person.bot %}<p class="hint">{{ tr("Bots can't be in clubs or start them.") }}</p>
+  {% elif person.is_admin or settings.open_clubs %}<p class="hint">{{ tr("They can start clubs, as admins always can.") if person.is_admin else tr("Everyone can start clubs here: see the site settings.") }}</p>
   {% else %}
   <form method="post" action="{{ path }}/clubs">{{ token(csrf) }}
     {% if person.can_start_clubs %}<button class="danger" name="on" value="">{{ tr("Don't let them start clubs any more") }}</button>
@@ -47,7 +48,7 @@
 </ul>
 {% else %}<p class="quiet">{{ tr("There are none yet.") }}</p>{% endif %}
 {% set there = roles|map(attribute="club_id")|list %}{% set others = every_club|rejectattr("id", "in", there)|list %}
-{% if others and not person.suspended %}
+{% if others and not person.suspended and not person.bot %}
 <form class="card" method="post" action="{{ path }}/club">{{ token(csrf) }}
   <h3>{{ tr("Add them to a club") }}</h3>
   <div class="pair"><label>{{ tr("Club") }} <select name="club" required><option value=""></option>{% for c in others %}<option value="{{ c.name }}">{{ c.title }}</option>{% endfor %}</select></label>
@@ -61,6 +62,10 @@
   <form method="post" action="{{ path }}/password">{{ token(csrf) }}<p class="hint">{{ tr("For somebody who forgot theirs. The old one stops working right away, they're logged out everywhere, and you get a link with which they choose a new one.") }}</p>
     <button class="quiet">{{ tr("Reset their password") }}</button></form>
   {% endif %}
+  <form method="post" action="{{ path }}/bot">{{ token(csrf) }}
+    {% if person.bot %}<p class="hint">{{ tr("Games that it played as a bot still won't count.") }}</p><button class="quiet" name="on" value="">{{ tr("This isn't a bot any more") }}</button>
+    {% else %}<p class="hint">{{ tr("For an account with which a computer plays. It leaves its clubs and the leaderboards, and its next games don't count.") }}</p>
+    <button class="quiet" name="on" value="1">{{ tr("Mark this account as a bot") }}</button>{% endif %}</form>
   <form method="post" action="{{ path }}/logout">{{ token(csrf) }}<button class="quiet">{{ tr("Log them out everywhere") }}</button></form>
   <form method="post" action="{{ path }}/suspend">{{ token(csrf) }}
     {% if person.suspended %}<button class="quiet" name="on" value="">{{ tr("End the suspension") }}</button>

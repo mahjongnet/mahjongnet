@@ -3,7 +3,7 @@
 {% block title %}{{ person.label }} · {{ settings.name }}{% endblock %}
 {% block share %}{% endblock %}
 {% block content %}
-<div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}</h1>
+<div class="with-logo">{{ avatar(person, true) }}<div><h1>{{ person.label }}{% if person.bot %} <span class="mark">{{ tr("Bot") }}</span>{% endif %}</h1>
 <p class="address">@{{ person.username }}{% if not person.local %}@{{ person.domain }}{% endif %}</p>
 <div class="sharing">{% if user and user.id != person.id and (follow or person.can_be_followed) %}{{ follow_button(person.path, follow, csrf) }}{% endif %}{{ share_page(share, true) }}</div></div></div>
 {% if person.about %}<p class="lines">{{ person.about|linked }}</p>{% endif %}
