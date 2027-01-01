@@ -185,6 +185,7 @@ html { overflow-anchor: none; }                                       /* site.js
 .flash > p { margin: 0; }
 .flash > form { margin: .7rem 0 0; }
 .flash:has(> form) { margin: .6rem 0; }
+.club-choice:not(:has([value="+"]:checked)) .another { display: none; }
 form:has([name=length][value=free]:checked) .endings { display: none; }                           /* these need a last hand */
 .flash.warn { background: var(--warn); }
 .flash.error { background: var(--bad); }

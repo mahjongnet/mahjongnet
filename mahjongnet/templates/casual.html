@@ -59,10 +59,10 @@
 <div data-live="graph">{{ score_graph(graph, t) }}</div>
 {% if user and (owner or can_hand_over or playing or can_end and not t.ended_at) %}
 <details class="card manage" id="manage"><summary>{{ way("settings") }}{{ tr("Manage this game") }}</summary>
-{% if owner and (clubs or t.club) %}
+{% if owner and (clubs or others) %}
 <details class="more"><summary>{{ tr("Change the club") }}</summary>
   <form class="card" method="post" action="{{ t.path }}/club">{{ token(csrf) }}
-    {{ club_choice(clubs if not t.club or t.club in clubs else [t.club] + clubs|list, t.club.name if t.club else "") }}
+    {{ club_choice(clubs, others, t.club.name if t.club else "") }}
     <button>{{ tr("Save") }}</button></form></details>
 {% endif %}
 {% if owner %}
@@ -92,6 +92,12 @@
     <p>{{ tr("Somebody else enters the scores and looks after this table from now on. You can't any more, unless they hand it back.") if user.id == t.owner_id else tr("Somebody else enters the scores and looks after this table from now on, instead of {name}.", name=t.owner.label) }}</p>
     <label>{{ tr("Their username") }} <input name="username" required maxlength="80" placeholder="@sari"{{ suggests(t.owner.username, true) }}></label>
     <button data-when-sent>{{ tr("Hand the table over") }}</button></form></details>
+{% endif %}
+{% if t.club and not owner and can_hand_over %}
+<details class="more"><summary>{{ tr("Take this game out of the club") }}</summary>
+  <form class="card" method="post" action="{{ t.path }}/club/take-out">{{ token(csrf) }}<input type="hidden" name="club" value="{{ t.club.name }}">
+    <p>{{ tr("It no longer counts for the leaderboard of {club}. The game and its scores stay, and {name} still runs it.", club=t.club.title, name=t.owner.label) }}</p>
+    <button class="quiet">{{ tr("Take this game out of the club") }}</button></form></details>
 {% endif %}
 {% if playing %}
 <details class="more"><summary>{{ tr("Take your account out of this game") }}</summary>

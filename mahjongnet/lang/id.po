@@ -2452,9 +2452,6 @@ msgstr "Meja santai yang masih terbuka"
 msgid "If a game is over and nobody ended it, you can do that on its page. Only organizers and referees see this list."
 msgstr "Jika sesi sudah selesai tetapi belum diakhiri, Anda bisa mengakhirinya di halamannya. Hanya penyelenggara dan wasit yang melihat daftar ini."
 
-msgid "You can only choose a club that you belong to."
-msgstr "Anda hanya bisa memilih klub yang Anda ikuti."
-
 msgid "Choose which club this game belongs to, if any."
 msgstr "Pilih klub untuk sesi ini, atau tanpa klub."
 
@@ -2463,9 +2460,6 @@ msgstr "Untuk klub mana?"
 
 msgid "No club"
 msgstr "Tanpa klub"
-
-msgid "The club's organizers and referees can end the game if you forget to."
-msgstr "Penyelenggara dan wasit klub bisa mengakhiri sesi jika Anda lupa."
 
 msgid "Change the club"
 msgstr "Ganti klub"
@@ -7976,3 +7970,30 @@ msgstr "Di iPhone atau iPad, notifikasi hanya berfungsi di aplikasi yang sudah d
 
 msgid "The app is this site with its own icon, without an app store."
 msgstr "Aplikasinya adalah situs ini dengan ikon sendiri, tanpa toko aplikasi."
+
+msgid "A club on this server"
+msgstr "Klub di server ini"
+
+msgid "Another club"
+msgstr "Klub lain"
+
+msgid "Choose one of the clubs on this server."
+msgstr "Pilih salah satu klub di server ini."
+
+msgid "It no longer counts for the leaderboard of {club}. The game and its scores stay, and {name} still runs it."
+msgstr "Sesi ini tidak lagi dihitung di klasemen {club}. Sesi dan skornya tetap ada, dan {name} tetap mengelolanya."
+
+msgid "Take this game out of the club"
+msgstr "Keluarkan sesi ini dari klub"
+
+msgid "The game counts for the club's leaderboard. Its organizers and referees can end the game if you forget to."
+msgstr "Sesi ini dihitung di klasemen klub. Panitia dan wasit klub bisa mengakhiri sesi jika Anda lupa."
+
+msgid "The game no longer belongs to the club."
+msgstr "Sesi ini tidak lagi milik klub."
+
+msgid "This game isn't in that club any more."
+msgstr "Sesi ini sudah tidak ada di klub itu."
+
+msgid "You don't have to be a member."
+msgstr "Anda tidak harus menjadi anggota."

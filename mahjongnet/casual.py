@@ -167,30 +167,31 @@ def open_in(db: Session, club: Club) -> Sequence[CasualGame]:
 
 
 def clubs_of(db: Session, user: User) -> Sequence[Club]:
-    """The clubs that somebody can open a table for."""
+    """The clubs that somebody belongs to. A table can be for any other, too: see other_clubs."""
     return db.scalars(select(Club).where(Club.roles.any(Role.user_id == user.id)).order_by(func.lower(Club.title))).all()
 
 
-def clubs_for(db: Session, game: CasualGame, user: User) -> Sequence[Club]:
-    """The clubs that somebody can give a game to: an admin who uses their powers has them all."""
-    return db.scalars(select(Club).where(Club.local).order_by(func.lower(Club.title))).all() if user.powers else clubs_of(db, user)
+def other_clubs(db: Session, user: User) -> Sequence[Club]:
+    """The rest of this server's clubs."""
+    return db.scalars(select(Club).where(Club.local, ~Club.roles.any(Role.user_id == user.id)).order_by(func.lower(Club.title))).all()
 
 
 def usual_club(db: Session, user: User, asked: str = "") -> str | None:
     """What a new table starts with: the club whose page they came from, their only one, or the last table's. "": none. None: they have to say."""
     ours = [club.name for club in clubs_of(db, user)]
-    if asked in ours:
-        return asked
+    if asked and (club := clubs.find(db, asked)):
+        return club.name
     if len(ours) < 2:
         return "".join(ours)
     last = last_of(db, user)
     return None if last is None else "" if last.club is None else last.club.name if last.club.name in ours else None
 
 
-def _club(ours: Sequence[Club], name: str) -> Club | None:
-    club = next((club for club in ours if club.name == name), None)
+def _club(db: Session, name: str) -> Club | None:
+    """Any club here, also for somebody who isn't in it: its organizers can take the game out again."""
+    club = clubs.find(db, name) if name else None
     if name and club is None:
-        raise ServiceError(tr("You can only choose a club that you belong to."))
+        raise ServiceError(tr("Choose one of the clubs on this server."))
     return club
 
 
@@ -203,9 +204,21 @@ def set_club(db: Session, game: CasualGame, user: User, name: str) -> None:
     """Also once the game has ended."""
     _start(db, game, user, even_if_ended=True)
     if game.club is None or game.club.name != name:
-        before, game.club = game.club, _club(clubs_for(db, game, user), name)
+        before, game.club = game.club, _club(db, name)
         if before is not game.club:
             changelog.note(game, _by(game, user), "club", before=before.title if before else "", after=game.club.title if game.club else "")
+    _save(db, game)
+
+
+def take_out(db: Session, game: CasualGame, user: User, club: str) -> None:
+    """Its club's organizers don't want it there, in the leaderboard for example. The game stays. `club`: which one they saw."""
+    _start(db, game, game.owner, even_if_ended=True)
+    if game.club is None or game.club.name != club:
+        raise ServiceError(tr("This game isn't in that club any more."), 409)
+    if clubs.role(game.club, user) != "organizer":
+        raise NotAllowed(tr("Only the club's organizers can do that."))
+    changelog.note(game, _by(game, user), "club", before=game.club.title, after="")
+    game.club = None
     _save(db, game)
 
 
@@ -298,7 +311,7 @@ def create(db: Session, user: User, names: Sequence[str], values: Mapping[str, s
     game = CasualGame(code=play.new_code(), owner_id=user.id, ruleset=chosen["ruleset"], scoring=scoring_of(chosen, casual=True))
     game.length = LENGTHS.get(length) if game.ruleset == "riichi" else None
     game.endings = [key for key in ENDINGS if key in endings] if game.length else []
-    game.club = _club(clubs_of(db, user), club)
+    game.club = _club(db, club)
     game.venue = venues.one(db, venue) if venue else None
     with db.no_autoflush:
         _seat(db, game, drawn(names, draw))

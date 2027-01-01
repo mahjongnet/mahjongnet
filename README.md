@@ -18,7 +18,7 @@ ActivityPub. It's made for phones first, in English and Bahasa Indonesia.
 - correct hands, with a history that everyone can see, point out mistakes, and give penalties
 - follow a leaderboard that updates by itself, and look up past tournaments
 - compare everyone's points from tournaments and casual games, on the whole server or in a club
-- open a table for casual play, without a club or tournament: with people who have accounts and guests, changing who
+- open a table for casual play, without a tournament, for any club or none: with people who have accounts and guests, changing who
   plays between hands, until whoever opened it, or somebody who runs the club it is for, ends the game. Whoever opened it can hand it over
 - give each person a profile with a picture, a description, a link and the games they played
 - write private messages to people, or as an organizer to everyone in a club, each on their own. They aren't encrypted

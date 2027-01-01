@@ -267,7 +267,7 @@ class NewGame(BaseModel):
     players: list[str] = Field(min_length=4, max_length=4, description="East first. @ and a username for somebody with an account, or else a guest's name")
     ruleset: str
     options: dict[str, str] = Field({}, description="See /rulesets/{ruleset}")
-    club: str = Field("", description="The name of a club that they belong to, or empty")
+    club: str = Field("", description="The name of any club on the server, or empty")
     venue: int | None = Field(None, description="The `id` of one of /venues")
     length: Literal["free", "east", "south"] = Field("free", description="Only for Riichi")
     endings: list[Literal["sudden", "stop", "below"]] = Field([], description="Only for Riichi with a length. See docs/api.md")

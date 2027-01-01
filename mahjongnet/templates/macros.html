@@ -389,11 +389,18 @@
 {% endmacro %}
 
 {# Which club a casual game belongs to. `chosen`: its name, "" for none, or none if they have to say. #}
-{% macro club_choice(clubs, chosen) %}
-<fieldset><legend>{{ tr("Which club is it for?") }}</legend>
+{# `clubs`: their own. `others`: the rest, in a list that's only there once they say so. `chosen`: a name, "" for none, "+" for one of the others, or none. #}
+{% macro club_choice(clubs, others, chosen) %}
+{% set another = chosen == "+" or chosen in others|map(attribute="name") %}
+<fieldset class="club-choice"><legend>{{ tr("Which club is it for?") }}</legend>
   {% for c in clubs %}<label class="choice"><input type="radio" name="club" value="{{ c.name }}" required{% if chosen == c.name %} checked{% endif %}> <span>{{ c.title }}</span></label>{% endfor %}
   <label class="choice"><input type="radio" name="club" value="-" required{% if chosen == "" %} checked{% endif %}> <span>{{ tr("No club") }}</span></label>
-  <p class="hint">{{ tr("The club's organizers and referees can end the game if you forget to.") }}</p></fieldset>
+  {% if others %}<label class="choice"><input type="radio" name="club" value="+" required{% if another %} checked{% endif %}> <span>{{ tr("Another club") if clubs else tr("A club on this server") }}<span class="hint">{{ tr("You don't have to be a member.") }}</span></span></label>
+  <label class="another">{{ tr("Club") }} <select name="other">
+    <option value="">{{ tr("Not chosen") }}</option>
+    {% for c in others %}<option value="{{ c.name }}"{% if chosen == c.name %} selected{% endif %}>{{ c.title }}{% if c.city %}, {{ c.city }}{% endif %}</option>
+    {% endfor %}</select></label>{% endif %}
+  <p class="hint">{{ tr("The game counts for the club's leaderboard. Its organizers and referees can end the game if you forget to.") }}</p></fieldset>
 {% endmacro %}
 
 {# `groups`: from venues.nearest. `written`: what's written if none of them is chosen, or none if that can't be. `back`: this form. #}

@@ -277,21 +277,48 @@ def test_choosing_a_club(people):
     opened(budi)
     assert club_of_last() == "jakarta"
     budi.submit("/new-club", title="Klub Bogor", name="bogor")
-    sari.submit("/new-club", title="Klub Sari", name="sari")
+    sari.submit("/new-club", title="Klub Solo", name="solo")
     opened(budi, club="-")
     assert club_of_last() is None and chosen(budi) == ["-"]           # as last time
-    assert chosen(budi, "/play/new?club=bogor") == ["bogor"] and chosen(budi, "/play/new?club=sari") == ["-"]
+    assert chosen(budi, "/play/new?club=bogor") == ["bogor"] and chosen(budi, "/play/new?club=solo") == ["+"] and chosen(budi, "/play/new?club=nope") == ["-"]
     path = opened(budi, club="bogor")
     assert club_of_last() == "bogor" and chosen(budi) == ["bogor"] and "Klub Bogor" in sari.get(path).text
     assert path in budi.get("/c/bogor").text and path not in budi.get("/c/jakarta").text
-    assert budi.submit("/play/new", **seats(GUESTS), club="sari").status_code == 400
-    assert budi.submit(f"{path}/club", club="sari").status_code == 400 and sari.submit(f"{path}/club", club="sari").status_code == 403
+    assert budi.submit("/play/new", **seats(GUESTS), club="nope").status_code == budi.submit(f"{path}/club", club="nope").status_code == 400
+    assert sari.submit(f"{path}/club", club="solo").status_code == 403
     assert budi.submit(f"{path}/club", club="jakarta").status_code == 303 and club_of_last() == "jakarta"
     budi.submit(f"{path}/club", club="-")
     assert club_of_last() is None
     budi.submit(f"{path}/club", club="jakarta")
     budi.submit("/c/jakarta/delete", sure="1")
     assert club_of_last() is None and budi.get(path).status_code == 200
+
+
+def test_a_club_that_they_are_not_in(browser):
+    boss, referee, opener, stranger = (browser(n) for n in ("budi", "wasit", "sari", "tono"))
+    a_club(boss)
+    boss.submit("/c/jakarta/people", username="wasit", role="referee")
+    page = opener.get("/play/new").text
+    assert "A club on this server" in page and '<option value="jakarta">' in page and 'value="-" required checked' in page
+    assert '<option value="jakarta" selected>' in opener.get("/play/new?club=jakarta").text                # from the club's page
+    r = opener.submit("/play/new", **seats(GUESTS), club="+")
+    assert r.status_code == 400 and "Choose one of the clubs" in r.text and 'value="+" required checked' in r.text
+    assert '<option value="jakarta" selected>' in opener.submit("/play/new", seat0="@sari", club="+", other="jakarta").text               # another mistake keeps it
+    path = opened(opener, club="+", other="jakarta")
+    assert club_of_last() == "jakarta" and path in boss.get("/c/jakarta").text
+    assert opener.submit(f"{path}/club", club="+").status_code == 400 and club_of_last() == "jakarta"     # nothing was chosen
+    send(opener, path, **WIN)
+    opener.submit(f"{path}/end", ended="1")
+    assert "Pak Joko" in browser().get("/c/jakarta/leaderboard").text
+
+    form = f'action="{path}/club/take-out"'
+    for b in (referee, stranger, opener):
+        assert form not in b.get(path).text and b.submit(f"{path}/club/take-out", club="jakarta").status_code == 403
+    assert form in boss.get(path).text and boss.submit(f"{path}/club/take-out", club="bogor").status_code == 409
+    assert boss.submit(f"{path}/club/take-out", club="jakarta").status_code == 303 and club_of_last() is None
+    page = boss.get(path).text
+    assert form not in page and "The club was changed: Klub Jakarta → No club" in page and "@budi" in page.split("Change log")[1]
+    assert "Pak Joko" not in browser().get("/c/jakarta/leaderboard").text and boss.submit(f"{path}/club/take-out", club="jakarta").status_code == 409
 
 
 def test_a_new_table_starts_like_the_last(people):

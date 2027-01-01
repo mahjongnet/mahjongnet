@@ -18,7 +18,7 @@
     <label class="choice"><input type="radio" name="draw" value="{{ value }}"{% if value == draw %} checked{% endif %}> <span>{{ name }}<span class="hint">{{ hint }}</span></span></label>
     {% endfor %}
     <p class="hint">{{ tr("You'll see the result when the table opens, before the first hand.") }}</p></fieldset>
-  {% if clubs %}{{ club_choice(clubs, chosen) }}{% endif %}
+  {% if clubs or others %}{{ club_choice(clubs, others, chosen) }}{% endif %}
   {{ venue_choice(groups, venue, "/play/new" ~ ("?club=" ~ chosen if chosen else "")) }}
   </section>
   <section data-part><h2 tabindex="-1">{{ tr("Rules of play") }}</h2>

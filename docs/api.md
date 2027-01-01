@@ -74,6 +74,7 @@ Only whoever opened a game can change it. `can_edit` says whether the key can. T
 ```
 
 `players` start with East. An `@` means an account, and anything else is a guest's name. Only `players` and `ruleset` are needed.
+`club` can be any club on the server, also one that the key's owner isn't in. Its organizers can take the game out of it again.
 
 `endings` are house rules for Riichi games with a length: `sudden` (another round if nobody has 30,000 points), `stop` (East may end the
 game after winning the last hand in first place) and `below` (somebody below 0 ends it). A game's `over` says when one of them applies:
