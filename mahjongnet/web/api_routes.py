@@ -30,7 +30,7 @@ from .play_routes import a_table, revision_in, sent
 from .routes import a_club, a_tournament, nothing
 
 PER_PAGE = 50
-FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys"]                         # what was added since the first version, for programs that also talk with older servers
+FEATURES = ["bots", "bot-accounts", "sign-in", "games-keys", "sign-in-link"]                         # what was added since the first version, for programs that also talk with older servers
 OPTIONS = ("minimum", "listed_limit", "uma", "oka", "red_fives")     # of tournaments.CHOICES, those that casual games have
 
 
@@ -233,22 +233,25 @@ class App(BaseModel):
     model_config = ConfigDict(extra="forbid")
     app: str = Field(max_length=200, description="What the app is called. People see it when they're asked, and in the list of their keys")
     access: Literal["read", "games"] = Field("games", description="`games`: also open casual games, and enter scores in those")
+    back: str = Field("", max_length=300, description="The app's own web address, without a #. Then there's also a `link`, which leads back there")
 
 
 class Secret(BaseModel):
     model_config = ConfigDict(extra="forbid")
     secret: str = Field(max_length=200)
+    proof: str = Field("", max_length=200, description="What came after `#allowed=`, if they used the `link`")
 
 
 @router.post("/sign-in", status_code=201, summary="Get a code with which somebody can sign in to an app")
 def sign_in(new: App, request: Request):
-    secret, code = apikeys.ask(new.app, new.access, address(request))
-    return {"secret": secret, "code": code, "page": f"{settings.base_url}/app", "expires_in": apikeys.MINUTES * 60, "interval": apikeys.INTERVAL}
+    secret, code, link = apikeys.ask(new.app, new.access, address(request), new.back)
+    return {"secret": secret, "code": code, "page": f"{settings.base_url}/app", "expires_in": apikeys.MINUTES * 60, "interval": apikeys.INTERVAL,
+            **({"link": f"{settings.base_url}/app/{link}"} if link else {})}
 
 
 @router.post("/sign-in/key", summary="Whether they allowed it. If so, the key, once")
 def signed_in(sent: Secret, db: Session = Depends(get_db)):
-    status, key = apikeys.collect(db, sent.secret)
+    status, key = apikeys.collect(db, sent.secret, sent.proof)
     return {"status": status, **({"key": key} if key else {})}
 
 

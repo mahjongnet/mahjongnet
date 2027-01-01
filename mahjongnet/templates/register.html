@@ -8,6 +8,7 @@
 <p>{{ tr("You can follow every tournament without an account.") }}</p>
 {% else %}
 {% if invite %}<p><strong>{{ invited_to(invite) }}</strong></p>
+{% elif next and next.startswith("/app") %}<p>{{ tr("An app wants to use your account. Sign up, and then you can allow it.") }}</p>
 {% else %}<p>{{ tr("You need an account to run a club or its tournaments. Players don't.") }}</p>{% endif %}
 <form class="card" method="post" action="/register">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next or "/" }}">{% if invite %}<input type="hidden" name="invitation" value="{{ invite.code }}">{% endif %}
   <label>{{ tr("Username") }}

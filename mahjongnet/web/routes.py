@@ -427,6 +427,32 @@ def app_answer(request: Request, code: str = Form("", max_length=100), answer: s
         return _app(request, user, e.status, error=e.message, code=code[:20])
 
 
+def _allow(request: Request, user: User, status: int = 200, **ctx):
+    response = render(request, "allow.html", user, status=status, **{"asking": None, "back": "", **ctx})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.get("/app/{link}")
+def allow_page(request: Request, link: str, user: User = Depends(require_user)):
+    """Where an app sends people to sign in. Unlike with a code, the answer only reaches the address that the page shows: see apikeys.py."""
+    try:
+        return _allow(request, user, asking=apikeys.asking_at(link))
+    except ServiceError as e:
+        return _allow(request, user, e.status, error=e.message)
+
+
+@router.post("/app/{link}", dependencies=FORM)
+def allow_answer(request: Request, link: str, answer: str = Form(""), user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """The page that follows leads on by itself. A redirect would be stopped by our own form-action."""
+    asking = None
+    try:
+        asking = apikeys.asking_at(link)
+        return _allow(request, user, asking=asking, back=apikeys.answer_at(db, user, link, answer == "allow"))
+    except ServiceError as e:
+        return _allow(request, user, e.status, error=e.message, asking=asking)
+
+
 @router.post("/settings/bot", dependencies=FORM)
 def mark_bot(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     clubs.mark_bot(db, user)

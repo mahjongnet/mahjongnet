@@ -194,6 +194,20 @@ form:has([name=length][value=free]:checked) .endings { display: none; }         
 .rules { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 1rem; }
 .rules dt { color: var(--faint); }
 .rules dd { margin: 0; font-weight: 600; }
+
+/* An app that asks for access */
+.allow { padding-top: .5rem; }
+.allow dl { margin: 0; }
+.allow dl div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--rule); }
+.allow dt { color: var(--faint); }
+.allow dd { margin: 0; overflow-wrap: anywhere; }
+.allow h2 { margin: .8rem 0 .2rem; font-size: 1rem; }
+.allow ul { list-style: none; margin: 0; padding: 0; }
+.allow li { padding: .1rem 0 .1rem 1.75rem; text-indent: -1.75rem; }
+.allow li::before { display: inline-block; width: 1.75rem; text-indent: 0; font-weight: 700; content: "✓"; }
+.allow .cannot li::before { content: "✗"; color: var(--danger); }
+.allow .answers { display: flex; gap: .75rem; margin: 1rem 0 .75rem; }
+.allow .answers button { flex: 1; min-height: 3rem; }
 .tables { display: grid; gap: .8rem; margin: 1rem 0; }
 .table { background: var(--sheet); border: 1px solid var(--rule); border-radius: .8rem; overflow: hidden; break-inside: avoid; }
 .table h2 { margin: 0; padding: .5rem 1rem; background: var(--wash); }

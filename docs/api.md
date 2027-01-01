@@ -22,16 +22,36 @@ The page gives people the server and the key in one link, to copy or as a QR cod
 An app can scan it, let people paste it, or register for `mahjongnet:` addresses, and then knows the server and the key. So one field is enough to sign
 in: if what's pasted starts with `mahjongnet:`, take both from it. The part after `#` is encoded like a query string. Check with `GET /me` that it works. Keep the key where other apps can't read it, and never put it into an address.
 
+## Signing in with one tap
+
+For apps with a web address of their own. People only tap **Allow**, and are back in the app. Servers that have it say `"sign-in-link"` in the `features` of `GET /`.
+
+1. Say where the browser comes back to, without a key. It can be any `http` or `https` address, also in a home network, but without a `#`:
+
+       POST /sign-in   {"app": "Score App", "access": "games", "back": "https://scores.example.com/"}
+       → {"secret": "…", "link": "https://app.mahyong.club/app/…", "expires_in": 600, …}
+
+   `access` is `games`, to open casual games and enter scores in those, or `read`. A key that can do more has to be made under Settings.
+2. Keep the `secret` in the browser, such as in `localStorage`, and open the `link`. The page shows the app's name, the host of `back`, and what it could do.
+3. The browser comes back to `https://scores.example.com/#allowed=…`, or `#refused`. Send what's behind `allowed=` with the secret, within the ten minutes:
+
+       POST /sign-in/key   {"secret": "…", "proof": "…"}
+       → {"status": "allowed", "key": "mjn_…"}
+
+   Without the right `proof`, the answer stays `waiting`. So nobody gets a key by sending their own link to somebody else: the proof only goes to the address
+   that the page showed. Remove it from the address bar, and forget the secret.
+
+The answer has a `code`, too, for the other way:
+
 ## Signing in with a code
 
-With it, nobody has to copy a key. It also suits devices without a good keyboard. Servers that have it say `"sign-in"` in the `features` of `GET /`.
+For devices without a good browser, or if the app is on another device than the browser. Servers that have it say `"sign-in"` in the `features` of `GET /`.
 
 1. Ask for a code, without a key:
 
        POST /sign-in   {"app": "Score App", "access": "games"}
        → {"secret": "…", "code": "WXKP-BTNR", "page": "https://app.mahyong.club/app", "expires_in": 600, "interval": 5}
 
-   `access` is `games`, to open casual games and enter scores in those, or `read`. A key that can do more has to be made under Settings.
 2. Show the code and a link to the `page`. People type the code there, logged in, and allow it. The page takes no code from its address, so that nobody
    can be sent there with somebody else's.
 3. Meanwhile, ask every `interval` seconds:

@@ -115,7 +115,55 @@ def test_signing_out(browser):
     reads("DELETE", "/me/key", 204)
 
 
-def test_new_people_get_to_the_code_page(browser):
-    login = browser().get("/app").headers["location"]
-    page = browser().get(login).text
-    assert 'href="/register?next=/app"' in page or 'href="/register?next=%2Fapp"' in page
+def test_new_people_get_to_the_app(browser):
+    """Every way from logging in to signing up and back leads on to the app's page, also those at the top."""
+    path = begin(Program(browser()), back="http://a.b/")["link"].removeprefix("http://testserver")
+    for there in ("/app", path):
+        page = browser().get(browser().get(there).headers["location"]).text
+        ways = re.findall(r'href="(/(?:login|register)\?next=[^"]*)"', page)
+        assert len(ways) >= 2 and all(way.endswith((f"={there}", f"={there.replace('/', '%2F')}")) for way in ways) and "An app wants" in page
+        page = browser().get(next(way for way in ways if "register" in way)).text
+        assert "An app wants" in page and all(way.endswith((f"={there}", f"={there.replace('/', '%2F')}")) for way in re.findall(r'href="(/(?:login|register)\?next=[^"]*)"', page))
+
+
+def test_signing_in_with_one_tap(browser):
+    b, app, home = browser("budi"), Program(browser()), "http://192.168.0.10:8034/"
+    assert "sign-in-link" in app("GET", "")["features"] and "link" not in begin(app)
+    asked = begin(app, back=home)
+    path = asked["link"].removeprefix("http://testserver")
+    assert re.fullmatch(r"/app/[\w-]{24}", path) and asked["secret"] not in path
+    fetch = lambda status=200, **data: app("POST", "/sign-in/key", status, {"secret": asked["secret"], **data})
+    login = browser().get(path).headers["location"]                      # log in or sign up first, and come back
+    assert login.startswith("/login?next=") and path in browser().get(login).text
+    page = b.get(path)
+    assert "Global &lt;b&gt;Mahjong" in page.text and "<strong>192.168.0.10:8034</strong>" in page.text and "own network" in page.text and "@budi" in page.text and "Open casual games" in page.text
+    assert page.headers["cache-control"] == "no-store"
+    assert b.post(path, data={"answer": "allow"}).status_code == 403     # another site can't do it
+    assert fetch() == {"status": "waiting"}
+    done = b.submit(path, answer="allow").text
+    proof = re.search(r'content="0;url=http://192\.168\.0\.10:8034/#allowed=([\w-]{43})"', done)[1]
+    assert fetch() == fetch(proof="x") == fetch(proof="ü") == {"status": "waiting"}           # who sent somebody else their link gets nothing
+    assert b.get(path).status_code == b.submit(path, answer="allow").status_code == 404
+    assert Program(browser(), fetch(proof=proof)["key"])("GET", "/me")["key"]["access"] == "games"
+    fetch(404, proof=proof)
+
+    asked = begin(app, back="https://game.example.org/play?a=b", access="read")
+    path = asked["link"].removeprefix("http://testserver")
+    page = b.get(path).text
+    assert "game.example.org" in page and "own network" not in page and "Open casual games" not in page
+    assert 'url=https://game.example.org/play?a=b#refused"' in b.submit(path, answer="refuse").text and fetch() == {"status": "refused"}
+    asked = begin(app, back=home)                                        # the code of the same request still works by itself
+    b.submit("/app", code=asked["code"], answer="allow")
+    assert fetch()["status"] == "allowed"
+
+
+def test_addresses_to_come_back_to(browser, monkeypatch):
+    b, app = browser("budi"), Program(browser())
+    for wrong in ("javascript:alert(1)", "game.example.org", "ftp://a.b/", "http://", "http://a.b/#x", "http://app.mahyong.club@evil.example/", "http://a.b\\@c.d/", "http://a b/", "http://a.b:x/", "http://[1/", 'http://a.b/"', "http://mahjöng.example/", "http://a.b/\n"):
+        app("POST", "/sign-in", 400, {"app": "A", "back": wrong})
+    assert [apikeys.Asking("", "", "", 0, back=back).near for back in ("http://localhost:8034/", "http://127.0.0.1/", "http://[::1]:1/", "http://10.1.2.3/", "http://8.8.8.8/", "https://localhost.example/")] == ["device", "device", "device", "network", "", ""]
+    monkeypatch.setattr(apikeys, "MOST", 1)
+    key_of(b)
+    path = begin(app, back="http://a.b/")["link"].removeprefix("http://testserver")
+    page = b.submit(path, answer="allow").text
+    assert "Delete one first" in page and "Cancel" in page and "http-equiv" not in page

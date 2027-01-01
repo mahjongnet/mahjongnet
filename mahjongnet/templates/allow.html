@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ tr("Sign in to an app") }} · {{ settings.name }}{% endblock %}
+{% block scripts %}{% if back %}<meta http-equiv="refresh" content="0;url={{ back }}">{% endif %}{% endblock %}
+{% block content %}
+{% if back %}
+<h1>{{ tr("Going back to {app}…", app=asking.app) }}</h1>
+<p><a class="button" href="{{ back }}">{{ tr("Go on") }}</a></p>
+{% elif asking %}
+<h1>{{ tr("Sign in to {app}?", app=asking.app) }}</h1>
+<form class="card allow" method="post">{{ token(csrf) }}
+  <dl>
+    <div><dt>{{ tr("Its address") }}</dt><dd><strong>{{ asking.host }}</strong>{% if asking.near %} <span class="hint">{{ tr("This device") if asking.near == "device" else tr("A computer in your own network, such as at home") }}</span>{% endif %}</dd></div>
+    <div><dt>{{ tr("Your account") }}</dt><dd>@{{ user.username }}</dd></div>
+  </dl>
+  <h2>{{ tr("It could:") }}</h2>
+  <ul class="can"><li>{{ tr("See your name, your clubs and the games that you can see") }}</li>
+    {% if asking.access == "games" %}<li>{{ tr("Open casual games in your name") }}</li><li>{{ tr("Enter scores in the games that it opened") }}</li>{% endif %}</ul>
+  <p class="answers"><button name="answer" value="allow">{{ tr("Allow") }}</button> <button class="quiet" name="answer" value="refuse">{{ tr("Cancel") }}</button></p>
+  <p class="hint">{{ tr("Only allow this if you just tapped “Sign in” in this app yourself. You can end its access at any time under Settings, Apps and API keys.") }}</p>
+  <h2>{{ tr("It can't:") }}</h2>
+  <ul class="cannot"><li>{{ tr("See your password or your messages") }}</li><li>{{ tr("Change tournaments, other games or your settings") }}</li></ul></form>
+{% else %}
+<h1>{{ tr("Sign in to an app") }}</h1>
+{% endif %}
+{% endblock %}

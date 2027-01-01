@@ -4,7 +4,8 @@ A key can do what the person can do with games, but never uses an admin's powers
 Only its hash is kept, so it's shown once. A new password or a suspension ends all of them, like everything else that's logged in.
 
 People can also sign in to an app without seeing its key: the app shows a code, they type it on the page /app and allow it, and the app
-fetches its key. What apps ask for is only in memory, as the server is one process: after a restart they ask again.
+fetches its key. An app with an address of its own sends them to a page of its request instead, where they only have to tap Allow. Anybody can send
+somebody such a link, so there the key also takes a proof, which only the browser brings back to that address. What apps ask for is only in memory, as the server is one process: after a restart they ask again.
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
-from urllib.parse import urlencode
+from ipaddress import ip_address
+from urllib.parse import urlencode, urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -104,6 +106,23 @@ class Asking:
     answer: str = "waiting"                                          # or "allowed" or "refused"
     user_id: int = 0                                                 # who allowed it
     session_version: int = 0
+    link: str = ""                                                   # the last part of its page's address
+    back: str = ""                                                   # the app's address, where the browser goes after that page
+    proof: str = ""                                                  # what it brings there, if it was allowed on that page
+
+    @property
+    def host(self) -> str:
+        return urlsplit(self.back).netloc
+
+    @property
+    def near(self) -> str:
+        """"device" or "network" if the app's address is only known there, as people may wonder about the numbers."""
+        name = urlsplit(self.back).hostname or ""
+        try:
+            where = ip_address(name)
+        except ValueError:
+            return "device" if name == "localhost" or name.endswith(".localhost") else ""
+        return "device" if where.is_loopback else "network" if where.is_private else ""
 
 
 _asking: dict[str, Asking] = {}                                      # by the hash of the app's secret
@@ -116,15 +135,28 @@ def _tidy() -> None:
         del _asking[secret]
 
 
-def ask(app: str, access: str, address: str) -> tuple[str, str]:
-    """For an app that wants a key: its secret, and the code that it shows."""
+def _is_address(text: str) -> bool:
+    """Whether it's a whole web address that can be shown, and that something can be added to after a #."""
+    try:
+        parts = urlsplit(text)
+        parts.port                                                   # fails if it's no number
+    except ValueError:
+        return False
+    return (parts.scheme in ("http", "https") and bool(parts.hostname) and "@" not in parts.netloc and len(text) <= 300
+            and all("!" <= c <= "~" and c not in "#\\\"'<>" for c in text))
+
+
+def ask(app: str, access: str, address: str, back: str = "") -> tuple[str, str, str]:
+    """For an app that wants a key: its secret, the code that it shows, and the last part of its page's address if the browser can come `back`."""
     app = clean_line(app, 60)
     if not app:
         raise ServiceError(tr("The app has to say what it's called."))
+    if back and not _is_address(back):
+        raise ServiceError(tr("The app's address doesn't work."))
     if wait := ratelimit.app_codes.wait(address):
         raise ServiceError(tr("Too many apps are asking. Try again in {time}.", time=ratelimit.minutes(wait)), 429)
     ratelimit.app_codes.count(address)
-    secret = secrets.token_urlsafe(32)
+    secret, link = secrets.token_urlsafe(32), secrets.token_urlsafe(18) if back else ""
     with _lock:
         _tidy()
         if len(_asking) >= WAITING:
@@ -132,8 +164,8 @@ def ask(app: str, access: str, address: str) -> tuple[str, str]:
         taken = {a.code for a in _asking.values()}
         while (code := "".join(secrets.choice(LETTERS) for _ in range(8))) in taken:
             pass
-        _asking[_hash(secret)] = Asking(app, access, code, time.monotonic() + MINUTES * 60)
-    return secret, f"{code[:4]}-{code[4:]}"
+        _asking[_hash(secret)] = Asking(app, access, code, time.monotonic() + MINUTES * 60, link=link, back=back)
+    return secret, f"{code[:4]}-{code[4:]}", link
 
 
 def _by_code(user: User, text: str) -> Asking:
@@ -163,15 +195,40 @@ def answer(db: Session, user: User, text: str, allow: bool) -> Asking:
         return asking
 
 
-def collect(db: Session, secret: str) -> tuple[str, str]:
+def _by_link(link: str) -> Asking:
+    _tidy()
+    for asking in _asking.values():
+        if link and asking.link == link and asking.answer == "waiting":
+            return asking
+    raise ServiceError(tr("This page is too old, or was used already. Go back to the app and try again."), 404)
+
+
+def asking_at(link: str) -> Asking:
+    with _lock:
+        return _by_link(link)
+
+
+def answer_at(db: Session, user: User, link: str, allow: bool) -> str:
+    """Where the browser goes then."""
+    if allow:
+        check_room(db, user)
+    with _lock:
+        asking = _by_link(link)
+        asking.answer = "allowed" if allow else "refused"
+        asking.user_id, asking.session_version = user.id, user.session_version
+        asking.proof = secrets.token_urlsafe(32)
+        return asking.back + (f"#allowed={asking.proof}" if allow else "#refused")
+
+
+def collect(db: Session, secret: str, proof: str = "") -> tuple[str, str]:
     """What became of it: "waiting", "refused", or "allowed" and the key, which only comes once."""
     with _lock:
         _tidy()
         asking = _asking.get(_hash(secret))
         if asking is None:
             raise ServiceError(tr("This code doesn't work. It may be too old: get a new one in the app."), 404)
-        if asking.answer == "waiting":
-            return "waiting", ""
+        if asking.answer == "waiting" or asking.answer == "allowed" and not secrets.compare_digest(asking.proof.encode(), proof.encode() if asking.proof else b""):
+            return "waiting", ""                                     # without the proof, whoever asked may have sent the link to somebody else
         del _asking[_hash(secret)]
     user = db.get(User, asking.user_id)
     if asking.answer == "refused" or user is None or user.suspended or user.session_version != asking.session_version:       # or they have a new password since

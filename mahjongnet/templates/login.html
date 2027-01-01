@@ -3,6 +3,7 @@
 {% block title %}{{ tr("Log in") }} · {{ settings.name }}{% endblock %}
 {% block content %}
 <h1>{{ tr("Log in") }}</h1>
+{% if next.startswith("/app") %}<p>{{ tr("An app wants to use your account. Log in, and then you can allow it.") }}</p>{% endif %}
 <form class="card" method="post" action="/login">{{ token(csrf) }}<input type="hidden" name="next" value="{{ next }}">
   <label>{{ tr("Username") }}
     <span class="at"><span aria-hidden="true">@</span><input name="username" value="{{ username or "" }}" required autocomplete="username" autocapitalize="none" spellcheck="false"></span></label>

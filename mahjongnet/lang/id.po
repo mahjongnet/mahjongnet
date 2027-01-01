@@ -8202,6 +8202,60 @@ msgstr "Terlalu banyak kode yang salah. Coba lagi dalam {time}."
 msgid "This code doesn't work. It may be too old: get a new one in the app."
 msgstr "Kode ini tidak berfungsi. Mungkin sudah terlalu lama: minta kode baru di aplikasi."
 
+msgid "An app wants to use your account. Log in, and then you can allow it."
+msgstr "Sebuah aplikasi ingin memakai akun Anda. Masuklah, lalu Anda bisa mengizinkannya."
+
+msgid "An app wants to use your account. Sign up, and then you can allow it."
+msgstr "Sebuah aplikasi ingin memakai akun Anda. Daftarlah, lalu Anda bisa mengizinkannya."
+
+msgid "Sign in to {app}?"
+msgstr "Masuk ke {app}?"
+
+msgid "Its address"
+msgstr "Alamatnya"
+
+msgid "This device"
+msgstr "Perangkat ini"
+
+msgid "A computer in your own network, such as at home"
+msgstr "Komputer di jaringan Anda sendiri, misalnya di rumah"
+
+msgid "It could:"
+msgstr "Aplikasi ini bisa:"
+
+msgid "See your name, your clubs and the games that you can see"
+msgstr "Melihat nama Anda, klub Anda, dan sesi yang bisa Anda lihat"
+
+msgid "Open casual games in your name"
+msgstr "Membuka sesi santai atas nama Anda"
+
+msgid "Enter scores in the games that it opened"
+msgstr "Mencatat skor di sesi yang dibukanya"
+
+msgid "It can't:"
+msgstr "Aplikasi ini tidak bisa:"
+
+msgid "See your password or your messages"
+msgstr "Melihat kata sandi atau pesan Anda"
+
+msgid "Change tournaments, other games or your settings"
+msgstr "Mengubah turnamen, sesi lain, atau pengaturan Anda"
+
+msgid "Only allow this if you just tapped “Sign in” in this app yourself. You can end its access at any time under Settings, Apps and API keys."
+msgstr "Izinkan hanya jika Anda sendiri baru saja mengetuk “Sign in” di aplikasi ini. Anda bisa mengakhiri aksesnya kapan saja di Pengaturan, Aplikasi dan kunci API."
+
+msgid "Going back to {app}…"
+msgstr "Kembali ke {app}…"
+
+msgid "Go on"
+msgstr "Lanjutkan"
+
+msgid "The app's address doesn't work."
+msgstr "Alamat aplikasinya tidak berfungsi."
+
+msgid "This page is too old, or was used already. Go back to the app and try again."
+msgstr "Halaman ini sudah terlalu lama atau sudah dipakai. Kembalilah ke aplikasinya dan coba lagi."
+
 msgid "This key is only for casual games that were opened with it."
 msgstr "Kunci ini hanya untuk sesi santai yang dibuka dengannya."
 

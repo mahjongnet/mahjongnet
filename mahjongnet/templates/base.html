@@ -51,8 +51,8 @@
         <form method="post" action="/logout">{{ token(csrf) }}<button class="plain">{{ way("leave") }}{{ tr("Log out") }}</button></form>
       </div></details>
     {% else %}
-    <a href="/login?next={{ here|urlencode }}">{{ tr("Log in") }}</a>
-    {% if settings.open_signups %}<a class="button small" href="/register?next={{ here|urlencode }}">{{ tr("Sign up") }}</a>{% endif %}
+    <a href="/login?next={{ (next or here)|urlencode }}">{{ tr("Log in") }}</a>
+    {% if settings.open_signups %}<a class="button small" href="/register?next={{ (next or here)|urlencode }}">{{ tr("Sign up") }}</a>{% endif %}
     {% endif %}
   </nav>
 </header>
