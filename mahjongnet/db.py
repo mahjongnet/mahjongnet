@@ -373,7 +373,8 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(f"sqlite:///{settings.db}", connect_args={"timeout": 15})
+# No limit on connections: with one, requests that wait for a connection keep those that have one from finishing, and everything stands still.
+engine = create_engine(f"sqlite:///{settings.db}", connect_args={"timeout": 15}, max_overflow=-1)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 
